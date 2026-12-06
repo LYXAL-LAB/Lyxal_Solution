@@ -1,0 +1,506 @@
+{
+  "operations": [
+    {
+      "id": "object_tag_list",
+      "effect": "read",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Lister les étiquettes d'un type d'objet",
+        "en": "Retrieve tags"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_tag_create",
+      "effect": "write",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Créer une étiquette d'un type d'objet",
+        "en": "Create tag"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "filter_branch": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_pipeline_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id"
+        ],
+        "body": {
+          "json": {
+            "color": "input.color",
+            "description": "input.description",
+            "displayOrder": "input.display_order",
+            "filterBranch": "input.filter_branch",
+            "filterPipelineIds": "input.filter_pipeline_ids",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_tag_get",
+      "effect": "read",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Lire une étiquette d'un type d'objet",
+        "en": "Retrieve Tag"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_tag_replace",
+      "effect": "write",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Remplacer une étiquette d'un type d'objet",
+        "en": "Update tag (Replace)"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_branch": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_pipeline_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id",
+          "input.tag_id"
+        ],
+        "body": {
+          "json": {
+            "color": "input.color",
+            "description": "input.description",
+            "filterBranch": "input.filter_branch",
+            "filterPipelineIds": "input.filter_pipeline_ids",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_tag_update",
+      "effect": "write",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Modifier une étiquette d'un type d'objet",
+        "en": "Update tag (Partial)"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_branch": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_pipeline_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id",
+          "input.tag_id"
+        ],
+        "body": {
+          "json": {
+            "color": "input.color",
+            "description": "input.description",
+            "filterBranch": "input.filter_branch",
+            "filterPipelineIds": "input.filter_pipeline_ids",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_tag_delete",
+      "effect": "write",
+      "scopes": [
+        "crm.object_tags.read"
+      ],
+      "labels": {
+        "fr": "Supprimer une étiquette d'un type d'objet",
+        "en": "Delete"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm",
+          "object-tags",
+          "2026-09",
+          "input.object_type_id",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

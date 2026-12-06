@@ -1,0 +1,570 @@
+{
+  "operations": [
+    {
+      "id": "calling_inbound_call_notify",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler un appel entrant au CRM",
+        "en": "Submit details of an inbound call to the CRM."
+      },
+      "input": {
+        "fields": {
+          "call_started_timestamp": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "create_engagement": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "duration_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "engagement_properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "final_call_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BUSY",
+                    "CALLING_CRM_USER",
+                    "CANCELED",
+                    "COMPLETED",
+                    "CONNECTING",
+                    "FAILED",
+                    "HOLD",
+                    "IN_PROGRESS",
+                    "MISSED",
+                    "NO_ANSWER",
+                    "QUEUED",
+                    "RINGING",
+                    "UNKNOWN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_number": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "e164Number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "extension": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumberType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "FIXED_LINE",
+                                "FIXED_LINE_OR_MOBILE",
+                                "MOBILE",
+                                "PAGER",
+                                "PERSONAL_NUMBER",
+                                "PREMIUM_RATE",
+                                "SHARED_COST",
+                                "TOLL_FREE",
+                                "UAN",
+                                "UNKNOWN",
+                                "VOICEMAIL",
+                                "VOIP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "potential_recipient_user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_number": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "e164Number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "extension": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumberType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "FIXED_LINE",
+                                "FIXED_LINE_OR_MOBILE",
+                                "MOBILE",
+                                "PAGER",
+                                "PERSONAL_NUMBER",
+                                "PREMIUM_RATE",
+                                "SHARED_COST",
+                                "TOLL_FREE",
+                                "UAN",
+                                "UNKNOWN",
+                                "VOICEMAIL",
+                                "VOIP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "extensions",
+          "calling",
+          "2026-09",
+          "inbound-call"
+        ],
+        "body": {
+          "json": {
+            "callStartedTimestamp": "input.call_started_timestamp",
+            "createEngagement": "input.create_engagement",
+            "durationSeconds": "input.duration_seconds",
+            "engagementProperties": "input.engagement_properties",
+            "externalCallId": "input.external_call_id",
+            "finalCallStatus": "input.final_call_status",
+            "fromNumber": "input.from_number",
+            "potentialRecipientUserIds": "input.potential_recipient_user_ids",
+            "toNumber": "input.to_number",
+            "userId": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "calling_recording_ready_notify",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler qu'un enregistrement d'appel est prêt",
+        "en": "Mark a call recording as ready for retrieval."
+      },
+      "input": {
+        "fields": {
+          "engagement_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "extensions",
+          "calling",
+          "2026-09",
+          "recordings",
+          "ready"
+        ],
+        "body": {
+          "json": {
+            "engagementId": "input.engagement_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "calling_transcript_create",
+      "effect": "write",
+      "scopes": [
+        "crm.extensions_calling_transcripts.write"
+      ],
+      "labels": {
+        "fr": "Créer la transcription d'un appel",
+        "en": "Create Transcript"
+      },
+      "input": {
+        "fields": {
+          "engagement_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "transcript_create_utterances": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "endTimeMillis": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "languageCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "speaker": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "startTimeMillis": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "text": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "extensions",
+          "calling",
+          "2026-09",
+          "transcripts"
+        ],
+        "body": {
+          "json": {
+            "engagementId": "input.engagement_id",
+            "transcriptCreateUtterances": "input.transcript_create_utterances"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "calling_transcript_get",
+      "effect": "read",
+      "scopes": [
+        "crm.extensions_calling_transcripts.read"
+      ],
+      "labels": {
+        "fr": "Lire la transcription d'un appel",
+        "en": "Retrieve transcript"
+      },
+      "input": {
+        "fields": {
+          "transcript_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "extensions",
+          "calling",
+          "2026-09",
+          "transcripts",
+          "input.transcript_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "calling_transcript_delete",
+      "effect": "write",
+      "scopes": [
+        "crm.extensions_calling_transcripts.write"
+      ],
+      "labels": {
+        "fr": "Supprimer la transcription d'un appel",
+        "en": "Delete transcript"
+      },
+      "input": {
+        "fields": {
+          "transcript_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm",
+          "extensions",
+          "calling",
+          "2026-09",
+          "transcripts",
+          "input.transcript_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

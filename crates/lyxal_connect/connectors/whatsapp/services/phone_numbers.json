@@ -1,0 +1,2074 @@
+{
+  "operations": [
+    {
+      "id": "phone_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro de téléphone",
+        "en": "Retrieve WhatsApp Business Phone Number Information"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'état et la configuration d'un numéro de téléphone",
+        "en": "Update WhatsApp Business Account Phone Number Status and Configuration"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "connection_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONNECTED",
+                    "DISCONNECTED",
+                    "PENDING",
+                    "FLAGGED",
+                    "RESTRICTED",
+                    "RATE_LIMITED",
+                    "MESSAGING_LIMIT_TIER_0",
+                    "MESSAGING_LIMIT_TIER_1",
+                    "MESSAGING_LIMIT_TIER_2",
+                    "MESSAGING_LIMIT_TIER_3",
+                    "MESSAGING_LIMIT_TIER_4"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "webhook_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "whatsapp_business_api_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pin": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "show_security_notifications": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "notify_user_change_number": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "VISIBLE",
+                    "HIDDEN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "webhook_configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "override_callback_uri": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "verify_token": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "new_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 75
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "connection_status": "input.connection_status",
+            "webhook_url": "input.webhook_url",
+            "whatsapp_business_api_data": "input.whatsapp_business_api_data",
+            "pin": "input.pin",
+            "search_visibility": "input.search_visibility",
+            "webhook_configuration": "input.webhook_configuration",
+            "new_display_name": "input.new_display_name",
+            "username": "input.username"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_compliance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations de conformité de l'entreprise d'un numéro",
+        "en": "Get Business Compliance Information"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "business_compliance_info"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "business_compliance_info"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_compliance_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations de conformité de l'entreprise d'un numéro",
+        "en": "Update Business Compliance Information"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "LIMITED_LIABILITY_PARTNERSHIP",
+                    "SOLE_PROPRIETORSHIP",
+                    "PARTNERSHIP",
+                    "PUBLIC_COMPANY",
+                    "PRIVATE_COMPANY",
+                    "OTHER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_type_custom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "is_registered": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "grievance_officer_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 128
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 128
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "mobile_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^\\+[1-9]\\d{1,14}$"
+                            }
+                          }
+                        ]
+                      },
+                      "landline_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^\\+[1-9]\\d{1,14}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_care_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 128
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "mobile_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^\\+[1-9]\\d{1,14}$"
+                            }
+                          }
+                        ]
+                      },
+                      "landline_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^\\+[1-9]\\d{1,14}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "business_compliance_info"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "entity_name": "input.entity_name",
+            "entity_type": "input.entity_type",
+            "entity_type_custom": "input.entity_type_custom",
+            "is_registered": "input.is_registered",
+            "grievance_officer_details": "input.grievance_officer_details",
+            "customer_care_details": "input.customer_care_details"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_conversational_automation_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Configurer l'automatisation conversationnelle d'un numéro",
+        "en": "Configure Conversational Automation"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "enable_welcome_message": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "prompts": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 3
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 80
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commands": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "command_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 30
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[a-zA-Z0-9_]+$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "command_description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 256
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "conversational_automation"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "enable_welcome_message": "input.enable_welcome_message",
+            "prompts": "input.prompts",
+            "commands": "input.commands"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_deregister",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire un numéro de téléphone",
+        "en": "Deregister WhatsApp Business Phone Number"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "deregister"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_official_business_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le statut de compte professionnel officiel d'un numéro",
+        "en": "Get Official Business Account Status"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "official_business_account"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_official_business_account_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander le statut de compte professionnel officiel d'un numéro",
+        "en": "Update Official Business Account Status"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_website_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "primary_country_of_operation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "primary_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_business_or_brand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "supporting_links": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10,
+                  "min_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "additional_supporting_information": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "official_business_account"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "business_website_url": "input.business_website_url",
+            "primary_country_of_operation": "input.primary_country_of_operation",
+            "primary_language": "input.primary_language",
+            "parent_business_or_brand": "input.parent_business_or_brand",
+            "supporting_links": "input.supporting_links",
+            "additional_supporting_information": "input.additional_supporting_information"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_register",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire un numéro de téléphone",
+        "en": "Register WhatsApp Business Phone Number"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 6,
+                  "max_length": 6
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{6}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "backup": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "data_localization_region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AE",
+                    "AU",
+                    "BH",
+                    "BR",
+                    "CA",
+                    "CH",
+                    "DE",
+                    "GB",
+                    "ID",
+                    "IN",
+                    "JP",
+                    "KR",
+                    "SG",
+                    "ZA"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "meta_store_retention_minutes": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 60,
+                  "max_value": 60
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "register"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "pin": "input.pin",
+            "backup": "input.backup",
+            "data_localization_region": "input.data_localization_region",
+            "meta_store_retention_minutes": "input.meta_store_retention_minutes"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_code_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander le code de vérification d'un numéro",
+        "en": "Request Phone Number Verification Code"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SMS",
+                    "VOICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 5,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}_[A-Z]{2}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "request_code"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "code_method": "input.code_method",
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages d'un numéro",
+        "en": "Get phone number settings"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_sip_credentials": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "settings"
+        ],
+        "query": {
+          "include_sip_credentials": "input.include_sip_credentials"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'un numéro",
+        "en": "Update phone number settings"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "settings"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_code_verify",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier le code de vérification d'un numéro",
+        "en": "Verify Phone Number Verification Code"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{6}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "verify_code"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "code": "input.code"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "commerce_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de commerce d'un numéro",
+        "en": "Get commerce settings"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "whatsapp_commerce_settings"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "whatsapp_commerce_settings"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "commerce_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir les réglages de commerce d'un numéro",
+        "en": "Set or update commerce settings"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_cart_enabled": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_catalog_visible": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "whatsapp_commerce_settings"
+        ],
+        "query": {
+          "is_cart_enabled": "input.is_cart_enabled",
+          "is_catalog_visible": "input.is_catalog_visible"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros de téléphone d'un compte WhatsApp Business",
+        "en": "Get WhatsApp Business Account Phone Numbers"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "waba_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filtering": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "creation_time.asc",
+                    "creation_time.desc",
+                    "last_onboarded_time.asc",
+                    "last_onboarded_time.desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.waba_id",
+          "phone_numbers"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "filtering": "input.filtering",
+          "sort": "input.sort",
+          "limit": "input.limit",
+          "after": "input.after",
+          "before": "input.before"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "phone_numbers"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "phone_number_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un numéro de téléphone dans un compte WhatsApp Business",
+        "en": "Create WhatsApp Business Account Phone Number"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "waba_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[1-9][0-9]{6,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "verified_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 75
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,3}$"
+                }
+              }
+            ]
+          },
+          "migrate_phone_number": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "preverified_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.waba_id",
+          "phone_numbers"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "phone_number": "input.phone_number",
+            "verified_name": "input.verified_name",
+            "cc": "input.cc",
+            "migrate_phone_number": "input.migrate_phone_number",
+            "preverified_id": "input.preverified_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    }
+  ]
+}

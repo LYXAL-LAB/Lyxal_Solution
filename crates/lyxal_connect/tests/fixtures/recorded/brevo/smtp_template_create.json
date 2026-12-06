@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "attachment_url": "https://attachment.domain.com",
+    "html_content": "The order n°xxxxx has been confirmed. Thanks for your purchase",
+    "html_url": "https://html.domain.com",
+    "is_active": true,
+    "reply_to": "support@myshop.com",
+    "sender": {
+      "email": "contact@myshop.com",
+      "id": 3,
+      "name": "Mary from MyShop"
+    },
+    "subject": "Thanks for your purchase !",
+    "tag": "OrderConfirmation",
+    "template_name": "Order Confirmation - EN",
+    "to_field": "{FNAME} {LNAME}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/smtp/templates",
+    "query": {},
+    "body_json": {
+      "attachmentUrl": "https://attachment.domain.com",
+      "htmlContent": "The order n°xxxxx has been confirmed. Thanks for your purchase",
+      "htmlUrl": "https://html.domain.com",
+      "isActive": true,
+      "replyTo": "support@myshop.com",
+      "sender": {
+        "email": "contact@myshop.com",
+        "id": 3,
+        "name": "Mary from MyShop"
+      },
+      "subject": "Thanks for your purchase !",
+      "tag": "OrderConfirmation",
+      "templateName": "Order Confirmation - EN",
+      "toField": "{FNAME} {LNAME}"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 5
+    }
+  },
+  "output": {
+    "id": 5
+  }
+}

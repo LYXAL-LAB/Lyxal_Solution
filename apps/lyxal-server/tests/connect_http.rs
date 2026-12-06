@@ -721,15 +721,18 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(
         connectors,
         vec![
+            "brevo",
             "dropbox",
             "github",
             "google",
             "http",
+            "hubspot",
             "microsoft",
             "notion",
             "slack",
             "stripe",
-            "webhook"
+            "webhook",
+            "whatsapp"
         ]
     );
     let mut response = client

@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search": "product",
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-31",
+    "limit": 1,
+    "offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/feeds",
+    "query": {
+      "search": "product",
+      "startDate": "2024-01-01",
+      "endDate": "2024-01-31",
+      "limit": "1",
+      "offset": "0"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

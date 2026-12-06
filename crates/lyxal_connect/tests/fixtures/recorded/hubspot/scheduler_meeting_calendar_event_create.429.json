@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organizer_user_id": "exemple",
+    "associations": [
+      {
+        "to": {
+          "id": "exemple"
+        },
+        "types": [
+          {
+            "associationCategory": "HUBSPOT_DEFINED",
+            "associationTypeId": 1
+          }
+        ]
+      }
+    ],
+    "email_reminder_schedule": {
+      "reminders": [
+        {
+          "numberOfTimeUnits": 1,
+          "timeUnit": "DAYS"
+        }
+      ],
+      "shouldIncludeInviteDescription": false
+    },
+    "properties": {
+      "hs_meeting_end_time": "2026-01-15T10:00:00Z",
+      "hs_meeting_outcome": "exemple",
+      "hs_meeting_start_time": "2026-01-15T10:00:00Z",
+      "hs_meeting_title": "exemple",
+      "hs_timestamp": "2026-01-15T10:00:00Z",
+      "hubspot_owner_id": "exemple"
+    },
+    "timezone": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/scheduler/2026-09/meetings/calendar",
+    "query": {
+      "organizerUserId": "exemple"
+    },
+    "body_json": {
+      "associations": [
+        {
+          "to": {
+            "id": "exemple"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 1
+            }
+          ]
+        }
+      ],
+      "emailReminderSchedule": {
+        "reminders": [
+          {
+            "numberOfTimeUnits": 1,
+            "timeUnit": "DAYS"
+          }
+        ],
+        "shouldIncludeInviteDescription": false
+      },
+      "properties": {
+        "hs_meeting_end_time": "2026-01-15T10:00:00Z",
+        "hs_meeting_outcome": "exemple",
+        "hs_meeting_start_time": "2026-01-15T10:00:00Z",
+        "hs_meeting_title": "exemple",
+        "hs_timestamp": "2026-01-15T10:00:00Z",
+        "hubspot_owner_id": "exemple"
+      },
+      "timezone": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

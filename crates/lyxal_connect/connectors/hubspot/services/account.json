@@ -1,0 +1,352 @@
+{
+  "operations": [
+    {
+      "id": "account_activity_audit_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le journal d'audit du compte",
+        "en": "Retrieve audit logs"
+      },
+      "input": {
+        "fields": {
+          "acting_user_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fill_final_timestamp": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "occurred_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "occurred_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account-info",
+          "2026-09",
+          "activity",
+          "audit-logs"
+        ],
+        "query": {
+          "actingUserId": "input.acting_user_id",
+          "after": "input.after",
+          "fillFinalTimestamp": "input.fill_final_timestamp",
+          "limit": "input.limit",
+          "occurredAfter": "input.occurred_after",
+          "occurredBefore": "input.occurred_before",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "audit_logs"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_activity_login_get",
+      "effect": "read",
+      "scopes": [
+        "account-info.security.read"
+      ],
+      "labels": {
+        "fr": "Lister les connexions des utilisateurs du compte",
+        "en": "Retrieve login activity"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account-info",
+          "2026-09",
+          "activity",
+          "login"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "userId": "input.user_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "login"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_activity_security_get",
+      "effect": "read",
+      "scopes": [
+        "account-info.security.read"
+      ],
+      "labels": {
+        "fr": "Lister l'historique de sécurité du compte",
+        "en": "Retrieve security history"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "to_timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account-info",
+          "2026-09",
+          "activity",
+          "security"
+        ],
+        "query": {
+          "after": "input.after",
+          "fromTimestamp": "input.from_timestamp",
+          "limit": "input.limit",
+          "toTimestamp": "input.to_timestamp",
+          "userId": "input.user_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "security"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_api_usage_daily_private_app_list",
+      "effect": "read",
+      "scopes": [
+        "oauth"
+      ],
+      "labels": {
+        "fr": "Lire l'usage quotidien de l'API par les applications privées",
+        "en": "Retrieve API Usage"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account-info",
+          "2026-09",
+          "api-usage",
+          "daily",
+          "private-apps"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "private_apps"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_detail_list",
+      "effect": "read",
+      "scopes": [
+        "oauth"
+      ],
+      "labels": {
+        "fr": "Lire les informations du compte (portail)",
+        "en": "Retrieve details"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account-info",
+          "2026-09",
+          "details"
+        ]
+      },
+      "output": {
+        "pointer": "/additionalCurrencies",
+        "key": "details"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte HubSpot connecté (qui suis-je)",
+        "en": "Read the connected HubSpot account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

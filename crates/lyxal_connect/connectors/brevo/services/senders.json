@@ -1,0 +1,458 @@
+{
+  "operations": [
+    {
+      "id": "sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs",
+        "en": "Get email senders"
+      },
+      "input": {
+        "fields": {
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "senders"
+        ],
+        "query": {
+          "ip": "input.ip",
+          "domain": "input.domain"
+        }
+      },
+      "output": {
+        "pointer": "/senders",
+        "key": "senders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un expéditeur",
+        "en": "Create email sender"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "ips": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "domain": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "ip": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "weight": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 100
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "senders"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "ips": "input.ips",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP dédiées du compte",
+        "en": "Get all the dedicated IPs for your account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "senders",
+          "ips"
+        ]
+      },
+      "output": {
+        "pointer": "/ips",
+        "key": "ips"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un expéditeur",
+        "en": "Update a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "ips": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "domain": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "ip": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "weight": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 100
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "senders",
+          "input.sender_id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "ips": "input.ips",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un expéditeur",
+        "en": "Delete a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "senders",
+          "input.sender_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_ip_list_for_sender",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP dédiées d'un expéditeur",
+        "en": "Get all the dedicated IPs for a specific sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "senders",
+          "input.sender_id",
+          "ips"
+        ]
+      },
+      "output": {
+        "pointer": "/ips",
+        "key": "ips"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider un expéditeur par code à usage unique",
+        "en": "Validate a sender using OTP"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "otp": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100000,
+                  "max_value": 999999
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "senders",
+          "input.sender_id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "otp": "input.otp"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -18,8 +18,9 @@ index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application M
 2.0 du connecteur HTTP générique), la **PR A3** (compte de service Google), la **PR A4**
 (points d'arrivée : adresse réaffichée, rotation du secret, vérification paramétrée, poignées de
 main, abonnements du lot B), la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
-intervalle modifiable ; reprise des suppressions chez le fournisseur) et la **PR B1** (connecteurs
-générés GitHub, Notion et Dropbox) ; la suite est dans
+intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B1** (connecteurs
+générés GitHub, Notion et Dropbox) et la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
+Business) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -32,7 +33,10 @@ générés GitHub, Notion et Dropbox) ; la suite est dans
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
-(11 services, routes de contenu ; webhook, interrogation des fichiers) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+(11 services, routes de contenu ; webhook, interrogation des fichiers), `hubspot` (56 services :
+CRM, marketing, CMS, commerce, conversations ; interrogation des objets du CRM), `brevo`
+(37 services ; webhooks `brevo_webhook`, interrogation des événements des courriels
+transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
 | Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -516,7 +520,8 @@ second envoi est refusé) ; tout autre message est refusé tant qu'il n'est pas 
 de contrôle).
 
 **Abonnements du lot B** (`subscriptions`, forme écrite d'après la documentation publique des
-fournisseurs, à confirmer à la PR B) : `github_hook` (crochet d'un dépôt, `config.secret`),
+fournisseurs, confirmée sur la spécification à la PR B du connecteur : `github_hook` en B1,
+`brevo_webhook` en B2, les autres à la PR B3) : `github_hook` (crochet d'un dépôt, `config.secret`),
 `shopify_webhook_subscription` (mutations GraphQL `webhookSubscriptionCreate` et `…Delete`,
 `userErrors` refusés), `brevo_webhook` (jeton porteur dans `auth`, vérifié en `shared_token` sur
 `Authorization`), `qonto_webhook_subscription` et `pennylane_webhook_subscription` (secret rendu
@@ -983,6 +988,93 @@ la CI :
 Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.yml`, job `test`,
 et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
 Rust n'a changé.
+
+## Connecteurs du lot B, PR B2 : HubSpot, Brevo, WhatsApp Business
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points
+de `coverage.md` cochés après relecture), complétés par quelques opérations écrites à la main
+(`keep` de `generate.toml`, fonctions `connectors/<id>/functions/<id>.surql`), enregistrés au
+catalogue par la release (`HUBSPOT`, `BREVO`, `WHATSAPP` dans `RELEASE_CONNECTORS`). Un cas
+enregistré par opération (et un `404` et un `429` par service), rejoué par `tests/it/execute.rs` ;
+fonctions propres jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
+| :--- | :--- | :--- | :--- | :--- |
+| `hubspot` | 107 descriptions OpenAPI du catalogue `api.hubspot.com/public/api/spec/v1/specs` (version `LATEST` non bêta de chaque API ; aucune licence déclarée : **non recopiées**, `[source] download` et empreinte `sha256:9e1b3ab8…` du répertoire notée dans `coverage.md`) | 1 038 (1 036 générées, 2 à la main), 56 services ; 148 exclues avec leur raison | OAuth 2.0 de l'application publique (client en `client_secret_post`, sans PKCE), jeton d'application privée (Bearer) ; style d'erreur `hubspot` | interrogation `crm_objects` (`crm_object_changes`, recherche sur la date de dernière modification) |
+| `brevo` | OpenAPI 3.0 `swagger_definition_v3` 3.0.0 (MIT déclarée par la description, recopiée dans `specs/brevo/`) | 311 (307 générées, 4 à la main), 37 services ; 6 exclues (et 2 remplacées par une opération écrite à la main) | Clé d'API (en-tête `api-key`) ; erreur au pointeur `/code` | `transactional_events`, `marketing_events` (abonnement `brevo_webhook`, jeton porteur vérifié par `shared_token`) ; interrogation `email_events` (`email_event_changes`) |
+| `whatsapp` | OpenAPI 3.1 `business-messaging-api_v23.0` de `facebook/openapi` (MIT du dépôt, recopiée dans `specs/whatsapp/` avec `LICENSE`) | 86 (77 générées, 9 à la main), 13 services ; 28 exclues (et 8 remplacées par une opération écrite à la main) | Jeton d'utilisateur système (Bearer) ; style d'erreur `meta` ; version `v23.0` fixée dans le chemin (`[paths.fixed]`) | `events` (webhook saisi, poignée de main `meta_hub_challenge`, `X-Hub-Signature-256`, éléments `entry[]`) |
+
+Opérations écrites à la main :
+
+* **HubSpot** : `account_whoami` (compte extérieur = portail, libellé « HubSpot <portalId> », ni
+  nom ni adresse) et `crm_object_changes` (recherche `POST /crm/objects/2026-09/{type}/search`
+  filtrée sur `lastmodifieddate` des contacts ou `hs_lastmodifieddate` des autres objets, en
+  millisecondes, triée par date croissante, pages de 100 par `after` ; curseur : plus grand
+  `updatedAt` vu, à la milliseconde ; premier passage : l'objet le plus récent, rien de signalé ;
+  résumé sans propriété : type, identifiant, dates, archivé). Style d'erreur `hubspot` ajouté aux
+  opérations déclarées (`category` en `provider_code` ; `RATE_LIMITS` débit, `MISSING_SCOPES`
+  portée manquante).
+* **Brevo** : `account_whoami` (compte extérieur = organisation, libellé : nom de l'entreprise,
+  jamais l'adresse de connexion), `crm_file_upload` (`multipart/form-data`, 4 Mio au plus),
+  `email_event_changes` (événements des courriels transactionnels, filtrés au jour par Brevo :
+  fenêtre `days` du jour du curseur et de la veille, pages de 500 par `offset`, curseur à la
+  seconde ; résumé sans adresse, sans IP ni lien), `conversation_visitor_group_update` (`groupId`
+  sans type dans la spécification : texte ou `null`).
+* **WhatsApp Business** : `me_whoami` (`GET /me`, utilisateur du jeton), `media_upload`,
+  `flow_create`, `flow_update`, `flow_migrate`, `flow_asset_update`,
+  `business_encryption_key_set` (corps `multipart/form-data` par l'encodeur
+  `multipart_form_data`, 4 Mio au plus), `flow_asset_list` (la spécification déclare à tort un
+  corps sur `GET`), `business_account_assigned_user_add` (liste des tâches : corps JSON, accepté
+  par la Graph API, au lieu du formulaire de la description, dont les champs déclarés ne portent
+  que du texte). Style d'erreur `meta` ajouté aux opérations déclarées (`error.code` en
+  `provider_code` ; codes de débit 4, 17, 32, 613, 80007, 130429, 131048, 131056 ; jeton refusé
+  190 ; permission manquante 10 et 200 à 299).
+
+Générateur (`scripts/connect/generate.py`), changements de la PR B2, tous essayés par
+`scripts/connect/tests/` :
+
+* API décrite en **plusieurs fichiers** (HubSpot : une description par API) : répertoire de
+  descriptions OpenAPI réunies par `merge_openapi` (composants préfixés par le nom du fichier,
+  portées réunies, doublons notés, une seule adresse exigée) ; `[services.files]` : service choisi
+  par le fichier source ;
+* segments de version datés (`2026-09`, `2027-03-beta`) écartés des noms dérivés ;
+* `[paths.fixed]` : paramètre de chemin fixé à un segment littéral (`{Version}` de Meta), jamais
+  une entrée ;
+* exigences de sécurité alternatives : seules les portées communes sont exigées ;
+* identifiant d'un numéro chez le fournisseur (`phone_number_id`) qui n'est pas un numéro ; règle
+  `phone` du nom écartée quand la spécification déclare un motif (numéro sans « + » de Meta) ;
+  code de devise ou de pays écarté quand l'exemple le contredit ;
+* motifs de jetons ajoutés : `xkeysib-`, `xsmtpsib-` (Brevo), `pat-na1-`, `pat-eu1-` (HubSpot),
+  valeurs commençant par `EAA` (Meta) ; mêmes motifs refusés dans les cas par `tests/it/execute.rs`.
+
+Libellés `lyxal_i18n` (`seeds/connect_i18n.surql`) : nom, description et déclencheurs des trois
+connecteurs, catégories `marketing` et `crm`.
+
+## Décisions prises en PR B2, absentes du plan (validées par le CTO le 2026-12-06, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Licences des spécifications | Brevo (MIT déclarée par la description) et WhatsApp (MIT du dépôt `facebook/openapi` ; `info.license` nomme les « Meta Platform Terms », conditions d'usage de l'API) recopiées ; HubSpot (aucune licence déclarée) **non recopiée** : `[source] download`, empreinte du répertoire des 107 descriptions notée, régénération par `--spec` ; `check_connectors.py` signale « génération non rejouée » pour HubSpot |
+| Modifications des spécifications recopiées | Chaînes à l'allure de clés remplacées par `jeton-exemple` (protection des envois) : Brevo, clé de sous-compte `xkeysib-…` (2) et clé de suivi `marketingAutomation.key` (2) ; WhatsApp, jeton `EAA…` (1) et exemples `eyJ…` (13). WhatsApp : motif E.164 du dossier de conformité échappé deux fois par Meta (refusait tout numéro, 8 occurrences) corrigé. Chaque modification est notée dans `generate.toml` (`[source] license`) et `coverage.md` |
+| HubSpot : périmètre | 107 API (version `LATEST` non bêta), 1 184 opérations lues au lieu des 1 454 du plan : API du groupe « Test », préversions sans version stable et bêtas écartées ; 136 opérations sans moyen OAuth exclues (clé de développeur `developer_hapikey`, OAuth lui-même, séquences et journal des webhooks déclarés `security: []`, à confirmer) ; opérations `multipart/form-data` (fichiers, imports, HubDB, code source, Data Studio) exclues automatiquement, reportées |
+| HubSpot : secrets dans une réponse | Création et réinitialisation d'un jeton SMTP exclues (la réponse rend le mot de passe SMTP) ; un jeton se lit sans mot de passe |
+| HubSpot : services | 56 services : un paquet en porte 64 au plus (`ConnectorPackage`) ; objets du commerce (produits, devis, commandes, paniers, factures, paiements, abonnements, taxes, liens de paiement, catalogues de prix), activités (appels, courriels, réunions, notes, tâches, communications, courrier), partenaires, site web et blog regroupés ; chemins génériques (`/crm/objects/2026-09/{objectType}`) dans `objects` et `associations` |
+| HubSpot : OAuth | Sans PKCE (non documenté par HubSpot), client en `client_secret_post` ; aucune adresse de révocation (`DELETE` non RFC 7009) ; portées par défaut : `oauth` et lecture des contacts, entreprises et transactions |
+| HubSpot : webhooks | Webhooks d'application (`X-HubSpot-Signature-v3`, routage par `portalId`) **non faits** : corps en liste à la racine, qu'une réception n'accepte pas (objet JSON exigé), et routage d'un webhook d'application vers la connexion de son portail absent ; à reprendre avec le routage par compte (comme GitHub en B1) ; l'interrogation `crm_objects` couvre la détection des changements |
+| HubSpot : interrogation | Recherche filtrée sur la date de dernière modification (`GTE`, millisecondes) : un objet modifié pendant la passe peut être revu, écarté par la clé `id|updatedAt` ; la recherche de HubSpot rend 10 000 résultats au plus par requête : au-delà, la passe suivante reprend depuis le curseur ; un type d'objet par abonnement (objets standard ou `2-<n>`) |
+| HubSpot : libellés | Libellés français composés à partir d'un glossaire écrit à la main (objets du CRM, CMS, marketing) et de formules d'actions communes (≈ 630), les autres écrits un à un (≈ 400) |
+| Brevo : périmètre | 315 opérations lues au lieu des 292 du plan (spécification plus récente) ; partenaire (`partner-key`) non offert ; import d'entreprises et d'affaires en CSV reporté ; SSO et clé de sous-compte exclus (secrets dans la réponse) ; `GET /crm/pipeline/details` dépréciée exclue |
+| Brevo : interrogation | `email_event_changes` filtrée au jour par Brevo (`days`, 90 au plus) : fenêtre du jour du curseur et de la veille ; suggestions d'interrogation des contacts et entreprises du générateur non retenues ; type de webhook `inbound` non offert |
+| Brevo : entrée sans type | `groupId` de `PUT /conversations/visitorGroup` sans type dans la spécification : la règle générée d'une valeur sans type (`max_serialized_length`) refuse un texte ; opération écrite à la main (texte ou `null`). Les autres entrées sans type des connecteurs générés gardent cette règle (objet ou liste) : signalé, à reprendre dans le générateur |
+| Brevo : exemples des cas | Exemples des privilèges d'un utilisateur imbriqués dans une liste et permissions hors énumération (`my_looks`, `explore_create`), numéros `+91xxxxxxxxxx` des événements qui ne sont pas au format E.164 : corrigés dans `[cases.input]` (numéros fictifs) |
+| WhatsApp : moyens | Jeton d'utilisateur système saisi (§15 point 9) ; inscription intégrée et opérations des fournisseurs de solutions (solutions multi-partenaires, numéros pré-vérifiés, « au nom de ») exclues ; jeton de l'application jamais par une connexion |
+| WhatsApp : webhook | `webhook_manual` par connexion (secret de l'application saisi, `meta_hub_challenge`, `X-Hub-Signature-256`) au lieu d'un webhook d'application routé par identifiant du compte WhatsApp Business : routage par compte absent, à reprendre avec l'inscription intégrée |
+| WhatsApp : médias | Téléchargement d'un média par son adresse temporaire (`lookaside.fbsbx.com`, autre hôte) reporté ; envoi `multipart/form-data` de 4 Mio au plus |
+| WhatsApp : attribution d'un utilisateur | `business_account_assigned_user_add` envoyée en corps JSON (la description la déclare en formulaire avec une liste de tâches, que le formulaire déclaré ne porte pas) : forme JSON de la Graph API, à confirmer sur un compte réel |
+| WhatsApp : exemples des cas | Exemples contraires à leur schéma (membres obligatoires absents, identifiant en nombre, code QR hors de son motif, membre `flow_json` inconnu) corrigés dans `[cases.input]` |
+| WhatsApp : en-tête `User-Agent` | Paramètre d'en-tête facultatif de la spécification gardé en entrée (`user_agent`, contrôlé par le motif de la spécification) |
+| Générateur | Descriptions en plusieurs fichiers, `[services.files]`, versions datées, `[paths.fixed]`, portées communes des exigences alternatives, `phone_number_id`, motif déclaré qui prévaut sur la règle `phone`, devise et pays contredits par l'exemple, motifs de jetons de Brevo, HubSpot et Meta (section précédente) |
+| Données des cas | Exemples des spécifications ; cas écrits à la main sur données fictives ; aucun jeton réel (motifs `xkeysib-`, `xsmtpsib-`, `pat-na1-`, `pat-eu1-`, `"EAA` ajoutés au contrôle des cas) |
 
 ## Connecteurs du lot B, PR B1 : GitHub, Notion, Dropbox
 
@@ -1484,7 +1576,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 28 fichiers (dont `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` (PR B1) : fonctions propres des trois connecteurs, requêtes et réponses, erreurs, déclencheurs, et opérations déclarées représentatives ; `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 31 fichiers (dont `tests/connectors/hubspot.test.surql`, `brevo.test.surql`, `whatsapp.test.surql` (PR B2) et `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` (PR B1) : fonctions propres des connecteurs, requêtes et réponses, erreurs, déclencheurs, et opérations déclarées représentatives ; `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
   `tests/reprises.test.surql` (PR A5) : reprise ouverte par l'échec d'une suppression (une par
   abonnement), recul, réservation sous bail à génération et contexte de l'appel, essai en échec
   compté, réussite (ligne supprimée), abandon au dernier essai et à l'échéance (événement sans

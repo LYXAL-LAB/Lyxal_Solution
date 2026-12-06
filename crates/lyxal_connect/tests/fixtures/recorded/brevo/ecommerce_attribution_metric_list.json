@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "period_from": "2022-01-02T00:00:00Z",
+    "period_to": "2022-01-03T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/ecommerce/attribution/metrics",
+    "query": {
+      "periodFrom": "2022-01-02T00:00:00Z",
+      "periodTo": "2022-01-03T00:00:00Z"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "averageBasket": 3,
+          "conversionSource": "email_campaign",
+          "id": "sale01",
+          "ordersCount": 300,
+          "revenue": 900
+        },
+        {
+          "averageBasket": 4,
+          "conversionSource": "email_campaign",
+          "id": "sale02",
+          "ordersCount": 200,
+          "revenue": 800
+        }
+      ],
+      "totals": {
+        "averageBasket": 3.4,
+        "ordersCount": 500,
+        "revenue": 1700
+      }
+    }
+  },
+  "output": {
+    "metrics": [
+      {
+        "averageBasket": 3,
+        "conversionSource": "email_campaign",
+        "id": "sale01",
+        "ordersCount": 300,
+        "revenue": 900
+      },
+      {
+        "averageBasket": 4,
+        "conversionSource": "email_campaign",
+        "id": "sale02",
+        "ordersCount": 200,
+        "revenue": 800
+      }
+    ]
+  }
+}

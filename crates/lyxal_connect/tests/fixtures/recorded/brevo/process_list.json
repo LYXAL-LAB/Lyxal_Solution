@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/processes",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 198,
+      "processes": [
+        {
+          "id": 217,
+          "name": "IMPORTUSER",
+          "status": "completed",
+          "info": {
+            "import": {
+              "invalid_emails": null,
+              "duplicate_contact_id": null,
+              "duplicate_ext_id": null,
+              "duplicate_email_id": null,
+              "duplicate_phone_id": null,
+              "duplicate_whatsapp_id": null,
+              "duplicate_landline_number_id": null
+            }
+          }
+        },
+        {
+          "id": 213,
+          "name": "SEARCH_EXPORT_USERS",
+          "status": "completed",
+          "export_url": "https://s3.eu-west-1.amazonaws.com/api-export.example.com/upload/contacts_export.csv"
+        },
+        {
+          "id": 212,
+          "name": "IMPORTUSER",
+          "status": "queued"
+        }
+      ]
+    }
+  },
+  "output": {
+    "processes": [
+      {
+        "id": 217,
+        "name": "IMPORTUSER",
+        "status": "completed",
+        "info": {
+          "import": {
+            "invalid_emails": null,
+            "duplicate_contact_id": null,
+            "duplicate_ext_id": null,
+            "duplicate_email_id": null,
+            "duplicate_phone_id": null,
+            "duplicate_whatsapp_id": null,
+            "duplicate_landline_number_id": null
+          }
+        }
+      },
+      {
+        "id": 213,
+        "name": "SEARCH_EXPORT_USERS",
+        "status": "completed",
+        "export_url": "https://s3.eu-west-1.amazonaws.com/api-export.example.com/upload/contacts_export.csv"
+      },
+      {
+        "id": 212,
+        "name": "IMPORTUSER",
+        "status": "queued"
+      }
+    ]
+  },
+  "next": {
+    "offset": 3
+  }
+}

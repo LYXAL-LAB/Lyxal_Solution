@@ -213,6 +213,8 @@ connecteur HTTP générique) ; sinon `CONNECT_DESTINATION_FORBIDDEN`, rien n'est
 | `slack_ok` | `error` | `ratelimited` : débit ; `invalid_auth`, `not_authed`, `token_revoked`, `token_expired`, `account_inactive` : identifiants refusés ; `missing_scope` : portée manquante |
 | `graphql_errors` | `errors[0].extensions.code` ; `userErrors[0].code` | `THROTTLED` : débit (attente : `Retry-After`, sinon coût `extensions.cost` : coût demandé moins disponible, divisé par le débit de reconstitution) ; `UNAUTHENTICATED` : identifiants refusés ; `user_errors` (pointeur des `userErrors` d'une mutation) non vide : refus |
 | `github` | `errors[0].code` (erreurs de validation `422`) | 403 avec `x-ratelimit-remaining: 0` ou `retry-after` : débit (attente : `Retry-After`, sinon `x-ratelimit-reset` moins l'heure) ; sinon règles de `http_status` |
+| `meta` | `error.code` (Graph API de Meta) | codes 4, 17, 32, 613, 80007, 130429, 131048, 131056 : débit ; 190 : identifiants refusés ; 10 et 200 à 299 : portée manquante |
+| `hubspot` | `category` | `RATE_LIMITS` : débit ; `MISSING_SCOPES` : portée manquante |
 | `json_pointer` | valeur au pointeur `code` | règles de `http_status` |
 
 Dans tous les styles : 429 donne le débit (`retry_after` lu dans `Retry-After`), 5xx
@@ -358,7 +360,7 @@ publication à chaud.
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
-| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`) ; lot B (forme à confirmer aux PR B2 et B3) : `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription` (§14) |
+| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`) ; lot B (forme à confirmer à la PR B3) : `shopify_webhook_subscription`, `qonto_webhook_subscription`, `pennylane_webhook_subscription` (§14) |
 
 ## 9. Ce que fait l'exécution
 
@@ -506,7 +508,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
   `[source]` (`path`, `url`, `download`, `license` ; `download` : adresse HTTPS du fichier publié,
   lue seulement par `spec_watch.py --fetch`, §11.1), `[services]` (`map` étiquette → service, `prefix` par
-  préfixe de chemin, `labels`, `default`), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
+  préfixe de chemin, `files` nom du fichier source → service pour une API décrite en plusieurs
+  fichiers, `labels`, `default`), `[paths.fixed]` (paramètre de chemin fixé à un segment
+  littéral, ex. version `{Version}` de Meta : jamais une entrée), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
   `[labels_fr]` (opération → libellé français), `[auth] entries` (moyens écrits à la main),
   `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
   `[scopes]`, `[writes] idempotency_header`, `[rate_limit]`, `[test]`, `[whoami]`, `keep`
@@ -516,7 +520,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   par `POST`), `[cases] auth`, `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
   de la spécification contredit son propre schéma ; noté dans le rapport), et en dernier la table
   `[names]`, tenue par le générateur.
-* **Noms stables** : `<ressource>_<action>` dérivé du chemin et de la méthode (`GET
+* **Plusieurs fichiers** : une API décrite par plusieurs descriptions OpenAPI 3 (HubSpot : une
+  par API) se lit dans un répertoire (`--spec <répertoire>` ou `[source] path`) : descriptions
+  réunies (composants préfixés par le nom du fichier, portées des moyens OAuth réunies, opération
+  déjà décrite par un fichier précédent gardée et notée, une seule adresse exigée) ; empreinte :
+  SHA-256 de la liste triée « nom:SHA-256 » des fichiers.
+* **Noms stables** : `<ressource>_<action>` dérivé du chemin et de la méthode (segments de
+  version `v1`, `v2.1` et datés `2026-09` écartés) (`GET
   /customers/{id}` → `customer_get`, `POST /invoices/{id}/send` → `invoice_send`) ; chaque nom
   est inscrit dans `[names]` à la première génération et n'en change plus (le modifier à la main
   est un renommage, donc une rupture).
@@ -667,6 +677,9 @@ téléchargement).
 | [`github`](connectors/github/) | 45 services de l'API REST (généré, `generate.toml`) | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) | 1 217 : générées, plus `user_whoami`, `installation_whoami` (essai, « qui suis-je »), `repo_content_get`, `notification_changes`, `repo_event_changes` (propres) | En-têtes `X-GitHub-Api-Version` et `Accept` fixés ; pages par l'en-tête `Link` ; erreurs `github` ; routes `302` seules et routes de l'application exclues |
 | [`notion`](connectors/notion/) | 15 services (généré ; spécification non recopiée, aucune licence) | Jeton d'intégration (Bearer), OAuth 2.0 de l'intégration publique (client en Basic) | 67 : générées, plus `workspace_whoami` (essai, « qui suis-je »), `file_upload_send`, `skill_upload` (`multipart_form_data`), `page_changes`, `data_source_changes` (propres) | En-tête `Notion-Version` fixé ; pages par `start_cursor` ; erreurs au pointeur `/code` ; envoi d'un fichier en une partie (4 Mio au plus) |
 | [`dropbox`](connectors/dropbox/) | 11 services (généré depuis Stone) | OAuth 2.0, PKCE S256, accès hors ligne ; jeton (Bearer) | 198 : générées (RPC en `POST`), plus `account_whoami` (essai, « qui suis-je »), `files_upload`, `files_download`, `files_get_thumbnail` (hôte de contenu, `Dropbox-API-Arg`), `files_changes` (propres) | Suites `…/continue` en `continue_operation` ; erreurs au pointeur `/error/.tag` ; contenu de 4 Mio au plus, métadonnées en texte JSON (`metadata_json`) |
+| [`hubspot`](connectors/hubspot/) | 56 services (généré depuis 107 descriptions OpenAPI ; spécification non recopiée, aucune licence) | OAuth 2.0 de l'application publique (client en `client_secret_post`, sans PKCE), jeton d'application privée (Bearer) | 1 038 : générées, plus `account_whoami` (essai, « qui suis-je » : portail), `crm_object_changes` (interrogation) (propres) | Chemins versionnés (`/crm/objects/2026-09/…`) ; pages par `after` (`paging.next.after`) ; erreurs `hubspot` ; objets du CRM générés une fois par objet, chemins génériques dans `objects` |
+| [`brevo`](connectors/brevo/) | 37 services (généré) | Clé d'API (en-tête `api-key`) | 311 : générées, plus `account_whoami` (essai, « qui suis-je » : organisation), `crm_file_upload` (`multipart_form_data`), `conversation_visitor_group_update`, `email_event_changes` (interrogation) (propres) | Erreurs au pointeur `/code` ; webhooks créés par l'API (`brevo_webhook`, jeton porteur) ; événements des courriels filtrés au jour par Brevo |
+| [`whatsapp`](connectors/whatsapp/) | 13 services (généré) | Jeton d'utilisateur système (Bearer) | 86 : générées, plus `me_whoami` (essai, « qui suis-je »), `media_upload`, `flow_create`, `flow_update`, `flow_migrate`, `flow_asset_update`, `business_encryption_key_set` (`multipart_form_data`), `flow_asset_list`, `business_account_assigned_user_add` (corps JSON) (propres) | Version `v23.0` fixée dans le chemin ; erreurs `meta` ; opérations des fournisseurs de solutions exclues ; média de 4 Mio au plus |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -677,7 +690,10 @@ connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` →
 vie) ; `github` → `repo_events` et `org_events` (abonnement `github_hook` créé par l'API,
 `X-Hub-Signature-256`) ; `notion` → `events` (webhook saisi, jeton reçu par la poignée de main
 `notion_verification_token`, `X-Notion-Signature`) ; `dropbox` → `changes` (webhook saisi,
-poignée de main `dropbox_challenge`, `X-Dropbox-Signature`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; `brevo` → `transactional_events` et
+`marketing_events` (abonnement `brevo_webhook` créé par l'API, jeton porteur vérifié en
+`shared_token`) ; `whatsapp` → `events` (webhook saisi, poignée de main `meta_hub_challenge`,
+`X-Hub-Signature-256`, éléments `entry[]`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
@@ -687,7 +703,10 @@ début de la fenêtre, fenêtre glissée par un curseur repris neuf) ;
 → `notifications` (curseur = plus grand `updated_at`) et `repo_events_polled` (curseur = plus
 grand identifiant d'événement) ; `notion` → `pages` (recherche triée par `last_edited_time`) et
 `entries` (requête d'une source de données filtrée `on_or_after`) ; `dropbox` → `files` (curseur
-de `files/list_folder`, `reset` repris neuf).
+de `files/list_folder`, `reset` repris neuf) ; `hubspot` → `crm_objects` (recherche d'un type
+d'objet filtrée sur la date de dernière modification, curseur = plus grand `updatedAt`) ;
+`brevo` → `email_events` (événements des courriels transactionnels, fenêtre au jour, curseur =
+plus grand horodatage à la seconde).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

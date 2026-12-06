@@ -1,0 +1,178 @@
+{
+  "operations": [
+    {
+      "id": "whatsapp_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message WhatsApp",
+        "en": "Send a WhatsApp message"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "whatsapp",
+          "sendMessage"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "whatsapp_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements des messages WhatsApp",
+        "en": "Get all your WhatsApp activity (unaggregated events)"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sent",
+                    "delivered",
+                    "read",
+                    "error",
+                    "unsubscribe",
+                    "reply",
+                    "soft-bounce"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "whatsapp",
+          "statistics",
+          "events"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "days": "input.days",
+          "contactNumber": "input.contact_number",
+          "event": "input.event",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

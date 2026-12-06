@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/contacts/lists",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "lists": [
+        {
+          "folderId": 1,
+          "id": 53,
+          "name": "Spanish_Speakers",
+          "totalBlacklisted": 65,
+          "totalSubscribers": 5432,
+          "uniqueSubscribers": 5497
+        },
+        {
+          "folderId": 2,
+          "id": 50,
+          "name": "Other",
+          "totalBlacklisted": 765,
+          "totalSubscribers": 10976,
+          "uniqueSubscribers": 11741
+        }
+      ]
+    }
+  },
+  "output": {
+    "lists": [
+      {
+        "folderId": 1,
+        "id": 53,
+        "name": "Spanish_Speakers",
+        "totalBlacklisted": 65,
+        "totalSubscribers": 5432,
+        "uniqueSubscribers": 5497
+      },
+      {
+        "folderId": 2,
+        "id": 50,
+        "name": "Other",
+        "totalBlacklisted": 765,
+        "totalSubscribers": 10976,
+        "uniqueSubscribers": 11741
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

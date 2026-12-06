@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "name": "Welcome series",
+    "description": "Welcomes new newsletter subscribers",
+    "triggers": [
+      {
+        "id": 1,
+        "type": "added_to_lists"
+      }
+    ],
+    "steps": [
+      {
+        "id": "mail",
+        "type": "send_email",
+        "next": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/automation/workflows/validate",
+    "query": {},
+    "body_json": {
+      "name": "Welcome series",
+      "description": "Welcomes new newsletter subscribers",
+      "triggers": [
+        {
+          "id": 1,
+          "type": "added_to_lists"
+        }
+      ],
+      "steps": [
+        {
+          "id": "mail",
+          "type": "send_email",
+          "next": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "valid": false,
+      "errors": [
+        {
+          "path": "steps[1].time_delay.duration",
+          "code": "invalid_value",
+          "message": "duration \"2 days\" is not an ISO 8601 duration such as P2D, PT2H30M, P1M or P2W"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "valid": false,
+    "errors": [
+      {
+        "path": "steps[1].time_delay.duration",
+        "code": "invalid_value",
+        "message": "duration \"2 days\" is not an ISO 8601 duration such as P2D, PT2H30M, P1M or P2W"
+      }
+    ],
+    "warnings": []
+  }
+}

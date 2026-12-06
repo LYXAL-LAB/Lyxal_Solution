@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "offset": 1,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/corporate/subAccount",
+    "query": {
+      "offset": "1",
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 3,
+      "subAccounts": [
+        {
+          "active": "true,",
+          "companyName": "Company1",
+          "createdAt": 1631523176,
+          "groups": [
+            {
+              "id": "5f8f8c3b5f56a02d4433b3a8",
+              "name": "Group 1"
+            },
+            {
+              "id": "4fbf3c3b1f56a02ac465b1a0",
+              "name": "Group 2"
+            }
+          ],
+          "id": 4043629
+        },
+        {
+          "active": true,
+          "companyName": "Company2",
+          "createdAt": 1629439311,
+          "groups": [],
+          "id": 3984002
+        },
+        {
+          "active": true,
+          "companyName": "Company3",
+          "createdAt": 1614713641,
+          "groups": [],
+          "id": 3524191
+        }
+      ]
+    }
+  },
+  "output": {
+    "sub_account": [
+      {
+        "active": "true,",
+        "companyName": "Company1",
+        "createdAt": 1631523176,
+        "groups": [
+          {
+            "id": "5f8f8c3b5f56a02d4433b3a8",
+            "name": "Group 1"
+          },
+          {
+            "id": "4fbf3c3b1f56a02ac465b1a0",
+            "name": "Group 2"
+          }
+        ],
+        "id": 4043629
+      },
+      {
+        "active": true,
+        "companyName": "Company2",
+        "createdAt": 1629439311,
+        "groups": [],
+        "id": 3984002
+      },
+      {
+        "active": true,
+        "companyName": "Company3",
+        "createdAt": 1614713641,
+        "groups": [],
+        "id": 3524191
+      }
+    ]
+  },
+  "next": {
+    "offset": 3
+  }
+}

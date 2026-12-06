@@ -1,0 +1,690 @@
+{
+  "operations": [
+    {
+      "id": "media_bridge_attention_span_record",
+      "effect": "write",
+      "scopes": [
+        "media_bridge.write"
+      ],
+      "labels": {
+        "fr": "Enregistrer la durée d'attention d'un média",
+        "en": "Create Event"
+      },
+      "input": {
+        "fields": {
+          "hsenc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_utk": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "derived_values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "totalPercentPlayed": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "totalSecondsPlayed": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_play_context": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "EXTERNAL_PAGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "media_bridge_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "media_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUDIO",
+                    "DOCUMENT",
+                    "IMAGE",
+                    "OTHER",
+                    "VIDEO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "occurred_timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "raw_data_map": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "raw_data_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "media-bridge",
+          "2026-09",
+          "events",
+          "attention-span"
+        ],
+        "body": {
+          "json": {
+            "_hsenc": "input.hsenc",
+            "contactId": "input.contact_id",
+            "contactUtk": "input.contact_utk",
+            "derivedValues": "input.derived_values",
+            "externalId": "input.external_id",
+            "externalPlayContext": "input.external_play_context",
+            "mediaBridgeId": "input.media_bridge_id",
+            "mediaName": "input.media_name",
+            "mediaType": "input.media_type",
+            "mediaUrl": "input.media_url",
+            "occurredTimestamp": "input.occurred_timestamp",
+            "pageId": "input.page_id",
+            "pageName": "input.page_name",
+            "pageUrl": "input.page_url",
+            "rawDataMap": "input.raw_data_map",
+            "rawDataString": "input.raw_data_string",
+            "sessionId": "input.session_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "media_bridge_media_played_record",
+      "effect": "write",
+      "scopes": [
+        "media_bridge.write"
+      ],
+      "labels": {
+        "fr": "Enregistrer la lecture d'un média",
+        "en": "Create"
+      },
+      "input": {
+        "fields": {
+          "hsenc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_utk": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_play_context": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "EXTERNAL_PAGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "iframe_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_bridge_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "media_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUDIO",
+                    "DOCUMENT",
+                    "IMAGE",
+                    "OTHER",
+                    "VIDEO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "occurred_timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "STARTED",
+                    "VIEWED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "media-bridge",
+          "2026-09",
+          "events",
+          "media-played"
+        ],
+        "body": {
+          "json": {
+            "_hsenc": "input.hsenc",
+            "contactId": "input.contact_id",
+            "contactUtk": "input.contact_utk",
+            "externalId": "input.external_id",
+            "externalPlayContext": "input.external_play_context",
+            "iframeUrl": "input.iframe_url",
+            "mediaBridgeId": "input.media_bridge_id",
+            "mediaName": "input.media_name",
+            "mediaType": "input.media_type",
+            "mediaUrl": "input.media_url",
+            "occurredTimestamp": "input.occurred_timestamp",
+            "pageId": "input.page_id",
+            "pageName": "input.page_name",
+            "pageUrl": "input.page_url",
+            "sessionId": "input.session_id",
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "media_bridge_media_played_percent_record",
+      "effect": "write",
+      "scopes": [
+        "media_bridge.write"
+      ],
+      "labels": {
+        "fr": "Enregistrer le pourcentage de lecture d'un média",
+        "en": "Record Media Played Percentage"
+      },
+      "input": {
+        "fields": {
+          "hsenc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_utk": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_play_context": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "EXTERNAL_PAGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "media_bridge_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "media_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUDIO",
+                    "DOCUMENT",
+                    "IMAGE",
+                    "OTHER",
+                    "VIDEO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "occurred_timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "played_percent": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "media-bridge",
+          "2026-09",
+          "events",
+          "media-played-percent"
+        ],
+        "body": {
+          "json": {
+            "_hsenc": "input.hsenc",
+            "contactId": "input.contact_id",
+            "contactUtk": "input.contact_utk",
+            "externalId": "input.external_id",
+            "externalPlayContext": "input.external_play_context",
+            "mediaBridgeId": "input.media_bridge_id",
+            "mediaName": "input.media_name",
+            "mediaType": "input.media_type",
+            "mediaUrl": "input.media_url",
+            "occurredTimestamp": "input.occurred_timestamp",
+            "pageId": "input.page_id",
+            "pageName": "input.page_name",
+            "pageUrl": "input.page_url",
+            "playedPercent": "input.played_percent",
+            "sessionId": "input.session_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

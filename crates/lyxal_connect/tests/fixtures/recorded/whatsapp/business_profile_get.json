@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "fields": "messaging_product,about,address,description,email,websites,vertical"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/whatsapp_business_profile",
+    "query": {
+      "fields": "messaging_product,about,address,description,email,websites,vertical"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "business_profile": {
+            "messaging_product": "whatsapp",
+            "about": "Welcome to our business! We provide excellent service.",
+            "address": "123 Business Street, City, State 12345",
+            "description": "We are a leading provider of quality products and services.",
+            "email": "contact@business.com",
+            "profile_picture_url": "https://pps.whatsapp.net/v/profile_picture_url",
+            "websites": [
+              "https://www.business.com",
+              "https://www.facebook.com/business"
+            ],
+            "vertical": "RESTAURANT"
+          }
+        }
+      ],
+      "paging": {
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "whatsapp_business_profile": [
+      {
+        "business_profile": {
+          "messaging_product": "whatsapp",
+          "about": "Welcome to our business! We provide excellent service.",
+          "address": "123 Business Street, City, State 12345",
+          "description": "We are a leading provider of quality products and services.",
+          "email": "contact@business.com",
+          "profile_picture_url": "https://pps.whatsapp.net/v/profile_picture_url",
+          "websites": [
+            "https://www.business.com",
+            "https://www.facebook.com/business"
+          ],
+          "vertical": "RESTAURANT"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "installation_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "amount_spent": 45.99,
+    "custom_data": {
+      "register_id": "POS-12",
+      "cashier": "Alice"
+    },
+    "event_tag": "Summer2026",
+    "location": "Mall of America, Minneapolis"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/wallet/passes/0190a2b4-7c1e-7d3a-9f00-1234567890ab/redeem",
+    "query": {},
+    "body_json": {
+      "amountSpent": 45.99,
+      "customData": {
+        "register_id": "POS-12",
+        "cashier": "Alice"
+      },
+      "eventTag": "Summer2026",
+      "location": "Mall of America, Minneapolis"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

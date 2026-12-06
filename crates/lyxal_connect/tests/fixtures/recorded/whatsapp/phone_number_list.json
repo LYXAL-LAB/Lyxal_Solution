@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "1234567890123456",
+    "fields": "id,display_phone_number,verified_name,status,quality_rating",
+    "filtering": "[{\"field\":\"account_mode\",\"operator\":\"EQUAL\",\"value\":\"LIVE\"}]",
+    "sort": "last_onboarded_time.desc",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/phone_numbers",
+    "query": {
+      "fields": "id,display_phone_number,verified_name,status,quality_rating",
+      "filtering": "[{\"field\":\"account_mode\",\"operator\":\"EQUAL\",\"value\":\"LIVE\"}]",
+      "sort": "last_onboarded_time.desc",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1906385232743451",
+          "display_phone_number": "+1 631-555-5555",
+          "verified_name": "Jasper's Market",
+          "status": "LINKED",
+          "quality_rating": "GREEN",
+          "country_code": "US",
+          "country_dial_code": "1",
+          "code_verification_status": "VERIFIED",
+          "unified_cert_status": "APPROVED",
+          "account_mode": "LIVE",
+          "host_platform": "CLOUD_API",
+          "messaging_limit_tier": "TIER_1K",
+          "is_official_business_account": true,
+          "username": "jaspers_market"
+        },
+        {
+          "id": "1913623884432103",
+          "display_phone_number": "+1 631-555-5556",
+          "verified_name": "Jasper's Ice Cream",
+          "status": "PENDING",
+          "quality_rating": "UNKNOWN",
+          "country_code": "US",
+          "country_dial_code": "1",
+          "code_verification_status": "NOT_VERIFIED",
+          "unified_cert_status": "NAME_PENDING_REVIEW",
+          "account_mode": "SANDBOX",
+          "host_platform": "CLOUD_API",
+          "messaging_limit_tier": "TIER_50",
+          "is_official_business_account": false,
+          "username": null
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "MTAxNTExOTQ1MjAwNzI5NDE="
+        },
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "phone_numbers": [
+      {
+        "id": "1906385232743451",
+        "display_phone_number": "+1 631-555-5555",
+        "verified_name": "Jasper's Market",
+        "status": "LINKED",
+        "quality_rating": "GREEN",
+        "country_code": "US",
+        "country_dial_code": "1",
+        "code_verification_status": "VERIFIED",
+        "unified_cert_status": "APPROVED",
+        "account_mode": "LIVE",
+        "host_platform": "CLOUD_API",
+        "messaging_limit_tier": "TIER_1K",
+        "is_official_business_account": true,
+        "username": "jaspers_market"
+      },
+      {
+        "id": "1913623884432103",
+        "display_phone_number": "+1 631-555-5556",
+        "verified_name": "Jasper's Ice Cream",
+        "status": "PENDING",
+        "quality_rating": "UNKNOWN",
+        "country_code": "US",
+        "country_dial_code": "1",
+        "code_verification_status": "NOT_VERIFIED",
+        "unified_cert_status": "NAME_PENDING_REVIEW",
+        "account_mode": "SANDBOX",
+        "host_platform": "CLOUD_API",
+        "messaging_limit_tier": "TIER_50",
+        "is_official_business_account": false,
+        "username": null
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

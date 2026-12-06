@@ -1,0 +1,151 @@
+{
+  "operations": [
+    {
+      "id": "wallet_pass_redeem",
+      "effect": "write",
+      "labels": {
+        "fr": "Utiliser un pass de portefeuille",
+        "en": "Redeem a wallet pass"
+      },
+      "input": {
+        "fields": {
+          "installation_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount_spent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "custom_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "event_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wallet",
+          "passes",
+          "input.installation_id",
+          "redeem"
+        ],
+        "body": {
+          "json": {
+            "amountSpent": "input.amount_spent",
+            "customData": "input.custom_data",
+            "eventTag": "input.event_tag",
+            "location": "input.location"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "wallet_pass_install_url_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'adresse d'installation d'un pass pour un contact",
+        "en": "Get a pass installation URL for a contact"
+      },
+      "input": {
+        "fields": {
+          "pass_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "by_ext_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wallet",
+          "passes",
+          "input.pass_id",
+          "installUrl",
+          "input.contact_id"
+        ],
+        "query": {
+          "byExtId": "input.by_ext_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

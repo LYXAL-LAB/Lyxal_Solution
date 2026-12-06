@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "fields": "oba_status,status_message"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/official_business_account",
+    "query": {
+      "fields": "oba_status,status_message"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1234567890123456",
+      "oba_status": "PENDING",
+      "status_message": "Your Official Business Account application is under review"
+    }
+  },
+  "output": {
+    "id": "1234567890123456",
+    "oba_status": "PENDING",
+    "status_message": "Your Official Business Account application is under review"
+  }
+}

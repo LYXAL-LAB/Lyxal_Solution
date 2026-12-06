@@ -1,0 +1,343 @@
+{
+  "operations": [
+    {
+      "id": "coupon_collection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collections de coupons",
+        "en": "Get all your coupon collections"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "remainingCoupons",
+                    "expirationDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "couponCollections"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort",
+          "sortBy": "input.sort_by"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_collection_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une collection de coupons",
+        "en": "Create а coupon collection"
+      },
+      "input": {
+        "fields": {
+          "default_coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "remaining_coupons_alert": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "remaining_days_alert": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "couponCollections"
+        ],
+        "body": {
+          "json": {
+            "defaultCoupon": "input.default_coupon",
+            "expirationDate": "input.expiration_date",
+            "name": "input.name",
+            "remainingCouponsAlert": "input.remaining_coupons_alert",
+            "remainingDaysAlert": "input.remaining_days_alert"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_collection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une collection de coupons",
+        "en": "Get a coupon collection by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "couponCollections",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_collection_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une collection de coupons",
+        "en": "Update a coupon collection by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "default_coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "remaining_coupons_alert": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "remaining_days_alert": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "couponCollections",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "defaultCoupon": "input.default_coupon",
+            "expirationDate": "input.expiration_date",
+            "remainingCouponsAlert": "input.remaining_coupons_alert",
+            "remainingDaysAlert": "input.remaining_days_alert"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des coupons dans une collection",
+        "en": "Create coupons for a coupon collection"
+      },
+      "input": {
+        "fields": {
+          "collection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "coupons": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons"
+        ],
+        "body": {
+          "json": {
+            "collectionId": "input.collection_id",
+            "coupons": "input.coupons"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

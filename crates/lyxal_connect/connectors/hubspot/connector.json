@@ -1,0 +1,474 @@
+{
+  "id": "hubspot",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.hubspot.name",
+    "description": "connect.hubspot.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.hubspot.com/docs/api-reference/overview",
+  "hosts": {
+    "exact": [
+      "api.hubapi.com",
+      "app.hubspot.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.hubapi.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.hubspot.com/oauth/authorize",
+      "token_url": "https://api.hubapi.com/oauth/v1/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "oauth",
+        "crm.objects.contacts.read",
+        "crm.objects.companies.read",
+        "crm.objects.deals.read"
+      ]
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "burst": 100
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "automation_actions",
+      "labels": {
+        "fr": "Actions d'automatisation personnalisées",
+        "en": "Custom automation actions"
+      }
+    },
+    {
+      "id": "automation_email_templates",
+      "labels": {
+        "fr": "Modèles de courriel de l'automatisation",
+        "en": "Automation email templates"
+      }
+    },
+    {
+      "id": "business_units",
+      "labels": {
+        "fr": "Marques (unités commerciales)",
+        "en": "Business units"
+      }
+    },
+    {
+      "id": "hubdb",
+      "labels": {
+        "fr": "Tables HubDB",
+        "en": "HubDB tables"
+      }
+    },
+    {
+      "id": "media_bridge",
+      "labels": {
+        "fr": "Pont média",
+        "en": "Media bridge"
+      }
+    },
+    {
+      "id": "cms_pages",
+      "labels": {
+        "fr": "Pages du site et pages de destination",
+        "en": "Site and landing pages"
+      }
+    },
+    {
+      "id": "communication_preferences",
+      "labels": {
+        "fr": "Préférences de communication",
+        "en": "Communication preferences"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations (boîte de réception et messages)",
+        "en": "Conversations (inbox and messages)"
+      }
+    },
+    {
+      "id": "custom_channels",
+      "labels": {
+        "fr": "Canaux de conversation personnalisés",
+        "en": "Custom conversation channels"
+      }
+    },
+    {
+      "id": "app_installation",
+      "labels": {
+        "fr": "Installation de l'application",
+        "en": "App installation"
+      }
+    },
+    {
+      "id": "associations",
+      "labels": {
+        "fr": "Associations",
+        "en": "Associations"
+      }
+    },
+    {
+      "id": "calling",
+      "labels": {
+        "fr": "Extensions d'appel",
+        "en": "Calling extensions"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Companies"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats",
+        "en": "Contracts"
+      }
+    },
+    {
+      "id": "courses",
+      "labels": {
+        "fr": "Cours",
+        "en": "Courses"
+      }
+    },
+    {
+      "id": "owners",
+      "labels": {
+        "fr": "Propriétaires",
+        "en": "Owners"
+      }
+    },
+    {
+      "id": "objects",
+      "labels": {
+        "fr": "Objets du CRM (tous types)",
+        "en": "CRM objects (any type)"
+      }
+    },
+    {
+      "id": "deals",
+      "labels": {
+        "fr": "Transactions",
+        "en": "Deals"
+      }
+    },
+    {
+      "id": "exports",
+      "labels": {
+        "fr": "Exports",
+        "en": "Exports"
+      }
+    },
+    {
+      "id": "feedback_submissions",
+      "labels": {
+        "fr": "Réponses aux enquêtes",
+        "en": "Feedback submissions"
+      }
+    },
+    {
+      "id": "forecasts",
+      "labels": {
+        "fr": "Prévisions",
+        "en": "Forecasts"
+      }
+    },
+    {
+      "id": "goal_targets",
+      "labels": {
+        "fr": "Objectifs",
+        "en": "Goal targets"
+      }
+    },
+    {
+      "id": "imports",
+      "labels": {
+        "fr": "Imports",
+        "en": "Imports"
+      }
+    },
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Prospects",
+        "en": "Leads"
+      }
+    },
+    {
+      "id": "limits",
+      "labels": {
+        "fr": "Limites du compte",
+        "en": "Account limits"
+      }
+    },
+    {
+      "id": "listings",
+      "labels": {
+        "fr": "Annonces",
+        "en": "Listings"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "object_library",
+      "labels": {
+        "fr": "Bibliothèque d'objets",
+        "en": "Object library"
+      }
+    },
+    {
+      "id": "object_tags",
+      "labels": {
+        "fr": "Étiquettes des objets",
+        "en": "Object tags"
+      }
+    },
+    {
+      "id": "pipelines",
+      "labels": {
+        "fr": "Pipelines",
+        "en": "Pipelines"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "properties",
+      "labels": {
+        "fr": "Propriétés",
+        "en": "Properties"
+      }
+    },
+    {
+      "id": "schemas",
+      "labels": {
+        "fr": "Schémas des objets personnalisés",
+        "en": "Custom object schemas"
+      }
+    },
+    {
+      "id": "services",
+      "labels": {
+        "fr": "Services",
+        "en": "Services"
+      }
+    },
+    {
+      "id": "tickets",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Tickets"
+      }
+    },
+    {
+      "id": "timeline",
+      "labels": {
+        "fr": "Chronologie",
+        "en": "Timeline"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs (objet du CRM)",
+        "en": "Users (CRM object)"
+      }
+    },
+    {
+      "id": "data_studio",
+      "labels": {
+        "fr": "Sources de données (Data Studio)",
+        "en": "Data sources (Data Studio)"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes marketing",
+        "en": "Marketing campaigns"
+      }
+    },
+    {
+      "id": "marketing_emails",
+      "labels": {
+        "fr": "Courriels marketing",
+        "en": "Marketing emails"
+      }
+    },
+    {
+      "id": "marketing_events",
+      "labels": {
+        "fr": "Événements marketing",
+        "en": "Marketing events"
+      }
+    },
+    {
+      "id": "transactional_emails",
+      "labels": {
+        "fr": "Courriels transactionnels",
+        "en": "Transactional emails"
+      }
+    },
+    {
+      "id": "meta",
+      "labels": {
+        "fr": "Origines des requêtes",
+        "en": "Request origins"
+      }
+    },
+    {
+      "id": "scheduler",
+      "labels": {
+        "fr": "Pages de prise de rendez-vous",
+        "en": "Meeting scheduler"
+      }
+    },
+    {
+      "id": "currencies",
+      "labels": {
+        "fr": "Devises",
+        "en": "Currencies"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes",
+        "en": "Teams"
+      }
+    },
+    {
+      "id": "account_users",
+      "labels": {
+        "fr": "Utilisateurs du compte",
+        "en": "Account users"
+      }
+    },
+    {
+      "id": "commerce",
+      "labels": {
+        "fr": "Commerce : produits, catalogues de prix, devis, commandes, paniers, factures, paiements, abonnements, taxes",
+        "en": "Commerce: products, price books, quotes, orders, carts, invoices, payments, subscriptions, taxes"
+      }
+    },
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités : appels, courriels, réunions, notes, tâches, communications, courriers postaux",
+        "en": "Activities: calls, emails, meetings, notes, tasks, communications, postal mail"
+      }
+    },
+    {
+      "id": "partners",
+      "labels": {
+        "fr": "Clients et services partenaires",
+        "en": "Partner clients and services"
+      }
+    },
+    {
+      "id": "cms",
+      "labels": {
+        "fr": "Site web : domaines, redirections d'adresses, recherche, code source, journal des modifications",
+        "en": "Website: domains, URL redirects, site search, source code, audit log"
+      }
+    },
+    {
+      "id": "blog",
+      "labels": {
+        "fr": "Blog : articles, auteurs, étiquettes, réglages",
+        "en": "Blog: posts, authors, tags, settings"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "crm_objects",
+      "kind": "polling",
+      "operation": "crm_object_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(contacts|companies|deals|tickets|products|line_items|quotes|calls|emails|meetings|notes|tasks|communications|postal_mail|leads|invoices|orders|carts|appointments|courses|listings|services|discounts|fees|taxes|commerce_payments|subscriptions|contracts|projects|partner_clients|partner_services|feedback_submissions|goal_targets|2-[0-9]{1,12})$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.hubspot.crm_objects"
+      }
+    }
+  ]
+}

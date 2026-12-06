@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "campaign_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/emailCampaigns/1/abTestCampaignResult",
+    "query": {},
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "clickRate": "50%",
+      "clickedLinks": {
+        "Version A": [
+          {
+            "clickRate": "0%",
+            "clicksCount": 0,
+            "link": "https://google.com"
+          },
+          {
+            "clickRate": "0%",
+            "clicksCount": 0,
+            "link": "https://youtube.com"
+          }
+        ],
+        "Version B": [
+          {
+            "clickRate": "40%",
+            "clicksCount": 2,
+            "link": "http://www.github.com"
+          },
+          {
+            "clickRate": "60%",
+            "clicksCount": 3,
+            "link": "http://www.stackoverflow.com"
+          }
+        ]
+      },
+      "openRate": "100%",
+      "statistics": {
+        "clicks": {
+          "Version A": "0%",
+          "Version B": "50%"
+        },
+        "complaints": {
+          "Version A": "0%",
+          "Version B": "0%"
+        },
+        "hardBounces": {
+          "Version A": "0%",
+          "Version B": "0%"
+        },
+        "openers": {
+          "Version A": "20%",
+          "Version B": "100%"
+        },
+        "softBounces": {
+          "Version A": "0%",
+          "Version B": "0%"
+        },
+        "unsubscribed": {
+          "Version A": "20%",
+          "Version B": "0%"
+        }
+      },
+      "winningCriteria": "Click",
+      "winningVersion": "B",
+      "winningVersionRate": "0%"
+    }
+  },
+  "output": {
+    "clickRate": "50%",
+    "clickedLinks": {
+      "Version A": [
+        {
+          "clickRate": "0%",
+          "clicksCount": 0,
+          "link": "https://google.com"
+        },
+        {
+          "clickRate": "0%",
+          "clicksCount": 0,
+          "link": "https://youtube.com"
+        }
+      ],
+      "Version B": [
+        {
+          "clickRate": "40%",
+          "clicksCount": 2,
+          "link": "http://www.github.com"
+        },
+        {
+          "clickRate": "60%",
+          "clicksCount": 3,
+          "link": "http://www.stackoverflow.com"
+        }
+      ]
+    },
+    "openRate": "100%",
+    "statistics": {
+      "clicks": {
+        "Version A": "0%",
+        "Version B": "50%"
+      },
+      "complaints": {
+        "Version A": "0%",
+        "Version B": "0%"
+      },
+      "hardBounces": {
+        "Version A": "0%",
+        "Version B": "0%"
+      },
+      "openers": {
+        "Version A": "20%",
+        "Version B": "100%"
+      },
+      "softBounces": {
+        "Version A": "0%",
+        "Version B": "0%"
+      },
+      "unsubscribed": {
+        "Version A": "20%",
+        "Version B": "0%"
+      }
+    },
+    "winningCriteria": "Click",
+    "winningVersion": "B",
+    "winningVersionRate": "0%"
+  }
+}

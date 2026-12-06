@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "uuid": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/inbound/events/exemple",
+    "query": {},
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "attachments": [
+        {
+          "contentId": null,
+          "contentLength": 12345,
+          "contentType": "application/pdf",
+          "name": "invoice.pdf"
+        }
+      ],
+      "deliveredAt": "2017-03-12T12:31:00.000Z",
+      "logs": [
+        {
+          "date": "2017-03-12T12:30:00.000Z",
+          "type": "received"
+        },
+        {
+          "date": "2017-03-12T12:30:04.000Z",
+          "type": "webhookFailed"
+        },
+        {
+          "date": "2017-03-12T12:31:04.000Z",
+          "type": "webhookDelivered"
+        }
+      ],
+      "messageId": "<a_nice@message.id>",
+      "receivedAt": "2017-03-12T12:30:00.000Z",
+      "recipient": "bob@example.com",
+      "sender": "alice@example.com",
+      "subject": "Re: Question about your API"
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "contentId": null,
+        "contentLength": 12345,
+        "contentType": "application/pdf",
+        "name": "invoice.pdf"
+      }
+    ],
+    "deliveredAt": "2017-03-12T12:31:00.000Z",
+    "logs": [
+      {
+        "date": "2017-03-12T12:30:00.000Z",
+        "type": "received"
+      },
+      {
+        "date": "2017-03-12T12:30:04.000Z",
+        "type": "webhookFailed"
+      },
+      {
+        "date": "2017-03-12T12:31:04.000Z",
+        "type": "webhookDelivered"
+      }
+    ],
+    "messageId": "<a_nice@message.id>",
+    "receivedAt": "2017-03-12T12:30:00.000Z",
+    "recipient": "bob@example.com",
+    "sender": "alice@example.com",
+    "subject": "Re: Question about your API"
+  }
+}

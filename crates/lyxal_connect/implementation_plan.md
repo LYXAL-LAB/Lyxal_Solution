@@ -1480,6 +1480,52 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   connexions ni réveil de l'interrogation, en-têtes d'équipe de Dropbox non offerts, première
   requête par adresse complète vers l'hôte de contenu, débits, données des cas).
 
+### 7.12. Exécution de la PR B2 (faite)
+
+* **Connecteurs** (`connectors/hubspot`, `brevo`, `whatsapp`, enregistrés par la release) :
+  * `hubspot` : 107 descriptions OpenAPI du catalogue de HubSpot (version `LATEST` non bêta de
+    chaque API ; aucune licence : non recopiées, `[source] download`, empreinte du répertoire
+    notée) ; 1 184 opérations lues : 1 036 générées, 2 écrites à la main (`account_whoami`,
+    `crm_object_changes`), 148 exclues avec leur raison (136 sans moyen OAuth, 2 jetons SMTP
+    dont la réponse rend un secret, corps `multipart/form-data` reportés) ; 56 services (64 au
+    plus par paquet : commerce, activités, partenaires, site web et blog regroupés) ; OAuth 2.0
+    (client en `client_secret_post`, sans PKCE) et Bearer ; interrogation des objets du CRM ;
+    style d'erreur `hubspot`.
+  * `brevo` : OpenAPI `swagger_definition_v3` 3.0.0 (licence MIT, recopiée dans `specs/brevo/`,
+    exemples de clés remplacés) ; 315 opérations lues : 307 générées, 4 écrites à la main
+    (`account_whoami`, `crm_file_upload`, `email_event_changes`,
+    `conversation_visitor_group_update`), 6 exclues (SSO, clé de sous-compte, imports CSV,
+    route dépréciée) ; clé d'API ; webhooks `brevo_webhook` (forme confirmée sur la
+    spécification) transactionnels et marketing, interrogation des événements des courriels.
+  * `whatsapp` : OpenAPI `business-messaging-api_v23.0` de `facebook/openapi` (licence MIT du
+    dépôt, recopiée dans `specs/whatsapp/`, exemples de jetons remplacés, motif E.164 échappé
+    deux fois corrigé) ; 113 opérations lues : 77 générées, 9 écrites à la main (`me_whoami`,
+    sept corps `multipart/form-data` ou `GET` mal décrits, une liste dans un formulaire envoyée en
+    JSON), 28 exclues (fournisseurs de
+    solutions, jeton de l'application, adresse de média sur un autre hôte, réception des
+    webhooks) ; jeton d'utilisateur système ; webhook saisi `meta_hub_challenge` ; style
+    d'erreur `meta`.
+* **Générateur** : descriptions en plusieurs fichiers (`merge_openapi`), `[services.files]`,
+  segments de version datés, `[paths.fixed]`, portées communes des exigences alternatives,
+  `phone_number_id`, motif déclaré qui prévaut sur la règle `phone`, devise et pays contredits
+  par l'exemple, motifs de jetons de Brevo, HubSpot
+  et Meta ; essais dans `scripts/connect/tests/test_generate.py`.
+* **SurrealQL** : styles `meta` et `hubspot` de `fn::connect_declared_response` ; libellés
+  `lyxal_i18n` des trois connecteurs et catégories `marketing` et `crm`
+  (`seeds/connect_i18n.surql`) ; aucune table ni fonction publique nouvelle ; la table
+  « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Rust** : `HUBSPOT`, `BREVO`, `WHATSAPP` (`src/module.rs`, `RELEASE_CONNECTORS`), `"meta"` et
+  `"hubspot"` dans `ERROR_STYLES` ; essais : cas rejoués par `tests/it/execute.rs` (hôtes de
+  HubSpot, Brevo et Meta résolus vers le faux fournisseur, motifs de jetons de Brevo, HubSpot
+  et Meta refusés dans les cas) ; catalogue attendu de `lyxal-server` (`tests/connect_http.rs`).
+* **Essais** : `tests/connectors/hubspot.test.surql`, `brevo.test.surql`, `whatsapp.test.surql` ;
+  `tests/declarees.test.surql` (styles `meta` et `hubspot`) ; un cas enregistré par opération.
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
+* **Écarts au plan, validés par le CTO le 2026-12-06 (délégation)** : README, « Décisions prises en PR B2 » (licences et
+  modifications des spécifications, périmètre de HubSpot et de Brevo, services regroupés,
+  OAuth de HubSpot, webhooks d'application HubSpot et WhatsApp non faits, interrogation des
+  objets du CRM, entrée sans type de Brevo, exemples des cas corrigés, données des cas).
+
 ## 8. Vagues suivantes
 
 ### 8.1. Complétion des connecteurs de la V1 (4 PR, avant les lots C)

@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "1234567890123456",
+    "name": "Business Hours Schedule",
+    "schedule_type": "BUSINESS_HOURS",
+    "description": "Standard business operating hours",
+    "start_time": "09:00",
+    "end_time": "17:00",
+    "timezone": "America/New_York",
+    "days_of_week": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY"
+    ],
+    "is_active": true,
+    "recurrence_pattern": {
+      "frequency": "WEEKLY",
+      "interval": 1
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/1234567890123456/schedules",
+    "query": {},
+    "body_json": {
+      "name": "Business Hours Schedule",
+      "schedule_type": "BUSINESS_HOURS",
+      "description": "Standard business operating hours",
+      "start_time": "09:00",
+      "end_time": "17:00",
+      "timezone": "America/New_York",
+      "days_of_week": [
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY"
+      ],
+      "is_active": true,
+      "recurrence_pattern": {
+        "frequency": "WEEKLY",
+        "interval": 1
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1234567890123456"
+    }
+  },
+  "output": {
+    "id": "1234567890123456"
+  }
+}

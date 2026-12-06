@@ -1,0 +1,1411 @@
+{
+  "operations": [
+    {
+      "id": "conversation_actor_batch_read",
+      "effect": "write",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire des acteurs de conversation par lot",
+        "en": "Batch read actors"
+      },
+      "input": {
+        "fields": {
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "actors",
+          "batch",
+          "read"
+        ],
+        "query": {
+          "property": "input.property"
+        },
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_actor_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire un acteur de conversation",
+        "en": "Retrieve actor"
+      },
+      "input": {
+        "fields": {
+          "actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "actors",
+          "input.actor_id"
+        ],
+        "query": {
+          "property": "input.property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_channel_account_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lister les comptes de canal des conversations",
+        "en": "List channel accounts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "default_page_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "inbox_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "channel-accounts"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "channelId": "input.channel_id",
+          "defaultPageLength": "input.default_page_length",
+          "inboxId": "input.inbox_id",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "channel_accounts"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_channel_account_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire un compte de canal des conversations",
+        "en": "Retrieve Channel Account"
+      },
+      "input": {
+        "fields": {
+          "channel_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "channel-accounts",
+          "input.channel_account_id"
+        ],
+        "query": {
+          "archived": "input.archived"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_channel_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lister les canaux des conversations",
+        "en": "List channels"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_page_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "channels"
+        ],
+        "query": {
+          "after": "input.after",
+          "defaultPageLength": "input.default_page_length",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_channel_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire un canal des conversations",
+        "en": "Retrieve channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "channels",
+          "input.channel_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_inbox_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lister les boîtes de réception des conversations",
+        "en": "List Inboxes"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_page_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "inboxes"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "defaultPageLength": "input.default_page_length",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "inboxes"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_inbox_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire une boîte de réception des conversations",
+        "en": "Retrieve inbox"
+      },
+      "input": {
+        "fields": {
+          "inbox_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "inboxes",
+          "input.inbox_id"
+        ],
+        "query": {
+          "archived": "input.archived"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lister les fils de conversation",
+        "en": "List threads"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "associated_contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "associated_ticket_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "association": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TICKET"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "inbox_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "latest_message_timestamp_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "thread_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CLOSED",
+                    "OPEN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "associatedContactId": "input.associated_contact_id",
+          "associatedTicketId": "input.associated_ticket_id",
+          "association": "input.association",
+          "inboxId": "input.inbox_id",
+          "latestMessageTimestampAfter": "input.latest_message_timestamp_after",
+          "limit": "input.limit",
+          "property": "input.property",
+          "sort": "input.sort",
+          "threadStatus": "input.thread_status"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "threads"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire un fil de conversation",
+        "en": "Retrieve thread"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "association": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TICKET"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id"
+        ],
+        "query": {
+          "archived": "input.archived",
+          "association": "input.association",
+          "property": "input.property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_update",
+      "effect": "write",
+      "scopes": [
+        "conversations.write"
+      ],
+      "labels": {
+        "fr": "Modifier un fil de conversation (statut, restauration)",
+        "en": "Update thread"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CLOSED",
+                    "OPEN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id"
+        ],
+        "query": {
+          "archived": "input.archived"
+        },
+        "body": {
+          "json": {
+            "archived": "input.body_archived",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_delete",
+      "effect": "write",
+      "scopes": [
+        "conversations.write"
+      ],
+      "labels": {
+        "fr": "Archiver un fil de conversation",
+        "en": "Delete thread"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_assignee_update",
+      "effect": "write",
+      "scopes": [
+        "conversations.write"
+      ],
+      "labels": {
+        "fr": "Attribuer un fil de conversation",
+        "en": "Update assignee"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "assignee"
+        ],
+        "body": {
+          "json": {
+            "actorId": "input.actor_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_assignee_delete",
+      "effect": "write",
+      "scopes": [
+        "conversations.write"
+      ],
+      "labels": {
+        "fr": "Retirer l'attribution d'un fil de conversation",
+        "en": "Delete assignee"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "assignee"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_message_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lister les messages d'un fil de conversation",
+        "en": "Retrieve messages"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "messages"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "limit": "input.limit",
+          "property": "input.property",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_message_send",
+      "effect": "write",
+      "scopes": [
+        "conversations.write"
+      ],
+      "labels": {
+        "fr": "Envoyer un message dans un fil de conversation",
+        "en": "Create message"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "messages"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_message_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire un message d'un fil de conversation",
+        "en": "Retrieve message"
+      },
+      "input": {
+        "fields": {
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "messages",
+          "input.message_id"
+        ],
+        "query": {
+          "property": "input.property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "conversation_thread_message_original_content_get",
+      "effect": "read",
+      "scopes": [
+        "conversations.read"
+      ],
+      "labels": {
+        "fr": "Lire le contenu d'origine d'un message de conversation",
+        "en": "Retrieve original content"
+      },
+      "input": {
+        "fields": {
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "conversations",
+          "2026-09",
+          "threads",
+          "input.thread_id",
+          "messages",
+          "input.message_id",
+          "original-content"
+        ],
+        "query": {
+          "property": "input.property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "visitor_identification_token_create",
+      "effect": "write",
+      "scopes": [
+        "conversations.visitor_identification.tokens.create"
+      ],
+      "labels": {
+        "fr": "Créer un jeton d'identification d'un visiteur du chat",
+        "en": "Generate visitor token"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hs_customer_agent_context": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "visitor-identification",
+          "2026-09",
+          "tokens",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "firstName": "input.first_name",
+            "hsCustomerAgentContext": "input.hs_customer_agent_context",
+            "lastName": "input.last_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

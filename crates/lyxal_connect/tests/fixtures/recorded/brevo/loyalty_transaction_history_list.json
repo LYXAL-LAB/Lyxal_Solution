@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "pid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "contact_id": 1,
+    "balance_definition_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/loyalty/balance/programs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/transaction-history",
+    "query": {
+      "limit": "1",
+      "contactId": "1",
+      "balanceDefinitionId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "balanceDefinitionId": "exemple",
+      "contactId": 1,
+      "count": 1,
+      "loyaltyProgramId": "exemple",
+      "transactionHistory": [
+        {
+          "amount": 2,
+          "transactionType": "credit",
+          "balanceExpirationDate": "exemple",
+          "cancelledAt": "exemple",
+          "completedAt": "exemple",
+          "createdAt": "exemple",
+          "id": "exemple",
+          "meta": {},
+          "rejectReason": "exemple",
+          "rejectedAt": "exemple",
+          "status": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "transaction_history": [
+      {
+        "amount": 2,
+        "transactionType": "credit",
+        "balanceExpirationDate": "exemple",
+        "cancelledAt": "exemple",
+        "completedAt": "exemple",
+        "createdAt": "exemple",
+        "id": "exemple",
+        "meta": {},
+        "rejectReason": "exemple",
+        "rejectedAt": "exemple",
+        "status": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "object_type": "vehicle",
+    "identifiers": {
+      "ext_ids": [
+        "ext-001",
+        "ext-002"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/objects/vehicle/batch/delete",
+    "query": {},
+    "body_json": {
+      "identifiers": {
+        "ext_ids": [
+          "ext-001",
+          "ext-002"
+        ]
+      }
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "processId": 21,
+      "message": "Batch object records are being processed for deletion"
+    }
+  },
+  "output": {
+    "processId": 21,
+    "message": "Batch object records are being processed for deletion"
+  }
+}

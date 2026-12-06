@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/smtp/statistics/events",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "date": "2017-03-12T12:30:00Z",
+          "email": "john.smith@example.com",
+          "event": "deferred",
+          "from": "john@example.com",
+          "messageId": "<201798300811.5787683@example.domain.com>",
+          "reason": "Error connection timeout",
+          "tag": "OrderConfirmation",
+          "templateId": 4
+        },
+        {
+          "date": "2017-03-13T16:30:00Z",
+          "email": "john.smith@example.com",
+          "event": "delivered",
+          "from": "john@example.com",
+          "messageId": "<201798300811.5787683@example.domain.com>",
+          "tag": "OrderConfirmation",
+          "templateId": 5
+        }
+      ]
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "date": "2017-03-12T12:30:00Z",
+        "email": "john.smith@example.com",
+        "event": "deferred",
+        "from": "john@example.com",
+        "messageId": "<201798300811.5787683@example.domain.com>",
+        "reason": "Error connection timeout",
+        "tag": "OrderConfirmation",
+        "templateId": 4
+      },
+      {
+        "date": "2017-03-13T16:30:00Z",
+        "email": "john.smith@example.com",
+        "event": "delivered",
+        "from": "john@example.com",
+        "messageId": "<201798300811.5787683@example.domain.com>",
+        "tag": "OrderConfirmation",
+        "templateId": 5
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

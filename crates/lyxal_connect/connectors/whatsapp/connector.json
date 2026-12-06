@@ -1,0 +1,148 @@
+{
+  "id": "whatsapp",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.whatsapp.name",
+    "description": "connect.whatsapp.description"
+  },
+  "categories": [
+    "communication"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.facebook.com/docs/whatsapp/cloud-api",
+  "hosts": {
+    "exact": [
+      "graph.facebook.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://graph.facebook.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 20,
+    "burst": 80,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "me_whoami"
+  },
+  "whoami": {
+    "operation": "me_whoami"
+  },
+  "services": [
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "media",
+      "labels": {
+        "fr": "Médias",
+        "en": "Media"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles de message",
+        "en": "Message templates"
+      }
+    },
+    {
+      "id": "flows",
+      "labels": {
+        "fr": "Flux (WhatsApp Flows)",
+        "en": "Flows"
+      }
+    },
+    {
+      "id": "phone_numbers",
+      "labels": {
+        "fr": "Numéros de téléphone",
+        "en": "Phone numbers"
+      }
+    },
+    {
+      "id": "business_profiles",
+      "labels": {
+        "fr": "Profils d'entreprise",
+        "en": "Business profiles"
+      }
+    },
+    {
+      "id": "block_users",
+      "labels": {
+        "fr": "Utilisateurs bloqués",
+        "en": "Blocked users"
+      }
+    },
+    {
+      "id": "qr_codes",
+      "labels": {
+        "fr": "Codes QR",
+        "en": "QR codes"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels",
+        "en": "Calls"
+      }
+    },
+    {
+      "id": "message_history",
+      "labels": {
+        "fr": "Historique des messages",
+        "en": "Message history"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    },
+    {
+      "id": "business_accounts",
+      "labels": {
+        "fr": "Comptes WhatsApp Business",
+        "en": "WhatsApp Business accounts"
+      }
+    },
+    {
+      "id": "business_portfolio",
+      "labels": {
+        "fr": "Portefeuille d'entreprise",
+        "en": "Business portfolio"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature-256",
+        "prefix": "sha256="
+      },
+      "secret": "supplied",
+      "handshake": "meta_hub_challenge",
+      "items": "/entry",
+      "event_type": "/changes/0/field",
+      "labels": {
+        "name": "connect.whatsapp.events"
+      }
+    }
+  ]
+}

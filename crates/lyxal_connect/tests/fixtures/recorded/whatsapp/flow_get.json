@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "flow_id": "exemple",
+    "fields": "id,name,categories,preview,status,validation_errors,json_version,data_api_version,data_channel_uri,health_status,whatsapp_business_account,application",
+    "date_format": "U"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/exemple",
+    "query": {
+      "fields": "id,name,categories,preview,status,validation_errors,json_version,data_api_version,data_channel_uri,health_status,whatsapp_business_account,application",
+      "date_format": "U"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "flow-1",
+      "metric": {
+        "data_points": [
+          {
+            "data": [
+              {
+                "key": "succeeded",
+                "value": 713
+              },
+              {
+                "key": "failed",
+                "value": 335
+              }
+            ],
+            "timestamp": "2024-01-28T08:00:00+0000"
+          },
+          {
+            "data": [
+              {
+                "key": "succeeded",
+                "value": 623
+              },
+              {
+                "key": "failed",
+                "value": 2
+              }
+            ],
+            "timestamp": "2024-01-29T08:00:00+0000"
+          }
+        ],
+        "granularity": "DAY",
+        "name": "ENDPOINT_AVAILABILITY"
+      }
+    }
+  },
+  "output": {
+    "id": "flow-1",
+    "metric": {
+      "data_points": [
+        {
+          "data": [
+            {
+              "key": "succeeded",
+              "value": 713
+            },
+            {
+              "key": "failed",
+              "value": 335
+            }
+          ],
+          "timestamp": "2024-01-28T08:00:00+0000"
+        },
+        {
+          "data": [
+            {
+              "key": "succeeded",
+              "value": 623
+            },
+            {
+              "key": "failed",
+              "value": 2
+            }
+          ],
+          "timestamp": "2024-01-29T08:00:00+0000"
+        }
+      ],
+      "granularity": "DAY",
+      "name": "ENDPOINT_AVAILABILITY"
+    }
+  }
+}

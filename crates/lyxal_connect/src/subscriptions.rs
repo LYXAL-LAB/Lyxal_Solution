@@ -15,7 +15,8 @@
 //!   d'échéance) ; suppression par `DELETE`.
 //!
 //! Pour le lot B (plan §5.4 ; forme écrite d'après la documentation publique des fournisseurs,
-//! confirmée à la PR B qui ajoute leurs connecteurs : `github_hook` en B1, les autres en B2 et B3) :
+//! confirmée à la PR B qui ajoute leurs connecteurs : `github_hook` en B1, `brevo_webhook` en B2,
+//! les autres en B3) :
 //!
 //! * `github_hook` : crochet d'un dépôt ou d'une organisation (`POST <path>`, `path` des options,
 //!   `:owner` et `:repo` ou `:org` de la configuration ; secret de signature dans
@@ -23,8 +24,10 @@
 //! * `shopify_webhook_subscription` : mutation GraphQL `webhookSubscriptionCreate` (sujet de la
 //!   configuration ou des options), suppression par `webhookSubscriptionDelete` ; le secret est
 //!   celui de l'application, jamais envoyé ;
-//! * `brevo_webhook` : `POST webhooks` (adresse, événements, sorte), jeton porteur rendu par
-//!   Brevo dans `Authorization` (`auth`), changé par `PUT`, supprimé par `DELETE` ;
+//! * `brevo_webhook` : `POST webhooks` (adresse, événements, sorte ; réponse `201` `{ id }`),
+//!   jeton porteur rendu par Brevo dans `Authorization` (`auth { type: bearer, token }`), changé
+//!   par `PUT webhooks/<id>` (sans sorte, `204`), supprimé par `DELETE webhooks/<id>` (forme
+//!   confirmée en B2 sur la spécification de Brevo) ;
 //! * `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `POST <path>` (adresse,
 //!   sortes d'événements), secret de signature rendu une seule fois par le fournisseur, supprimé
 //!   par `DELETE <path>/<id>`.

@@ -1,0 +1,189 @@
+{
+  "operations": [
+    {
+      "id": "network_origin_webhook_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements aux changements des plages d'adresses IP de HubSpot",
+        "en": "Retrieve subscriptions"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meta",
+          "network-origins",
+          "2026-09",
+          "ip-ranges",
+          "webhook-subscriptions",
+          "input.app_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "network_origin_webhook_subscription_create",
+      "effect": "write",
+      "scopes": [
+        "origins.ip_ranges.webhook.write"
+      ],
+      "labels": {
+        "fr": "S'abonner aux changements des plages d'adresses IP de HubSpot",
+        "en": "Create webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "webhook_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "meta",
+          "network-origins",
+          "2026-09",
+          "ip-ranges",
+          "webhook-subscriptions",
+          "input.app_id"
+        ],
+        "body": {
+          "json": {
+            "webhookUrl": "input.webhook_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "network_origin_webhook_subscription_delete",
+      "effect": "write",
+      "scopes": [
+        "origins.ip_ranges.webhook.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement aux changements des plages d'adresses IP de HubSpot",
+        "en": "Delete subscription"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "meta",
+          "network-origins",
+          "2026-09",
+          "ip-ranges",
+          "webhook-subscriptions",
+          "input.app_id",
+          "input.subscription_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "network_origin_webhook_subscription_test",
+      "effect": "write",
+      "scopes": [
+        "origins.ip_ranges.webhook.write"
+      ],
+      "labels": {
+        "fr": "Tester un abonnement aux changements des plages d'adresses IP de HubSpot",
+        "en": "Test webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "meta",
+          "network-origins",
+          "2026-09",
+          "ip-ranges",
+          "webhook-subscriptions",
+          "input.app_id",
+          "input.subscription_id",
+          "test"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

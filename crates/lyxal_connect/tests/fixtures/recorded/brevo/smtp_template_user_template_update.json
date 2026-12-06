@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "template_id": 1,
+    "name": "Welcome email v2",
+    "subject": "Welcome to Acme",
+    "preview_text": "Your account is ready",
+    "sender_id": 3,
+    "sender_name": "Acme",
+    "locale": "en",
+    "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/smtp/template/user-templates/1",
+    "query": {},
+    "body_json": {
+      "name": "Welcome email v2",
+      "subject": "Welcome to Acme",
+      "previewText": "Your account is ready",
+      "senderId": 3,
+      "senderName": "Acme",
+      "locale": "en",
+      "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "thumbnailUrl": "https://img.mailinblue.com/automation-templates/42/thumbnail.png"
+    }
+  },
+  "output": {
+    "id": 42,
+    "thumbnailUrl": "https://img.mailinblue.com/automation-templates/42/thumbnail.png"
+  }
+}

@@ -473,4 +473,6 @@ pub const ERROR_STYLES: &[&str] = &[
     "graphql_errors",
     "json_pointer",
     "github",
+    "meta",
+    "hubspot",
 ];

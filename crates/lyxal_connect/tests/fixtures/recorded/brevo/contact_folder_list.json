@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/contacts/folders",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "folders": [
+        {
+          "id": 42,
+          "name": "Ninja_Form",
+          "totalBlacklisted": 98,
+          "totalSubscribers": 4567,
+          "uniqueSubscribers": 4665
+        },
+        {
+          "id": 29,
+          "name": "Prestashop",
+          "totalBlacklisted": 10,
+          "totalSubscribers": 6543,
+          "uniqueSubscribers": 6553
+        }
+      ]
+    }
+  },
+  "output": {
+    "folders": [
+      {
+        "id": 42,
+        "name": "Ninja_Form",
+        "totalBlacklisted": 98,
+        "totalSubscribers": 4567,
+        "uniqueSubscribers": 4665
+      },
+      {
+        "id": 29,
+        "name": "Prestashop",
+        "totalBlacklisted": 10,
+        "totalSubscribers": 6543,
+        "uniqueSubscribers": 6553
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "list_id": 1,
+    "body": {
+      "emails": [
+        "jeff32@example.com",
+        "jim56@example.com"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/contacts/lists/1/contacts/add",
+    "query": {},
+    "body_json": {
+      "emails": [
+        "jeff32@example.com",
+        "jim56@example.com"
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "failure": [
+        "david@example.com"
+      ],
+      "success": [
+        "jeff32@example.com",
+        "jim56@example.com"
+      ]
+    }
+  },
+  "output": {
+    "failure": [
+      "david@example.com"
+    ],
+    "success": [
+      "jeff32@example.com",
+      "jim56@example.com"
+    ]
+  }
+}

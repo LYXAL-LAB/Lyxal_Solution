@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/smtp/emails",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 120,
+      "transactionalEmails": [
+        {
+          "date": "2019-05-25T11:53:26Z",
+          "email": "abc@xyz.com",
+          "messageId": "<201798300811.5787683@relay.domain.com>",
+          "subject": "summer camp",
+          "templateId": 15,
+          "uuid": "5a78c-209ok98262910-std2341"
+        },
+        {
+          "date": "2019-05-25T07:28:11Z",
+          "email": "test@test.com",
+          "messageId": "<201798300811.5700093@relay.domain.com>",
+          "subject": "details verification",
+          "templateId": 15,
+          "uuid": "5a78c-209ok98262910-s99a341"
+        }
+      ]
+    }
+  },
+  "output": {
+    "emails": [
+      {
+        "date": "2019-05-25T11:53:26Z",
+        "email": "abc@xyz.com",
+        "messageId": "<201798300811.5787683@relay.domain.com>",
+        "subject": "summer camp",
+        "templateId": 15,
+        "uuid": "5a78c-209ok98262910-std2341"
+      },
+      {
+        "date": "2019-05-25T07:28:11Z",
+        "email": "test@test.com",
+        "messageId": "<201798300811.5700093@relay.domain.com>",
+        "subject": "details verification",
+        "templateId": 15,
+        "uuid": "5a78c-209ok98262910-s99a341"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

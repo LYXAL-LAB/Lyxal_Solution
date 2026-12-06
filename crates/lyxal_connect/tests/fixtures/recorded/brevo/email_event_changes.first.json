@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/smtp/statistics/events",
+    "query": {
+      "limit": "1",
+      "sort": "desc",
+      "days": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "date": "2020-01-02T09:30:00.250+01:00",
+          "email": "personne@exemple.test",
+          "event": "delivered",
+          "messageId": "<202001020830.1@exemple.test>",
+          "tag": "Commande",
+          "templateId": 4
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "2020-01-02T08:30:00Z"
+  }
+}

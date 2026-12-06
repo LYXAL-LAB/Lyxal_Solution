@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "domain_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/senders/domains/exemple",
+    "query": {},
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "domain": "mycompany.com",
+      "verified": true,
+      "authenticated": true,
+      "dns_records": {
+        "brevo_code": {
+          "host_name": "@",
+          "type": "TXT",
+          "value": "brevo-code=abc123def456",
+          "status": true
+        },
+        "dkim_record": {
+          "host_name": "mail._domainkey",
+          "type": "TXT",
+          "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GN...",
+          "status": true
+        },
+        "dmarc_record": {
+          "host_name": "_dmarc",
+          "type": "TXT",
+          "value": "v=DMARC1; p=quarantine; rua=mailto:dmarc@mycompany.com",
+          "status": true
+        }
+      }
+    }
+  },
+  "output": {
+    "domain": "mycompany.com",
+    "verified": true,
+    "authenticated": true,
+    "dns_records": {
+      "brevo_code": {
+        "host_name": "@",
+        "type": "TXT",
+        "value": "brevo-code=abc123def456",
+        "status": true
+      },
+      "dkim_record": {
+        "host_name": "mail._domainkey",
+        "type": "TXT",
+        "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GN...",
+        "status": true
+      },
+      "dmarc_record": {
+        "host_name": "_dmarc",
+        "type": "TXT",
+        "value": "v=DMARC1; p=quarantine; rua=mailto:dmarc@mycompany.com",
+        "status": true
+      }
+    }
+  }
+}

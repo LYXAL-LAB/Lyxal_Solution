@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "object_type": "vehicle",
+    "id": 16789,
+    "ext_id": "507f1f77bc",
+    "email": "jane.doe@example.com",
+    "sms": "33612345678",
+    "type": [
+      "contact",
+      "garage"
+    ],
+    "offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/objects/vehicle/associated-records",
+    "query": {
+      "id": "16789",
+      "ext_id": "507f1f77bc",
+      "email": "jane.doe@example.com",
+      "sms": "33612345678",
+      "type": [
+        "contact",
+        "garage"
+      ],
+      "offset": "0"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

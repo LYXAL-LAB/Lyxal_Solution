@@ -1,0 +1,530 @@
+{
+  "operations": [
+    {
+      "id": "account_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs du compte",
+        "en": "Retrieves users"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "users",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un utilisateur du compte",
+        "en": "Create a user"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "primary_team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "seat_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "secondary_team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "send_welcome_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "users",
+          "2026-09"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "primaryTeamId": "input.primary_team_id",
+            "roleId": "input.role_id",
+            "seatNames": "input.seat_names",
+            "secondaryTeamIds": "input.secondary_team_ids",
+            "sendWelcomeEmail": "input.send_welcome_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles du compte",
+        "en": "Retrieves the roles on an account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "roles"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "roles"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_seat_list",
+      "effect": "read",
+      "scopes": [
+        "settings.billing.write"
+      ],
+      "labels": {
+        "fr": "Lister les licences (sièges) du compte",
+        "en": "Retrieves the seats on this account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "seats"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "seats"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_team_list",
+      "effect": "read",
+      "scopes": [
+        "settings.users.teams.read"
+      ],
+      "labels": {
+        "fr": "Lister les équipes du compte",
+        "en": "See details about this account's teams"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "teams"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur du compte",
+        "en": "Retrieves a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_property": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "USER_ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "input.user_id"
+        ],
+        "query": {
+          "idProperty": "input.id_property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un utilisateur du compte",
+        "en": "Modifies a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_property": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "USER_ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "primary_team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "seat_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "secondary_team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "input.user_id"
+        ],
+        "query": {
+          "idProperty": "input.id_property"
+        },
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "primaryTeamId": "input.primary_team_id",
+            "roleId": "input.role_id",
+            "seatNames": "input.seat_names",
+            "secondaryTeamIds": "input.secondary_team_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "account_user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un utilisateur du compte",
+        "en": "Removes a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_property": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL",
+                    "USER_ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "settings",
+          "users",
+          "2026-09",
+          "input.user_id"
+        ],
+        "query": {
+          "idProperty": "input.id_property"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

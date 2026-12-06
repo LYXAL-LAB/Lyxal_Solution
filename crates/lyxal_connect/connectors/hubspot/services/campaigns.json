@@ -1,0 +1,2102 @@
+{
+  "operations": [
+    {
+      "id": "marketing_campaign_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lister les campagnes marketing",
+        "en": "Retrieve campaigns"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "name": "input.name",
+          "properties": "input.properties",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_create",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Créer une campagne marketing",
+        "en": "Create a campaign"
+      },
+      "input": {
+        "fields": {
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09"
+        ],
+        "body": {
+          "json": {
+            "properties": "input.properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_asset_type_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lister les types de ressources des campagnes marketing",
+        "en": "Retrieve asset types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "asset-types"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "asset_types"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_batch_archive",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Archiver des campagnes marketing par lot",
+        "en": "Batch archive campaigns"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "batch",
+          "archive"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_batch_create",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Créer des campagnes marketing par lot",
+        "en": "Batch create campaigns"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "properties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "batch",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_batch_read",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire des campagnes marketing par lot",
+        "en": "Batch retrieve campaigns"
+      },
+      "input": {
+        "fields": {
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "batch",
+          "read"
+        ],
+        "query": {
+          "endDate": "input.end_date",
+          "properties": "input.properties",
+          "startDate": "input.start_date"
+        },
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_batch_update",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Modifier des campagnes marketing par lot",
+        "en": "Batch update campaigns"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "properties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "batch",
+          "update"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_clone",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Dupliquer une campagne marketing",
+        "en": "Clone a campaign"
+      },
+      "input": {
+        "fields": {
+          "assets_to_clone": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "should_clone_draft_nodes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "should_clone_edges": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "should_clone_sticky_notes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "should_clone_tasks": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "should_clone_tracking_urls": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "source_campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "clone"
+        ],
+        "body": {
+          "json": {
+            "assetsToClone": "input.assets_to_clone",
+            "audience": "input.audience",
+            "currencyCode": "input.currency_code",
+            "endDate": "input.end_date",
+            "name": "input.name",
+            "notes": "input.notes",
+            "shouldCloneDraftNodes": "input.should_clone_draft_nodes",
+            "shouldCloneEdges": "input.should_clone_edges",
+            "shouldCloneStickyNotes": "input.should_clone_sticky_notes",
+            "shouldCloneTasks": "input.should_clone_tasks",
+            "shouldCloneTrackingUrls": "input.should_clone_tracking_urls",
+            "sourceCampaignGuid": "input.source_campaign_guid",
+            "startDate": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_clone_asset_type_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lister les types de ressources copiées par la duplication d'une campagne",
+        "en": "Retrieve cloneable asset types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "clone",
+          "asset-types"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "asset_types"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_clone_status_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état de la duplication d'une campagne marketing",
+        "en": "Retrieve clone status"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "clone",
+          "input.campaign_guid",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_get",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire une campagne marketing",
+        "en": "Retrieve a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid"
+        ],
+        "query": {
+          "endDate": "input.end_date",
+          "properties": "input.properties",
+          "startDate": "input.start_date"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_update",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Modifier une campagne marketing",
+        "en": "Update a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid"
+        ],
+        "body": {
+          "json": {
+            "properties": "input.properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_delete",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une campagne marketing",
+        "en": "Delete a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_asset_get",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lister les ressources d'une campagne marketing par type",
+        "en": "Retrieve assets"
+      },
+      "input": {
+        "fields": {
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "assets",
+          "input.asset_type"
+        ],
+        "query": {
+          "after": "input.after",
+          "endDate": "input.end_date",
+          "limit": "input.limit",
+          "startDate": "input.start_date"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_asset_update",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Ajouter une ressource à une campagne marketing",
+        "en": "Add asset"
+      },
+      "input": {
+        "fields": {
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "assets",
+          "input.asset_type",
+          "input.asset_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_asset_delete",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Retirer une ressource d'une campagne marketing",
+        "en": "Remove asset"
+      },
+      "input": {
+        "fields": {
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "assets",
+          "input.asset_type",
+          "input.asset_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_budget_create",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Ajouter une ligne de budget à une campagne marketing",
+        "en": "Add budget item"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "budget"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "description": "input.description",
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_budget_total_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire les totaux du budget d'une campagne marketing",
+        "en": "Retrieve budget details"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "budget",
+          "totals"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_budget_get",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire une ligne de budget d'une campagne marketing",
+        "en": "Retrieve budget item"
+      },
+      "input": {
+        "fields": {
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "budget",
+          "input.budget_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_budget_update",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Modifier une ligne de budget d'une campagne marketing",
+        "en": "Update budget item"
+      },
+      "input": {
+        "fields": {
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "budget",
+          "input.budget_id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "description": "input.description",
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_budget_delete",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une ligne de budget d'une campagne marketing",
+        "en": "Delete budget item"
+      },
+      "input": {
+        "fields": {
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "budget",
+          "input.budget_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_report_contact_get",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lister les identifiants des contacts d'une campagne marketing",
+        "en": "Retrieve contact IDs"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "reports",
+          "contacts",
+          "input.contact_type"
+        ],
+        "query": {
+          "after": "input.after",
+          "endDate": "input.end_date",
+          "limit": "input.limit",
+          "startDate": "input.start_date"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_report_metric_list",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire les mesures d'une campagne marketing",
+        "en": "Retrieve metrics"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "reports",
+          "metrics"
+        ],
+        "query": {
+          "endDate": "input.end_date",
+          "startDate": "input.start_date"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_report_revenue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de revenus d'une campagne marketing",
+        "en": "Retrieve revenue report"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attribution_model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "reports",
+          "revenue"
+        ],
+        "query": {
+          "attributionModel": "input.attribution_model",
+          "endDate": "input.end_date",
+          "startDate": "input.start_date"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_spend_create",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Ajouter une dépense à une campagne marketing",
+        "en": "Create spend item"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "spend"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "description": "input.description",
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_spend_get",
+      "effect": "read",
+      "scopes": [
+        "marketing.campaigns.read"
+      ],
+      "labels": {
+        "fr": "Lire une dépense d'une campagne marketing",
+        "en": "Retrieve spend Item"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "spend_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "spend",
+          "input.spend_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_spend_update",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Modifier une dépense d'une campagne marketing",
+        "en": "Update spend item"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "spend_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "spend",
+          "input.spend_id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "description": "input.description",
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_campaign_spend_delete",
+      "effect": "write",
+      "scopes": [
+        "marketing.campaigns.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une dépense d'une campagne marketing",
+        "en": "Delete spend item"
+      },
+      "input": {
+        "fields": {
+          "campaign_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "spend_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "marketing",
+          "campaigns",
+          "2026-09",
+          "input.campaign_guid",
+          "spend",
+          "input.spend_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}
