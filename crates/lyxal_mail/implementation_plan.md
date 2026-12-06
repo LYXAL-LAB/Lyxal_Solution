@@ -1091,7 +1091,7 @@ le Core ou un autre module.
     au-delà de la conservation, rapports restés ouverts plus d'une heure) ; mesures des rapports
     ajoutées à celles de la session SMTP.
 
-**Sous-lot 7b (MTA-STS, collecte TLS).** Soumises au CTO ; aucune ne touche `lyxal_crypto`, le Core
+**Sous-lot 7b (MTA-STS, collecte TLS).** Validées par le CTO le 2026-12-06 ; aucune ne touche `lyxal_crypto`, le Core
 ou un autre module (`lyxal_outbound` utilisé tel quel).
 
 *Données et fonctions SurrealQL*
