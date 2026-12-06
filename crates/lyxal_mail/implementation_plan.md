@@ -1274,7 +1274,7 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
    l'alias ou du compte (domaine de l'adresse d'enveloppe du dépôt) ; sans clé, en-tête de plus de
    256 Kio ou illisible, chaîne de 50 instances ou close : non scellé, compté
    (`arc_unsealed_no_key`, `_unreadable`, `_chain_ended`).
-5. **`ARC-Authentication-Results`** (révisé après relecture, à valider) : notre
+5. **`ARC-Authentication-Results`** (révisé après relecture, validé par le CTO le 2026-12-06, délégation) : notre
    `Authentication-Results`, écrit sous l'**`authserv-id` de l'installation** (`[smtp]
    authserv_id` de `lyxal-groupware`, obligatoire avec `hostname`, nom de domaine, le même sur
    tous les nœuds ; jamais le nom d'un nœud, qui diffère d'un nœud à l'autre) ; à défaut
@@ -1309,7 +1309,7 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
 12. **Mesures et journal** : `arc.none|pass|fail`, `arc_overrides` (réception), `arc_sealed`,
     `arc_unsealed_*` (envoi), mot `arc` au journal de la transaction ; un transfert préparé ne
     compte plus dans `submissions_prepared` ni `dkim_*`.
-13. **Essais** (révisé après relecture, à valider) : `tests/it/arc.rs` reçoit au port 25 sur un
+13. **Essais** (révisé après relecture, validé par le CTO le 2026-12-06, délégation) : `tests/it/arc.rs` reçoit au port 25 sur un
     nœud et scelle par le worker d'un autre nœud (noms différents, `authserv-id` commun) ; le
     message reçu porte des `Authentication-Results` falsifiés au nom de l'installation (retiré)
     et au nom du nœud qui scelle (gardé, jamais recopié dans l'`ARC-Authentication-Results`) ;
