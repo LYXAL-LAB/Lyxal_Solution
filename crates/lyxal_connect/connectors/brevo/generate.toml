@@ -274,6 +274,18 @@ privileges = [{ feature = "email_campaigns", permissions = ["create_edit_delete"
 style = "json_pointer"
 code = "/code"
 
+# Requêtes POST qui ne font que lire : rendu d'un gabarit (aperçu) et contrôle d'un parcours
+# d'automatisation (« sans rien créer ni changer » selon la description), reprises comme des
+# lectures. Suggestion d'une charte graphique (POST /branding/brand-fetch) gardée en écriture :
+# rien n'est rangé, mais chaque domaine consomme une recherche d'un quota limité, à ne pas rejouer
+[effects]
+"POST /smtp/template/preview" = "read"
+"POST /automation/workflows/validate" = "read"
+
+# Aperçu rendu en entier (html, sujet, expéditeur) : aucune liste extraite de la réponse
+[output.operations]
+smtp_template_preview = {}
+
 # Pagination que le générateur ne reconnaît pas : numéro de page page_num (enregistrements d'un
 # objet personnalisé)
 [pagination.operations]

@@ -206,13 +206,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: a
     }, 10);
     IF !$report.valid { RETURN { error: fn::error_result("CONNECT_SERVICE_ACCOUNT_INVALID", $p.language, { fields: $report.by_field }) }; };
     LET $requested = $p.scopes ?? [];
-    LET $unknown = array::complement($requested, array::union($mode.default_scopes ?? [], $definition.scopes ?? []));
+    LET $unknown = array::complement($requested, array::union(array::union($mode.default_scopes ?? [], $mode.offered_scopes ?? []), $definition.scopes ?? []));
     IF array::len($unknown) > 0 { RETURN { error: fn::connect_invalid($params, { scopes: ["CONNECT_SCOPE_UNKNOWN"] }) }; };
     RETURN {
         service_account: { client_email: $report.value.client_email, key_id: $report.value.key_id, subject: $p.subject },
         scopes: array::union($mode.default_scopes ?? [], $requested)
     };
-} COMMENT "Interne : compte de service d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). Moyen oauth2_jwt_bearer : droit connect.connection.manage exigé, service_account ({ client_email : adresse, key_id : identifiant de la clé }, lus par l'hôte dans la clé) vérifié par le moteur du Core (CONNECT_SERVICE_ACCOUNT_INVALID), portées demandées parmi les portées par défaut du moyen et celles des opérations du connecteur (CONNECT_SCOPE_UNKNOWN), puis réunies aux portées par défaut ; autre moyen : service_account, subject et scopes refusés. { service_account, scopes } ou { error }";
+} COMMENT "Interne : compte de service d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). Moyen oauth2_jwt_bearer : droit connect.connection.manage exigé, service_account ({ client_email : adresse, key_id : identifiant de la clé }, lus par l'hôte dans la clé) vérifié par le moteur du Core (CONNECT_SERVICE_ACCOUNT_INVALID), portées demandées parmi les portées par défaut et offertes (offered_scopes) du moyen et celles des opérations du connecteur (CONNECT_SCOPE_UNKNOWN), puis réunies aux portées par défaut ; autre moyen : service_account, subject et scopes refusés. { service_account, scopes } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_catalog_auth_check (interne)

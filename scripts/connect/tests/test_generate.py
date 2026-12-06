@@ -499,12 +499,49 @@ class SeveralFiles(unittest.TestCase):
     def test_alternative_requirements_keep_common_scopes(self):
         notes = []
         generator = types.SimpleNamespace(spec=types.SimpleNamespace(document={}), settings={},
-                                          ctx=types.SimpleNamespace(note=lambda kind, text: notes.append(text)))
+                                          ctx=types.SimpleNamespace(note=lambda kind, text: notes.append(text)),
+                                          required_scopes=set(), alternative_scopes=set())
         operation = types.SimpleNamespace(key="k", security=[{"oauth": ["a", "b"]}, {"oauth": ["a"]}, {"cle": []}])
         self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), ["a"])
         self.assertEqual(len(notes), 1)
         operation = types.SimpleNamespace(key="k", security=[{"oauth": ["a", "b"]}])
         self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), ["a", "b"])
+        self.assertEqual(generator.required_scopes, {"a", "b"})
+        self.assertEqual(generator.alternative_scopes, {"a", "b"})
+
+    def test_alternative_scopes_stay_authorizable(self):
+        # Portées d'une seule alternative : exigées par aucune opération, mais offertes à
+        # l'autorisation par le moyen OAuth (offered_scopes), sans celles demandées par défaut
+        spec = copy.deepcopy(MINIMAL)
+        spec["components"]["securitySchemes"]["oauth"] = {"type": "oauth2", "flows": {"authorizationCode": {
+            "authorizationUrl": "https://api.essai.lyxal.test/oauth/authorize",
+            "tokenUrl": "https://api.essai.lyxal.test/oauth/token",
+            "scopes": {"widgets.read": "", "widgets.sensitive.read": "", "widgets.write": ""}}}}
+        spec["paths"]["/v1/widgets"]["get"]["security"] = [{"oauth": ["widgets.read"]}, {"oauth": ["widgets.sensitive.read"]}]
+        spec["paths"]["/v1/widgets"]["post"]["security"] = [{"oauth": ["widgets.write"]}]
+        # Seule exigence OAuth (l'autre moyen n'a pas de portée) : widgets.write exigée
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["security"] = [{"oauth": ["widgets.write"]}, {"jeton": []}]
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            auth = {entry["kind"]: entry for entry in workspace.header()["auth"]}
+            self.assertEqual(auth["oauth2_code"]["offered_scopes"], ["widgets.read", "widgets.sensitive.read"])
+            self.assertNotIn("offered_scopes", auth["bearer"])
+            operations = workspace.operations()
+            self.assertNotIn("scopes", operations["widget_list"])
+            self.assertEqual(operations["widget_get"]["scopes"], ["widgets.write"])
+            self.assertEqual(operations["widget_create"]["scopes"], ["widgets.write"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("moyen oauth2_code : 2 portées offertes à l'autorisation (offered_scopes)", coverage)
+        finally:
+            workspace.close()
+        # Portée offerte déjà demandée par défaut : non répétée
+        generator = types.SimpleNamespace(required_scopes={"b"}, alternative_scopes={"a", "b", "c"},
+                                          ctx=types.SimpleNamespace(note=lambda kind, text: None))
+        entries = [{"kind": "oauth2_code", "default_scopes": ["a"]}, {"kind": "bearer"}]
+        out = generate.Generator.offered_scopes(generator, entries)
+        self.assertEqual(out, [{"kind": "oauth2_code", "default_scopes": ["a"], "offered_scopes": ["c"]}, {"kind": "bearer"}])
+        self.assertNotIn("offered_scopes", entries[0])
 
     def test_fixed_path_parameter_is_never_an_input(self):
         spec = copy.deepcopy(MINIMAL)

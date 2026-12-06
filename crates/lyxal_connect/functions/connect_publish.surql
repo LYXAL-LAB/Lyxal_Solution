@@ -217,6 +217,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     token_url: $https,
                     revoke_url: $https,
                     default_scopes: $names,
+                    -- Portées offertes à l'autorisation, exigées par aucune opération (exigences
+                    -- alternatives d'une description : HubSpot), 500 au plus
+                    offered_scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 500 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] } }] },
                     pkce: { pipeline: [{ rule: "enum", options: { allowed: ["S256", "none"], case_sensitive: true } }], default: "S256" }
                 }, unknown_keys: "keep" } } }] } }
             ], required: true },
@@ -312,15 +315,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             IF $a.kind = "oauth2_jwt_bearer" AND ($a.authorize_url IS NOT NONE OR $a.revoke_url IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             -- Connecteur à adresse choisie : adresses OAuth saisies dans l'application propre de
             -- chaque connexion, jamais déclarées par le paquet
-            IF $data.destination = "user_chosen" AND string::starts_with($a.kind, "oauth2_") AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF $data.destination = "user_chosen" AND string::starts_with($a.kind, "oauth2_") AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF $data.destination = "user_chosen" AND $a.kind = "oauth2_jwt_bearer" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- Application GitHub (PR A7) : point de jeton d'installation déclaré (gabarit à
             -- étiquette d'adresse), sans autorisation, révocation ni portée ; jamais à adresse choisie
             IF $a.kind = "github_app_installation" AND $data.destination = "declared" AND $a.token_url IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
-            IF $a.kind = "github_app_installation" AND array::any([$a.authorize_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF $a.kind = "github_app_installation" AND array::any([$a.authorize_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF $a.kind = "github_app_installation" AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- Clé composée et signature AWS : aucun point OAuth
-            IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
             -- Essai et « qui suis-je » propres au moyen : opérations existantes
             array::map(array::filter([$a.test.operation, $a.whoami.operation], |$o| $o IS NOT NONE AND $o NOT IN $operations), |$o| ["auth[" + <string> $i + "]", "CONNECT_OPERATION_NOT_FOUND"]),

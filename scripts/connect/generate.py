@@ -75,6 +75,8 @@ RESERVED_HEADERS = {
     "transfer-encoding", "connection", "te", "upgrade", "content-type", "accept",
 }
 MAX_DEPTH = 4
+# Moyens OAuth qui demandent des portées (portées offertes à l'autorisation : offered_scopes)
+OAUTH_SCOPED = ("oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer")
 # Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
 UNION_TYPES = {"string": "string", "integer": "int", "number": "number", "boolean": "bool", "object": "object", "array": "array"}
 SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "float", "int"], "bool": ["bool"],
@@ -2087,6 +2089,10 @@ class Generator:
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
+        # Portées lues dans les exigences des opérations : exigées (déclarées par une opération)
+        # et offertes (toutes celles d'une exigence, alternatives comprises)
+        self.required_scopes: set[str] = set()
+        self.alternative_scopes: set[str] = set()
         connector = settings.get("connector", {})
         self.id = connector.get("id") or directory.name
         if not is_snake(self.id) or self.id != directory.name:
@@ -2439,7 +2445,26 @@ class Generator:
         if len(alternatives) > 1 and len(found) < len(set(alternatives[0])):
             self.ctx.note("scopes", f"{operation.key} : {len(alternatives)} exigences alternatives, portées communes seules exigées")
         overrides = self.settings.get("scopes", {})
-        return list(overrides.get(operation.key, found))
+        required = list(overrides.get(operation.key, found))
+        self.required_scopes.update(required)
+        self.alternative_scopes.update(s for alternative in alternatives for s in alternative)
+        return required
+
+    def offered_scopes(self, entries: list[dict]) -> list[dict]:
+        """Moyens OAuth complétés des portées offertes à l'autorisation (`offered_scopes`) :
+        portées des exigences alternatives qu'aucune opération n'exige (une opération à
+        exigences alternatives n'exige que leurs portées communes), sans celles demandées par
+        défaut. Sans elles, une portée qui ne figure que dans une alternative ne pourrait pas être
+        demandée (`fn::connect_oauth_begin` refuse une portée inconnue du connecteur)."""
+        extra = sorted(self.alternative_scopes - self.required_scopes)
+        out = []
+        for entry in entries:
+            offered = [s for s in extra if s not in (entry.get("default_scopes") or [])]
+            if entry.get("kind") in OAUTH_SCOPED and offered and "offered_scopes" not in entry:
+                entry = {**entry, "offered_scopes": offered}
+                self.ctx.note("scopes", f"moyen {entry['kind']} : {len(offered)} portées offertes à l'autorisation (offered_scopes), exigées par aucune opération")
+            out.append(entry)
+        return out
 
     def declare(self, name: str, operation: Operation, service: str, oauth_schemes: set[str], secret_header: str | None) -> tuple[dict, dict]:
         """Déclaration d'une opération et son modèle (champs d'entrée, liaisons) pour les cas."""
@@ -2829,6 +2854,7 @@ class Generator:
         for key in ("destination", "address_labels"):
             if key in previous.header:
                 header[key] = previous.header[key]
+        auth_entries = self.offered_scopes(auth_entries)
         header["auth"] = auth_entries
         if "rate_limit" in self.settings:
             header["rate_limit"] = dict(self.settings["rate_limit"])

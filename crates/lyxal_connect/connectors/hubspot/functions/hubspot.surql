@@ -73,8 +73,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_account_whoami_response($p: 
 -- l'objet le plus récemment modifié (limit 1, tri décroissant), rien de signalé ; curseur = sa
 -- date, sinon l'heure de la passe. Le repère du moteur (dédoublonnage timestamp) écarte les
 -- objets plus anciens que le curseur, la clé (identifiant, updatedAt) ceux déjà vus. La
--- recherche de HubSpot rend 10 000 résultats au plus par requête : au-delà, la passe suivante
--- reprend depuis le curseur. Résumé sans propriété : l'objet se relit par l'API (<type>_get).
+-- recherche de HubSpot rend 10 000 résultats au plus par requête (au-delà : 400) : quand la page
+-- suivante dépasserait ce plafond, la passe s'arrête et le curseur prend le plus grand updatedAt
+-- vu ; la passe suivante repart de cette date (filtre GTE : les objets de même date encore non
+-- lus sont relus, ceux déjà vus écartés par leur clé). Limite connue : plus de 10 000 objets
+-- modifiés à la même milliseconde ne font pas avancer le curseur. Résumé sans propriété :
+-- l'objet se relit par l'API (<type>_get).
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_request($p: object) -> object {
     LET $property = IF $p.input.object_type = "contacts" { "lastmodifieddate" } ELSE { "hs_lastmodifieddate" };
@@ -127,8 +131,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_response(
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%S%.3fZ");
     IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: [], cursor: $top } }); };
     LET $next_after = $p.response.body.paging.next.after;
-    IF type::is_string($next_after) AND string::len($next_after) > 0 AND string::len($next_after) <= 64 {
+    LET $has_next = type::is_string($next_after) AND string::len($next_after) > 0 AND string::len($next_after) <= 64;
+    -- Plafond de la recherche (10 000 résultats, pages de 100) : la page qui le dépasserait
+    -- n'est jamais demandée
+    LET $capped = IF $has_next AND string::is_numeric($next_after) {
+        string::len($next_after) > 5 OR <int> $next_after + 100 > 10000
+    } ELSE { false };
+    IF $has_next AND !$capped {
         RETURN fn::result_ok({ output: { items: $items }, next: { after: $next_after, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "HubSpot POST /crm/objects/2026-09/{type}/search : lit la réponse (objets : clé = identifiant et updatedAt, type = type d'objet, résumé sans propriété ; curseur = plus grand updatedAt, sur la dernière page ; page suivante = { after, top } ; premier passage : aucun élément, curseur seul)" PERMISSIONS FULL;
+} COMMENT "HubSpot POST /crm/objects/2026-09/{type}/search : lit la réponse (objets : clé = identifiant et updatedAt, type = type d'objet, résumé sans propriété ; curseur = plus grand updatedAt, sur la dernière page ; page suivante = { after, top }, sauf au-delà du plafond de 10 000 résultats de la recherche : passe arrêtée, curseur = plus grand updatedAt vu ; premier passage : aucun élément, curseur seul)" PERMISSIONS FULL;

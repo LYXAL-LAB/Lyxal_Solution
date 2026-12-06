@@ -77,6 +77,29 @@
         AND ($call({ object_type: "deals", cursor: $cursor }, NONE, 502, {})).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
 
+-- test: crm_object_changes : plafond de 10 000 résultats de la recherche : passe arrêtée avant la page refusée, curseur au plus grand updatedAt vu, repris par GTE
+-- en tant que: runner
+{
+    LET $cursor = "2026-11-30T10:15:20.123Z";
+    LET $call = |$page_arg: any, $body: any| fn::connect_op_hubspot_v0_crm_object_changes_response({ response: { status: 200, headers: {}, body: $body }, input: { object_type: "deals", cursor: $cursor }, page: $page_arg, language: "fr" });
+    LET $object = |$id: string, $updated: string| { id: $id, createdAt: "2026-11-01T08:00:00.000Z", updatedAt: $updated, archived: false };
+    LET $found = [$object("41", "2026-12-01T07:00:00.000Z"), $object("42", "2026-12-01T07:30:00.250Z")];
+    -- Dernière page permise (résultats 9 900 à 9 999) : la suivante (after 10000) serait refusée
+    LET $capped = $call({ after: "9900", top: "2026-12-01T06:00:00.000Z" }, { results: $found, paging: { next: { after: "10000" } } });
+    -- Avant-dernière page : la suivante (after 9900) reste permise
+    LET $allowed = $call({ after: "9800", top: "2026-12-01T06:00:00.000Z" }, { results: $found, paging: { next: { after: "9900" } } });
+    LET $huge = $call(NONE, { results: $found, paging: { next: { after: "123456789012" } } });
+    LET $opaque = $call(NONE, { results: $found, paging: { next: { after: "Y3Vyc2V1cg" } } });
+    LET $resumed = fn::connect_op_hubspot_v0_crm_object_changes_request({ input: { object_type: "deals", cursor: $capped.data.output.cursor }, config: {}, account: {}, language: "fr" });
+    RETURN $capped.data.next IS NONE AND $capped.data.output.cursor = "2026-12-01T07:30:00.250Z"
+        AND $capped.data.output.items.key == ["41|2026-12-01T07:00:00.000Z", "42|2026-12-01T07:30:00.250Z"]
+        AND $allowed.data.next == { after: "9900", top: "2026-12-01T07:30:00.250Z" } AND $allowed.data.output.cursor IS NONE
+        AND $huge.data.next IS NONE AND $huge.data.output.cursor = "2026-12-01T07:30:00.250Z"
+        AND $opaque.data.next == { after: "Y3Vyc2V1cg", top: "2026-12-01T07:30:00.250Z" }
+        AND $resumed.body.json.after IS NONE
+        AND $resumed.body.json.filterGroups[0].filters[0] == { propertyName: "hs_lastmodifieddate", operator: "GTE", value: <string> time::millis(d"2026-12-01T07:30:00.250Z") };
+};
+
 -- test: error : débit (429 ou RATE_LIMITS), indisponibilité, jeton refusé, portée manquante, autre refus
 -- en tant que: runner
 {

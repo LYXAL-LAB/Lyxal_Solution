@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:6b50b42102a900473776e316560c6d4ece8dd9d038437efd4cee1c7044db3195`
 * Source : https://api.brevo.com/v3/swagger_definition_v3.yml (téléchargée le 2026-12-06, convertie en JSON, exemple de clé remplacé)
 * Licence de la spécification : MIT (info.license de la description) ; recopiée dans specs/brevo/ en JSON, exemples de clé d'API xkeysib-… (deux occurrences) et de clé de suivi marketingAutomation.key (deux occurrences) remplacés par « jeton-exemple »
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 307 générées, 8 exclues
 
 ## Opérations couvertes
@@ -24,7 +24,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `automation` | `automation_workflow_metrics_get` | `GET /automation/workflows/{workflowId}/metrics` | read | — | json_pointer |
 | `automation` | `automation_workflow_status_update` | `PUT /automation/workflows/{workflowId}/status` | write | — | json_pointer |
 | `automation` | `automation_workflow_update` | `PUT /automation/workflows/{workflowId}` | write | — | json_pointer |
-| `automation` | `automation_workflow_validate` | `POST /automation/workflows/validate` | write | — | json_pointer |
+| `automation` | `automation_workflow_validate` | `POST /automation/workflows/validate` | read | — | json_pointer |
 | `branding` | `branding_account_website_update` | `PUT /branding/account/website` | write | — | json_pointer |
 | `branding` | `branding_brand_get` | `GET /branding/brand` | read | — | json_pointer |
 | `branding` | `branding_brand_suggest` | `POST /branding/brand-fetch` | write | — | json_pointer |
@@ -283,7 +283,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `transactional_emails` | `smtp_template_delete` | `DELETE /smtp/templates/{templateId}` | write | — | json_pointer |
 | `transactional_emails` | `smtp_template_get` | `GET /smtp/templates/{templateId}` | read | — | json_pointer |
 | `transactional_emails` | `smtp_template_list` | `GET /smtp/templates` | read | offset_limit | json_pointer |
-| `transactional_emails` | `smtp_template_preview` | `POST /smtp/template/preview` | write | — | json_pointer |
+| `transactional_emails` | `smtp_template_preview` | `POST /smtp/template/preview` | read | — | json_pointer |
 | `transactional_emails` | `smtp_template_send_test` | `POST /smtp/templates/{templateId}/sendTest` | write | — | json_pointer |
 | `transactional_emails` | `smtp_template_update` | `PUT /smtp/templates/{templateId}` | write | — | json_pointer |
 | `transactional_sms` | `transactional_sms_aggregated_report_get` | `GET /transactionalSMS/statistics/aggregatedReport` | read | — | json_pointer |
@@ -339,13 +339,15 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `3.0.0`).
+Version `0.1.1` (spécification `3.0.0`) : ajouts ou modifications compatibles.
+* Modifiées : `automation_workflow_validate`, `smtp_template_preview`
 
 ## Points à relire
 
 - [x] `auth` : moyens api_key_header : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai account_whoami ; « qui suis-je » account_whoami
 - [x] `cases` : corporate_user_invitation_send : entrées du cas fixées par les réglages (privileges) ; event_batch_create : entrées du cas fixées par les réglages (events) ; event_create : entrées du cas fixées par les réglages (identifiers) ; organization_user_invitation_send : entrées du cas fixées par les réglages (privileges) ; organization_user_permission_update : entrées du cas fixées par les réglages (privileges)
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
+- [x] `effects` : POST /automation/workflows/validate : effet read imposé par les réglages ; POST /smtp/template/preview : effet read imposé par les réglages
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /crm/pipeline/details
 - [x] `i18n` : clés lyxal_i18n connect.brevo.name, connect.brevo.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : automation_workflow_update.steps[].id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; automation_workflow_update.steps[].next : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; automation_workflow_update.triggers[].id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; automation_workflow_validate.steps[].id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; automation_workflow_validate.steps[].next : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; automation_workflow_validate.triggers[].id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_campaign_stats_get.identifier : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_delete.identifier : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_get.identifier : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_update.identifier : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; event_batch_create.events[].identifiers.phone_id : règle phone déduite du nom ; event_create.identifiers.phone_id : règle phone déduite du nom ; object_record_batch_delete.identifiers : oneOf : forme la plus large (taille sérialisée bornée) ; object_record_batch_upsert.records[].associations[].records[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_batch_upsert.orders[].billing.phone : règle phone déduite du nom ; order_batch_upsert.orders[].identifiers.phone_id : règle phone déduite du nom ; order_upsert.billing.phone : règle phone déduite du nom ; order_upsert.identifiers.phone_id : règle phone déduite du nom ; smtp_template_get.template_id : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; smtp_template_update.template_id : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; transactional_sms_event_list.phone_number : règle phone déduite du nom ; transactional_sms_send.tag : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; transactional_sms_send_async.tag : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée)

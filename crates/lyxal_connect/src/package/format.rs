@@ -72,6 +72,9 @@ pub struct AuthEntry {
     pub revoke_url: Option<String>,
     /// Portées demandées par défaut.
     pub default_scopes: Option<Vec<String>>,
+    /// Portées que l'autorisation peut demander en plus de celles des opérations et de
+    /// `default_scopes` : portées d'exigences alternatives, exigées par aucune opération.
+    pub offered_scopes: Option<Vec<String>>,
     /// `S256` ou `none`.
     pub pkce: Option<String>,
     /// Séparateur des portées.

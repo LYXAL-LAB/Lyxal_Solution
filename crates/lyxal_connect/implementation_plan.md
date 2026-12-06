@@ -1489,14 +1489,18 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
     `crm_object_changes`), 148 exclues avec leur raison (136 sans moyen OAuth, 2 jetons SMTP
     dont la réponse rend un secret, corps `multipart/form-data` reportés) ; 56 services (64 au
     plus par paquet : commerce, activités, partenaires, site web et blog regroupés) ; OAuth 2.0
-    (client en `client_secret_post`, sans PKCE) et Bearer ; interrogation des objets du CRM ;
-    style d'erreur `hubspot`.
+    (client en `client_secret_post`, sans PKCE) et Bearer ; interrogation des objets du CRM
+    (arrêtée avant le plafond de 10 000 résultats de la recherche, curseur au plus grand
+    `updatedAt` vu) ; recherches et lectures par lot en `POST` déclarées en lecture
+    (`[effects]`, réponse entière) ; portées des exigences alternatives offertes à
+    l'autorisation (`offered_scopes`) ; style d'erreur `hubspot`.
   * `brevo` : OpenAPI `swagger_definition_v3` 3.0.0 (licence MIT, recopiée dans `specs/brevo/`,
     exemples de clés remplacés) ; 315 opérations lues : 307 générées, 4 écrites à la main
     (`account_whoami`, `crm_file_upload`, `email_event_changes`,
     `conversation_visitor_group_update`), 6 exclues (SSO, clé de sous-compte, imports CSV,
     route dépréciée) ; clé d'API ; webhooks `brevo_webhook` (forme confirmée sur la
-    spécification) transactionnels et marketing, interrogation des événements des courriels.
+    spécification) transactionnels et marketing, interrogation des événements des courriels ;
+    aperçu d'un gabarit et contrôle d'un parcours en `POST` déclarés en lecture.
   * `whatsapp` : OpenAPI `business-messaging-api_v23.0` de `facebook/openapi` (licence MIT du
     dépôt, recopiée dans `specs/whatsapp/`, exemples de jetons remplacés, motif E.164 échappé
     deux fois corrigé) ; 113 opérations lues : 77 générées, 9 écrites à la main (`me_whoami`,
@@ -1509,10 +1513,13 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   segments de version datés, `[paths.fixed]`, portées communes des exigences alternatives,
   `phone_number_id`, motif déclaré qui prévaut sur la règle `phone`, devise et pays contredits
   par l'exemple, motifs de jetons de Brevo, HubSpot
-  et Meta ; essais dans `scripts/connect/tests/test_generate.py`.
+  et Meta, portées des exigences alternatives écrites dans `offered_scopes` du moyen OAuth ;
+  essais dans `scripts/connect/tests/test_generate.py`.
 * **SurrealQL** : styles `meta` et `hubspot` de `fn::connect_declared_response` ; libellés
   `lyxal_i18n` des trois connecteurs et catégories `marketing` et `crm`
-  (`seeds/connect_i18n.surql`) ; aucune table ni fonction publique nouvelle ; la table
+  (`seeds/connect_i18n.surql`) ; `offered_scopes` d'un moyen OAuth contrôlé à la publication
+  (`fn::connect_definition_check`) et accepté par `fn::connect_oauth_begin` et la création
+  d'une connexion de compte de service ; aucune table ni fonction publique nouvelle ; la table
   « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
 * **Rust** : `HUBSPOT`, `BREVO`, `WHATSAPP` (`src/module.rs`, `RELEASE_CONNECTORS`), `"meta"` et
   `"hubspot"` dans `ERROR_STYLES` ; essais : cas rejoués par `tests/it/execute.rs` (hôtes de
@@ -1525,6 +1532,8 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   modifications des spécifications, périmètre de HubSpot et de Brevo, services regroupés,
   OAuth de HubSpot, webhooks d'application HubSpot et WhatsApp non faits, interrogation des
   objets du CRM, entrée sans type de Brevo, exemples des cas corrigés, données des cas).
+  Ajoutés après relecture, **à valider par le CTO** : lectures par `POST` (`[effects]`),
+  portées offertes à l'autorisation (`offered_scopes`), plafond de la recherche de HubSpot.
 
 ## 8. Vagues suivantes
 
