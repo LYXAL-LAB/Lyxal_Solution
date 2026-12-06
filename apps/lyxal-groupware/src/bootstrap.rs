@@ -54,11 +54,12 @@ async fn run_inner() -> Result<(), GroupwareError> {
     // Tous les ports avant toute installation : un port indisponible arrête le démarrage ; puis
     // les certificats (un certificat invalide l'arrête aussi)
     let listeners = bind::bind_listeners(&config)?;
+    let mta_sts = crate::net::mta_sts::bind(&config)?;
     let http_listener = lyxal_host::http::bind(&config.http.bind.to_string()).await?;
     let certificates = Certificates::load(&config.tls)?;
 
     let prepare = http::prepare(&config, certificates.as_ref())?;
-    let started = runtime::start(&config, &database, listeners, certificates).await?;
+    let started = runtime::start(&config, &database, listeners, mta_sts, certificates).await?;
     let runtime = started.runtime.clone();
     let router = http::router(
         HostHealth::new(

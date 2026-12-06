@@ -196,6 +196,7 @@ pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> St
         config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(config).expect("liaison"),
+        Vec::new(),
         certificates,
     )
     .await
@@ -256,6 +257,7 @@ pub(crate) async fn people(
             subaddress_separator: None,
             dmarc_report_local: None,
             tls_report_local: None,
+            mta_sts: None,
         })
         .await
         .expect("domaine")
@@ -630,6 +632,7 @@ async fn a_submission_listener_requires_the_application_key() {
         &config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(&config).expect("liaison"),
+        Vec::new(),
         certificates_loaded,
     )
     .await

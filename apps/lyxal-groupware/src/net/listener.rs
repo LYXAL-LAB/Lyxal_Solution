@@ -175,7 +175,7 @@ impl LyxalWorker for ListenerWorker {
 
 /// Première connexion acceptée sur l'une des sockets, en commençant par la socket `start` puis
 /// dans l'ordre circulaire, avec l'indice de la socket.
-async fn accept_any(
+pub(super) async fn accept_any(
     sockets: &[TcpListener],
     start: usize,
 ) -> (usize, io::Result<(TcpStream, SocketAddr)>) {

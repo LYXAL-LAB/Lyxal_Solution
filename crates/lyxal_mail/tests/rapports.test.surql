@@ -318,7 +318,7 @@ CREATE mail_report_row CONTENT { report: type::record(fn::essai_id("r1")), tenan
 {
     LET $purged = fn::mail_report_purge({}).data;
     LET $again = fn::mail_report_purge({ limit: 10 }).data;
-    RETURN $purged == { reports: 2, rows: 2, open_abandoned: 1 } AND $again == { reports: 0, rows: 0, open_abandoned: 0 }
+    RETURN $purged == { reports: 2, rows: 2, open_abandoned: 1, tallies: 0, batches: 0 } AND $again == { reports: 0, rows: 0, open_abandoned: 0, tallies: 0, batches: 0 }
         AND !record::exists(mail_report:vieux) AND !record::exists(mail_report:abandon)
         AND record::exists(type::record(fn::essai_id("r1"))) AND array::len(SELECT * FROM mail_report_row WHERE report = type::record(fn::essai_id("r1"))) == 3
         AND fn::mail_report_purge({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS";

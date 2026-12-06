@@ -12,6 +12,7 @@ use crate::error::GroupwareError;
 use crate::modules;
 use crate::net::bind::BoundListener;
 use crate::net::certificates::Certificates;
+use crate::net::mta_sts::{MtaStsWorker, PolicyService};
 use crate::net::MailNet;
 use crate::services::{self, MailHost};
 use lyxal_host::database::Database;
@@ -22,6 +23,7 @@ use lyxal_runtime::{
 };
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::net::TcpListener;
 
 /// Runtime démarré, écoutes de l'hôte et services du courrier.
 pub struct Started {
@@ -61,15 +63,17 @@ fn hosted(services: &MailHost, protocol: MailProtocol) -> Option<Arc<dyn Session
 }
 
 /// Construit le runtime, installe le socle et les modules hébergés, inscrit les écoutes
-/// `listeners` (déjà liées, servies avec les certificats `certificates`), puis démarre le tout.
-/// `database` : session système de l'hôte ; les stores des modules reçoivent le pool.
+/// `listeners` et l'écoute MTA-STS `mta_sts` (déjà liées, servies avec les certificats
+/// `certificates`), puis démarre le tout. `database` : session système de l'hôte ; les stores
+/// des modules reçoivent le pool.
 pub async fn start(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
+    mta_sts: Vec<TcpListener>,
     certificates: Option<Arc<Certificates>>,
 ) -> Result<Started, GroupwareError> {
-    start_inner(config, database, listeners, certificates, None).await
+    start_inner(config, database, listeners, mta_sts, certificates, None).await
 }
 
 /// `start`, avec la session de chaque protocole donnée par `handler_for` (protocoles d'essai
@@ -81,13 +85,22 @@ pub async fn start_with(
     certificates: Option<Arc<Certificates>>,
     handler_for: &dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>,
 ) -> Result<Started, GroupwareError> {
-    start_inner(config, database, listeners, certificates, Some(handler_for)).await
+    start_inner(
+        config,
+        database,
+        listeners,
+        Vec::new(),
+        certificates,
+        Some(handler_for),
+    )
+    .await
 }
 
 async fn start_inner(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
+    mta_sts: Vec<TcpListener>,
     certificates: Option<Arc<Certificates>>,
     handler_for: Option<&dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>>,
 ) -> Result<Started, GroupwareError> {
@@ -122,6 +135,23 @@ async fn start_inner(
     // Budget mémoire des connexions, partagé par l'acceptation et la réception SMTP
     let budget = MemoryBudget::new(config.limits.memory_budget_bytes);
     let services = services::register_services(&runtime, database, config, &budget)?;
+
+    // Écoute HTTPS des politiques MTA-STS (sous-lot 7b) : worker supervisé de lyxal_mail
+    if !mta_sts.is_empty() {
+        let store = certificates
+            .as_ref()
+            .ok_or_else(|| GroupwareError::Configuration {
+                message: "mta_sts.enabled = true : aucun certificat chargé (section [tls])".into(),
+            })?
+            .store();
+        let worker = MtaStsWorker::new(
+            config,
+            mta_sts,
+            store,
+            PolicyService::new(services.mail.system.clone(), config.mta_sts_mx()),
+        )?;
+        runtime.register_worker(Arc::new(worker))?;
+    }
 
     // Écoutes : un worker par écoute, la relecture des certificats et la sonde de `lyxal_mail`
     // (service du courrier, puis écoutes)

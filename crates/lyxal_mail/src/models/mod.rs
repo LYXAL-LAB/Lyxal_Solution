@@ -18,6 +18,7 @@ mod report;
 mod search;
 mod settings;
 mod sieve;
+mod sts;
 mod submission;
 mod subscription;
 mod types;
@@ -41,12 +42,12 @@ pub use dkim::{
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
 };
 pub use dns::{
-    DnsDeclareParams, DnsDeclared, DnsMxHost, DnsPublishConfig, DnsRecordState, DnsSyncParams,
-    DnsSynced, DomainDns, DomainDnsState,
+    DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig, DnsRecordState,
+    DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
-    Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainRefParams,
-    DomainUpdateParams,
+    Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainMtaSts,
+    DomainRefParams, DomainUpdateParams,
 };
 pub use mailbox::{
     Mailbox, MailboxCreateParams, MailboxDeleteParams, MailboxDeleted, MailboxListParams,
@@ -81,8 +82,8 @@ pub use report::{
     ReportCloseParams, ReportClosed, ReportDay, ReportDetail, ReportGetParams, ReportHeader,
     ReportItem, ReportList, ReportListParams, ReportOpenParams, ReportOpenState, ReportOpened,
     ReportPeriod, ReportPolicy, ReportPurgeParams, ReportReporter, ReportRowsAdded, ReportSummary,
-    ReportSummaryParams, ReportsPurged, StoredReportRow, TlsFailureDetail, TlsReportRow,
-    TlsRowsParams,
+    ReportSummaryParams, ReportsPurged, StoredReportRow, TallyFlushParams, TallyFlushResult,
+    TallyItem, TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
 };
 pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
@@ -100,6 +101,10 @@ pub use sieve::{
     SieveScriptItem, SieveScriptListParams, SieveScriptPage, SieveScriptPutParams,
     SieveScriptRefParams, SieveScriptWritten, SieveSeenClaim, SieveSeenClaimParams, SieveSpace,
     SieveSpaceParams, SieveSummary,
+};
+pub use sts::{
+    StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
+    StsPolicyStoreResult, StsServeParams, StsServed, StsStoredPolicy,
 };
 pub use submission::{
     AttemptResult, AttemptStage, DsnNotify, DsnRequest, DsnReturn, DsnSettings, ForwardReception,

@@ -22,7 +22,8 @@ use lyxal_mail::net::{BoxedStream, NetError};
 use lyxal_mail::outbound::{
     OutboundConfig, OutboundDispatcher, OutboundServices, TlsConnectorProvider,
 };
-use lyxal_mail::{DeliveryPipeline, MailStore, MAIL_BUCKET};
+use lyxal_mail::tls_policy::PolicyFetcher;
+use lyxal_mail::{DeliveryPipeline, MailStore, ReportLedger, MAIL_BUCKET};
 use lyxal_runtime::worker::{CancellationToken, LyxalWorker, WorkerContext};
 use lyxal_runtime::ModuleContext;
 use lyxal_secrets::{MasterKeys, SecretsClient, SecretsStore};
@@ -83,8 +84,8 @@ pub(crate) struct MxLog {
     pub(crate) messages: Vec<(String, Vec<String>, Vec<u8>)>,
     /// Lots de commandes reçus en une lecture contenant `MAIL`, `RCPT` et `DATA`.
     pipelined_batches: usize,
-    starttls: usize,
-    connections: usize,
+    pub(crate) starttls: usize,
+    pub(crate) connections: usize,
     temp_counts: HashMap<String, u32>,
 }
 
@@ -350,6 +351,7 @@ pub(crate) async fn outbound() -> Outbound {
             backscatter_protection: None,
             dmarc_report_local: None,
             tls_report_local: None,
+            mta_sts: None,
             clear: Vec::new(),
         })
         .await
@@ -403,6 +405,18 @@ impl Outbound {
         resolver: Arc<dyn MailResolver>,
         tls: Option<Arc<dyn TlsConnectorProvider>>,
     ) -> OutboundDispatcher {
+        self.worker_with(mx, resolver, tls, None, None)
+    }
+
+    /// Worker avec MTA-STS (lecteur de politique) et registre des rapports TLS.
+    pub(crate) fn worker_with(
+        &self,
+        mx: &FakeMx,
+        resolver: Arc<dyn MailResolver>,
+        tls: Option<Arc<dyn TlsConnectorProvider>>,
+        sts_fetcher: Option<Arc<dyn PolicyFetcher>>,
+        ledger: Option<ReportLedger>,
+    ) -> OutboundDispatcher {
         let mut config = OutboundConfig::new("mx.lyxal.test", "n1");
         config.smtp_port = mx.port;
         config.allow_private_networks = true;
@@ -420,6 +434,8 @@ impl Outbound {
                 pipeline: DeliveryPipeline::new(self.bench.ingest.clone()),
                 organizational: Arc::new(EmbeddedSuffixList),
                 keys: self.keys.clone(),
+                sts_fetcher,
+                ledger,
             },
         )
         .unwrap()

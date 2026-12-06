@@ -14,7 +14,9 @@
 //!    14 jours, dépôts abandonnés, jetons de retour et compteurs d'envoi échus, secondes vides de
 //!    l'échéancier ;
 //! 6. rapports reçus (sous-lot 7a, `fn::mail_report_purge`) : clos au-delà de la conservation de
-//!    l'installation, ou restés ouverts plus d'une heure (lecture interrompue), avec leurs lignes.
+//!    l'installation, ou restés ouverts plus d'une heure (lecture interrompue), avec leurs lignes ;
+//!    comptes des rapports à émettre sept jours après leur jour et lots de comptes après deux
+//!    jours (sous-lot 7b).
 //!
 //! Chaque appel est une transaction ; l'arrêt du serveur interrompt la maintenance entre deux
 //! appels (le reste est fait au passage suivant). Un passage s'arrête aussi après un nombre
@@ -57,6 +59,8 @@ pub struct MaintenanceReport {
     pub reports: u64,
     /// Lignes de rapports reçus retirées.
     pub report_rows: u64,
+    /// Comptes des rapports à émettre et lots de comptes retirés (sous-lot 7b).
+    pub report_tallies: u64,
 }
 
 /// Maintenance du courrier.
@@ -173,7 +177,12 @@ impl MailMaintenance {
                 .await?;
             report.reports += count(done.reports);
             report.report_rows += count(done.rows);
-            if done.reports == 0 && done.rows < self.batch {
+            report.report_tallies += count(done.tallies + done.batches);
+            if done.reports == 0
+                && done.rows < self.batch
+                && done.tallies < self.batch
+                && done.batches < self.batch
+            {
                 break;
             }
         }

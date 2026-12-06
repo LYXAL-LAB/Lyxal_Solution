@@ -182,3 +182,28 @@ log_client_ip = "network"
 # max_memory_bytes = 2097152
 # deadline_ms = 200
 # max_out_messages = 3             # redirections et réponses d'absence par message
+#
+# MTA-STS (sous-lot 7b du lot 7). À l'envoi, les politiques des domaines destinataires sont
+# appliquées (outbound.mta_sts = true par défaut ; jamais vers le relais sortant) : enforce =
+# TLS vérifié vers les seuls MX de la politique, jamais de repli en clair. Politique lue en HTTPS
+# (lyxal_outbound, 64 Kio, aucune redirection), relue par la tâche mail.sts_refresh :
+# [outbound]
+# mta_sts = true
+# sts_fetch_timeout_seconds = 30
+#
+# Résultats TLS de l'envoi collectés pour les rapports TLS-RPT que l'installation émettra
+# (désactivé par défaut ; worker lyxal_mail:mail.report_ledger, écriture chaque minute) :
+# [reports]
+# enabled = true
+#
+# Politique MTA-STS de nos domaines servie en HTTPS (désactivée par défaut) : une seule route,
+# GET /.well-known/mta-sts.txt, nom demandé égal au nom TLS (SNI). Un certificat pour
+# mta-sts.<domaine> de chaque domaine publié est à fournir dans [tls] (sinon rien n'est publié
+# pour ce domaine et la sonde passe à « dégradé ») ; host : nom public de l'écoute, cible des
+# CNAME mta-sts.<domaine> publiés par lyxal_infra avec le TXT _mta-sts. Le mode de chaque domaine
+# (none, testing, enforce) est choisi par l'administrateur (mail_domain.mta_sts).
+# [mta_sts]
+# enabled = true
+# bind = ["0.0.0.0:443", "[::]:443"]
+# host = "mta-sts.exemple.fr"
+# proxy_networks = ["10.0.0.0/8"]

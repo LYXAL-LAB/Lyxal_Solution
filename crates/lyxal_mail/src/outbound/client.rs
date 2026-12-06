@@ -12,7 +12,9 @@
 //! écrit : le serveur ne peut pas accepter un message tronqué).
 //!
 //! Le TLS est négocié par l'hôte ([`TlsConnectorProvider`], seul détenteur de `tokio-rustls`,
-//! règle 10 du §11.3) sur une configuration de `lyxal_crypto::tls_client_config`.
+//! règle 10 du §11.3) sur une configuration de `lyxal_crypto::tls_client_config`. Un échec de TLS
+//! est classé selon la RFC 8460 ([`OpenFailure::tls_failure`]) pour les rapports TLS
+//! (sous-lot 7b) ; l'adresse locale de la connexion est gardée pour leur détail.
 
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -34,6 +36,7 @@ use crate::error::MailError;
 use crate::models::AttemptStage;
 use crate::net::{BoxedStream, NetError};
 use crate::outbound::config::Timeouts;
+use crate::tls_policy::TlsFailure;
 
 /// Taille d'une lecture sur la connexion.
 const READ_CHUNK: usize = 8 * 1024;
@@ -65,6 +68,9 @@ pub enum TargetTls {
     RequiredStartTls,
     /// TLS dès la connexion, certificat vérifié (relais, port 465).
     Implicit,
+    /// STARTTLS exigé, certificat vérifié avec le nom du MX (MTA-STS, sous-lot 7b) : jamais
+    /// de repli en clair dans ce mode.
+    Verified,
 }
 
 impl TargetTls {
@@ -75,6 +81,7 @@ impl TargetTls {
             Self::Plain => "plain",
             Self::RequiredStartTls => "starttls",
             Self::Implicit => "implicit",
+            Self::Verified => "verified",
         }
     }
 }
@@ -121,6 +128,11 @@ pub struct OpenFailure {
     /// La poignée de main TLS (STARTTLS opportuniste) a échoué : une reconnexion en clair est
     /// permise (décision E9).
     pub tls_failed: bool,
+    /// Échec du TLS demandé, classé selon la RFC 8460 (`STARTTLS` absent ou refusé, certificat
+    /// refusé, autre échec de la négociation).
+    pub tls_failure: Option<TlsFailure>,
+    /// Adresse locale de la connexion TCP, si elle a été établie.
+    pub local_ip: Option<IpAddr>,
 }
 
 impl OpenFailure {
@@ -129,21 +141,41 @@ impl OpenFailure {
             stage,
             reply: None,
             tls_failed: false,
+            tls_failure: None,
+            local_ip: None,
         }
     }
 
     fn reply(stage: AttemptStage, reply: Response) -> Self {
         Self {
-            stage,
             reply: Some(reply),
-            tls_failed: false,
+            ..Self::new(stage)
         }
     }
 
-    /// Le serveur a répondu `220` puis refusé autrement que par `421` : il est joignable.
+    fn tls(failure: TlsFailure, reply: Option<Response>, fallback: bool) -> Self {
+        Self {
+            reply,
+            tls_failed: fallback,
+            tls_failure: Some(failure),
+            ..Self::new(AttemptStage::Tls)
+        }
+    }
+
+    /// Le serveur a répondu `220` puis refusé autrement que par `421`, ou a négocié un TLS
+    /// refusé (certificat, `STARTTLS` absent) : il est joignable.
     pub fn answered(&self) -> bool {
-        self.reply.as_ref().is_some_and(|reply| reply.code() != 421)
-            && self.stage != AttemptStage::Connect
+        (self.reply.as_ref().is_some_and(|reply| reply.code() != 421)
+            && self.stage != AttemptStage::Connect)
+            || self.tls_failure.is_some()
+    }
+}
+
+/// Type d'échec d'une poignée de main TLS en échec.
+fn handshake_failure(error: &NetError) -> TlsFailure {
+    match error {
+        NetError::TlsCertificate(failure) => TlsFailure::of_certificate(*failure),
+        _ => TlsFailure::ValidationFailure,
     }
 }
 
@@ -222,6 +254,8 @@ pub struct SmtpConnection {
     pub host: String,
     /// Adresse du serveur.
     pub ip: IpAddr,
+    /// Adresse locale de la connexion.
+    pub local_ip: Option<IpAddr>,
     /// Transactions faites sur la connexion.
     pub messages: u32,
     /// Fin de la dernière transaction.
@@ -365,7 +399,33 @@ impl SmtpConnection {
             .map_err(|_| OpenFailure::new(AttemptStage::Connect))?
             .map_err(|_| OpenFailure::new(AttemptStage::Connect))?;
         let _ = tcp.set_nodelay(true);
-        let mut stream: BoxedStream = Box::new(tcp);
+        let local_ip = tcp.local_addr().ok().map(|address| address.ip());
+        Self::establish(
+            Box::new(tcp),
+            local_ip,
+            target,
+            ehlo_name,
+            tls,
+            credentials,
+            timeouts,
+        )
+        .await
+        .map_err(|mut failure| {
+            failure.local_ip = local_ip;
+            failure
+        })
+    }
+
+    /// Dialogue d'ouverture sur la connexion TCP établie.
+    async fn establish(
+        mut stream: BoxedStream,
+        local_ip: Option<IpAddr>,
+        target: &ConnectTarget,
+        ehlo_name: &Domain,
+        tls: Option<&dyn TlsConnectorProvider>,
+        credentials: Option<&RelayCredentials>,
+        timeouts: &Timeouts,
+    ) -> Result<Self, OpenFailure> {
         let mut negotiated = None;
         if target.tls == TargetTls::Implicit {
             let provider = tls.ok_or_else(|| OpenFailure::new(AttemptStage::Tls))?;
@@ -393,13 +453,18 @@ impl SmtpConnection {
             hello(&mut stream, &mut input, &mut reader, ehlo_name, timeouts).await?;
         let wants_starttls = match target.tls {
             TargetTls::Opportunistic => extensions.starttls,
-            TargetTls::RequiredStartTls => true,
+            TargetTls::RequiredStartTls | TargetTls::Verified => true,
             TargetTls::Plain | TargetTls::Implicit => false,
         };
+        let opportunistic = target.tls == TargetTls::Opportunistic;
         if wants_starttls {
             if !extensions.starttls {
-                // Relais : STARTTLS exigé et non annoncé
-                return Err(OpenFailure::new(AttemptStage::Tls));
+                // Relais ou MTA-STS : STARTTLS exigé et non annoncé
+                return Err(OpenFailure::tls(
+                    TlsFailure::StarttlsNotSupported,
+                    None,
+                    false,
+                ));
             }
             let provider = tls.ok_or_else(|| OpenFailure::new(AttemptStage::Tls))?;
             let tls_failure = |_| OpenFailure::new(AttemptStage::Tls);
@@ -411,17 +476,17 @@ impl SmtpConnection {
                 .await
                 .map_err(tls_failure)?;
             if reply.code() != 220 {
-                return Err(OpenFailure {
-                    stage: AttemptStage::Tls,
-                    reply: Some(reply),
-                    tls_failed: target.tls == TargetTls::Opportunistic,
-                });
+                return Err(OpenFailure::tls(
+                    TlsFailure::StarttlsNotSupported,
+                    Some(reply),
+                    opportunistic,
+                ));
             }
             // Octets reçus avant la mise à niveau : injection en clair (RFC 3207 §4.2)
             if !input.is_empty() || reader.has_partial_reply() {
-                return Err(OpenFailure::new(AttemptStage::Tls));
+                return Err(OpenFailure::tls(TlsFailure::ValidationFailure, None, false));
             }
-            let verification = if target.tls == TargetTls::Opportunistic {
+            let verification = if opportunistic {
                 TlsServerVerification::Opportunistic
             } else {
                 TlsServerVerification::WebPki
@@ -434,12 +499,13 @@ impl SmtpConnection {
                     stream = secured;
                     negotiated = Some(info);
                 }
-                Err(_) => {
-                    return Err(OpenFailure {
-                        stage: AttemptStage::Tls,
-                        reply: None,
-                        tls_failed: target.tls == TargetTls::Opportunistic,
-                    })
+                Err(error) => {
+                    tracing::debug!(%error, "poignée de main TLS de l'envoi en échec");
+                    return Err(OpenFailure::tls(
+                        handshake_failure(&error),
+                        None,
+                        opportunistic,
+                    ));
                 }
             }
             reader = ReplyReader::new();
@@ -470,6 +536,7 @@ impl SmtpConnection {
             tls: negotiated,
             host: target.host.clone(),
             ip: target.ip,
+            local_ip,
             messages: 0,
             idle_since: Instant::now(),
             timeouts: *timeouts,

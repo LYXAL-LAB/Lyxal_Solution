@@ -6,7 +6,7 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : sous-lot 7a (rapports reçus) du programme courrier ; lots 9 et 10 réalisés.** Onze
+//! **État : sous-lot 7b (MTA-STS) du programme courrier ; lots 9 et 10 réalisés.** Douze
 //! modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
@@ -38,7 +38,9 @@
 //!   écriture des réponses, codes et capacités) ;
 //! * [`report`] (sous-lot 7a) : lecture des rapports DMARC agrégés (XML) et TLS SMTP (JSON)
 //!   reçus, portée de Stalwart `smtp-report`, joints en clair, en gzip ou en ZIP, dans des
-//!   bornes de taille, de décompression, de lignes, d'imbrication, de texte et de temps.
+//!   bornes de taille, de décompression, de lignes, d'imbrication, de texte et de temps ;
+//! * [`tls_policy`] (sous-lot 7b) : syntaxe de MTA-STS (RFC 8461) : enregistrement TXT
+//!   `_mta-sts`, fichier de politique, motifs `mx`, écrit pour Lyxal sur le modèle de Mox.
 //!
 //! L'écriture des rapports arrive au sous-lot 7c et les types JMAP au lot 12.
 //!
@@ -62,3 +64,4 @@ pub mod sasl;
 pub mod sieve;
 pub mod smtp;
 pub mod text;
+pub mod tls_policy;

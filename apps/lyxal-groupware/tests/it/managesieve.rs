@@ -280,6 +280,7 @@ async fn a_managesieve_listener_requires_the_application_key() {
         &config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(&config).expect("liaison"),
+        Vec::new(),
         certificates_loaded,
     )
     .await;

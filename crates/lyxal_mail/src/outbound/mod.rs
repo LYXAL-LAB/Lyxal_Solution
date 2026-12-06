@@ -32,7 +32,7 @@ pub use config::{
 };
 pub use dispatcher::{OutboundDispatcher, OutboundServices};
 pub use local::{LocalMessage, LocalOutcome, LocalRoute};
-pub use metrics::{stage_name, OutboundMetrics};
+pub use metrics::{stage_name, ConnectionPolicy, OutboundMetrics};
 pub use mx::{is_public, MxHost, MxPlan, ResolveFailure, ResolveReason};
 pub use pool::{ConnectionPool, DestinationLimiter, PoolKey, Slot};
 pub use prepare::{Preparation, Preparer, MAX_HEADER_BYTES};

@@ -330,3 +330,37 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), state: "active" });
         AND $refresh == { due: [$gamma.id], refreshed: 0, error: NONE }
         AND $release == { released: 2, error: NONE };
 };
+
+-- préparation: MTA-STS (sous-lot 7b) : l'administrateur passe alpha.test en testing
+-- en tant que: admin
+fn::mail_domain_update({ domain: fn::essai_id("alpha"), mta_sts: { mode: "testing", max_age: 86400 } });
+
+-- test: MTA-STS : sans certificat de l'hôte pour mta-sts.alpha.test, rien n'est publié et le domaine est compté sts_uncovered
+-- en tant que: courrier
+{
+    LET $sync = fn::mail_dns_sync({ config: fn::essai_config() });
+    LET $other = fn::mail_dns_sync({ config: object::extend(fn::essai_config(), { mta_sts: { host: "sts.lyxal.test", certificates: ["mta-sts.gamma.test", "*.lyxal.test"] } }) });
+    RETURN $sync.ok AND $sync.data.sts_uncovered == 1 AND $other.data.sts_uncovered == 1
+        AND fn::mail__dns_sts_records({ name: "alpha.test", mta_sts: { mode: "testing", max_age: 86400 } }, fn::mail__dns_config(fn::essai_config()).value) == [];
+};
+
+-- test: MTA-STS : avec un certificat (nom exact ou joker), TXT _mta-sts (id = empreinte de la politique servie) et CNAME mta-sts vers l'écoute de l'hôte, exclusifs
+-- en tant que: courrier
+{
+    LET $config = object::extend(fn::essai_config(), { mta_sts: { host: "STS.Lyxal.test", certificates: ["mta-sts.alpha.test"] } });
+    LET $sync = fn::mail_dns_sync({ config: $config });
+    LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: $config });
+    LET $text = fn::mail_sts_policy_text("testing", 86400, ["mx.lyxal.test"]);
+    LET $records = fn::essai_records("alpha").filter(|$r| $r.state != "released" AND string::contains($r.fqdn, "mta-sts"));
+    LET $wildcard = fn::mail__dns_sts_records({ name: "alpha.test", mta_sts: { mode: "enforce", max_age: 86400 } },
+        fn::mail__dns_config(object::extend(fn::essai_config(), { mta_sts: { host: "sts.lyxal.test", certificates: ["*.alpha.test"] } })).value);
+    RETURN $sync.data.sts_uncovered == 0 AND fn::essai_id("alpha") IN <array<string>> $sync.data.due AND $declared.data.declared
+        AND $text == "version: STSv1\r\nmode: testing\r\nmx: mx.lyxal.test\r\nmax_age: 86400\r\n"
+        AND $records.map(|$r| [$r.fqdn, $r.type, $r.values, $r.mode]) == [
+            ["_mta-sts.alpha.test", "TXT", [string::concat("v=STSv1; id=", string::slice(crypto::blake3($text), 0, 20))], "exclusive"],
+            ["mta-sts.alpha.test", "CNAME", ["sts.lyxal.test"], "exclusive"]
+        ]
+        AND array::len($wildcard) == 2 AND $wildcard[0].values != $records[0].values
+        AND fn::mail__dns_config(object::extend(fn::essai_config(), { mta_sts: { host: "x" } })).valid == false
+        AND fn::mail__dns_config(object::extend(fn::essai_config(), { mta_sts: { host: "sts.lyxal.test", certificates: ["a b"] } })).valid == false;
+};

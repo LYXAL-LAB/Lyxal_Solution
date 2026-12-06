@@ -94,9 +94,29 @@ pub struct GroupwareConfig {
     /// scripts compilés du nœud.
     #[serde(default)]
     pub sieve: SieveSection,
-    /// Rapports DMARC et TLS reçus (lot 7, sous-lot 7a) : bornes de la lecture d'un rapport.
+    /// Rapports DMARC et TLS (lot 7) : bornes de la lecture d'un rapport reçu (7a), collecte
+    /// des résultats TLS de l'envoi (7b).
     #[serde(default)]
     pub reports: ReportsSection,
+    /// Écoute HTTPS de la politique MTA-STS de nos domaines (lot 7, sous-lot 7b).
+    #[serde(default)]
+    pub mta_sts: MtaStsSection,
+}
+
+/// Écoute HTTPS des politiques MTA-STS de nos domaines (plan du lot 7 de `lyxal_mail`, §5.4) :
+/// désactivée par défaut. Une seule route, `GET /.well-known/mta-sts.txt`, en TLS sur le magasin
+/// `[tls]` (certificat de `mta-sts.<domaine>` fourni par l'exploitant), domaine lu dans le nom
+/// demandé (SNI et `Host` égaux, sinon `404`). `host` : nom public de l'écoute, cible des
+/// `CNAME mta-sts.<domaine>` publiés par `lyxal_infra` ; `proxy_networks` : réseaux des
+/// répartiteurs, depuis lesquels l'en-tête PROXY est exigé (décision G9).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct MtaStsSection {
+    pub enabled: bool,
+    /// Adresses liées (`[::]:443`).
+    pub bind: Vec<SocketAddr>,
+    pub host: Option<String>,
+    pub proxy_networks: Vec<IpNetwork>,
 }
 
 /// Rapports DMARC et TLS reçus (plan du lot 7 de `lyxal_mail`, §6.1) : bornes de la lecture
@@ -108,6 +128,10 @@ pub struct GroupwareConfig {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct ReportsSection {
+    /// Rapports émis par l'installation (faux par défaut, décision W9) : collecte des résultats
+    /// TLS de l'envoi par le registre du nœud (worker `lyxal_mail:mail.report_ledger`, sous-lot
+    /// 7b). Sans effet sur les rapports reçus.
+    pub enabled: bool,
     /// Taille d'une partie du message qui porte le rapport (64 Kio à 64 Mio).
     pub max_part_bytes: usize,
     /// Taille du rapport décompressé (1 Mio à 256 Mio, au moins `max_part_bytes`).
@@ -134,6 +158,7 @@ impl Default for ReportsSection {
     fn default() -> Self {
         let d = lyxal_mail::report::ReportLimits::default();
         Self {
+            enabled: false,
             max_part_bytes: d.max_part_bytes,
             max_decompressed_bytes: d.max_decompressed_bytes,
             max_ratio: d.max_ratio,
@@ -624,6 +649,10 @@ pub struct OutboundSection {
     pub idle_timeout_seconds: u64,
     pub destinations: Vec<OutboundDestination>,
     pub relay: Option<OutboundRelay>,
+    /// Politiques MTA-STS des domaines destinataires appliquées (vrai par défaut ; sous-lot 7b).
+    pub mta_sts: bool,
+    /// Délai de lecture d'une politique MTA-STS (30 s, 1 à 120).
+    pub sts_fetch_timeout_seconds: u64,
 }
 
 /// Réglage d'une destination.
@@ -678,6 +707,8 @@ impl Default for OutboundSection {
             idle_timeout_seconds: d.idle_timeout.as_secs(),
             destinations: Vec::new(),
             relay: None,
+            mta_sts: d.mta_sts,
+            sts_fetch_timeout_seconds: d.sts_fetch_timeout.as_secs(),
         }
     }
 }
@@ -766,6 +797,8 @@ impl OutboundSection {
             }),
         };
         config.log_domains = log_domains;
+        config.mta_sts = self.mta_sts;
+        config.sts_fetch_timeout = Duration::from_secs(self.sts_fetch_timeout_seconds);
         if !(1..=300).contains(&self.drain_seconds) {
             return Err(invalid(
                 "outbound.drain_seconds doit être compris entre 1 et 300".into(),
@@ -1337,9 +1370,15 @@ impl GroupwareConfig {
         self.search.settings()?;
         self.sieve.settings()?;
         self.reports.limits()?;
+        self.validate_mta_sts()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
+        for address in &self.mta_sts.bind {
+            if address.port() != 0 && !addresses.insert(*address) {
+                return invalid(format!("mta_sts.bind : adresse {address} liée deux fois"));
+            }
+        }
         for listener in &self.listeners {
             let id = &listener.id;
             let valid_id = !id.is_empty()
@@ -1380,6 +1419,44 @@ impl GroupwareConfig {
                     ));
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// `[mta_sts]` actif : adresses, nom public, certificats et nom MX servi exigés.
+    fn validate_mta_sts(&self) -> Result<(), GroupwareError> {
+        let section = &self.mta_sts;
+        if !section.enabled {
+            return Ok(());
+        }
+        let invalid = |message: &str| {
+            Err(GroupwareError::Configuration {
+                message: message.to_string(),
+            })
+        };
+        if section.bind.is_empty() {
+            return invalid("mta_sts.bind : au moins une adresse avec mta_sts.enabled = true");
+        }
+        let host_valid = section.host.as_deref().is_some_and(|host| {
+            !host.is_empty()
+                && host.len() <= 253
+                && host.split('.').count() >= 2
+                && host.split('.').all(|label| {
+                    !label.is_empty()
+                        && label.len() <= 63
+                        && !label.starts_with('-')
+                        && !label.ends_with('-')
+                        && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                })
+        });
+        if !host_valid {
+            return invalid("mta_sts.host : nom public de l'écoute (nom DNS complet) obligatoire avec mta_sts.enabled = true");
+        }
+        if !self.tls.has_certificates() {
+            return invalid("mta_sts.enabled = true : aucun certificat déclaré (section [tls])");
+        }
+        if self.mta_sts_mx().is_empty() {
+            return invalid("mta_sts.enabled = true : dns.publish.mx_hosts ou smtp.hostname est obligatoire (MX de la politique)");
         }
         Ok(())
     }
@@ -1546,7 +1623,40 @@ impl GroupwareConfig {
             spf,
             dmarc: publish.dmarc.clone(),
             ttl: Some(i64::from(publish.ttl)),
+            mta_sts: self.mta_sts_publish(),
         })
+    }
+
+    /// Écoute MTA-STS de ce nœud pour la publication DNS : nom public et noms des certificats
+    /// (une politique n'est publiée que pour un domaine dont `mta-sts.<domaine>` est couvert).
+    pub fn mta_sts_publish(&self) -> Option<lyxal_mail::models::DnsMtaStsConfig> {
+        if !self.mta_sts.enabled {
+            return None;
+        }
+        Some(lyxal_mail::models::DnsMtaStsConfig {
+            host: self.mta_sts.host.as_deref()?.to_ascii_lowercase(),
+            certificates: self
+                .tls
+                .certificates
+                .iter()
+                .flat_map(|certificate| certificate.names.iter())
+                .map(|name| name.to_ascii_lowercase())
+                .collect(),
+        })
+    }
+
+    /// Noms MX servis par la politique MTA-STS : `[dns.publish] mx_hosts`, sinon `smtp.hostname`.
+    pub fn mta_sts_mx(&self) -> Vec<String> {
+        if self.dns.publish.mx_hosts.is_empty() {
+            self.smtp.hostname.iter().cloned().collect()
+        } else {
+            self.dns
+                .publish
+                .mx_hosts
+                .iter()
+                .map(|entry| entry.host.clone())
+                .collect()
+        }
     }
 
     /// Réception SMTP de ce nœud, s'il a une écoute `smtp`.

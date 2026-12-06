@@ -15,8 +15,10 @@ use std::time::{Duration, Instant};
 use crate::dns::MailResolver;
 use crate::models::{DkimPendingParams, MailDatetime, QueueStatsParams, SettingsGetParams};
 use crate::outbound::OutboundMetrics;
+use crate::report::ReportLedger;
 use crate::smtp::SmtpMetrics;
 use crate::store::MailStore;
+use crate::tls_policy::StsCoverage;
 use crate::MODULE_ID;
 
 /// Module `lyxal_mail` : ses ressources SurrealQL sont installées par le runtime depuis le
@@ -149,6 +151,8 @@ pub struct MailHealthCheck {
     outbound: Option<OutboundProbe>,
     forwards: ForwardLimitProbe,
     imap_changes: Option<crate::imap::ChangeHub>,
+    ledger: Option<ReportLedger>,
+    sts_coverage: Option<StsCoverage>,
 }
 
 /// Retard de la plus ancienne échéance de la file d'envoi au-delà duquel la sonde passe à
@@ -254,7 +258,25 @@ impl MailHealthCheck {
             outbound: None,
             forwards: ForwardLimitProbe::default(),
             imap_changes: None,
+            ledger: None,
+            sts_coverage: None,
         }
+    }
+
+    /// Registre des rapports TLS à émettre du nœud (sous-lot 7b) : « dégradé » si des connexions
+    /// n'ont pas pu être comptées dans l'heure (registre plein) ou si son écriture échoue depuis
+    /// plus de 5 minutes.
+    pub fn with_report_ledger(mut self, ledger: ReportLedger) -> Self {
+        self.ledger = Some(ledger);
+        self
+    }
+
+    /// Couverture des noms `mta-sts.<domaine>` par les certificats de l'hôte (sous-lot 7b) :
+    /// « dégradé » si un domaine en MTA-STS `testing` ou `enforce` n'en a pas (rien n'est publié
+    /// pour lui), d'après le dernier passage complet de la publication DNS.
+    pub fn with_sts_coverage(mut self, coverage: StsCoverage) -> Self {
+        self.sts_coverage = Some(coverage);
+        self
     }
 
     /// Réception du port 25 du nœud (lot 6) : « dégradé » si un transfert d'alias vers
@@ -480,6 +502,27 @@ impl ModuleHealthCheck for MailHealthCheck {
                     Some(problem),
                 ));
             }
+        }
+        if let Some(problem) = self.ledger.as_ref().and_then(ReportLedger::problem) {
+            return Ok(HealthCheckResult::degraded(
+                self.module_id.clone(),
+                elapsed(),
+                Some(problem),
+            ));
+        }
+        if let Some(uncovered) = self
+            .sts_coverage
+            .as_ref()
+            .and_then(StsCoverage::uncovered)
+            .filter(|uncovered| *uncovered > 0)
+        {
+            return Ok(HealthCheckResult::degraded(
+                self.module_id.clone(),
+                elapsed(),
+                Some(format!(
+                    "{uncovered} domaine(s) en MTA-STS testing ou enforce sans certificat de l'hôte pour mta-sts.<domaine> : politique non publiée ([tls] certificates, [mta_sts])"
+                )),
+            ));
         }
         Ok(HealthCheckResult::healthy(
             self.module_id.clone(),

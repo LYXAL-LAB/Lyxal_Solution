@@ -111,8 +111,8 @@ RETURN (SELECT VALUE code FROM auth_permission WHERE module = "lyxal_mail" ORDER
         AND (SELECT VALUE message FROM ONLY error_definition:MAIL_QUOTA_EXCEEDED) == "Mail quota exceeded";
 };
 
--- test: 79 codes d'erreur MAIL_*, traduits en français et en anglais
-RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 79
+-- test: 81 codes d'erreur MAIL_*, traduits en français et en anglais
+RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 81
     AND (SELECT * FROM error_definition WHERE module = "mail").all(|$e| string::starts_with($e.code, "MAIL_") AND $e.translations.fr.label != NONE AND $e.translations.en.label != NONE)
     AND (SELECT VALUE code FROM error_definition WHERE module = "mail" AND retryable = true ORDER BY code) == ["MAIL_CONTENT_UNAVAILABLE", "MAIL_QUEUE_CLAIM_LOST", "MAIL_SCANNER_UNAVAILABLE", "MAIL_SEARCH_INDEX_BUSY", "MAIL_SEND_LIMIT_EXCEEDED", "MAIL_SIEVE_VERSION_CONFLICT"];
 

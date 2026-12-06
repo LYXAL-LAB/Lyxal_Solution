@@ -3,7 +3,7 @@
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
-au sous-lot 7a). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,17 +13,40 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS (7b), rapports DMARC et TLS-RPT émis (7c), ARC (7d), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c), ARC (7d), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
+## Sous-lot 7b (réalisé) : points ouverts
+
+MTA-STS et collecte TLS (README, « État actuel : MTA-STS et collecte TLS »). Les sous-lots 7c à
+7f suivent `implementation_plan.md`. Restent :
+
+* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
+  7b » (21 points, dont le classement des échecs de lecture en `sts-policy-fetch-error`, un échec
+  TLS sous `enforce` compté comme une réponse, et le nouveau paramètre de `runtime::start` de
+  l'hôte).
+* **Succès d'un TLS réellement vérifié** : non essayé, `WebPki` n'accepte que `webpki-roots` ;
+  une autorité d'essai réservée aux essais (Q5, fonctionnalité de `lyxal_crypto`) est une
+  demande de fusion à part. Seuls le refus réel (certificat d'essai refusé, classé
+  `certificate-not-trusted`, sans repli en clair) et le succès avec le TLS d'essai de
+  `lyxal_mail` sont essayés.
+* **Rapports TLS-RPT émis** : les comptes sont écrits par le registre ; composition, envoi et purge
+  après envoi au 7c (`mail_report_job`, `[reports] organization`, `contact`, `from`).
+* **`sts-webpki-invalid`** : jamais produit, `lyxal_outbound` ne distingue pas un certificat
+  refusé du serveur de politique des autres pannes (tout échec de lecture vaut
+  `sts-policy-fetch-error`).
+* **Certificats de `mta-sts.<domaine>`** : fournis par l'exploitant dans `[tls]` jusqu'aux
+  certificats automatiques (lot 13).
+* **Texte de la RFC 8461** : non relu (pas d'accès au réseau) ; règles du plan §16.3 à confronter
+  (plusieurs TXT, bornes de `max_age`).
+
 ## Sous-lot 7a (réalisé) : points ouverts
 
-Rapports DMARC et TLS reçus (README, « État actuel : rapports reçus »). Les sous-lots 7b à 7f
-suivent `implementation_plan.md`, gardé jusqu'à la fin du lot. Restent :
+Rapports DMARC et TLS reçus (README, « État actuel : rapports reçus »). Restent :
 
 * **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1 (21 points, dont la
   limite quotidienne rendue comme un état sans code `MAIL_REPORT_LIMIT_REACHED`, la clé
@@ -150,9 +173,9 @@ publication DNS »). Restent :
   domaine qui envoie aussi par un autre service, et écran d'administration de l'état
   (`mail_domain_dns`, `dns_state` des clés) : lot 13.
 * **Enregistrements du lot 7.** `rua=` du DMARC et TXT `_smtp._tls` déclarés depuis le
-  sous-lot 7a ; MTA-STS (`_mta-sts` TXT et hôte `mta-sts`, 7b) et TLSA de DANE (DANE de nos
-  serveurs reporté, décision W14) à ajouter à la même déclaration (`fn::mail__dns_records`) ;
-  TLSA attend l'ajout de ce type à `lyxal_infra`.
+  sous-lot 7a ; MTA-STS (TXT `_mta-sts` et `CNAME mta-sts`) depuis le sous-lot 7b ; TLSA de
+  DANE (DANE de nos serveurs reporté, décision W14) à ajouter à la même déclaration
+  (`fn::mail__dns_records`) ; TLSA attend l'ajout de ce type à `lyxal_infra`.
 * **Plusieurs nœuds de `lyxal-groupware`.** Les valeurs déclarées sont celles du nœud qui
   réserve la tâche : `[dns.publish]` (et `smtp.hostname` quand `mx_hosts` est absent) doit être
   le même sur tous les nœuds, sinon les déclarations alternent d'un passage à l'autre.

@@ -18,6 +18,15 @@
 //!
 //! Rien n'est journalisé du contenu d'un rapport (émetteur, adresses IP, domaines) : les
 //! compteurs ([`ReportIngest::snapshot`]) portent seulement des issues et des raisons.
+//!
+//! Rapports à émettre (sous-lot 7b) : registre du nœud des connexions TLS de l'envoi
+//! ([`ReportLedger`]) et son worker d'écriture ([`ReportLedgerWorker`]), dans [`ledger`].
+
+pub mod ledger;
+
+pub use ledger::{
+    Endpoints, LedgerFlush, LedgerStats, ReportLedger, ReportLedgerWorker, TallyPolicy,
+};
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};

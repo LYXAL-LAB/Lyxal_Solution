@@ -23,7 +23,10 @@
 //!   et la chaîne de remise ([`DeliveryPipeline`] : antivirus → anti-spam → filtres → index →
 //!   chiffrement) ;
 //! * les rapports DMARC et TLS reçus sur les adresses de rapport des domaines ([`report`],
-//!   sous-lot 7a : lecture bornée par `lyxal_mail_proto::report`, inscription, compteurs).
+//!   sous-lot 7a : lecture bornée par `lyxal_mail_proto::report`, inscription, compteurs) et le
+//!   registre du nœud des connexions TLS de l'envoi pour les rapports à émettre (sous-lot 7b) ;
+//! * les politiques TLS de l'envoi ([`tls_policy`], sous-lot 7b : MTA-STS, types d'échec de la
+//!   RFC 8460).
 //!
 //! Provenance : voir `SOURCES.md` (code porté de Stalwart, transposé de Mox, écrit depuis les
 //! RFC).
@@ -63,6 +66,7 @@ pub mod sieve;
 pub mod smtp;
 pub mod store;
 pub mod submission;
+pub mod tls_policy;
 
 pub use content::{MailContent, OpenedContent};
 pub use delivery::{
@@ -75,7 +79,7 @@ pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};
-pub use report::{ReportIngest, ReportOutcome, ReportTarget};
+pub use report::{ReportIngest, ReportLedger, ReportLedgerWorker, ReportOutcome, ReportTarget};
 pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
 pub use sieve::{RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
 pub use store::MailStore;

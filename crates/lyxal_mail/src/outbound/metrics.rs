@@ -4,14 +4,52 @@
 //! en échec et expirés par étape, avis produits et supprimés, transferts d'alias et avis reçus
 //! de la route locale, connexions ouvertes et
 //! réutilisées, TLS utilisé, non offert, en repli, durée des transactions, destinations
-//! suspendues, messages non signés, réservations. **Aucune adresse ni aucun domaine** (décision
-//! E28) : seuls des compteurs nommés.
+//! suspendues, messages non signés, réservations ; MTA-STS (sous-lot 7b) : politiques lues,
+//! servies depuis un cache, en échec par type, connexions par politique et par issue, échecs TLS
+//! par type de la RFC 8460, destinataires retenus faute de MX conforme, et le registre des
+//! rapports à émettre. **Aucune adresse ni aucun domaine** (décision E28) : seuls des compteurs
+//! nommés.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::OnceLock;
 
 use crate::delivery::ForwardResult;
 use crate::models::AttemptStage;
+use crate::report::ReportLedger;
+use crate::tls_policy::{FailureCounters, TlsFailure};
+
+/// Politique appliquée à une connexion neuve vers un MX (mesures, sous-lot 7b).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConnectionPolicy {
+    /// Aucune politique : opportuniste (lot 6).
+    None,
+    /// MTA-STS `testing`.
+    StsTesting,
+    /// MTA-STS `enforce`.
+    StsEnforce,
+}
+
+impl ConnectionPolicy {
+    const ALL: [ConnectionPolicy; 3] = [Self::None, Self::StsTesting, Self::StsEnforce];
+
+    /// Nom court.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::StsTesting => "sts_testing",
+            Self::StsEnforce => "sts_enforce",
+        }
+    }
+
+    fn index(self) -> usize {
+        match self {
+            Self::None => 0,
+            Self::StsTesting => 1,
+            Self::StsEnforce => 2,
+        }
+    }
+}
 
 /// Étapes comptées, dans l'ordre des mesures.
 const STAGES: [AttemptStage; 9] = [
@@ -82,6 +120,15 @@ pub struct OutboundMetrics {
     forwards_refused: AtomicU64,
     returns_received: AtomicU64,
     result_write_failures: AtomicU64,
+    sts_fetched: AtomicU64,
+    sts_cache_hits: AtomicU64,
+    sts_fetch_errors: AtomicU64,
+    sts_invalid: AtomicU64,
+    sts_recipients_held: AtomicU64,
+    policy_success: [AtomicU64; 3],
+    policy_failure: [AtomicU64; 3],
+    tls_failures: FailureCounters,
+    ledger: OnceLock<ReportLedger>,
 }
 
 fn add(counter: &AtomicU64, value: u64) {
@@ -161,6 +208,50 @@ impl OutboundMetrics {
             },
             1,
         );
+    }
+
+    /// Politique MTA-STS lue en HTTPS.
+    pub fn sts_fetched(&self) {
+        add(&self.sts_fetched, 1);
+    }
+
+    /// Politique (ou absence de politique) servie par le cache mémoire ou partagé.
+    pub fn sts_cache_hit(&self) {
+        add(&self.sts_cache_hits, 1);
+    }
+
+    /// Lecture d'une politique en échec : illisible, ou invalide.
+    pub fn sts_fetch_failed(&self, failure: TlsFailure) {
+        add(
+            if failure == TlsFailure::StsPolicyInvalid {
+                &self.sts_invalid
+            } else {
+                &self.sts_fetch_errors
+            },
+            1,
+        );
+    }
+
+    /// Connexion neuve vers un MX sous `policy` : réussie, ou en échec de type `failure`.
+    pub fn policy_connection(&self, policy: ConnectionPolicy, failure: Option<TlsFailure>) {
+        match failure {
+            None => add(&self.policy_success[policy.index()], 1),
+            Some(failure) => {
+                add(&self.policy_failure[policy.index()], 1);
+                self.tls_failures.add(failure);
+            }
+        }
+    }
+
+    /// Destinataires retenus (échec temporaire) : aucun MX conforme à une politique `enforce`,
+    /// ou aucune connexion TLS vérifiée possible.
+    pub fn sts_held(&self, count: usize) {
+        add(&self.sts_recipients_held, count as u64);
+    }
+
+    /// Registre des rapports à émettre, dont les mesures sont ajoutées à [`Self::snapshot`].
+    pub fn attach_ledger(&self, ledger: ReportLedger) {
+        let _ = self.ledger.set(ledger);
     }
 
     /// Durée d'une transaction.
@@ -277,6 +368,11 @@ impl OutboundMetrics {
             ("forwards_refused", &self.forwards_refused),
             ("returns_received", &self.returns_received),
             ("result_write_failures", &self.result_write_failures),
+            ("sts_policies_fetched", &self.sts_fetched),
+            ("sts_policies_cached", &self.sts_cache_hits),
+            ("sts_fetch_errors", &self.sts_fetch_errors),
+            ("sts_policies_invalid", &self.sts_invalid),
+            ("sts_recipients_held", &self.sts_recipients_held),
         ] {
             values.insert(name.to_string(), load(counter));
         }
@@ -290,6 +386,21 @@ impl OutboundMetrics {
                 format!("recipients_failed.{name}"),
                 load(&self.failed[index]),
             );
+        }
+        for policy in ConnectionPolicy::ALL {
+            let name = policy.as_str();
+            values.insert(
+                format!("policy_connections.{name}.success"),
+                load(&self.policy_success[policy.index()]),
+            );
+            values.insert(
+                format!("policy_connections.{name}.failure"),
+                load(&self.policy_failure[policy.index()]),
+            );
+        }
+        self.tls_failures.snapshot("tls_failures", &mut values);
+        if let Some(ledger) = self.ledger.get() {
+            values.extend(ledger.snapshot());
         }
         values
     }
@@ -321,6 +432,19 @@ mod tests {
         assert_eq!(values["tls_fallbacks"], 1);
         assert_eq!(values["transaction_millis_max"], 30);
         assert_eq!(metrics.unsigned(), 1);
+        metrics.policy_connection(
+            ConnectionPolicy::StsEnforce,
+            Some(TlsFailure::CertificateNotTrusted),
+        );
+        metrics.policy_connection(ConnectionPolicy::None, None);
+        metrics.sts_fetch_failed(TlsFailure::StsPolicyInvalid);
+        metrics.attach_ledger(ReportLedger::new());
+        let values = metrics.snapshot();
+        assert_eq!(values["policy_connections.sts_enforce.failure"], 1);
+        assert_eq!(values["policy_connections.none.success"], 1);
+        assert_eq!(values["tls_failures.certificate-not-trusted"], 1);
+        assert_eq!(values["sts_policies_invalid"], 1);
+        assert_eq!(values["report_ledger.pending"], 0);
         assert!(values.keys().all(|key| !key.contains('@')));
     }
 }

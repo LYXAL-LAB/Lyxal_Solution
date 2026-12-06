@@ -221,6 +221,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
+        Vec::new(),
         None,
     )
     .await
@@ -328,6 +329,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
+        Vec::new(),
         None,
     )
     .await
@@ -374,6 +376,7 @@ async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxa
         &config,
         &client.clone().into(),
         bind_listeners(&config).expect("liaison"),
+        Vec::new(),
         None,
     )
     .await

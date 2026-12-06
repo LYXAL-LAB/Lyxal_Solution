@@ -43,6 +43,7 @@ use crate::models::{
     DnsDeclareParams, DnsPublishConfig, DnsRecordState, DnsSyncParams,
 };
 use crate::store::MailStore;
+use crate::tls_policy::StsCoverage;
 use crate::MODULE_ID;
 
 /// En-têtes signés quand ils sont présents (Mox, étendu de `List-*` : RFC 8058).
@@ -317,6 +318,9 @@ pub struct ProvisionReport {
     pub released: u64,
     /// Domaines ou étapes en échec ce passage (repris au suivant).
     pub failed: u64,
+    /// Domaines actifs en MTA-STS `testing` ou `enforce` sans certificat de l'hôte pour
+    /// `mta-sts.<domaine>` (sous-lot 7b ; rien n'est publié pour eux).
+    pub sts_uncovered: u64,
 }
 
 /// Pages au plus d'un passage de la publication DNS (`fn::mail_dns_sync`).
@@ -332,6 +336,7 @@ pub struct DkimProvisioner {
     resolver: Arc<dyn MailResolver>,
     batch: i64,
     dns: Option<DnsPublishConfig>,
+    sts_coverage: Option<StsCoverage>,
 }
 
 /// Sélecteur d'un mois et d'un algorithme (`lyx<aaaamm>r`, `lyx<aaaamm>e`).
@@ -360,7 +365,15 @@ impl DkimProvisioner {
             resolver,
             batch: i64::from(batch.clamp(1, 1_000)),
             dns: None,
+            sts_coverage: None,
         }
+    }
+
+    /// Compte des domaines en MTA-STS sans certificat de l'hôte, posé après chaque passage
+    /// complet de la publication DNS (lu par la sonde, sous-lot 7b).
+    pub fn with_sts_coverage(mut self, coverage: StsCoverage) -> Self {
+        self.sts_coverage = Some(coverage);
+        self
     }
 
     /// Publication DNS des domaines par `lyxal_infra` (README de `lyxal_infra`, §3.1) : à chaque
@@ -484,6 +497,7 @@ impl DkimProvisioner {
                 }
             };
             report.released += u64::try_from(page.released).unwrap_or(0);
+            report.sts_uncovered += u64::try_from(page.sts_uncovered).unwrap_or(0);
             for domain in &page.due {
                 match self
                     .store
@@ -511,6 +525,9 @@ impl DkimProvisioner {
             params.subjects = Some(page.subjects_next.is_some());
             params.subjects_after = page.subjects_next;
             if params.domains == Some(false) && params.subjects == Some(false) {
+                if let Some(coverage) = &self.sts_coverage {
+                    coverage.set(report.sts_uncovered);
+                }
                 return;
             }
         }
