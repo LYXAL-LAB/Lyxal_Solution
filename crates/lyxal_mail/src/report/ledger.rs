@@ -115,6 +115,9 @@ enum Seen {
 struct Entry {
     count: u64,
     policy: Seen,
+    /// Rang de la dernière observation : les lots suivent l'ordre des observations, la
+    /// politique DMARC gardée par un travail d'envoi est donc la dernière vue.
+    seen: u64,
 }
 
 /// Comptes d'un lot, tous d'une même sorte.
@@ -166,6 +169,7 @@ fn day_of(day: u64) -> Option<MailDatetime> {
 #[derive(Default)]
 struct Ledger {
     entries: HashMap<Key, Entry>,
+    observations: u64,
     unconfirmed: VecDeque<Batch>,
     unconfirmed_items: usize,
     stats: LedgerStats,
@@ -186,9 +190,12 @@ fn signed(value: u64) -> i64 {
 impl Ledger {
     fn merge(&mut self, key: Key, count: u64, policy: Seen) {
         let full = self.entries.len() + self.unconfirmed_items >= MAX_LEDGER_ENTRIES;
+        self.observations += 1;
+        let seen = self.observations;
         match self.entries.get_mut(&key) {
             Some(entry) => {
                 entry.count = entry.count.saturating_add(count);
+                entry.seen = seen;
                 if !matches!(policy, Seen::None) {
                     entry.policy = policy;
                 }
@@ -199,7 +206,14 @@ impl Ledger {
                 self.last_dropped = Some(Instant::now());
             }
             None => {
-                self.entries.insert(key, Entry { count, policy });
+                self.entries.insert(
+                    key,
+                    Entry {
+                        count,
+                        policy,
+                        seen,
+                    },
+                );
                 self.stats.recorded += count;
             }
         }
@@ -209,7 +223,9 @@ impl Ledger {
     fn seal(&mut self) {
         let mut tls = Vec::new();
         let mut dmarc = Vec::new();
-        for (key, entry) in self.entries.drain() {
+        let mut drained: Vec<(Key, Entry)> = self.entries.drain().collect();
+        drained.sort_by_key(|(_, entry)| entry.seen);
+        for (key, entry) in drained {
             let Some(day) = day_of(key.day) else { continue };
             let count = signed(entry.count);
             match (key.key, entry.policy) {
@@ -878,6 +894,52 @@ mod tests {
         );
         assert_eq!(tls(failure).sending_ip.as_deref(), Some("2001:db8::1"));
         assert_eq!(inner.stats.recorded, 4);
+    }
+
+    #[test]
+    fn lots_dans_l_ordre_des_observations() {
+        let ledger = ReportLedger::new();
+        let old = vec!["mode: testing".to_string()];
+        let new = vec!["mode: enforce".to_string()];
+        for index in 0..50 {
+            ledger.record_tls(
+                &format!("d{index}.test"),
+                TallyPolicy::NoPolicyFound,
+                None,
+                endpoints(),
+            );
+        }
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Sts {
+                id: Some("ancien"),
+                lines: Some(&old),
+            },
+            None,
+            endpoints(),
+        );
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Sts {
+                id: Some("nouveau"),
+                lines: Some(&new),
+            },
+            None,
+            endpoints(),
+        );
+        let mut inner = ledger.lock();
+        inner.seal();
+        let Some(Batch {
+            items: Items::Tls(items),
+            ..
+        }) = inner.unconfirmed.back()
+        else {
+            panic!("lot TLS attendu");
+        };
+        // La politique observée en dernier est écrite en dernier : la base garde la plus récente
+        let last = items.last().expect("élément");
+        assert_eq!(last.key.policy_id.as_deref(), Some("nouveau"));
+        assert_eq!(last.policy.as_deref(), Some(new.as_slice()));
     }
 
     #[test]

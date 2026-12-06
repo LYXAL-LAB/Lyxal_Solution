@@ -294,13 +294,13 @@ impl ReportSender {
                 targets.clone(),
             )
             .await?;
-            for (rank, (target, message)) in targets.iter().zip(composed.messages).enumerate() {
+            for (target, message) in targets.iter().zip(composed.messages) {
                 let outcome = match (target, message) {
                     (Target::Mail { address, max_size }, Some(message)) => {
                         if max_size.is_some_and(|max| message.len() as u64 > max) {
                             Served::Never
                         } else {
-                            match self.queue(job, rank, address, message).await {
+                            match self.queue(job, address, message).await {
                                 Ok(submission) => {
                                     submissions.push(submission);
                                     report.messages += 1;
@@ -449,13 +449,7 @@ impl ReportSender {
         }
     }
 
-    async fn queue(
-        &self,
-        job: &ReportJob,
-        rank: usize,
-        address: &str,
-        message: Vec<u8>,
-    ) -> MailResult<String> {
+    async fn queue(&self, job: &ReportJob, address: &str, message: Vec<u8>) -> MailResult<String> {
         let params = SubmissionBeginParams {
             origin: Some(SubmissionOrigin::Report),
             from: self.identity.from.clone(),
@@ -475,7 +469,7 @@ impl ReportSender {
             forward: None,
             tenant: None,
             account: None,
-            idempotency_key: Some(idempotency_key(&job.job, rank)),
+            idempotency_key: Some(idempotency_key(&job.job, address)),
         };
         let queued = self
             .ingest
@@ -495,9 +489,11 @@ fn report_id(job: &str) -> String {
     lyxal_crypto::blake3_hex(format!("lyxal-report|{job}").as_bytes())[..32].to_string()
 }
 
-/// Clé d'idempotence du dépôt vers la destination de rang `rank`.
-fn idempotency_key(job: &str, rank: usize) -> String {
-    lyxal_crypto::blake3_hex(format!("report:{job}:{rank}").as_bytes())
+/// Clé d'idempotence du dépôt vers une destination : travail et adresse en minuscules (une
+/// reprise dont la liste des destinations a changé ne prend jamais la clé d'une autre).
+fn idempotency_key(job: &str, address: &str) -> String {
+    let address = address.to_ascii_lowercase();
+    lyxal_crypto::blake3_hex(format!("report:{job}:{address}").as_bytes())
 }
 
 /// TXT `<domaine>._report._dmarc.<destination>` qui autorise l'envoi (RFC 7489 §7.1).
@@ -915,9 +911,15 @@ mod tests {
         assert_eq!(id.len(), 32);
         assert!(id.bytes().all(|byte| byte.is_ascii_alphanumeric()));
         assert_eq!(id, report_id("dmarc_20261205_expediteur.test"));
+        let job = "dmarc_20261205_expediteur.test";
         assert_ne!(
-            idempotency_key("dmarc_20261205_expediteur.test", 0),
-            idempotency_key("dmarc_20261205_expediteur.test", 1)
+            idempotency_key(job, "a@rapports.test"),
+            idempotency_key(job, "b@rapports.test")
+        );
+        // Clé tirée de l'adresse, jamais du rang : la casse ne la change pas
+        assert_eq!(
+            idempotency_key(job, "A@Rapports.test"),
+            idempotency_key(job, "a@rapports.test")
         );
         assert_eq!(identity().submitter(), "rapports.test");
     }
