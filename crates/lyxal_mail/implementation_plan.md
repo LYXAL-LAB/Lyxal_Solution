@@ -1316,7 +1316,7 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
     oracle différentiel `tools/dkim_oracle/` non étendu à ARC (ROADMAP).
 
 **Demande de fusion `lyxal_crypto` (W3).** Vérificateur TLSA (API §9.4) ; décisions prises en
-cours d'exécution, **soumises au CTO, non validées**. Aucune ligne de `lyxal_mail` (sources) n'est
+cours d'exécution, **validées par le CTO le 2026-12-06 (délégation)**. Aucune ligne de `lyxal_mail` (sources) n'est
 modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des règles).
 
 1. **Aucune reprise de session en mode `Dane`** (au lieu du « magasin de reprise de session
