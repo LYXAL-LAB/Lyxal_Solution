@@ -4,14 +4,21 @@
 //! Sur le modèle du `MockResolver` de Mox (`dns/mock.go`, MIT : tables de réponses par type et
 //! pannes par type et nom). Ajouts de Lyxal : un nom présent dans une table pour un autre type
 //! répond « aucun enregistrement », un nom absent de toutes les tables « n'existe pas » ; délais
-//! simulés ; compte des requêtes.
+//! simulés ; compte des requêtes. Lectures validées de DANE (sous-lot 7e) : noms signés
+//! ([`StaticResolver::set_secure`]), `CNAME`, enregistrements TLSA et état de la sonde DNSSEC
+//! fixés par l'essai.
 
+use super::dnssec::SharedDnssecState;
 use super::{normalize_name, Answer, DnsError, DnsResult, MailResolver, MxRecord};
+use super::{DnssecState, SecureAnswer, SecureResult, TlsaData};
 use async_trait::async_trait;
 use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
+
+/// Longueur maximale d'une suite de `CNAME` suivie par les lectures validées.
+const MAX_CNAME_CHAIN: usize = 8;
 
 /// Type d'enregistrement d'une panne simulée.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -26,10 +33,12 @@ pub enum StaticRecordType {
     Aaaa,
     /// PTR (nom : l'adresse écrite en texte).
     Ptr,
+    /// TLSA (lecture validée).
+    Tlsa,
 }
 
 /// Résolveur à réponses fixées, pour les essais : aucune requête réseau.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct StaticResolver {
     txt: HashMap<String, Vec<String>>,
     mx: HashMap<String, Vec<MxRecord>>,
@@ -39,6 +48,32 @@ pub struct StaticResolver {
     failures: HashSet<(StaticRecordType, String)>,
     delay: Option<Duration>,
     queries: AtomicUsize,
+    tlsa: HashMap<String, Vec<TlsaData>>,
+    cname: HashMap<String, String>,
+    secure: HashSet<String>,
+    dnssec: SharedDnssecState,
+    /// État rendu par la sonde (`None` : l'état courant).
+    probe: Option<DnssecState>,
+}
+
+impl Default for StaticResolver {
+    fn default() -> Self {
+        Self {
+            txt: HashMap::new(),
+            mx: HashMap::new(),
+            a: HashMap::new(),
+            aaaa: HashMap::new(),
+            ptr: HashMap::new(),
+            failures: HashSet::new(),
+            delay: None,
+            queries: AtomicUsize::new(0),
+            tlsa: HashMap::new(),
+            cname: HashMap::new(),
+            secure: HashSet::new(),
+            dnssec: SharedDnssecState::new(DnssecState::Off),
+            probe: None,
+        }
+    }
 }
 
 fn key(name: &str) -> String {
@@ -110,6 +145,33 @@ impl StaticResolver {
         self
     }
 
+    /// Enregistrements TLSA d'un nom (`_25._tcp.<MX>`).
+    pub fn set_tlsa(&mut self, name: &str, records: &[TlsaData]) -> &mut Self {
+        self.tlsa.insert(key(name), records.to_vec());
+        self
+    }
+
+    /// `CNAME` d'un nom vers `target`, suivi par les lectures validées.
+    pub fn set_cname(&mut self, name: &str, target: &str) -> &mut Self {
+        self.cname.insert(key(name), key(target));
+        self
+    }
+
+    /// Noms dont les réponses validées portent le bit `AD` (zones signées).
+    pub fn set_secure(&mut self, names: &[&str]) -> &mut Self {
+        for name in names {
+            self.secure.insert(key(name));
+        }
+        self
+    }
+
+    /// État DNSSEC du résolveur ; la sonde rend `probe` (`None` : l'état courant) et le garde.
+    pub fn set_dnssec(&mut self, state: DnssecState, probe: Option<DnssecState>) -> &mut Self {
+        self.dnssec.set(state);
+        self.probe = probe;
+        self
+    }
+
     /// Panne simulée (`Temporary`) pour ce type et ce nom (pour `Ptr`, l'adresse en texte).
     pub fn fail(&mut self, record_type: StaticRecordType, name: &str) -> &mut Self {
         self.failures.insert((record_type, key(name)));
@@ -132,6 +194,8 @@ impl StaticResolver {
             || self.mx.contains_key(name)
             || self.a.contains_key(name)
             || self.aaaa.contains_key(name)
+            || self.tlsa.contains_key(name)
+            || self.cname.contains_key(name)
     }
 
     async fn answer<T: Clone>(
@@ -155,6 +219,37 @@ impl StaticResolver {
             _ if self.known(&name) => Err(DnsError::NoRecords),
             _ => Err(DnsError::NotFound),
         }
+    }
+
+    /// Lecture validée : réponse du nom (après sa suite de `CNAME`), bit `AD` si tous les noms
+    /// de la suite sont signés ; `Temporary` tant que la sonde n'a pas validé.
+    async fn secure_answer<T: Clone>(
+        &self,
+        record_type: StaticRecordType,
+        name: &str,
+        table: &HashMap<String, Vec<T>>,
+    ) -> SecureResult<T> {
+        if !self.dnssec.get().ready() {
+            return Err(DnsError::Temporary);
+        }
+        let start = normalize_name(name).ok_or(DnsError::InvalidName)?;
+        let mut current = start.clone();
+        let mut secure = self.secure.contains(&current);
+        for _ in 0..MAX_CNAME_CHAIN {
+            match self.cname.get(&current) {
+                Some(next) => {
+                    current = next.clone();
+                    secure &= self.secure.contains(&current);
+                }
+                None => break,
+            }
+        }
+        let answer = self.answer(record_type, &current, table).await?;
+        Ok(SecureAnswer {
+            records: answer.records,
+            secure,
+            target: (current != start).then_some(current),
+        })
     }
 }
 
@@ -195,6 +290,49 @@ impl MailResolver for StaticResolver {
             _ => Err(DnsError::NotFound),
         }
     }
+
+    fn dnssec_state(&self) -> DnssecState {
+        self.dnssec.get()
+    }
+
+    async fn dnssec_probe(&self) -> DnssecState {
+        if let Some(state) = self.probe {
+            self.dnssec.set(state);
+        }
+        self.dnssec.get()
+    }
+
+    async fn mx_secure(&self, name: &str) -> SecureResult<MxRecord> {
+        self.secure_answer(StaticRecordType::Mx, name, &self.mx)
+            .await
+    }
+
+    async fn addresses_secure(&self, name: &str, ipv6: bool) -> SecureResult<IpAddr> {
+        if ipv6 {
+            let answer = self
+                .secure_answer(StaticRecordType::Aaaa, name, &self.aaaa)
+                .await?;
+            Ok(SecureAnswer {
+                records: answer.records.into_iter().map(IpAddr::V6).collect(),
+                secure: answer.secure,
+                target: answer.target,
+            })
+        } else {
+            let answer = self
+                .secure_answer(StaticRecordType::A, name, &self.a)
+                .await?;
+            Ok(SecureAnswer {
+                records: answer.records.into_iter().map(IpAddr::V4).collect(),
+                secure: answer.secure,
+                target: answer.target,
+            })
+        }
+    }
+
+    async fn tlsa(&self, name: &str) -> SecureResult<TlsaData> {
+        self.secure_answer(StaticRecordType::Tlsa, name, &self.tlsa)
+            .await
+    }
 }
 
 #[cfg(test)]
@@ -232,5 +370,59 @@ mod tests {
             vec!["192.0.2.1".parse::<IpAddr>().unwrap()]
         );
         assert_eq!(resolver.queries(), 6);
+    }
+
+    #[tokio::test]
+    async fn lectures_validees() {
+        let tlsa = TlsaData {
+            usage: 3,
+            selector: 1,
+            matching: 1,
+            data: vec![0xab; 32],
+        };
+        let mut resolver = StaticResolver::new();
+        resolver
+            .set_mx("signe.test", &[(10, "mx.signe.test")])
+            .set_cname("mx.signe.test", "hote.signe.test")
+            .set_ips("hote.signe.test", &["192.0.2.1".parse().unwrap()])
+            .set_tlsa("_25._tcp.hote.signe.test", std::slice::from_ref(&tlsa))
+            .set_secure(&["signe.test", "mx.signe.test", "hote.signe.test"])
+            .fail(StaticRecordType::Tlsa, "_25._tcp.panne.test");
+        assert_eq!(
+            resolver.mx_secure("signe.test").await,
+            Err(DnsError::Temporary),
+            "aucune lecture validée avant la sonde"
+        );
+        resolver.set_dnssec(DnssecState::Unknown, Some(DnssecState::Validating));
+        assert_eq!(resolver.dnssec_probe().await, DnssecState::Validating);
+        assert!(resolver.mx_secure("signe.test").await.unwrap().secure);
+        let ips = resolver
+            .addresses_secure("mx.signe.test", false)
+            .await
+            .unwrap();
+        assert!(ips.secure);
+        assert_eq!(ips.target.as_deref(), Some("hote.signe.test"));
+        assert_eq!(
+            resolver
+                .addresses_secure("mx.signe.test", true)
+                .await
+                .unwrap_err(),
+            DnsError::NoRecords
+        );
+        let found = resolver.tlsa("_25._tcp.hote.signe.test").await.unwrap();
+        assert_eq!(found.records, vec![tlsa.clone()]);
+        assert_eq!(
+            found.records[0].presentation(),
+            format!("3 1 1 {}", "ab".repeat(32))
+        );
+        assert!(format!("{tlsa:?}").contains("data_len: 32"));
+        assert_eq!(
+            resolver.tlsa("_25._tcp.panne.test").await,
+            Err(DnsError::Temporary)
+        );
+        assert_eq!(
+            resolver.tlsa("_25._tcp.absent.test").await,
+            Err(DnsError::NotFound)
+        );
     }
 }

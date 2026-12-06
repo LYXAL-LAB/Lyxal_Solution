@@ -246,3 +246,19 @@ RETURN fn::mail_report_due({}).error.code == "MAIL_PERMISSION_DENIED"
 -- test: purge interne sous un membre : rien de visible, rien retiré
 -- en tant que: admin
 RETURN fn::mail_report_emitted_purge(100) == { tallies: 0, batches: 0, jobs: 0, forbidden: NONE };
+
+-- test: comptes DANE (sous-lot 7e) : type tlsa, résultats tlsa-invalid et dnssec-invalid ; type inconnu refusé
+-- en tant que: worker
+{
+    LET $line = "3 1 1 " + string::repeat("ab", 32);
+    LET $flushed = fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", kind: "tls", items: [
+        { day: fn::essai_day(), domain: "dane.test", key: { policy_type: "tlsa", policy_id: "0123456789abcdef0123456789abcdef", result: "success", receiving_mx: "mx.dane.test", receiving_ip: "192.0.2.30" }, count: 3, policy: [$line] },
+        { day: fn::essai_day(), domain: "dane.test", key: { policy_type: "tlsa", policy_id: "0123456789abcdef0123456789abcdef", result: "tlsa-invalid", receiving_mx: "mx.dane.test", receiving_ip: "192.0.2.30" }, count: 1 },
+        { day: fn::essai_day(), domain: "dane.test", key: { policy_type: "tlsa", result: "dnssec-invalid", receiving_mx: "mx2.dane.test" }, count: 2 }
+    ] });
+    LET $rows = (SELECT key, count, policy FROM mail_report_tally WHERE domain = "dane.test" ORDER BY count DESC);
+    RETURN $flushed.data.applied == 3
+        AND $rows.map(|$r| $r.key.result) == ["success", "dnssec-invalid", "tlsa-invalid"]
+        AND $rows[0].policy == [$line] AND $rows[1].key.policy_id IS NONE
+        AND fn::essai_flush("33333333333333333333333333333333", "tls", [{ day: fn::essai_day(), domain: "dane.test", key: { policy_type: "dane", result: "success" }, count: 1 }]).error.code == "MAIL_INVALID_PARAMETERS";
+};

@@ -135,6 +135,7 @@ async fn starttls_through_the_host_connector_is_opportunistic_and_refuses_unveri
         port,
         tls: TargetTls::Opportunistic,
         source: None,
+        dane: None,
     };
     let connection = SmtpConnection::open(&target, &ehlo, Some(&connector), None, &timeouts)
         .await

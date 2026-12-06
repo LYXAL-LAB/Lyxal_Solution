@@ -88,7 +88,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_item_check($kind: string, $item: any) -
             tls: IF $tls IS NONE { fn::mail_absent() } ELSE { fn::validation_checks_report($tls, {
                 version: fn::validation_optional_string($tls.version, 1, 32),
                 verified: fn::validation_boolean($tls.verified),
-                policy: IF $tls.policy IS NONE { fn::mail_absent() } ELSE { fn::validation_enum($tls.policy, ["none", "sts"], true) }
+                policy: IF $tls.policy IS NONE { fn::mail_absent() } ELSE { fn::validation_enum($tls.policy, ["none", "sts", "tlsa"], true) }
             }) },
             at: $optional($item.at, fn::validation_datetime($item.at, d"1970-01-01T00:00:00Z", NONE))
         })
@@ -111,7 +111,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_item_check($kind: string, $item: any) -
             diagnostic: fn::validation_optional_string($item.diagnostic, 1, 512)
         })
     };
-} COMMENT "Interne : contrôle d'un élément d'un lot du worker d'envoi par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision E32) : complete ({ recipient, outcome : delivered ou relayed, host, code 2xx, enhanced, tls { version, verified, policy (none, sts) }, at }), fail ({ recipient, permanent, stage, code 4xx ou 5xx, enhanced, text de 512 caractères, host }), return ({ final_recipient et original_recipient : adresses lues dans l'avis (254 caractères), action : failed, delayed, delivered, relayed, expanded, status, diagnostic de 512 caractères }) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
+} COMMENT "Interne : contrôle d'un élément d'un lot du worker d'envoi par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision E32) : complete ({ recipient, outcome : delivered ou relayed, host, code 2xx, enhanced, tls { version, verified, policy (none, sts, tlsa) }, at }), fail ({ recipient, permanent, stage, code 4xx ou 5xx, enhanced, text de 512 caractères, host }), return ({ final_recipient et original_recipient : adresses lues dans l'avis (254 caractères), action : failed, delayed, delivered, relayed, expanded, status, diagnostic de 512 caractères }) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_batch_report($params: any, $kind: string, $max: int, $extra: object) -> object {
     LET $sized = fn::validation_array_length($params.items, 1, $max);

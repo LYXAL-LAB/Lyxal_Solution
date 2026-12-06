@@ -36,7 +36,7 @@ use crate::outbound::{outbound, resolver, run, FakeMx, MxScript, Outbound, MESSA
 
 /// Réponse programmée du faux serveur de politique.
 #[derive(Clone)]
-struct Reply {
+pub(crate) struct Reply {
     status: u16,
     content_type: &'static str,
     body: String,
@@ -44,7 +44,7 @@ struct Reply {
 }
 
 impl Reply {
-    fn policy(mode: &str, mx: &str) -> Self {
+    pub(crate) fn policy(mode: &str, mx: &str) -> Self {
         Self {
             status: 200,
             content_type: "text/plain; charset=utf-8",
@@ -54,15 +54,15 @@ impl Reply {
     }
 }
 
-struct PolicyServer {
-    port: u16,
+pub(crate) struct PolicyServer {
+    pub(crate) port: u16,
     reply: Arc<Mutex<Reply>>,
     requests: Arc<Mutex<Vec<String>>>,
     _task: JoinSet<()>,
 }
 
 impl PolicyServer {
-    async fn start(reply: Reply) -> Self {
+    pub(crate) async fn start(reply: Reply) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
         let reply = Arc::new(Mutex::new(reply));
@@ -118,7 +118,7 @@ impl PolicyServer {
 }
 
 /// Lecteur de politique vers le faux serveur pour `mta-sts.<domaine>` de chaque domaine.
-fn fetcher(port: u16, domains: &[&str]) -> Arc<dyn PolicyFetcher> {
+pub(crate) fn fetcher(port: u16, domains: &[&str]) -> Arc<dyn PolicyFetcher> {
     let mut hosts = lyxal_outbound::StaticResolver::new();
     for domain in domains {
         hosts = hosts.with(
@@ -142,7 +142,7 @@ async fn dead_port() -> u16 {
 }
 
 /// Résolveur du banc avec l'enregistrement `_mta-sts` de chaque domaine.
-fn sts_resolver(domains: &[(&str, &str)]) -> StaticResolver {
+pub(crate) fn sts_resolver(domains: &[(&str, &str)]) -> StaticResolver {
     let names: Vec<&str> = domains.iter().map(|(domain, _)| *domain).collect();
     let mut resolver = resolver("mx.ailleurs.test", &names);
     for (domain, id) in domains {
@@ -220,7 +220,7 @@ impl Outbound {
     }
 
     /// Attend que le premier destinataire ait le code étendu `enhanced`.
-    async fn wait_enhanced(&self, submission: &str, enhanced: &str) -> RecipientState {
+    pub(crate) async fn wait_enhanced(&self, submission: &str, enhanced: &str) -> RecipientState {
         for _ in 0..300 {
             let states = self.states(submission).await;
             if states[0].2.as_deref() == Some(enhanced) {
@@ -231,7 +231,7 @@ impl Outbound {
         panic!("{enhanced} attendu : {:?}", self.states(submission).await);
     }
 
-    async fn last_text(&self, submission: &str) -> (Option<String>, Option<bool>) {
+    pub(crate) async fn last_text(&self, submission: &str) -> (Option<String>, Option<bool>) {
         let result = self
             .bench
             .system

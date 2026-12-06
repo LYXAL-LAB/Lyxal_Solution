@@ -20,7 +20,7 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use futures::stream::BoxStream;
 use futures::StreamExt;
-use lyxal_crypto::{TlsPeerInfo, TlsServerVerification};
+use lyxal_crypto::{DaneTlsa, TlsPeerInfo, TlsServerVerification};
 use lyxal_mail_proto::smtp::client::{
     ClientCommand, DotStuffer, MailCommand, RcptCommand, ReplyReader, ServerExtensions,
 };
@@ -28,6 +28,7 @@ use lyxal_mail_proto::smtp::{
     Body, Domain, DsnNotify, DsnOrcpt, DsnRet, ForwardPath, Response, ReversePath,
 };
 use std::net::{IpAddr, SocketAddr};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpSocket;
@@ -71,6 +72,12 @@ pub enum TargetTls {
     /// STARTTLS exigé, certificat vérifié avec le nom du MX (MTA-STS, sous-lot 7b) : jamais
     /// de repli en clair dans ce mode.
     Verified,
+    /// STARTTLS exigé, certificat vérifié par les enregistrements TLSA du MX
+    /// ([`ConnectTarget::dane`] ; DANE, sous-lot 7e) : jamais de repli.
+    Dane,
+    /// STARTTLS exigé, certificat non authentifié (TLSA signés mais tous inutilisables, RFC 7672
+    /// §2.2) : jamais de repli en clair.
+    Encrypted,
 }
 
 impl TargetTls {
@@ -82,6 +89,8 @@ impl TargetTls {
             Self::RequiredStartTls => "starttls",
             Self::Implicit => "implicit",
             Self::Verified => "verified",
+            Self::Dane => "dane",
+            Self::Encrypted => "encrypted",
         }
     }
 }
@@ -99,6 +108,8 @@ pub struct ConnectTarget {
     pub tls: TargetTls,
     /// Adresse source de la connexion, s'il y en a une pour cette famille.
     pub source: Option<IpAddr>,
+    /// Enregistrements TLSA du MX (mode [`TargetTls::Dane`] seulement).
+    pub dane: Option<Arc<DaneTlsa>>,
 }
 
 /// Identifiants `AUTH PLAIN` du relais. Le `Debug` masque le mot de passe.
@@ -453,13 +464,16 @@ impl SmtpConnection {
             hello(&mut stream, &mut input, &mut reader, ehlo_name, timeouts).await?;
         let wants_starttls = match target.tls {
             TargetTls::Opportunistic => extensions.starttls,
-            TargetTls::RequiredStartTls | TargetTls::Verified => true,
+            TargetTls::RequiredStartTls
+            | TargetTls::Verified
+            | TargetTls::Dane
+            | TargetTls::Encrypted => true,
             TargetTls::Plain | TargetTls::Implicit => false,
         };
         let opportunistic = target.tls == TargetTls::Opportunistic;
         if wants_starttls {
             if !extensions.starttls {
-                // Relais ou MTA-STS : STARTTLS exigé et non annoncé
+                // Relais, MTA-STS ou DANE : STARTTLS exigé et non annoncé
                 return Err(OpenFailure::tls(
                     TlsFailure::StarttlsNotSupported,
                     None,
@@ -486,10 +500,18 @@ impl SmtpConnection {
             if !input.is_empty() || reader.has_partial_reply() {
                 return Err(OpenFailure::tls(TlsFailure::ValidationFailure, None, false));
             }
-            let verification = if opportunistic {
-                TlsServerVerification::Opportunistic
-            } else {
-                TlsServerVerification::WebPki
+            let verification = match target.tls {
+                TargetTls::Opportunistic | TargetTls::Encrypted => {
+                    TlsServerVerification::Opportunistic
+                }
+                TargetTls::Dane => match &target.dane {
+                    Some(tlsa) => TlsServerVerification::Dane(tlsa.clone()),
+                    // Mode DANE sans enregistrements : refusé, jamais affaibli
+                    None => {
+                        return Err(OpenFailure::tls(TlsFailure::ValidationFailure, None, false))
+                    }
+                },
+                _ => TlsServerVerification::WebPki,
             };
             match provider
                 .connect(stream, &target.host, verification, timeouts.starttls)

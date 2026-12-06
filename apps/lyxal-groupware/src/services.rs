@@ -17,7 +17,7 @@ use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
-use lyxal_mail::dns::{HickoryResolver, MailResolver};
+use lyxal_mail::dns::{DnssecMode, DnssecProbeWorker, HickoryResolver, MailResolver};
 use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
 use lyxal_mail::managesieve::{ManageSieveHandler, ManageSieveServices};
 use lyxal_mail::net::MemoryBudget;
@@ -231,6 +231,15 @@ pub fn register_services(
         } else {
             None
         };
+    // DNSSEC (sous-lot 7e, décision W2) : sonde du résolveur qui valide, au démarrage puis
+    // toutes les 10 minutes ; « dégradé » et DANE suspendu tant qu'elle échoue
+    if let Some(resolver) = &resolver {
+        if config.dns.dnssec_mode()? == DnssecMode::TrustAd {
+            runtime.register_worker(Arc::new(DnssecProbeWorker::new(resolver.clone())?))?;
+            probe = probe.with_dnssec(resolver.clone());
+            tracing::info!("DNSSEC : bit AD du résolveur cru, sonde lyxal_mail:mail.dnssec_probe");
+        }
+    }
     // Chaîne de remise du lot 5 : réception, route locale et avis de l'envoi
     let mut pipeline = DeliveryPipeline::new(ingest.clone());
     if let Some(scanner) = &scanner {
@@ -419,6 +428,14 @@ pub fn register_services(
                 }
                 None => tracing::info!(
                     "MTA-STS non appliqué à l'envoi (outbound.mta_sts, relais sortant ou TLS coupé)"
+                ),
+            }
+            match (worker.dane(), config.dns.dnssec_mode()?) {
+                (Some(_), DnssecMode::TrustAd) => tracing::info!(
+                    "DANE appliqué à l'envoi quand le résolveur valide (TLSA des MX signés)"
+                ),
+                _ => tracing::info!(
+                    "DANE non appliqué à l'envoi (dns.dnssec, outbound.dane, relais sortant ou TLS coupé)"
                 ),
             }
             runtime.register_worker(Arc::new(worker))?;

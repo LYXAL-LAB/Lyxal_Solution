@@ -193,6 +193,17 @@ log_client_ip = "network"
 # mta_sts = true
 # sts_fetch_timeout_seconds = 30
 #
+# DANE (sous-lot 7e, coupé par défaut) : réponses DNS validées par un résolveur local qui valide
+# DNSSEC (Unbound, Knot Resolver) dont le bit AD est cru ; serveurs en boucle locale exigés (ou
+# nommés dans trusted_ad_servers). Sonde toutes les 10 minutes ; DANE suspendu si elle échoue.
+# Les TLSA signés des MX imposent TLS vérifié par eux, sans repli, et priment sur MTA-STS :
+# [dns]
+# servers = ["127.0.0.1:53"]
+# dnssec = "trust_ad"
+# trusted_ad_servers = []
+# [outbound]
+# dane = true                      # absent : suit dns.dnssec
+#
 # Rapports émis (sous-lot 7c, désactivés par défaut) : résultats TLS de l'envoi et résultats
 # DMARC de la réception (port 25) comptés par nœud (worker lyxal_mail:mail.report_ledger, écriture
 # chaque minute), puis rapports quotidiens DMARC agrégés et TLS-RPT écrits par la tâche horaire

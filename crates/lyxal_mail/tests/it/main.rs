@@ -6,6 +6,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod arc;
+mod dane;
 mod delivery;
 mod dns;
 mod emitted;

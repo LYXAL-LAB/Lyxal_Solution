@@ -529,3 +529,33 @@ fn the_search_section_has_defaults_and_bounds() {
         assert!(message.contains(named), "{extra} : {message}");
     }
 }
+
+#[test]
+fn dnssec_and_dane_settings_are_checked() {
+    use lyxal_mail::dns::DnssecMode;
+    // Par défaut : aucune lecture validée, DANE sans effet
+    let defaults = try_config(&toml("config", "")).expect("défauts");
+    assert_eq!(defaults.dns.dnssec_mode().unwrap(), DnssecMode::Off);
+    assert_eq!(defaults.outbound.dane, None);
+    // trust_ad : serveurs explicites en boucle locale, ou nommés dans trusted_ad_servers
+    let local = try_config(&toml(
+        "config",
+        "[dns]\nservers = [\"127.0.0.1:5353\", \"::1\"]\ndnssec = \"trust_ad\"\n[outbound]\ndane = true\n",
+    ))
+    .expect("résolveur local");
+    let dns = local.dns.dns_config().expect("réglages DNS");
+    assert_eq!(dns.dnssec, DnssecMode::TrustAd);
+    let named = try_config(&toml(
+        "config",
+        "[dns]\nservers = [\"192.0.2.53\"]\ndnssec = \"trust_ad\"\ntrusted_ad_servers = [\"192.0.2.53\"]\n",
+    ))
+    .expect("serveur nommé");
+    assert_eq!(named.dns.dns_config().unwrap().trusted_ad_servers.len(), 1);
+    // Refus : mode inconnu, serveur distant non nommé, serveurs du système, dane sans DNSSEC
+    assert!(refused("[dns]\ndnssec = \"validate\"\n").contains("dns.dnssec"));
+    refused("[dns]\nservers = [\"192.0.2.53\"]\ndnssec = \"trust_ad\"\n");
+    refused("[dns]\ndnssec = \"trust_ad\"\n");
+    assert!(refused("[outbound]\ndane = true\n").contains("outbound.dane"));
+    // dane = false toujours permis
+    try_config(&toml("config", "[outbound]\ndane = false\n")).expect("dane coupé");
+}

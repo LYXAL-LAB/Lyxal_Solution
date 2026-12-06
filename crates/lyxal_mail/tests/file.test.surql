@@ -549,7 +549,8 @@ RETURN !fn::mail_queue_worker_writer();
     LET $report = fn::mail_queue_batch_report({ items: [$item] }, "complete", 2, { claim: fn::mail_absent() });
     LET $large = fn::mail_queue_batch_report({ items: [$item, $item, $item] }, "complete", 2, { claim: fn::mail_absent() });
     RETURN fn::mail_queue_item_check("complete", $item).valid AND fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "none" } })).valid
-        AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "tlsa" } })).valid AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: "oui" } })).valid
+        AND fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "tlsa" } })).valid
+        AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "dane" } })).valid AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: "oui" } })).valid
         AND fn::mail_queue_item_check("fail", { recipient: "mail_queue_recipient:x", permanent: false, stage: "dns" }).valid
         AND !fn::mail_queue_item_check("return", { recipient: "mail_queue_recipient:x", action: "failed", autre: 1 }).valid
         AND $report.valid AND $report.value.items[0].recipient == mail_queue_recipient:x
