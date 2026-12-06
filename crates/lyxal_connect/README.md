@@ -19,8 +19,8 @@ index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application M
 (points d'arrivée : adresse réaffichée, rotation du secret, vérification paramétrée, poignées de
 main, abonnements du lot B), la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
 intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B1** (connecteurs
-générés GitHub, Notion et Dropbox) et la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
-Business) ; la suite est dans
+générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
+Business) et la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -36,7 +36,10 @@ webhooks de dépôt et d'organisation, interrogation des notifications et des é
 (11 services, routes de contenu ; webhook, interrogation des fichiers), `hubspot` (56 services :
 CRM, marketing, CMS, commerce, conversations ; interrogation des objets du CRM), `brevo`
 (37 services ; webhooks `brevo_webhook`, interrogation des événements des courriels
-transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook), `qonto` (banque,
+36 services ; abonnement de webhook, interrogation des transactions), `pennylane` (comptabilité,
+30 services ; abonnement de webhook, interrogation des journaux de changements), `shopify` (API
+GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
 | Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -989,6 +992,100 @@ Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.
 et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
 Rust n'a changé.
 
+## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points
+de `coverage.md` cochés après relecture), complétés par quelques opérations écrites à la main
+(`keep` de `generate.toml`, fonctions `connectors/<id>/functions/<id>.surql`), enregistrés au
+catalogue par la release (`QONTO`, `PENNYLANE`, `SHOPIFY` dans `RELEASE_CONNECTORS`). Un cas
+enregistré par opération (et un `404` et un `429` par service), rejoué par `tests/it/execute.rs` ;
+fonctions propres jouées par `tests/connectors/<id>.test.surql`. Aucune des trois spécifications
+ne porte de licence : aucune n'est recopiée dans le dépôt.
+
+| Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
+| :--- | :--- | :--- | :--- | :--- |
+| `qonto` | 215 blocs OpenAPI 3.1.1 des pages de la référence Business API (`docs.qonto.com`, index `llms.txt` ; aucune licence déclarée : **non recopiés**, aucune adresse unique, empreinte `sha256:6925e56b…` du répertoire notée dans `coverage.md`) | 188 (186 générées, 2 à la main), 36 services ; 12 exclues avec leur raison | OAuth 2.0 (client en `client_secret_post`, sans PKCE, `offline_access`), clé d'API `identifiant:clé secrète` dans `Authorization` (`composite_key`) ; erreurs propres (`errors[0].code`) | `events` (abonnement `qonto_webhook_subscription`, `X-Qonto-Signature` `t=…,v1=…` sur `<t>.<corps>`, secret rendu par Qonto) ; interrogation `transactions` (`transaction_changes`) |
+| `pennylane` | OpenAPI 3.0.1 « Company V2 » 2.0 (`pennylane.readme.io/openapi/accounting.json` ; aucune licence déclarée : **non recopiée**, `[source] download` et empreinte `sha256:48e6709e…` notée) | 182 (180 générées, 2 à la main), 30 services ; 7 exclues (`multipart/form-data`) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, adresse de révocation), jeton d'entreprise (Bearer) ; erreur au pointeur `/code` | `events` (abonnement `pennylane_webhook_subscription`, `X-Pennylane-Signature` `t=…,v1=…`, secret rendu par Pennylane) ; interrogation `changes` (`changelog_changes`, 11 ressources) |
+| `shopify` | Schéma d'introspection de l'API GraphQL d'administration `2026-10` (aucune licence déclarée : **non recopié**, empreinte `sha256:11f13f39…` notée) | 757 (756 générées, 1 à la main), 42 services ; 79 exclues (74 dépréciées, 5 qui rendent un secret) | Jeton d'application personnalisée et OAuth 2.0 par boutique (adresses `https://{shop}.myshopify.com/admin/oauth/…`, étiquette d'adresse `shop`, portées séparées par des virgules, client en `client_secret_post`, sans PKCE), jeton posé dans `X-Shopify-Access-Token` ; style d'erreur `graphql_errors` | `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256` en Base64, secret de l'application saisi, `X-Shopify-Webhook-Id`, sujet `X-Shopify-Topic`) |
+
+Opérations écrites à la main :
+
+* **Qonto** : `organization_whoami` (`GET /v2/organization` ; compte extérieur = organisation,
+  libellé : raison sociale, sinon identifiant lisible) et `transaction_changes` (transactions d'un
+  compte bancaire filtrées par `updated_at_from` et triées par date de mise à jour croissante,
+  pages de 100 ; curseur : plus grand `updated_at` vu, à la seconde ; premier passage : la
+  transaction la plus récemment mise à jour, rien de signalé ; résumé sans libellé, contrepartie,
+  note ni référence). Erreurs propres : `errors[0].code` en `provider_code`.
+* **Pennylane** : `me_whoami` (`GET /me` ; compte extérieur = entreprise, libellé : nom commercial,
+  sinon raison sociale ; jamais l'utilisateur) et `changelog_changes` (journal des changements
+  d'une des 11 ressources depuis `start_date`, pages de 1 000 par `cursor`, en-tête `X-Company-Id`
+  facultatif ; curseur : plus grand `processed_at` vu, à la seconde ; premier passage : dernière
+  minute, rien de signalé ; curseur hors des 4 semaines conservées (`422`) :
+  `CONNECT_POLL_CURSOR_INVALID`, repris neuf).
+* **Shopify** : `shop_whoami` (requête `shop { id name myshopifyDomain }` ; compte extérieur =
+  identifiant global de la boutique, libellé : nom, sinon domaine ; jamais le propriétaire).
+  Style `graphql_errors` des opérations déclarées : `ACCESS_DENIED` de Shopify lu comme portée
+  manquante (`CONNECT_SCOPE_MISSING`).
+
+Générateur (`scripts/connect/generate.py`), changements de la PR B3, tous essayés par
+`scripts/connect/tests/` :
+
+* `[graphql] skip_connections` : connexions imbriquées non sélectionnées (Shopify exige `first`
+  ou `last` sur chacune ; chacune se lit par sa propre requête) ; `[graphql] page_size` : valeur
+  par défaut de `first` des connexions de premier niveau ;
+* `[[services.pattern]]` : service choisi par expression régulière sur la clé de l'opération
+  (`query products`, `mutation productCreate`), pour un schéma GraphQL sans étiquette ;
+* `[inputs] headers_omitted` : en-têtes jamais repris comme entrées (jeton du bac à sable,
+  session d'authentification forte de Qonto) ; `[inputs] integers` : paramètres de requête
+  déclarés en texte lus comme entiers (`page`, `per_page` de Qonto) ;
+* `scopes_any` : portées d'une même exigence données comme des alternatives (Pennylane :
+  `x:readonly` ou `x:all`) ;
+* `[cases] config` : configuration de la connexion des cas (étiquette d'adresse `shop`) ;
+* exemple d'un paramètre contraire à son propre schéma (type, énumération) écarté du cas, noté ;
+* format `uuid`, `date` ou `date-time` contredit par l'exemple de la spécification (IBAN de Qonto déclaré en `uuid`, période « 01-2023 » en `date`)
+  écarté, règle déduite du nom ou de la longueur, noté ;
+* énumération écrite en `oneOf` de `const` (codes de refus AFNOR, statuts des factures
+  fournisseurs de Qonto) lue comme une règle `enum` ;
+* motifs de jetons ajoutés : `whsec_` (secret de signature), `ory_at_`, `ory_rt_` (Qonto),
+  `shpat_`, `shpca_`, `shppa_`, `shpss_` (Shopify), `AKIA` (identifiant de clé d'accès AWS d'une adresse présignée) ; mêmes motifs refusés dans les cas par
+  `tests/it/execute.rs`.
+
+Abonnements chez le fournisseur (`src/subscriptions.rs`), forme vérifiée sur les spécifications :
+`qonto_webhook_subscription` **corrigé** (chemin par défaut `v2/webhook_subscriptions`, l'adresse
+de base de Qonto étant à la racine de l'hôte ; corps `{ callback_url, types }`, secret rendu une
+fois), `pennylane_webhook_subscription` **confirmé** (`webhook_subscriptions`, corps
+`{ callback_url, events }`, réponse `201` `{ id, secret }`), `shopify_webhook_subscription`
+**corrigé** (adresse dans `uri` : `callbackUrl` est déprécié en `2026-10`).
+
+Libellés `lyxal_i18n` (`seeds/connect_i18n.surql`) : nom, description et déclencheurs des trois
+connecteurs, catégories `banking`, `accounting` et `ecommerce`.
+
+## Décisions prises en PR B3, absentes du plan (soumises au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Licences des spécifications | Aucune des trois ne déclare de licence (conditions d'utilisation des fournisseurs seulement) : **non recopiées**. Qonto : pas de `[source] download` (aucune adresse unique ; répertoire de 215 blocs extraits des pages de la référence, empreinte du répertoire notée) ; Pennylane : `[source] download` ; Shopify : schéma d'introspection sans adresse de téléchargement anonyme, régénération par `--spec` |
+| Modifications des exemples | Qonto : secret de signature `whsec_…` de l'exemple de création d'un abonnement de webhook (deux occurrences) remplacé par `jeton-exemple` dans les cas ; adresse présignée d'une pièce jointe (identifiant de clé d'accès AWS `AKIA…`, deux occurrences, lecture d'une transaction) remplacée par `jeton-exemple` (motif `AKIA` ajouté au générateur et à la recherche des cas) ; IBAN des exemples de virement à clé de contrôle fausse (trois opérations) remplacés par des IBAN d'essai valides (`[cases.input]`) ; l'entrée `secret` du cas fixée à une valeur fictive de 32 caractères par `[cases.input]` (`jeton-exemple` est plus court que le minimum du schéma) |
+| Qonto : spécification | Aucune description OpenAPI complète publiée : blocs OpenAPI 3.1.1 de chaque page de la référence Business API réunis par `merge_openapi` (17 pages d'événements de webhook sans chemin) ; périmètre Onboarding API exclu (réservée aux partenaires) |
+| Qonto : adresses et moyens | Adresse de base à la racine de `thirdparty.qonto.com` (version dans le chemin) ; adresse de jeton OAuth écrite d'après le guide (la description ne donne que `refreshUrl`) ; clé d'API en `composite_key` (`identifiant:clé secrète`, ni Basic ni Bearer) |
+| Qonto : authentification forte | Sessions SCA et sessions simulées du bac à sable exclues, en-têtes SCA et jeton du bac à sable jamais repris comme entrées : une écriture soumise à l'authentification forte est refusée par Qonto tant que la personne ne l'a pas validée dans l'application Qonto ; aucune validation par le connecteur |
+| Qonto : écritures sensibles | Virements, cartes et suppressions marqués sensibles (`coverage.md`) et soumis aux portées distinctes déclarées par Qonto (`payment.write`, `card.write`…) ; la désactivation par organisation (plan §15 point 10) **n'existe pas** dans `lyxal_connect` : non faite, à reprendre |
+| Qonto : lectures par `POST` | Effet `read` imposé : exigences des bénéficiaires et virements internationaux, validation d'une facture récurrente, vérification du bénéficiaire (simple et groupée), preuve d'un virement, recherche des fournisseurs |
+| Qonto : téléversements | Pièces jointes et imports de factures en `multipart/form-data` exclus (à écrire à la main avec l'encodeur `multipart_form_data`) ; lecture d'une organisation par `slug` (v1 et v2) exclue (doublon de `organization_whoami`) |
+| Qonto : interrogation | `bank_account_id` obligatoire (Qonto filtre les transactions par compte) ; un abonnement par compte |
+| Qonto : règle manquante du Core | UUID en texte (la règle `uuid` n'accepte qu'un UUID natif) : remplacé par une expression régulière, signalé |
+| Pennylane : OAuth | Adresse de jeton `https://app.pennylane.com/oauth/token` d'après le guide (la description déclare `/oauth/oauth/token`) ; portée des abonnements de webhook `companies:webhook_subscriptions:all` d'après le guide (absente de la description) ; portées `x:readonly` ou `x:all` d'une même exigence lues comme alternatives (`scopes_any`) : seules les portées communes sont exigées, les autres offertes à l'autorisation |
+| Pennylane : interrogation | `changelog_changes` par `start_date` (4 semaines d'historique) : curseur plus ancien refusé par Pennylane (`422`) lu comme curseur périmé ; en-tête `X-Company-Id` en entrée (jeton de cabinet) ; déclencheur de liste proposé par le générateur (`customer_invoice_list`) non retenu |
+| Pennylane : téléversements | 7 opérations `multipart/form-data` exclues (pièces jointes, imports de factures électroniques, annexes) |
+| Shopify : périmètre | Toutes les requêtes et mutations non dépréciées de la racine (756 générées, sous les 3 000 opérations d'un paquet) en 42 services choisis par motif du nom (64 au plus) ; 74 champs dépréciés exclus ; mutations qui rendent un secret exclues : jeton délégué, jeton de vitrine, adresse d'activation d'un compte client, adresse de mise à jour d'un moyen de paiement, données de duplication d'un moyen de paiement |
+| Shopify : documents GraphQL | Champs scalaires et identifiants des objets liés à profondeur 2 ; connexions imbriquées non sélectionnées (`skip_connections`, 172 types : chacune multiplie le coût et exige `first`) ; `first = 50` par défaut ; unions non développées (fragments à écrire à la main) |
+| Shopify : portées | Le schéma ne déclare aucune portée par champ : aucune opération ne déclare de portée (aucun contrôle local) ; portées offertes à l'autorisation écrites à la main d'après la liste des portées d'accès de Shopify ; refus de Shopify (`ACCESS_DENIED`) rendu en `CONNECT_SCOPE_MISSING` ; écritures sensibles marquées mais **sans portée distincte déclarée** : non fait, à reprendre (table des portées par service) |
+| Shopify : jeton OAuth | Jeton OAuth posé dans l'en-tête `X-Shopify-Access-Token` (`apply: "api_key_header"` d'un moyen `oauth2_code`) au lieu de `Authorization: Bearer` : en-tête documenté de l'API d'administration ; aucune adresse de révocation (l'accès se retire en désinstallant l'application) |
+| Shopify : webhooks | Secret de l'application saisi (`supplied`) ; sujet choisi par la configuration du point (234 sujets) ; webhooks RGPD obligatoires d'une application publique (`customers/data_request`, `customers/redact`, `shop/redact`, déclarés dans la configuration de l'application, sans API) **non faits** : routage d'un webhook d'application vers la connexion de sa boutique absent |
+| Shopify : opérations en masse | Résultat JSONL (adresse rendue par `bulk_operation_get`) non téléchargé par le connecteur (flux vers `lyxal_storage` reporté, plan §15 point 11) |
+| Services | Libellés français des 1 122 opérations générées écrits un à un (`[labels_fr]`, glossaire `scripts/connect/glossaire.toml`) ; noms stables renommés quand le nom dérivé était trompeur (22 pour Pennylane, 3 pour Shopify) |
+| Versions | Trois connecteurs en `0.1.0` (régime pré-production : première version publiée) |
+
 ## Connecteurs du lot B, PR B2 : HubSpot, Brevo, WhatsApp Business
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points
@@ -1578,7 +1675,8 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 31 fichiers (dont `tests/connectors/hubspot.test.surql`, `brevo.test.surql`, `whatsapp.test.surql` (PR B2) et `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` (PR B1) : fonctions propres des connecteurs, requêtes et réponses, erreurs, déclencheurs, et opérations déclarées représentatives ; `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 34 fichiers (dont `tests/connectors/qonto.test.surql`, `pennylane.test.surql`,
+  `shopify.test.surql` (PR B3), `tests/connectors/hubspot.test.surql`, `brevo.test.surql`, `whatsapp.test.surql` (PR B2) et `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` (PR B1) : fonctions propres des connecteurs, requêtes et réponses, erreurs, déclencheurs, et opérations déclarées représentatives ; `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
   `tests/reprises.test.surql` (PR A5) : reprise ouverte par l'échec d'une suppression (une par
   abonnement), recul, réservation sous bail à génération et contexte de l'appel, essai en échec
   compté, réussite (ligne supprimée), abandon au dernier essai et à l'échéance (événement sans

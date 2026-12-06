@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_contact_id": "exemple",
+    "company_contact_role_id": "exemple",
+    "company_location_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyContactAssignRole($companyContactId: ID!, $companyContactRoleId: ID!, $companyLocationId: ID!) {\n  companyContactAssignRole(companyContactId: $companyContactId, companyContactRoleId: $companyContactRoleId, companyLocationId: $companyLocationId) {\n    companyContactRoleAssignment { company { id } companyContact { id } companyLocation { id } createdAt id role { id } updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyContactId": "exemple",
+        "companyContactRoleId": "exemple",
+        "companyLocationId": "exemple"
+      },
+      "operationName": "CompanyContactAssignRole"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyContactAssignRole": {
+          "companyContactRoleAssignment": {
+            "company": {
+              "id": "id-1"
+            },
+            "companyContact": {
+              "id": "id-1"
+            },
+            "companyLocation": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "role": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "company_contact_role_assignment": {
+      "company": {
+        "id": "id-1"
+      },
+      "companyContact": {
+        "id": "id-1"
+      },
+      "companyLocation": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "role": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

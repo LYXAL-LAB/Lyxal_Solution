@@ -1,0 +1,194 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "variants": [
+      {}
+    ],
+    "product_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProductVariantsBulkUpdate($variants: [ProductVariantsBulkInput!]!, $productId: ID!, $media: [CreateMediaInput!], $allowPartialUpdates: Boolean) {\n  productVariantsBulkUpdate(variants: $variants, productId: $productId, media: $media, allowPartialUpdates: $allowPartialUpdates) {\n    product { category { id } combinedListingRole createdAt defaultCursor description descriptionHtml featuredMedia { id } giftCardTemplateSuffix handle hasOnlyDefaultVariant hasOutOfStockVariants hasVariantsThatRequiresComponents id isGiftCard legacyResourceId onlineStorePreviewUrl onlineStoreUrl options { id } productType publishedAt requiresSellingPlan status tags templateSuffix title totalInventory tracksInventory updatedAt vendor }\n    productVariants { availableForSale compareAtPrice createdAt defaultCursor deliveryProfile { id } displayName id inventoryItem { id } inventoryPolicy inventoryQuantity legacyResourceId position price product { id } requiresComponents sellableOnlineQuantity showUnitPrice sku taxable title updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "variants": [
+          {}
+        ],
+        "productId": "exemple"
+      },
+      "operationName": "ProductVariantsBulkUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productVariantsBulkUpdate": {
+          "product": {
+            "category": {
+              "id": "id-1"
+            },
+            "combinedListingRole": "PARENT",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "defaultCursor": "exemple",
+            "description": "exemple",
+            "descriptionHtml": "exemple",
+            "featuredMedia": {
+              "id": "id-1"
+            },
+            "giftCardTemplateSuffix": "exemple",
+            "handle": "exemple",
+            "hasOnlyDefaultVariant": false,
+            "hasOutOfStockVariants": false,
+            "hasVariantsThatRequiresComponents": false,
+            "id": "id-1",
+            "isGiftCard": false,
+            "legacyResourceId": "exemple",
+            "onlineStorePreviewUrl": "https://exemple.test/a",
+            "onlineStoreUrl": "https://exemple.test/a",
+            "options": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "productType": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "requiresSellingPlan": false,
+            "status": "ACTIVE",
+            "tags": [
+              "exemple"
+            ],
+            "templateSuffix": "exemple",
+            "title": "exemple",
+            "totalInventory": 1,
+            "tracksInventory": false,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "vendor": "exemple"
+          },
+          "productVariants": [
+            {
+              "availableForSale": false,
+              "compareAtPrice": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "defaultCursor": "exemple",
+              "deliveryProfile": {
+                "id": "id-1"
+              },
+              "displayName": "exemple",
+              "id": "id-1",
+              "inventoryItem": {
+                "id": "id-1"
+              },
+              "inventoryPolicy": "DENY",
+              "inventoryQuantity": 1,
+              "legacyResourceId": "exemple",
+              "position": 1,
+              "price": "exemple",
+              "product": {
+                "id": "id-1"
+              },
+              "requiresComponents": false,
+              "sellableOnlineQuantity": 1,
+              "showUnitPrice": false,
+              "sku": "exemple",
+              "taxable": false,
+              "title": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "product_variants_bulk_update": {
+      "product": {
+        "category": {
+          "id": "id-1"
+        },
+        "combinedListingRole": "PARENT",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "defaultCursor": "exemple",
+        "description": "exemple",
+        "descriptionHtml": "exemple",
+        "featuredMedia": {
+          "id": "id-1"
+        },
+        "giftCardTemplateSuffix": "exemple",
+        "handle": "exemple",
+        "hasOnlyDefaultVariant": false,
+        "hasOutOfStockVariants": false,
+        "hasVariantsThatRequiresComponents": false,
+        "id": "id-1",
+        "isGiftCard": false,
+        "legacyResourceId": "exemple",
+        "onlineStorePreviewUrl": "https://exemple.test/a",
+        "onlineStoreUrl": "https://exemple.test/a",
+        "options": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "productType": "exemple",
+        "publishedAt": "2026-01-15T10:00:00Z",
+        "requiresSellingPlan": false,
+        "status": "ACTIVE",
+        "tags": [
+          "exemple"
+        ],
+        "templateSuffix": "exemple",
+        "title": "exemple",
+        "totalInventory": 1,
+        "tracksInventory": false,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "vendor": "exemple"
+      },
+      "productVariants": [
+        {
+          "availableForSale": false,
+          "compareAtPrice": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "deliveryProfile": {
+            "id": "id-1"
+          },
+          "displayName": "exemple",
+          "id": "id-1",
+          "inventoryItem": {
+            "id": "id-1"
+          },
+          "inventoryPolicy": "DENY",
+          "inventoryQuantity": 1,
+          "legacyResourceId": "exemple",
+          "position": 1,
+          "price": "exemple",
+          "product": {
+            "id": "id-1"
+          },
+          "requiresComponents": false,
+          "sellableOnlineQuantity": 1,
+          "showUnitPrice": false,
+          "sku": "exemple",
+          "taxable": false,
+          "title": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

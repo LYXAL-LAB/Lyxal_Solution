@@ -1,0 +1,230 @@
+{
+  "operations": [
+    {
+      "id": "cash_flow_scenario_list",
+      "effect": "read",
+      "scopes": [
+        "cash_flow_category.read"
+      ],
+      "labels": {
+        "fr": "Lister les scénarios de trésorerie",
+        "en": "List cash flow scenarios"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "cash_flow_scenarios"
+        ]
+      },
+      "output": {
+        "pointer": "/cash_flow_scenarios",
+        "key": "cash_flow_scenarios"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_scenario_create",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Créer un scénario de trésorerie",
+        "en": "Create a cash flow scenario"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SCENARIO_COLOR_ORANGE",
+                    "SCENARIO_COLOR_GREEN",
+                    "SCENARIO_COLOR_RED",
+                    "SCENARIO_COLOR_PURPLE",
+                    "SCENARIO_COLOR_CYAN",
+                    "SCENARIO_COLOR_YELLOW",
+                    "SCENARIO_COLOR_PEACH",
+                    "SCENARIO_COLOR_PURPLE_LIGHT",
+                    "SCENARIO_COLOR_PINK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "cash_flow_scenarios"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color",
+            "parent_id": "input.parent_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_scenario_update",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Modifier un scénario de trésorerie",
+        "en": "Update a cash flow scenario"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SCENARIO_COLOR_ORANGE",
+                    "SCENARIO_COLOR_GREEN",
+                    "SCENARIO_COLOR_RED",
+                    "SCENARIO_COLOR_PURPLE",
+                    "SCENARIO_COLOR_CYAN",
+                    "SCENARIO_COLOR_YELLOW",
+                    "SCENARIO_COLOR_PEACH",
+                    "SCENARIO_COLOR_PURPLE_LIGHT",
+                    "SCENARIO_COLOR_PINK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "cash_flow_scenarios",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_scenario_delete",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un scénario de trésorerie",
+        "en": "Delete a cash flow scenario"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "cash_flow_scenarios",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "fulfillment_order_splits": [
+      {
+        "fulfillmentOrderLineItems": [
+          {
+            "id": "exemple",
+            "quantity": 1
+          }
+        ],
+        "fulfillmentOrderId": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrderSplit($fulfillmentOrderSplits: [FulfillmentOrderSplitInput!]!) {\n  fulfillmentOrderSplit(fulfillmentOrderSplits: $fulfillmentOrderSplits) {\n    fulfillmentOrderSplits { fulfillmentOrder { id } remainingFulfillmentOrder { id } replacementFulfillmentOrder { id } }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "fulfillmentOrderSplits": [
+          {
+            "fulfillmentOrderLineItems": [
+              {
+                "id": "exemple",
+                "quantity": 1
+              }
+            ],
+            "fulfillmentOrderId": "exemple"
+          }
+        ]
+      },
+      "operationName": "FulfillmentOrderSplit"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrderSplit": {
+          "fulfillmentOrderSplits": [
+            {
+              "fulfillmentOrder": {
+                "id": "id-1"
+              },
+              "remainingFulfillmentOrder": {
+                "id": "id-1"
+              },
+              "replacementFulfillmentOrder": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_order_splits": [
+      {
+        "fulfillmentOrder": {
+          "id": "id-1"
+        },
+        "remainingFulfillmentOrder": {
+          "id": "id-1"
+        },
+        "replacementFulfillmentOrder": {
+          "id": "id-1"
+        }
+      }
+    ]
+  }
+}

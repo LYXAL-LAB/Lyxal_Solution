@@ -1,0 +1,1377 @@
+{
+  "operations": [
+    {
+      "id": "event_bridge_server_pixel_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Brancher le pixel serveur sur Amazon EventBridge",
+        "en": "Updates the server pixel to connect to an EventBridge endpoint"
+      },
+      "input": {
+        "fields": {
+          "arn": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation EventBridgeServerPixelUpdate($arn: ARN!) {\n  eventBridgeServerPixelUpdate(arn: $arn) {\n    serverPixel { id status webhookEndpointAddress }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "arn": "input.arn"
+            },
+            "operation_name": "EventBridgeServerPixelUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/eventBridgeServerPixelUpdate/serverPixel",
+        "key": "server_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/eventBridgeServerPixelUpdate/userErrors"
+      }
+    },
+    {
+      "id": "pub_sub_server_pixel_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Brancher le pixel serveur sur Google Pub/Sub",
+        "en": "Updates the server pixel to connect to a Google PubSub endpoint"
+      },
+      "input": {
+        "fields": {
+          "pub_sub_project": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pub_sub_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PubSubServerPixelUpdate($pubSubProject: String!, $pubSubTopic: String!) {\n  pubSubServerPixelUpdate(pubSubProject: $pubSubProject, pubSubTopic: $pubSubTopic) {\n    serverPixel { id status webhookEndpointAddress }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "pubSubProject": "input.pub_sub_project",
+              "pubSubTopic": "input.pub_sub_topic"
+            },
+            "operation_name": "PubSubServerPixelUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pubSubServerPixelUpdate/serverPixel",
+        "key": "server_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pubSubServerPixelUpdate/userErrors"
+      }
+    },
+    {
+      "id": "webhook_subscription_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonnement de webhook",
+        "en": "Creates a webhook subscription that notifies your [`App`](https://shopify.dev/docs/api/admin-graphql/latest/objects/App) when specific events occur in a shop"
+      },
+      "input": {
+        "fields": {
+          "topic": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TAX_SUMMARIES_CREATE",
+                    "APP_UNINSTALLED",
+                    "APP_SCOPES_UPDATE",
+                    "CARTS_CREATE",
+                    "CARTS_UPDATE",
+                    "CHANNELS_DELETE",
+                    "CHECKOUTS_CREATE",
+                    "CHECKOUTS_DELETE",
+                    "CHECKOUTS_UPDATE",
+                    "CUSTOMER_PAYMENT_METHODS_CREATE",
+                    "CUSTOMER_PAYMENT_METHODS_UPDATE",
+                    "CUSTOMER_PAYMENT_METHODS_REVOKE",
+                    "COLLECTION_LISTINGS_ADD",
+                    "COLLECTION_LISTINGS_REMOVE",
+                    "COLLECTION_LISTINGS_UPDATE",
+                    "COLLECTION_PUBLICATIONS_CREATE",
+                    "COLLECTION_PUBLICATIONS_DELETE",
+                    "COLLECTION_PUBLICATIONS_UPDATE",
+                    "COLLECTIONS_CREATE",
+                    "COLLECTIONS_DELETE",
+                    "COLLECTIONS_UPDATE",
+                    "CUSTOMER_GROUPS_CREATE",
+                    "CUSTOMER_GROUPS_DELETE",
+                    "CUSTOMER_GROUPS_UPDATE",
+                    "CUSTOMERS_CREATE",
+                    "CUSTOMERS_DELETE",
+                    "CUSTOMERS_DISABLE",
+                    "CUSTOMERS_ENABLE",
+                    "CUSTOMERS_UPDATE",
+                    "CUSTOMERS_PURCHASING_SUMMARY",
+                    "CUSTOMERS_MARKETING_CONSENT_UPDATE",
+                    "CUSTOMERS_WHATS_APP_MARKETING_CONSENT_UPDATE",
+                    "CUSTOMER_TAGS_ADDED",
+                    "CUSTOMER_TAGS_REMOVED",
+                    "CUSTOMERS_EMAIL_MARKETING_CONSENT_UPDATE",
+                    "DISPUTES_CREATE",
+                    "DISPUTES_UPDATE",
+                    "DRAFT_ORDERS_CREATE",
+                    "DRAFT_ORDERS_DELETE",
+                    "DRAFT_ORDERS_UPDATE",
+                    "FULFILLMENT_EVENTS_CREATE",
+                    "FULFILLMENT_EVENTS_DELETE",
+                    "FULFILLMENTS_CREATE",
+                    "FULFILLMENTS_UPDATE",
+                    "ORDER_TRANSACTIONS_CREATE",
+                    "ORDERS_CANCELLED",
+                    "ORDERS_CREATE",
+                    "ORDERS_DELETE",
+                    "ORDERS_EDITED",
+                    "ORDERS_FULFILLED",
+                    "ORDERS_PAID",
+                    "ORDERS_PARTIALLY_FULFILLED",
+                    "ORDERS_UPDATED",
+                    "ORDERS_LINK_REQUESTED",
+                    "FULFILLMENT_ORDERS_MOVED",
+                    "FULFILLMENT_ORDERS_HOLD_RELEASED",
+                    "FULFILLMENT_ORDERS_SCHEDULED_FULFILLMENT_ORDER_READY",
+                    "FULFILLMENT_HOLDS_RELEASED",
+                    "FULFILLMENT_ORDERS_ORDER_ROUTING_COMPLETE",
+                    "FULFILLMENT_ORDERS_CANCELLED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_SERVICE_FAILED_TO_COMPLETE",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_REJECTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_SUBMITTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_ACCEPTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_REJECTED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_SUBMITTED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_ACCEPTED",
+                    "FULFILLMENT_HOLDS_ADDED",
+                    "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_LOCAL_DELIVERY",
+                    "FULFILLMENT_ORDERS_PLACED_ON_HOLD",
+                    "FULFILLMENT_ORDERS_MERGED",
+                    "FULFILLMENT_ORDERS_SPLIT",
+                    "FULFILLMENT_ORDERS_PROGRESS_REPORTED",
+                    "FULFILLMENT_ORDERS_MANUALLY_REPORTED_PROGRESS_STOPPED",
+                    "PRODUCT_LISTINGS_ADD",
+                    "PRODUCT_LISTINGS_REMOVE",
+                    "PRODUCT_LISTINGS_UPDATE",
+                    "SCHEDULED_PRODUCT_LISTINGS_ADD",
+                    "SCHEDULED_PRODUCT_LISTINGS_UPDATE",
+                    "SCHEDULED_PRODUCT_LISTINGS_REMOVE",
+                    "PRODUCT_PUBLICATIONS_CREATE",
+                    "PRODUCT_PUBLICATIONS_DELETE",
+                    "PRODUCT_PUBLICATIONS_UPDATE",
+                    "PRODUCTS_CREATE",
+                    "PRODUCTS_DELETE",
+                    "PRODUCTS_UPDATE",
+                    "REFUNDS_CREATE",
+                    "SEGMENTS_CREATE",
+                    "SEGMENTS_DELETE",
+                    "SEGMENTS_UPDATE",
+                    "SHIPPING_ADDRESSES_CREATE",
+                    "SHIPPING_ADDRESSES_UPDATE",
+                    "SHOP_UPDATE",
+                    "TAX_PARTNERS_UPDATE",
+                    "TAX_SERVICES_CREATE",
+                    "TAX_SERVICES_UPDATE",
+                    "THEMES_CREATE",
+                    "THEMES_DELETE",
+                    "THEMES_PUBLISH",
+                    "THEMES_UPDATE",
+                    "VARIANTS_IN_STOCK",
+                    "VARIANTS_OUT_OF_STOCK",
+                    "INVENTORY_LEVELS_CONNECT",
+                    "INVENTORY_LEVELS_UPDATE",
+                    "INVENTORY_LEVELS_DISCONNECT",
+                    "INVENTORY_ITEMS_CREATE",
+                    "INVENTORY_ITEMS_UPDATE",
+                    "INVENTORY_ITEMS_DELETE",
+                    "LOCATIONS_ACTIVATE",
+                    "LOCATIONS_DEACTIVATE",
+                    "LOCATIONS_CREATE",
+                    "LOCATIONS_UPDATE",
+                    "LOCATIONS_DELETE",
+                    "TENDER_TRANSACTIONS_CREATE",
+                    "APP_PURCHASES_ONE_TIME_UPDATE",
+                    "APP_SUBSCRIPTIONS_APPROACHING_CAPPED_AMOUNT",
+                    "APP_SUBSCRIPTIONS_UPDATE",
+                    "LOCALES_CREATE",
+                    "LOCALES_UPDATE",
+                    "LOCALES_DESTROY",
+                    "MACHINE_TRANSLATION_BATCH_COMPLETED",
+                    "DOMAINS_CREATE",
+                    "DOMAINS_UPDATE",
+                    "DOMAINS_DESTROY",
+                    "SUBSCRIPTION_CONTRACTS_CREATE",
+                    "SUBSCRIPTION_CONTRACTS_UPDATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_CREATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_UPDATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_DELETE",
+                    "PROFILES_CREATE",
+                    "PROFILES_UPDATE",
+                    "PROFILES_DELETE",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_SUCCESS",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_FAILURE",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_CHALLENGED",
+                    "RETURNS_CANCEL",
+                    "RETURNS_CLOSE",
+                    "RETURNS_REOPEN",
+                    "RETURNS_REQUEST",
+                    "RETURNS_APPROVE",
+                    "RETURNS_UPDATE",
+                    "RETURNS_PROCESS",
+                    "RETURNS_DECLINE",
+                    "REVERSE_DELIVERIES_ATTACH_DELIVERABLE",
+                    "REVERSE_FULFILLMENT_ORDERS_DISPOSE",
+                    "PAYMENT_TERMS_CREATE",
+                    "PAYMENT_TERMS_DELETE",
+                    "PAYMENT_TERMS_UPDATE",
+                    "PAYMENT_SCHEDULES_DUE",
+                    "SELLING_PLAN_GROUPS_CREATE",
+                    "SELLING_PLAN_GROUPS_UPDATE",
+                    "SELLING_PLAN_GROUPS_DELETE",
+                    "BULK_OPERATIONS_FINISH",
+                    "PRODUCT_FEEDS_CREATE",
+                    "PRODUCT_FEEDS_UPDATE",
+                    "PRODUCT_FEEDS_INCREMENTAL_SYNC",
+                    "PRODUCT_FEEDS_FULL_SYNC",
+                    "PRODUCT_FEEDS_FULL_SYNC_FINISH",
+                    "MARKETS_CREATE",
+                    "MARKETS_UPDATE",
+                    "MARKETS_DELETE",
+                    "ORDERS_RISK_ASSESSMENT_CHANGED",
+                    "ORDERS_SHOPIFY_PROTECT_ELIGIBILITY_CHANGED",
+                    "FINANCE_KYC_INFORMATION_UPDATE",
+                    "FULFILLMENT_ORDERS_RESCHEDULED",
+                    "PUBLICATIONS_DELETE",
+                    "AUDIT_EVENTS_ADMIN_API_ACTIVITY",
+                    "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_PICKUP",
+                    "COMPANIES_CREATE",
+                    "COMPANIES_UPDATE",
+                    "COMPANIES_DELETE",
+                    "COMPANY_LOCATIONS_CREATE",
+                    "COMPANY_LOCATIONS_UPDATE",
+                    "COMPANY_LOCATIONS_DELETE",
+                    "COMPANY_CONTACTS_CREATE",
+                    "COMPANY_CONTACTS_UPDATE",
+                    "COMPANY_CONTACTS_DELETE",
+                    "CUSTOMERS_MERGE",
+                    "INVENTORY_TRANSFERS_ADD_ITEMS",
+                    "INVENTORY_TRANSFERS_UPDATE_ITEM_QUANTITIES",
+                    "INVENTORY_TRANSFERS_REMOVE_ITEMS",
+                    "INVENTORY_TRANSFERS_READY_TO_SHIP",
+                    "INVENTORY_TRANSFERS_CANCEL",
+                    "INVENTORY_TRANSFERS_COMPLETE",
+                    "INVENTORY_TRANSFERS_UPDATED",
+                    "INVENTORY_SHIPMENTS_DELETE",
+                    "INVENTORY_SHIPMENTS_CREATE",
+                    "INVENTORY_SHIPMENTS_MARK_IN_TRANSIT",
+                    "INVENTORY_SHIPMENTS_UPDATE_TRACKING",
+                    "INVENTORY_SHIPMENTS_ADD_ITEMS",
+                    "INVENTORY_SHIPMENTS_UPDATE_ITEM_QUANTITIES",
+                    "INVENTORY_SHIPMENTS_REMOVE_ITEMS",
+                    "INVENTORY_SHIPMENTS_RECEIVE_ITEMS",
+                    "CUSTOMER_ACCOUNT_SETTINGS_UPDATE",
+                    "CUSTOMER_JOINED_SEGMENT",
+                    "CUSTOMER_LEFT_SEGMENT",
+                    "COMPANY_CONTACT_ROLES_ASSIGN",
+                    "COMPANY_CONTACT_ROLES_REVOKE",
+                    "SUBSCRIPTION_CONTRACTS_ACTIVATE",
+                    "SUBSCRIPTION_CONTRACTS_PAUSE",
+                    "SUBSCRIPTION_CONTRACTS_CANCEL",
+                    "SUBSCRIPTION_CONTRACTS_FAIL",
+                    "SUBSCRIPTION_CONTRACTS_EXPIRE",
+                    "SUBSCRIPTION_CONTRACT_CALCULATIONS_SUCCEED",
+                    "SUBSCRIPTION_CONTRACT_CALCULATIONS_FAIL",
+                    "SUBSCRIPTION_BILLING_CYCLES_SKIP",
+                    "SUBSCRIPTION_BILLING_CYCLES_UNSKIP",
+                    "METAOBJECTS_CREATE",
+                    "METAOBJECTS_UPDATE",
+                    "METAOBJECTS_DELETE",
+                    "FINANCE_APP_STAFF_MEMBER_GRANT",
+                    "FINANCE_APP_STAFF_MEMBER_REVOKE",
+                    "FINANCE_APP_STAFF_MEMBER_DELETE",
+                    "FINANCE_APP_STAFF_MEMBER_UPDATE",
+                    "ROLLOUTS_CREATE",
+                    "ROLLOUTS_DELETE",
+                    "ROLLOUTS_RESOURCE_CHANGE_ADDED",
+                    "ROLLOUTS_RESOURCE_CHANGE_REMOVED",
+                    "ROLLOUTS_RESOURCE_CHANGE_UPDATED",
+                    "ROLLOUTS_UPDATE",
+                    "DISCOUNTS_CREATE",
+                    "DISCOUNTS_UPDATE",
+                    "DISCOUNTS_DELETE",
+                    "DISCOUNTS_REDEEMCODE_ADDED",
+                    "DISCOUNTS_REDEEMCODE_REMOVED",
+                    "METAFIELD_DEFINITIONS_CREATE",
+                    "METAFIELD_DEFINITIONS_UPDATE",
+                    "METAFIELD_DEFINITIONS_DELETE",
+                    "DELIVERY_PROMISE_SETTINGS_UPDATE",
+                    "MARKETS_BACKUP_REGION_UPDATE",
+                    "CHECKOUT_AND_ACCOUNTS_CONFIGURATIONS_UPDATE",
+                    "REQUESTED_ORDER_EDIT_CREATED",
+                    "REQUESTED_ORDER_EDIT_RESOLVED",
+                    "REQUESTED_ORDER_EDIT_DECLINED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_subscription": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "JSON",
+                                "XML"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "includeFields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafieldNamespaces": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "callbackUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebhookSubscriptionCreate($topic: WebhookSubscriptionTopic!, $webhookSubscription: WebhookSubscriptionInput!) {\n  webhookSubscriptionCreate(topic: $topic, webhookSubscription: $webhookSubscription) {\n    userErrors { field message }\n    webhookSubscription { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n  }\n}",
+            "variables": {
+              "topic": "input.topic",
+              "webhookSubscription": "input.webhook_subscription"
+            },
+            "operation_name": "WebhookSubscriptionCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscriptionCreate/webhookSubscription",
+        "key": "webhook_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webhookSubscriptionCreate/userErrors"
+      }
+    },
+    {
+      "id": "webhook_subscription_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Deletes a [`WebhookSubscription`](https://shopify.dev/docs/api/admin-graphql/latest/objects/WebhookSubscription) and stops all future webhooks to its endpoint"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebhookSubscriptionDelete($id: ID!) {\n  webhookSubscriptionDelete(id: $id) {\n    deletedWebhookSubscriptionId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebhookSubscriptionDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscriptionDelete",
+        "key": "webhook_subscription_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webhookSubscriptionDelete/userErrors"
+      }
+    },
+    {
+      "id": "webhook_subscription_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonnement de webhook",
+        "en": "Updates a webhook subscription's configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_subscription": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "JSON",
+                                "XML"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "includeFields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafieldNamespaces": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "callbackUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebhookSubscriptionUpdate($id: ID!, $webhookSubscription: WebhookSubscriptionInput!) {\n  webhookSubscriptionUpdate(id: $id, webhookSubscription: $webhookSubscription) {\n    userErrors { field message }\n    webhookSubscription { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "webhookSubscription": "input.webhook_subscription"
+            },
+            "operation_name": "WebhookSubscriptionUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscriptionUpdate/webhookSubscription",
+        "key": "webhook_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webhookSubscriptionUpdate/userErrors"
+      }
+    },
+    {
+      "id": "webhook_subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonnement de webhook",
+        "en": "Returns a webhook subscription by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookSubscription($id: ID!) {\n  webhookSubscription(id: $id) {\n    apiVersion { displayName handle supported }\n    createdAt\n    filter\n    format\n    id\n    includeFields\n    legacyResourceId\n    metafieldNamespaces\n    metafields { key namespace }\n    name\n    topic\n    updatedAt\n    uri\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebhookSubscription"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscription",
+        "key": "webhook_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements de webhook",
+        "en": "Retrieves a paginated list of webhook subscriptions created using the API for the current app and shop"
+      },
+      "input": {
+        "fields": {
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "JSON",
+                    "XML"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "topics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TAX_SUMMARIES_CREATE",
+                          "APP_UNINSTALLED",
+                          "APP_SCOPES_UPDATE",
+                          "CARTS_CREATE",
+                          "CARTS_UPDATE",
+                          "CHANNELS_DELETE",
+                          "CHECKOUTS_CREATE",
+                          "CHECKOUTS_DELETE",
+                          "CHECKOUTS_UPDATE",
+                          "CUSTOMER_PAYMENT_METHODS_CREATE",
+                          "CUSTOMER_PAYMENT_METHODS_UPDATE",
+                          "CUSTOMER_PAYMENT_METHODS_REVOKE",
+                          "COLLECTION_LISTINGS_ADD",
+                          "COLLECTION_LISTINGS_REMOVE",
+                          "COLLECTION_LISTINGS_UPDATE",
+                          "COLLECTION_PUBLICATIONS_CREATE",
+                          "COLLECTION_PUBLICATIONS_DELETE",
+                          "COLLECTION_PUBLICATIONS_UPDATE",
+                          "COLLECTIONS_CREATE",
+                          "COLLECTIONS_DELETE",
+                          "COLLECTIONS_UPDATE",
+                          "CUSTOMER_GROUPS_CREATE",
+                          "CUSTOMER_GROUPS_DELETE",
+                          "CUSTOMER_GROUPS_UPDATE",
+                          "CUSTOMERS_CREATE",
+                          "CUSTOMERS_DELETE",
+                          "CUSTOMERS_DISABLE",
+                          "CUSTOMERS_ENABLE",
+                          "CUSTOMERS_UPDATE",
+                          "CUSTOMERS_PURCHASING_SUMMARY",
+                          "CUSTOMERS_MARKETING_CONSENT_UPDATE",
+                          "CUSTOMERS_WHATS_APP_MARKETING_CONSENT_UPDATE",
+                          "CUSTOMER_TAGS_ADDED",
+                          "CUSTOMER_TAGS_REMOVED",
+                          "CUSTOMERS_EMAIL_MARKETING_CONSENT_UPDATE",
+                          "DISPUTES_CREATE",
+                          "DISPUTES_UPDATE",
+                          "DRAFT_ORDERS_CREATE",
+                          "DRAFT_ORDERS_DELETE",
+                          "DRAFT_ORDERS_UPDATE",
+                          "FULFILLMENT_EVENTS_CREATE",
+                          "FULFILLMENT_EVENTS_DELETE",
+                          "FULFILLMENTS_CREATE",
+                          "FULFILLMENTS_UPDATE",
+                          "ORDER_TRANSACTIONS_CREATE",
+                          "ORDERS_CANCELLED",
+                          "ORDERS_CREATE",
+                          "ORDERS_DELETE",
+                          "ORDERS_EDITED",
+                          "ORDERS_FULFILLED",
+                          "ORDERS_PAID",
+                          "ORDERS_PARTIALLY_FULFILLED",
+                          "ORDERS_UPDATED",
+                          "ORDERS_LINK_REQUESTED",
+                          "FULFILLMENT_ORDERS_MOVED",
+                          "FULFILLMENT_ORDERS_HOLD_RELEASED",
+                          "FULFILLMENT_ORDERS_SCHEDULED_FULFILLMENT_ORDER_READY",
+                          "FULFILLMENT_HOLDS_RELEASED",
+                          "FULFILLMENT_ORDERS_ORDER_ROUTING_COMPLETE",
+                          "FULFILLMENT_ORDERS_CANCELLED",
+                          "FULFILLMENT_ORDERS_FULFILLMENT_SERVICE_FAILED_TO_COMPLETE",
+                          "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_REJECTED",
+                          "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_SUBMITTED",
+                          "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_ACCEPTED",
+                          "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_REJECTED",
+                          "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_SUBMITTED",
+                          "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_ACCEPTED",
+                          "FULFILLMENT_HOLDS_ADDED",
+                          "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_LOCAL_DELIVERY",
+                          "FULFILLMENT_ORDERS_PLACED_ON_HOLD",
+                          "FULFILLMENT_ORDERS_MERGED",
+                          "FULFILLMENT_ORDERS_SPLIT",
+                          "FULFILLMENT_ORDERS_PROGRESS_REPORTED",
+                          "FULFILLMENT_ORDERS_MANUALLY_REPORTED_PROGRESS_STOPPED",
+                          "PRODUCT_LISTINGS_ADD",
+                          "PRODUCT_LISTINGS_REMOVE",
+                          "PRODUCT_LISTINGS_UPDATE",
+                          "SCHEDULED_PRODUCT_LISTINGS_ADD",
+                          "SCHEDULED_PRODUCT_LISTINGS_UPDATE",
+                          "SCHEDULED_PRODUCT_LISTINGS_REMOVE",
+                          "PRODUCT_PUBLICATIONS_CREATE",
+                          "PRODUCT_PUBLICATIONS_DELETE",
+                          "PRODUCT_PUBLICATIONS_UPDATE",
+                          "PRODUCTS_CREATE",
+                          "PRODUCTS_DELETE",
+                          "PRODUCTS_UPDATE",
+                          "REFUNDS_CREATE",
+                          "SEGMENTS_CREATE",
+                          "SEGMENTS_DELETE",
+                          "SEGMENTS_UPDATE",
+                          "SHIPPING_ADDRESSES_CREATE",
+                          "SHIPPING_ADDRESSES_UPDATE",
+                          "SHOP_UPDATE",
+                          "TAX_PARTNERS_UPDATE",
+                          "TAX_SERVICES_CREATE",
+                          "TAX_SERVICES_UPDATE",
+                          "THEMES_CREATE",
+                          "THEMES_DELETE",
+                          "THEMES_PUBLISH",
+                          "THEMES_UPDATE",
+                          "VARIANTS_IN_STOCK",
+                          "VARIANTS_OUT_OF_STOCK",
+                          "INVENTORY_LEVELS_CONNECT",
+                          "INVENTORY_LEVELS_UPDATE",
+                          "INVENTORY_LEVELS_DISCONNECT",
+                          "INVENTORY_ITEMS_CREATE",
+                          "INVENTORY_ITEMS_UPDATE",
+                          "INVENTORY_ITEMS_DELETE",
+                          "LOCATIONS_ACTIVATE",
+                          "LOCATIONS_DEACTIVATE",
+                          "LOCATIONS_CREATE",
+                          "LOCATIONS_UPDATE",
+                          "LOCATIONS_DELETE",
+                          "TENDER_TRANSACTIONS_CREATE",
+                          "APP_PURCHASES_ONE_TIME_UPDATE",
+                          "APP_SUBSCRIPTIONS_APPROACHING_CAPPED_AMOUNT",
+                          "APP_SUBSCRIPTIONS_UPDATE",
+                          "LOCALES_CREATE",
+                          "LOCALES_UPDATE",
+                          "LOCALES_DESTROY",
+                          "MACHINE_TRANSLATION_BATCH_COMPLETED",
+                          "DOMAINS_CREATE",
+                          "DOMAINS_UPDATE",
+                          "DOMAINS_DESTROY",
+                          "SUBSCRIPTION_CONTRACTS_CREATE",
+                          "SUBSCRIPTION_CONTRACTS_UPDATE",
+                          "SUBSCRIPTION_BILLING_CYCLE_EDITS_CREATE",
+                          "SUBSCRIPTION_BILLING_CYCLE_EDITS_UPDATE",
+                          "SUBSCRIPTION_BILLING_CYCLE_EDITS_DELETE",
+                          "PROFILES_CREATE",
+                          "PROFILES_UPDATE",
+                          "PROFILES_DELETE",
+                          "SUBSCRIPTION_BILLING_ATTEMPTS_SUCCESS",
+                          "SUBSCRIPTION_BILLING_ATTEMPTS_FAILURE",
+                          "SUBSCRIPTION_BILLING_ATTEMPTS_CHALLENGED",
+                          "RETURNS_CANCEL",
+                          "RETURNS_CLOSE",
+                          "RETURNS_REOPEN",
+                          "RETURNS_REQUEST",
+                          "RETURNS_APPROVE",
+                          "RETURNS_UPDATE",
+                          "RETURNS_PROCESS",
+                          "RETURNS_DECLINE",
+                          "REVERSE_DELIVERIES_ATTACH_DELIVERABLE",
+                          "REVERSE_FULFILLMENT_ORDERS_DISPOSE",
+                          "PAYMENT_TERMS_CREATE",
+                          "PAYMENT_TERMS_DELETE",
+                          "PAYMENT_TERMS_UPDATE",
+                          "PAYMENT_SCHEDULES_DUE",
+                          "SELLING_PLAN_GROUPS_CREATE",
+                          "SELLING_PLAN_GROUPS_UPDATE",
+                          "SELLING_PLAN_GROUPS_DELETE",
+                          "BULK_OPERATIONS_FINISH",
+                          "PRODUCT_FEEDS_CREATE",
+                          "PRODUCT_FEEDS_UPDATE",
+                          "PRODUCT_FEEDS_INCREMENTAL_SYNC",
+                          "PRODUCT_FEEDS_FULL_SYNC",
+                          "PRODUCT_FEEDS_FULL_SYNC_FINISH",
+                          "MARKETS_CREATE",
+                          "MARKETS_UPDATE",
+                          "MARKETS_DELETE",
+                          "ORDERS_RISK_ASSESSMENT_CHANGED",
+                          "ORDERS_SHOPIFY_PROTECT_ELIGIBILITY_CHANGED",
+                          "FINANCE_KYC_INFORMATION_UPDATE",
+                          "FULFILLMENT_ORDERS_RESCHEDULED",
+                          "PUBLICATIONS_DELETE",
+                          "AUDIT_EVENTS_ADMIN_API_ACTIVITY",
+                          "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_PICKUP",
+                          "COMPANIES_CREATE",
+                          "COMPANIES_UPDATE",
+                          "COMPANIES_DELETE",
+                          "COMPANY_LOCATIONS_CREATE",
+                          "COMPANY_LOCATIONS_UPDATE",
+                          "COMPANY_LOCATIONS_DELETE",
+                          "COMPANY_CONTACTS_CREATE",
+                          "COMPANY_CONTACTS_UPDATE",
+                          "COMPANY_CONTACTS_DELETE",
+                          "CUSTOMERS_MERGE",
+                          "INVENTORY_TRANSFERS_ADD_ITEMS",
+                          "INVENTORY_TRANSFERS_UPDATE_ITEM_QUANTITIES",
+                          "INVENTORY_TRANSFERS_REMOVE_ITEMS",
+                          "INVENTORY_TRANSFERS_READY_TO_SHIP",
+                          "INVENTORY_TRANSFERS_CANCEL",
+                          "INVENTORY_TRANSFERS_COMPLETE",
+                          "INVENTORY_TRANSFERS_UPDATED",
+                          "INVENTORY_SHIPMENTS_DELETE",
+                          "INVENTORY_SHIPMENTS_CREATE",
+                          "INVENTORY_SHIPMENTS_MARK_IN_TRANSIT",
+                          "INVENTORY_SHIPMENTS_UPDATE_TRACKING",
+                          "INVENTORY_SHIPMENTS_ADD_ITEMS",
+                          "INVENTORY_SHIPMENTS_UPDATE_ITEM_QUANTITIES",
+                          "INVENTORY_SHIPMENTS_REMOVE_ITEMS",
+                          "INVENTORY_SHIPMENTS_RECEIVE_ITEMS",
+                          "CUSTOMER_ACCOUNT_SETTINGS_UPDATE",
+                          "CUSTOMER_JOINED_SEGMENT",
+                          "CUSTOMER_LEFT_SEGMENT",
+                          "COMPANY_CONTACT_ROLES_ASSIGN",
+                          "COMPANY_CONTACT_ROLES_REVOKE",
+                          "SUBSCRIPTION_CONTRACTS_ACTIVATE",
+                          "SUBSCRIPTION_CONTRACTS_PAUSE",
+                          "SUBSCRIPTION_CONTRACTS_CANCEL",
+                          "SUBSCRIPTION_CONTRACTS_FAIL",
+                          "SUBSCRIPTION_CONTRACTS_EXPIRE",
+                          "SUBSCRIPTION_CONTRACT_CALCULATIONS_SUCCEED",
+                          "SUBSCRIPTION_CONTRACT_CALCULATIONS_FAIL",
+                          "SUBSCRIPTION_BILLING_CYCLES_SKIP",
+                          "SUBSCRIPTION_BILLING_CYCLES_UNSKIP",
+                          "METAOBJECTS_CREATE",
+                          "METAOBJECTS_UPDATE",
+                          "METAOBJECTS_DELETE",
+                          "FINANCE_APP_STAFF_MEMBER_GRANT",
+                          "FINANCE_APP_STAFF_MEMBER_REVOKE",
+                          "FINANCE_APP_STAFF_MEMBER_DELETE",
+                          "FINANCE_APP_STAFF_MEMBER_UPDATE",
+                          "ROLLOUTS_CREATE",
+                          "ROLLOUTS_DELETE",
+                          "ROLLOUTS_RESOURCE_CHANGE_ADDED",
+                          "ROLLOUTS_RESOURCE_CHANGE_REMOVED",
+                          "ROLLOUTS_RESOURCE_CHANGE_UPDATED",
+                          "ROLLOUTS_UPDATE",
+                          "DISCOUNTS_CREATE",
+                          "DISCOUNTS_UPDATE",
+                          "DISCOUNTS_DELETE",
+                          "DISCOUNTS_REDEEMCODE_ADDED",
+                          "DISCOUNTS_REDEEMCODE_REMOVED",
+                          "METAFIELD_DEFINITIONS_CREATE",
+                          "METAFIELD_DEFINITIONS_UPDATE",
+                          "METAFIELD_DEFINITIONS_DELETE",
+                          "DELIVERY_PROMISE_SETTINGS_UPDATE",
+                          "MARKETS_BACKUP_REGION_UPDATE",
+                          "CHECKOUT_AND_ACCOUNTS_CONFIGURATIONS_UPDATE",
+                          "REQUESTED_ORDER_EDIT_CREATED",
+                          "REQUESTED_ORDER_EDIT_RESOLVED",
+                          "REQUESTED_ORDER_EDIT_DECLINED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookSubscriptions($callbackUrl: URL, $uri: String, $format: WebhookSubscriptionFormat, $topics: [WebhookSubscriptionTopic!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: WebhookSubscriptionSortKeys, $query: String) {\n  webhookSubscriptions(callbackUrl: $callbackUrl, uri: $uri, format: $format, topics: $topics, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "callbackUrl": "input.callback_url",
+              "uri": "input.uri",
+              "format": "input.format",
+              "topics": "input.topics",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "WebhookSubscriptions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/webhookSubscriptions/pageInfo/endCursor",
+        "has_more": "/data/webhookSubscriptions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/webhookSubscriptions/nodes",
+        "key": "webhook_subscriptions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_subscriptions_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les abonnements de webhook",
+        "en": "The count of webhook subscriptions"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookSubscriptionsCount($query: String, $limit: Int) {\n  webhookSubscriptionsCount(query: $query, limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "query": "input.query",
+              "limit": "input.limit"
+            },
+            "operation_name": "WebhookSubscriptionsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscriptionsCount",
+        "key": "webhook_subscriptions_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

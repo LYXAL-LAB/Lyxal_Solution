@@ -1,0 +1,438 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Shop {\n  shop {\n    accountOwner { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    alerts { description }\n    allProductCategoriesList { ancestorIds childrenIds fullName id isArchived isLeaf isRoot level name parentId }\n    checkoutApiSupported\n    contactEmail\n    countriesInShippingZones { countryCodes includeRestOfWorld }\n    createdAt\n    currencyCode\n    currencyFormats { moneyFormat moneyInEmailsFormat moneyWithCurrencyFormat moneyWithCurrencyInEmailsFormat }\n    customerAccounts\n    customerAccountsV2 { customerAccountsVersion loginLinksVisibleOnStorefrontAndCheckout loginRequiredAtCheckout url }\n    description\n    email\n    enabledPresentmentCurrencies\n    features { avalaraAvatax branding buyerExperienceDepositEnabled captcha directConnectionCatalogAssignmentEnabled dynamicRemarketing eligibleForSubscriptionMigration eligibleForSubscriptions giftCards harmonizedSystemCode legacySubscriptionGatewayEnabled liveView marketDrivenShipping paypalExpressSubscriptionGatewayStatus reports sellsSubscriptions showMetrics storefront subCountryMarketsEnabled usingShopifyBalance }\n    fulfillmentServices { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    ianaTimezone\n    id\n    marketingSmsConsentEnabledAtCheckout\n    merchantApprovalSignals { identityVerified verifiedByShopify verifiedByShopifyTier }\n    myshopifyDomain\n    name\n    navigationSettings { id title url }\n    orderNumberFormatPrefix\n    orderNumberFormatSuffix\n    paymentSettings { supportedDigitalWallets }\n    plan { partnerDevelopment publicDisplayName shopifyPlus }\n    primaryDomain { createdAt host id marketWebPresence { id } sslEnabled url }\n    resourceLimits { locationLimit maxProductOptions maxProductVariants redirectLimitReached }\n    richTextEditorUrl\n    setupRequired\n    shipsToCountries\n    shopAddress { address1 address2 city company coordinatesValidated country countryCodeV2 formatted formattedArea id latitude longitude phone province provinceCode zip }\n    shopOwnerName\n    shopPolicies { body createdAt id title type updatedAt url }\n    taxShipping\n    taxesIncluded\n    timezoneAbbreviation\n    timezoneOffset\n    timezoneOffsetMinutes\n    transactionalSmsDisabled\n    unitSystem\n    updatedAt\n    url\n    weightUnit\n  }\n}",
+      "variables": {},
+      "operationName": "Shop"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shop": {
+          "accountOwner": {
+            "accountType": "REGULAR",
+            "active": false,
+            "avatar": {
+              "id": "id-1"
+            },
+            "email": "exemple",
+            "exists": false,
+            "firstName": "exemple",
+            "id": "id-1",
+            "initials": [
+              "exemple"
+            ],
+            "isShopOwner": false,
+            "lastName": "exemple",
+            "locale": "exemple",
+            "name": "exemple",
+            "phone": "exemple"
+          },
+          "alerts": [
+            {
+              "description": "exemple"
+            }
+          ],
+          "allProductCategoriesList": [
+            {
+              "ancestorIds": [
+                "id-1"
+              ],
+              "childrenIds": [
+                "id-1"
+              ],
+              "fullName": "exemple",
+              "id": "id-1",
+              "isArchived": false,
+              "isLeaf": false,
+              "isRoot": false,
+              "level": 1,
+              "name": "exemple",
+              "parentId": "id-1"
+            }
+          ],
+          "checkoutApiSupported": false,
+          "contactEmail": "exemple",
+          "countriesInShippingZones": {
+            "countryCodes": [
+              "AF"
+            ],
+            "includeRestOfWorld": false
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currencyCode": "USD",
+          "currencyFormats": {
+            "moneyFormat": "exemple",
+            "moneyInEmailsFormat": "exemple",
+            "moneyWithCurrencyFormat": "exemple",
+            "moneyWithCurrencyInEmailsFormat": "exemple"
+          },
+          "customerAccounts": "REQUIRED",
+          "customerAccountsV2": {
+            "customerAccountsVersion": "CLASSIC",
+            "loginLinksVisibleOnStorefrontAndCheckout": false,
+            "loginRequiredAtCheckout": false,
+            "url": "https://exemple.test/a"
+          },
+          "description": "exemple",
+          "email": "exemple",
+          "enabledPresentmentCurrencies": [
+            "USD"
+          ],
+          "features": {
+            "avalaraAvatax": false,
+            "branding": "SHOPIFY_GOLD",
+            "buyerExperienceDepositEnabled": false,
+            "captcha": false,
+            "directConnectionCatalogAssignmentEnabled": false,
+            "dynamicRemarketing": false,
+            "eligibleForSubscriptionMigration": false,
+            "eligibleForSubscriptions": false,
+            "giftCards": false,
+            "harmonizedSystemCode": false,
+            "legacySubscriptionGatewayEnabled": false,
+            "liveView": false,
+            "marketDrivenShipping": false,
+            "paypalExpressSubscriptionGatewayStatus": "ENABLED",
+            "reports": false,
+            "sellsSubscriptions": false,
+            "showMetrics": false,
+            "storefront": false,
+            "subCountryMarketsEnabled": false,
+            "usingShopifyBalance": false
+          },
+          "fulfillmentServices": [
+            {
+              "callbackUrl": "https://exemple.test/a",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "handle": "exemple",
+              "id": "id-1",
+              "inventoryManagement": false,
+              "location": {
+                "id": "id-1"
+              },
+              "requiresShippingMethod": false,
+              "serviceName": "exemple",
+              "trackingSupport": false,
+              "type": "GIFT_CARD"
+            }
+          ],
+          "ianaTimezone": "exemple",
+          "id": "id-1",
+          "marketingSmsConsentEnabledAtCheckout": false,
+          "merchantApprovalSignals": {
+            "identityVerified": false,
+            "verifiedByShopify": false,
+            "verifiedByShopifyTier": "exemple"
+          },
+          "myshopifyDomain": "exemple",
+          "name": "exemple",
+          "navigationSettings": [
+            {
+              "id": "exemple",
+              "title": "exemple",
+              "url": "https://exemple.test/a"
+            }
+          ],
+          "orderNumberFormatPrefix": "exemple",
+          "orderNumberFormatSuffix": "exemple",
+          "paymentSettings": {
+            "supportedDigitalWallets": [
+              "APPLE_PAY"
+            ]
+          },
+          "plan": {
+            "partnerDevelopment": false,
+            "publicDisplayName": "exemple",
+            "shopifyPlus": false
+          },
+          "primaryDomain": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "host": "exemple",
+            "id": "id-1",
+            "marketWebPresence": {
+              "id": "id-1"
+            },
+            "sslEnabled": false,
+            "url": "https://exemple.test/a"
+          },
+          "resourceLimits": {
+            "locationLimit": 1,
+            "maxProductOptions": 1,
+            "maxProductVariants": 1,
+            "redirectLimitReached": false
+          },
+          "richTextEditorUrl": "https://exemple.test/a",
+          "setupRequired": false,
+          "shipsToCountries": [
+            "AF"
+          ],
+          "shopAddress": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "company": "exemple",
+            "coordinatesValidated": false,
+            "country": "exemple",
+            "countryCodeV2": "AF",
+            "formatted": [
+              "exemple"
+            ],
+            "formattedArea": "exemple",
+            "id": "id-1",
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "phone": "exemple",
+            "province": "exemple",
+            "provinceCode": "exemple",
+            "zip": "exemple"
+          },
+          "shopOwnerName": "exemple",
+          "shopPolicies": [
+            {
+              "body": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "title": "exemple",
+              "type": "REFUND_POLICY",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "url": "https://exemple.test/a"
+            }
+          ],
+          "taxShipping": false,
+          "taxesIncluded": false,
+          "timezoneAbbreviation": "exemple",
+          "timezoneOffset": "exemple",
+          "timezoneOffsetMinutes": 1,
+          "transactionalSmsDisabled": false,
+          "unitSystem": "IMPERIAL_SYSTEM",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "url": "https://exemple.test/a",
+          "weightUnit": "KILOGRAMS"
+        }
+      }
+    }
+  },
+  "output": {
+    "shop": {
+      "accountOwner": {
+        "accountType": "REGULAR",
+        "active": false,
+        "avatar": {
+          "id": "id-1"
+        },
+        "email": "exemple",
+        "exists": false,
+        "firstName": "exemple",
+        "id": "id-1",
+        "initials": [
+          "exemple"
+        ],
+        "isShopOwner": false,
+        "lastName": "exemple",
+        "locale": "exemple",
+        "name": "exemple",
+        "phone": "exemple"
+      },
+      "alerts": [
+        {
+          "description": "exemple"
+        }
+      ],
+      "allProductCategoriesList": [
+        {
+          "ancestorIds": [
+            "id-1"
+          ],
+          "childrenIds": [
+            "id-1"
+          ],
+          "fullName": "exemple",
+          "id": "id-1",
+          "isArchived": false,
+          "isLeaf": false,
+          "isRoot": false,
+          "level": 1,
+          "name": "exemple",
+          "parentId": "id-1"
+        }
+      ],
+      "checkoutApiSupported": false,
+      "contactEmail": "exemple",
+      "countriesInShippingZones": {
+        "countryCodes": [
+          "AF"
+        ],
+        "includeRestOfWorld": false
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currencyCode": "USD",
+      "currencyFormats": {
+        "moneyFormat": "exemple",
+        "moneyInEmailsFormat": "exemple",
+        "moneyWithCurrencyFormat": "exemple",
+        "moneyWithCurrencyInEmailsFormat": "exemple"
+      },
+      "customerAccounts": "REQUIRED",
+      "customerAccountsV2": {
+        "customerAccountsVersion": "CLASSIC",
+        "loginLinksVisibleOnStorefrontAndCheckout": false,
+        "loginRequiredAtCheckout": false,
+        "url": "https://exemple.test/a"
+      },
+      "description": "exemple",
+      "email": "exemple",
+      "enabledPresentmentCurrencies": [
+        "USD"
+      ],
+      "features": {
+        "avalaraAvatax": false,
+        "branding": "SHOPIFY_GOLD",
+        "buyerExperienceDepositEnabled": false,
+        "captcha": false,
+        "directConnectionCatalogAssignmentEnabled": false,
+        "dynamicRemarketing": false,
+        "eligibleForSubscriptionMigration": false,
+        "eligibleForSubscriptions": false,
+        "giftCards": false,
+        "harmonizedSystemCode": false,
+        "legacySubscriptionGatewayEnabled": false,
+        "liveView": false,
+        "marketDrivenShipping": false,
+        "paypalExpressSubscriptionGatewayStatus": "ENABLED",
+        "reports": false,
+        "sellsSubscriptions": false,
+        "showMetrics": false,
+        "storefront": false,
+        "subCountryMarketsEnabled": false,
+        "usingShopifyBalance": false
+      },
+      "fulfillmentServices": [
+        {
+          "callbackUrl": "https://exemple.test/a",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "handle": "exemple",
+          "id": "id-1",
+          "inventoryManagement": false,
+          "location": {
+            "id": "id-1"
+          },
+          "requiresShippingMethod": false,
+          "serviceName": "exemple",
+          "trackingSupport": false,
+          "type": "GIFT_CARD"
+        }
+      ],
+      "ianaTimezone": "exemple",
+      "id": "id-1",
+      "marketingSmsConsentEnabledAtCheckout": false,
+      "merchantApprovalSignals": {
+        "identityVerified": false,
+        "verifiedByShopify": false,
+        "verifiedByShopifyTier": "exemple"
+      },
+      "myshopifyDomain": "exemple",
+      "name": "exemple",
+      "navigationSettings": [
+        {
+          "id": "exemple",
+          "title": "exemple",
+          "url": "https://exemple.test/a"
+        }
+      ],
+      "orderNumberFormatPrefix": "exemple",
+      "orderNumberFormatSuffix": "exemple",
+      "paymentSettings": {
+        "supportedDigitalWallets": [
+          "APPLE_PAY"
+        ]
+      },
+      "plan": {
+        "partnerDevelopment": false,
+        "publicDisplayName": "exemple",
+        "shopifyPlus": false
+      },
+      "primaryDomain": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "host": "exemple",
+        "id": "id-1",
+        "marketWebPresence": {
+          "id": "id-1"
+        },
+        "sslEnabled": false,
+        "url": "https://exemple.test/a"
+      },
+      "resourceLimits": {
+        "locationLimit": 1,
+        "maxProductOptions": 1,
+        "maxProductVariants": 1,
+        "redirectLimitReached": false
+      },
+      "richTextEditorUrl": "https://exemple.test/a",
+      "setupRequired": false,
+      "shipsToCountries": [
+        "AF"
+      ],
+      "shopAddress": {
+        "address1": "exemple",
+        "address2": "exemple",
+        "city": "exemple",
+        "company": "exemple",
+        "coordinatesValidated": false,
+        "country": "exemple",
+        "countryCodeV2": "AF",
+        "formatted": [
+          "exemple"
+        ],
+        "formattedArea": "exemple",
+        "id": "id-1",
+        "latitude": 1.5,
+        "longitude": 1.5,
+        "phone": "exemple",
+        "province": "exemple",
+        "provinceCode": "exemple",
+        "zip": "exemple"
+      },
+      "shopOwnerName": "exemple",
+      "shopPolicies": [
+        {
+          "body": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "title": "exemple",
+          "type": "REFUND_POLICY",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "url": "https://exemple.test/a"
+        }
+      ],
+      "taxShipping": false,
+      "taxesIncluded": false,
+      "timezoneAbbreviation": "exemple",
+      "timezoneOffset": "exemple",
+      "timezoneOffsetMinutes": 1,
+      "transactionalSmsDisabled": false,
+      "unitSystem": "IMPERIAL_SYSTEM",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "https://exemple.test/a",
+      "weightUnit": "KILOGRAMS"
+    }
+  }
+}

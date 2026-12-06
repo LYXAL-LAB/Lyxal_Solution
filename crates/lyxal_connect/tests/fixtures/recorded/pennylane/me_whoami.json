@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/me",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user": {
+        "id": 12345,
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "personne@exemple.test",
+        "locale": "fr"
+      },
+      "company": {
+        "id": 123456,
+        "name": "Atelier d'essai SAS",
+        "reg_no": "123456789",
+        "trade_name": "Atelier d'essai",
+        "accounting_logic": "FR_PCG"
+      },
+      "scopes": [
+        "customer_invoices:readonly",
+        "suppliers:readonly"
+      ]
+    }
+  },
+  "output": {
+    "account_id": "123456",
+    "account_label": "Atelier d'essai"
+  }
+}

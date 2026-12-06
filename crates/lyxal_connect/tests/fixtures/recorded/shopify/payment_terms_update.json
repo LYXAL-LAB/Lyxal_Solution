@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "paymentTermsId": "exemple",
+      "paymentTermsAttributes": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PaymentTermsUpdate($input: PaymentTermsUpdateInput!) {\n  paymentTermsUpdate(input: $input) {\n    paymentTerms { draftOrder { id } due dueInDays id order { id } overdue paymentTermsName paymentTermsType translatedName }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "paymentTermsId": "exemple",
+          "paymentTermsAttributes": {}
+        }
+      },
+      "operationName": "PaymentTermsUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentTermsUpdate": {
+          "paymentTerms": {
+            "draftOrder": {
+              "id": "id-1"
+            },
+            "due": false,
+            "dueInDays": 1,
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "overdue": false,
+            "paymentTermsName": "exemple",
+            "paymentTermsType": "RECEIPT",
+            "translatedName": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_terms": {
+      "draftOrder": {
+        "id": "id-1"
+      },
+      "due": false,
+      "dueInDays": 1,
+      "id": "id-1",
+      "order": {
+        "id": "id-1"
+      },
+      "overdue": false,
+      "paymentTermsName": "exemple",
+      "paymentTermsType": "RECEIPT",
+      "translatedName": "exemple"
+    }
+  }
+}

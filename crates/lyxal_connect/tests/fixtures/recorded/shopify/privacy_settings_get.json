@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query PrivacySettings {\n  privacySettings {\n    banner { autoManaged enabled }\n    dataSaleOptOutPage { autoManaged }\n    privacyPolicy { autoManaged supportedLocales }\n  }\n}",
+      "variables": {},
+      "operationName": "PrivacySettings"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "privacySettings": {
+          "banner": {
+            "autoManaged": false,
+            "enabled": false
+          },
+          "dataSaleOptOutPage": {
+            "autoManaged": false
+          },
+          "privacyPolicy": {
+            "autoManaged": false,
+            "supportedLocales": [
+              "exemple"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "privacy_settings": {
+      "banner": {
+        "autoManaged": false,
+        "enabled": false
+      },
+      "dataSaleOptOutPage": {
+        "autoManaged": false
+      },
+      "privacyPolicy": {
+        "autoManaged": false,
+        "supportedLocales": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

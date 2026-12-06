@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation GiftCardCreate($input: GiftCardCreateInput!) {\n  giftCardCreate(input: $input) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    giftCardCode\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "GiftCardCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

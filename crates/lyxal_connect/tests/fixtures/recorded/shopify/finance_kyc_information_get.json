@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query FinanceKycInformation {\n  financeKycInformation {\n    businessAddress { addressLine1 addressLine2 city country postalCode zone }\n    businessType\n    industry { category categoryLabel code id subcategoryLabel }\n    legalName\n    shopOwner { email firstName id lastName phone }\n    taxIdentification { taxIdentificationType value }\n  }\n}",
+      "variables": {},
+      "operationName": "FinanceKycInformation"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "financeKycInformation": {
+          "businessAddress": {
+            "addressLine1": "exemple",
+            "addressLine2": "exemple",
+            "city": "exemple",
+            "country": "exemple",
+            "postalCode": "exemple",
+            "zone": "exemple"
+          },
+          "businessType": "CORPORATION",
+          "industry": {
+            "category": "exemple",
+            "categoryLabel": "exemple",
+            "code": 1,
+            "id": 1,
+            "subcategoryLabel": "exemple"
+          },
+          "legalName": "exemple",
+          "shopOwner": {
+            "email": "exemple",
+            "firstName": "exemple",
+            "id": "id-1",
+            "lastName": "exemple",
+            "phone": "exemple"
+          },
+          "taxIdentification": {
+            "taxIdentificationType": "SSN_LAST4_DIGITS",
+            "value": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "finance_kyc_information": {
+      "businessAddress": {
+        "addressLine1": "exemple",
+        "addressLine2": "exemple",
+        "city": "exemple",
+        "country": "exemple",
+        "postalCode": "exemple",
+        "zone": "exemple"
+      },
+      "businessType": "CORPORATION",
+      "industry": {
+        "category": "exemple",
+        "categoryLabel": "exemple",
+        "code": 1,
+        "id": 1,
+        "subcategoryLabel": "exemple"
+      },
+      "legalName": "exemple",
+      "shopOwner": {
+        "email": "exemple",
+        "firstName": "exemple",
+        "id": "id-1",
+        "lastName": "exemple",
+        "phone": "exemple"
+      },
+      "taxIdentification": {
+        "taxIdentificationType": "SSN_LAST4_DIGITS",
+        "value": "exemple"
+      }
+    }
+  }
+}

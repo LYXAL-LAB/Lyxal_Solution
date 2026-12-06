@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "resource_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MarketLocalizableResource($resourceId: ID!) {\n  marketLocalizableResource(resourceId: $resourceId) {\n    marketLocalizableContent { digest key value }\n    resourceId\n  }\n}",
+      "variables": {
+        "resourceId": "exemple"
+      },
+      "operationName": "MarketLocalizableResource"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketLocalizableResource": {
+          "marketLocalizableContent": [
+            {
+              "digest": "exemple",
+              "key": "exemple",
+              "value": "exemple"
+            }
+          ],
+          "resourceId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "market_localizable_resource": {
+      "marketLocalizableContent": [
+        {
+          "digest": "exemple",
+          "key": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "resourceId": "id-1"
+    }
+  }
+}

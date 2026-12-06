@@ -1,0 +1,77 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "terminal.write"
+  ],
+  "input": {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "amount": {
+      "value": "13.30",
+      "currency": "EUR"
+    },
+    "metadata": {
+      "order_id": "order-456",
+      "table": "12"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/terminals/a1b2c3d4-e5f6-7890-abcd-ef1234567890/payment",
+    "query": {},
+    "body_json": {
+      "amount": {
+        "value": "13.30",
+        "currency": "EUR"
+      },
+      "metadata": {
+        "order_id": "order-456",
+        "table": "12"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "terminal_payment": {
+        "id": "5f8a9b2c-1d3e-4f5a-8b9c-7d6e5f4a3b2c",
+        "terminal_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "amount": {
+          "value": "13.30",
+          "currency": "EUR"
+        },
+        "metadata": {
+          "order_id": "order-456",
+          "table": "12",
+          "source": "pos_vendor_identifier"
+        },
+        "created_at": "2026-04-01T14:30:00Z"
+      }
+    }
+  },
+  "output": {
+    "terminal_payment": {
+      "id": "5f8a9b2c-1d3e-4f5a-8b9c-7d6e5f4a3b2c",
+      "terminal_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "amount": {
+        "value": "13.30",
+        "currency": "EUR"
+      },
+      "metadata": {
+        "order_id": "order-456",
+        "table": "12",
+        "source": "pos_vendor_identifier"
+      },
+      "created_at": "2026-04-01T14:30:00Z"
+    }
+  }
+}

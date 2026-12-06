@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PriceListUpdate($id: ID!, $input: PriceListUpdateInput!) {\n  priceListUpdate(id: $id, input: $input) {\n    priceList { catalog { id } createdAt currency fixedPricesCount id name }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "PriceListUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "priceListUpdate": {
+          "priceList": {
+            "catalog": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "USD",
+            "fixedPricesCount": 1,
+            "id": "id-1",
+            "name": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "price_list": {
+      "catalog": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currency": "USD",
+      "fixedPricesCount": 1,
+      "id": "id-1",
+      "name": "exemple"
+    }
+  }
+}

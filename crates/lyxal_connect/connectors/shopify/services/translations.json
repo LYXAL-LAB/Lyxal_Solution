@@ -1,0 +1,820 @@
+{
+  "operations": [
+    {
+      "id": "shop_locale_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une langue de la boutique",
+        "en": "Deletes a locale for a shop"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopLocaleDisable($locale: String!) {\n  shopLocaleDisable(locale: $locale) {\n    locale\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "locale": "input.locale"
+            },
+            "operation_name": "ShopLocaleDisable"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopLocaleDisable",
+        "key": "shop_locale_disable"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopLocaleDisable/userErrors"
+      }
+    },
+    {
+      "id": "shop_locale_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une langue de la boutique",
+        "en": "Adds a locale for a shop"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "market_web_presence_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopLocaleEnable($locale: String!, $marketWebPresenceIds: [ID!]) {\n  shopLocaleEnable(locale: $locale, marketWebPresenceIds: $marketWebPresenceIds) {\n    shopLocale { locale marketWebPresences { id } name primary published }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "locale": "input.locale",
+              "marketWebPresenceIds": "input.market_web_presence_ids"
+            },
+            "operation_name": "ShopLocaleEnable"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopLocaleEnable/shopLocale",
+        "key": "shop_locale"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopLocaleEnable/userErrors"
+      }
+    },
+    {
+      "id": "shop_locale_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une langue de la boutique",
+        "en": "Updates a locale for a shop"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_locale": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "published": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "marketWebPresenceIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopLocaleUpdate($locale: String!, $shopLocale: ShopLocaleInput!) {\n  shopLocaleUpdate(locale: $locale, shopLocale: $shopLocale) {\n    shopLocale { locale marketWebPresences { id } name primary published }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "locale": "input.locale",
+              "shopLocale": "input.shop_locale"
+            },
+            "operation_name": "ShopLocaleUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopLocaleUpdate/shopLocale",
+        "key": "shop_locale"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopLocaleUpdate/userErrors"
+      }
+    },
+    {
+      "id": "translations_register",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer des traductions",
+        "en": "Creates or updates translations for a resource's [translatable content](https://shopify.dev/docs/api/admin-graphql/latest/objects/TranslatableContent)"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "translations": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "locale": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "translatableContentDigest": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "marketId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TranslationsRegister($resourceId: ID!, $translations: [TranslationInput!]!) {\n  translationsRegister(resourceId: $resourceId, translations: $translations) {\n    translations { key locale market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id",
+              "translations": "input.translations"
+            },
+            "operation_name": "TranslationsRegister"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/translationsRegister/translations",
+        "key": "translations"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/translationsRegister/userErrors"
+      }
+    },
+    {
+      "id": "translations_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des traductions",
+        "en": "Deletes translations"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "translation_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "locales": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "market_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TranslationsRemove($resourceId: ID!, $translationKeys: [String!]!, $locales: [String!]!, $marketIds: [ID!]) {\n  translationsRemove(resourceId: $resourceId, translationKeys: $translationKeys, locales: $locales, marketIds: $marketIds) {\n    translations { key locale market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id",
+              "translationKeys": "input.translation_keys",
+              "locales": "input.locales",
+              "marketIds": "input.market_ids"
+            },
+            "operation_name": "TranslationsRemove"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/translationsRemove/translations",
+        "key": "translations"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/translationsRemove/userErrors"
+      }
+    },
+    {
+      "id": "available_locale_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les langues disponibles",
+        "en": "Returns all locales that Shopify supports"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AvailableLocales {\n  availableLocales {\n    isoCode\n    name\n  }\n}",
+            "operation_name": "AvailableLocales"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/availableLocales",
+        "key": "available_locales"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_locale_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les langues de la boutique",
+        "en": "Returns the locales enabled on a shop"
+      },
+      "input": {
+        "fields": {
+          "published": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopLocales($published: Boolean) {\n  shopLocales(published: $published) {\n    locale\n    marketWebPresences { createdAt domain { id } id subfolderSuffix }\n    name\n    primary\n    published\n  }\n}",
+            "variables": {
+              "published": "input.published"
+            },
+            "operation_name": "ShopLocales"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopLocales",
+        "key": "shop_locales"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "translatable_resource_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ressource traduisible",
+        "en": "Retrieves a resource that has translatable fields"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TranslatableResource($resourceId: ID!) {\n  translatableResource(resourceId: $resourceId) {\n    resourceId\n    translatableContent { digest key locale type value }\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id"
+            },
+            "operation_name": "TranslatableResource"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/translatableResource",
+        "key": "translatable_resource"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "translatable_resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources traduisibles",
+        "en": "Returns a paginated list of [`TranslatableResource`](https://shopify.dev/docs/api/admin-graphql/latest/objects/TranslatableResource) objects for a specific resource type"
+      },
+      "input": {
+        "fields": {
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ARTICLE",
+                    "ARTICLE_IMAGE",
+                    "BLOG",
+                    "COLLECTION",
+                    "COLLECTION_IMAGE",
+                    "DELIVERY_METHOD_DEFINITION",
+                    "EMAIL_TEMPLATE",
+                    "FILTER",
+                    "LINK",
+                    "MEDIA_IMAGE",
+                    "MENU",
+                    "METAOBJECT",
+                    "ONLINE_STORE_THEME",
+                    "ONLINE_STORE_THEME_APP_EMBED",
+                    "ONLINE_STORE_THEME_JSON_TEMPLATE",
+                    "ONLINE_STORE_THEME_LOCALE_CONTENT",
+                    "ONLINE_STORE_THEME_SECTION_GROUP",
+                    "ONLINE_STORE_THEME_SETTINGS_CATEGORY",
+                    "ONLINE_STORE_THEME_SETTINGS_DATA_SECTIONS",
+                    "PACKING_SLIP_TEMPLATE",
+                    "PAGE",
+                    "PAYMENT_GATEWAY",
+                    "PRODUCT",
+                    "PRODUCT_OPTION",
+                    "PRODUCT_OPTION_VALUE",
+                    "SELLING_PLAN",
+                    "SELLING_PLAN_GROUP",
+                    "SHOP",
+                    "SHOP_POLICY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TranslatableResources($resourceType: TranslatableResourceType!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  translatableResources(resourceType: $resourceType, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "resourceType": "input.resource_type",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "TranslatableResources"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/translatableResources/pageInfo/endCursor",
+        "has_more": "/data/translatableResources/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/translatableResources/nodes",
+        "key": "translatable_resources"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "translatable_resources_by_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister des ressources traduisibles par identifiants",
+        "en": "Returns a paginated list of [`TranslatableResource`](https://shopify.dev/docs/api/admin-graphql/latest/objects/TranslatableResource) objects for the specified resource IDs"
+      },
+      "input": {
+        "fields": {
+          "resource_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TranslatableResourcesByIds($resourceIds: [ID!]!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  translatableResourcesByIds(resourceIds: $resourceIds, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "resourceIds": "input.resource_ids",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "TranslatableResourcesByIds"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/translatableResourcesByIds/pageInfo/endCursor",
+        "has_more": "/data/translatableResourcesByIds/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/translatableResourcesByIds/nodes",
+        "key": "translatable_resources_by_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "terminal.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/terminals",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "terminals": [
+        {
+          "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "poi_id": "S1F2-000158252426226",
+          "created_at": "2026-01-15T10:20:30Z",
+          "updated_at": "2026-03-26T08:15:00Z"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "terminals": [
+      {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "poi_id": "S1F2-000158252426226",
+        "created_at": "2026-01-15T10:20:30Z",
+        "updated_at": "2026-03-26T08:15:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

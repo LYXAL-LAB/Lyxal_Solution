@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "article": {
+      "title": "exemple",
+      "author": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ArticleCreate($article: ArticleCreateInput!, $blog: ArticleBlogInput) {\n  articleCreate(article: $article, blog: $blog) {\n    article { blog { id } body createdAt defaultCursor handle id image { id } isPublished publishedAt summary tags templateSuffix title updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "article": {
+          "title": "exemple",
+          "author": {}
+        }
+      },
+      "operationName": "ArticleCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "articleCreate": {
+          "article": {
+            "blog": {
+              "id": "id-1"
+            },
+            "body": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "defaultCursor": "exemple",
+            "handle": "exemple",
+            "id": "id-1",
+            "image": {
+              "id": "id-1"
+            },
+            "isPublished": false,
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "summary": "exemple",
+            "tags": [
+              "exemple"
+            ],
+            "templateSuffix": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "article": {
+      "blog": {
+        "id": "id-1"
+      },
+      "body": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "handle": "exemple",
+      "id": "id-1",
+      "image": {
+        "id": "id-1"
+      },
+      "isPublished": false,
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "summary": "exemple",
+      "tags": [
+        "exemple"
+      ],
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

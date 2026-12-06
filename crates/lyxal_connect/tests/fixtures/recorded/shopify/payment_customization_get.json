@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query PaymentCustomization($id: ID!) {\n  paymentCustomization(id: $id) {\n    createdAt\n    enabled\n    errorHistory { errorsFirstOccurredAt firstOccurredAt hasBeenSharedSinceLastError hasSharedRecentErrors }\n    functionId\n    id\n    shopifyFunction { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    title\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "PaymentCustomization"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentCustomization": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "enabled": false,
+          "errorHistory": {
+            "errorsFirstOccurredAt": "2026-01-15T10:00:00Z",
+            "firstOccurredAt": "2026-01-15T10:00:00Z",
+            "hasBeenSharedSinceLastError": false,
+            "hasSharedRecentErrors": false
+          },
+          "functionId": "exemple",
+          "id": "id-1",
+          "shopifyFunction": {
+            "apiType": "exemple",
+            "apiVersion": "exemple",
+            "app": {
+              "id": "id-1"
+            },
+            "appKey": "exemple",
+            "description": "exemple",
+            "handle": "exemple",
+            "id": "exemple",
+            "inputQuery": "exemple",
+            "title": "exemple",
+            "useCreationUi": false
+          },
+          "title": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_customization": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "enabled": false,
+      "errorHistory": {
+        "errorsFirstOccurredAt": "2026-01-15T10:00:00Z",
+        "firstOccurredAt": "2026-01-15T10:00:00Z",
+        "hasBeenSharedSinceLastError": false,
+        "hasSharedRecentErrors": false
+      },
+      "functionId": "exemple",
+      "id": "id-1",
+      "shopifyFunction": {
+        "apiType": "exemple",
+        "apiVersion": "exemple",
+        "app": {
+          "id": "id-1"
+        },
+        "appKey": "exemple",
+        "description": "exemple",
+        "handle": "exemple",
+        "id": "exemple",
+        "inputQuery": "exemple",
+        "title": "exemple",
+        "useCreationUi": false
+      },
+      "title": "exemple"
+    }
+  }
+}

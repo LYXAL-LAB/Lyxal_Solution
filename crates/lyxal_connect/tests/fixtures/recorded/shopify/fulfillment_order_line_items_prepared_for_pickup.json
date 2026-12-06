@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "lineItemsByFulfillmentOrder": [
+        {
+          "fulfillmentOrderId": "exemple"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrderLineItemsPreparedForPickup($input: FulfillmentOrderLineItemsPreparedForPickupInput!) {\n  fulfillmentOrderLineItemsPreparedForPickup(input: $input) {\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "lineItemsByFulfillmentOrder": [
+            {
+              "fulfillmentOrderId": "exemple"
+            }
+          ]
+        }
+      },
+      "operationName": "FulfillmentOrderLineItemsPreparedForPickup"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrderLineItemsPreparedForPickup": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_order_line_items_prepared_for_pickup": {
+      "userErrors": []
+    }
+  }
+}

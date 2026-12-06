@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "transaction_id": 42,
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/transactions/42/matched_invoices",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 42,
+          "type": "customer",
+          "url": "https://app.pennylane.com/api/external/v2/customer_invoices/42"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+    }
+  },
+  "output": {
+    "matched_invoices": [
+      {
+        "id": 42,
+        "type": "customer",
+        "url": "https://app.pennylane.com/api/external/v2/customer_invoices/42"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

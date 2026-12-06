@@ -1,0 +1,104 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment.write"
+  ],
+  "input": {
+    "requests": [
+      {
+        "id": "req_001",
+        "beneficiary_name": "John Doe",
+        "iban": "FR1420041010050500013M02606"
+      },
+      {
+        "id": "req_002",
+        "beneficiary_name": "Jane Smith",
+        "iban": "GB82WEST12345698765432"
+      },
+      {
+        "id": "req_003",
+        "beneficiary_name": "ACME Corp",
+        "iban": "DE89370400440532013000"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sepa/bulk_verify_payee",
+    "query": {},
+    "body_json": {
+      "requests": [
+        {
+          "id": "req_001",
+          "beneficiary_name": "John Doe",
+          "iban": "FR1420041010050500013M02606"
+        },
+        {
+          "id": "req_002",
+          "beneficiary_name": "Jane Smith",
+          "iban": "GB82WEST12345698765432"
+        },
+        {
+          "id": "req_003",
+          "beneficiary_name": "ACME Corp",
+          "iban": "DE89370400440532013000"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "proof_token": {
+        "token": "proof_1234567890abcdef"
+      },
+      "requests": [
+        {
+          "id": "req_001",
+          "response": {
+            "match_result": "MATCH_RESULT_MATCH"
+          }
+        },
+        {
+          "id": "req_002",
+          "response": {
+            "match_result": "MATCH_RESULT_CLOSE_MATCH",
+            "matched_name": "J. Smith"
+          }
+        },
+        {
+          "id": "req_003",
+          "error_code": "SINGLE_REQUEST_ERROR_CODE_BAD_REQUEST_ERROR_RESPONDING_BANK_NOT_AVAILABLE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "bulk_verify_payee": [
+      {
+        "id": "req_001",
+        "response": {
+          "match_result": "MATCH_RESULT_MATCH"
+        }
+      },
+      {
+        "id": "req_002",
+        "response": {
+          "match_result": "MATCH_RESULT_CLOSE_MATCH",
+          "matched_name": "J. Smith"
+        }
+      },
+      {
+        "id": "req_003",
+        "error_code": "SINGLE_REQUEST_ERROR_CODE_BAD_REQUEST_ERROR_RESPONDING_BANK_NOT_AVAILABLE"
+      }
+    ]
+  }
+}

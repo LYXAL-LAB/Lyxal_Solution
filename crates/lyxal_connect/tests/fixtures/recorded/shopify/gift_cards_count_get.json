@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query GiftCardsCount($query: String, $savedSearchId: ID, $limit: Int) {\n  giftCardsCount(query: $query, savedSearchId: $savedSearchId, limit: $limit) {\n    count\n    precision\n  }\n}",
+      "variables": {},
+      "operationName": "GiftCardsCount"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "giftCardsCount": {
+          "count": 1,
+          "precision": "EXACT"
+        }
+      }
+    }
+  },
+  "output": {
+    "gift_cards_count": {
+      "count": 1,
+      "precision": "EXACT"
+    }
+  }
+}

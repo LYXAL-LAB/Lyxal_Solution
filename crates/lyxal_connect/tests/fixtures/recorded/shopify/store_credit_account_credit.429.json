@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "credit_input": {
+      "creditAmount": {
+        "amount": {},
+        "currencyCode": "USD"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation StoreCreditAccountCredit($id: ID!, $creditInput: StoreCreditAccountCreditInput!) {\n  storeCreditAccountCredit(id: $id, creditInput: $creditInput) {\n    storeCreditAccountTransaction { account { id } createdAt event expiresAt id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "creditInput": {
+          "creditAmount": {
+            "amount": {},
+            "currencyCode": "USD"
+          }
+        }
+      },
+      "operationName": "StoreCreditAccountCredit"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

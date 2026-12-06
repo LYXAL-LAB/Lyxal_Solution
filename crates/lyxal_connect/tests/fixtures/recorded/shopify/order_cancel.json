@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "order_id": "exemple",
+    "restock": false,
+    "reason": "CUSTOMER"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation OrderCancel($orderId: ID!, $refund: Boolean, $refundMethod: OrderCancelRefundMethodInput, $restock: Boolean!, $reason: OrderCancelReason!, $notifyCustomer: Boolean, $staffNote: String) {\n  orderCancel(orderId: $orderId, refund: $refund, refundMethod: $refundMethod, restock: $restock, reason: $reason, notifyCustomer: $notifyCustomer, staffNote: $staffNote) {\n    job { done id }\n    jobResult { done id order { id } status }\n    orderCancelUserErrors { code field message }\n  }\n}",
+      "variables": {
+        "orderId": "exemple",
+        "restock": false,
+        "reason": "CUSTOMER"
+      },
+      "operationName": "OrderCancel"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "orderCancel": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "jobResult": {
+            "done": false,
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "status": "STARTED"
+          },
+          "orderCancelUserErrors": [
+            {
+              "code": "NO_REFUND_PERMISSION",
+              "field": [
+                "exemple"
+              ],
+              "message": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "order_cancel": {
+      "job": {
+        "done": false,
+        "id": "id-1"
+      },
+      "jobResult": {
+        "done": false,
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "status": "STARTED"
+      },
+      "orderCancelUserErrors": [
+        {
+          "code": "NO_REFUND_PERMISSION",
+          "field": [
+            "exemple"
+          ],
+          "message": "exemple"
+        }
+      ]
+    }
+  }
+}

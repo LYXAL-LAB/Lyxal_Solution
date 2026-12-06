@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "discount_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountCodeRedeemCodeBulkDelete($discountId: ID!, $search: String, $savedSearchId: ID, $ids: [ID!]) {\n  discountCodeRedeemCodeBulkDelete(discountId: $discountId, search: $search, savedSearchId: $savedSearchId, ids: $ids) {\n    job { done id }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "discountId": "exemple"
+      },
+      "operationName": "DiscountCodeRedeemCodeBulkDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountCodeRedeemCodeBulkDelete": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "job": {
+      "done": false,
+      "id": "id-1"
+    }
+  }
+}

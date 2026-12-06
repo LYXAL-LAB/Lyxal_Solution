@@ -1,0 +1,730 @@
+{
+  "id": "shopify",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.shopify.name",
+    "description": "connect.shopify.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://shopify.dev/docs/api/admin-graphql/2026-10",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "myshopify.com"
+    ]
+  },
+  "base_url": "https://{shop}.myshopify.com/admin/api/2026-10",
+  "address_labels": {
+    "shop": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-shopify-access-token"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "api_key_header",
+      "header": "x-shopify-access-token",
+      "authorize_url": "https://{shop}.myshopify.com/admin/oauth/authorize",
+      "token_url": "https://{shop}.myshopify.com/admin/oauth/access_token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": ",",
+      "default_scopes": [
+        "read_products"
+      ],
+      "offered_scopes": [
+        "read_all_orders",
+        "read_analytics",
+        "read_assigned_fulfillment_orders",
+        "write_assigned_fulfillment_orders",
+        "read_cart_transforms",
+        "write_cart_transforms",
+        "read_channels",
+        "write_channels",
+        "read_checkout_branding_settings",
+        "write_checkout_branding_settings",
+        "read_companies",
+        "write_companies",
+        "read_content",
+        "write_content",
+        "read_customer_merge",
+        "write_customer_merge",
+        "read_customer_payment_methods",
+        "read_customers",
+        "write_customers",
+        "read_delivery_customizations",
+        "write_delivery_customizations",
+        "read_discounts",
+        "write_discounts",
+        "read_draft_orders",
+        "write_draft_orders",
+        "read_files",
+        "write_files",
+        "read_fulfillments",
+        "write_fulfillments",
+        "read_gift_cards",
+        "write_gift_cards",
+        "read_inventory",
+        "write_inventory",
+        "read_legal_policies",
+        "write_legal_policies",
+        "read_locales",
+        "write_locales",
+        "read_locations",
+        "write_locations",
+        "read_marketing_events",
+        "write_marketing_events",
+        "read_markets",
+        "write_markets",
+        "read_merchant_managed_fulfillment_orders",
+        "write_merchant_managed_fulfillment_orders",
+        "read_metaobject_definitions",
+        "write_metaobject_definitions",
+        "read_metaobjects",
+        "write_metaobjects",
+        "read_online_store_navigation",
+        "write_online_store_navigation",
+        "read_online_store_pages",
+        "write_online_store_pages",
+        "read_order_edits",
+        "write_order_edits",
+        "read_orders",
+        "write_orders",
+        "read_payment_customizations",
+        "write_payment_customizations",
+        "read_payment_terms",
+        "write_payment_terms",
+        "read_pixels",
+        "write_pixels",
+        "read_price_rules",
+        "write_price_rules",
+        "write_products",
+        "read_product_listings",
+        "read_publications",
+        "write_publications",
+        "read_purchase_options",
+        "write_purchase_options",
+        "read_reports",
+        "write_reports",
+        "read_returns",
+        "write_returns",
+        "read_script_tags",
+        "write_script_tags",
+        "read_shipping",
+        "write_shipping",
+        "read_shopify_payments_disputes",
+        "read_shopify_payments_payouts",
+        "read_store_credit_accounts",
+        "read_store_credit_account_transactions",
+        "write_store_credit_account_transactions",
+        "read_themes",
+        "write_themes",
+        "read_third_party_fulfillment_orders",
+        "write_third_party_fulfillment_orders",
+        "read_translations",
+        "write_translations",
+        "read_users",
+        "read_validations",
+        "write_validations",
+        "read_own_subscription_contracts",
+        "write_own_subscription_contracts"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "burst": 20
+  },
+  "test": {
+    "operation": "shop_whoami"
+  },
+  "whoami": {
+    "operation": "shop_whoami"
+  },
+  "services": [
+    {
+      "id": "abandoned_checkouts",
+      "labels": {
+        "fr": "Paniers abandonnés",
+        "en": "Abandoned checkouts"
+      }
+    },
+    {
+      "id": "admin",
+      "labels": {
+        "fr": "Administration (étiquettes, recherches enregistrées, événements, Flow)",
+        "en": "Administration (tags, saved searches, events, Flow)"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Analyses",
+        "en": "Analytics"
+      }
+    },
+    {
+      "id": "apps",
+      "labels": {
+        "fr": "Applications et facturation des applications",
+        "en": "Apps and app billing"
+      }
+    },
+    {
+      "id": "bulk_operations",
+      "labels": {
+        "fr": "Opérations en masse et travaux",
+        "en": "Bulk operations and jobs"
+      }
+    },
+    {
+      "id": "catalogs",
+      "labels": {
+        "fr": "Catalogues et listes de prix",
+        "en": "Catalogs and price lists"
+      }
+    },
+    {
+      "id": "collections",
+      "labels": {
+        "fr": "Collections",
+        "en": "Collections"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises (B2B)",
+        "en": "Companies (B2B)"
+      }
+    },
+    {
+      "id": "customer_payment_methods",
+      "labels": {
+        "fr": "Moyens de paiement des clients",
+        "en": "Customer payment methods"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "delivery",
+      "labels": {
+        "fr": "Livraison",
+        "en": "Delivery"
+      }
+    },
+    {
+      "id": "discounts",
+      "labels": {
+        "fr": "Réductions",
+        "en": "Discounts"
+      }
+    },
+    {
+      "id": "draft_orders",
+      "labels": {
+        "fr": "Commandes provisoires",
+        "en": "Draft orders"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "fulfillment_services",
+      "labels": {
+        "fr": "Services de traitement et transporteurs",
+        "en": "Fulfillment and carrier services"
+      }
+    },
+    {
+      "id": "fulfillments",
+      "labels": {
+        "fr": "Traitement des commandes",
+        "en": "Fulfillments"
+      }
+    },
+    {
+      "id": "functions",
+      "labels": {
+        "fr": "Fonctions Shopify et personnalisations",
+        "en": "Shopify Functions and customizations"
+      }
+    },
+    {
+      "id": "gift_cards",
+      "labels": {
+        "fr": "Cartes-cadeaux",
+        "en": "Gift cards"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Stocks",
+        "en": "Inventory"
+      }
+    },
+    {
+      "id": "locations",
+      "labels": {
+        "fr": "Emplacements",
+        "en": "Locations"
+      }
+    },
+    {
+      "id": "marketing",
+      "labels": {
+        "fr": "Marketing",
+        "en": "Marketing"
+      }
+    },
+    {
+      "id": "markets",
+      "labels": {
+        "fr": "Marchés",
+        "en": "Markets"
+      }
+    },
+    {
+      "id": "metafields",
+      "labels": {
+        "fr": "Métachamps",
+        "en": "Metafields"
+      }
+    },
+    {
+      "id": "metaobjects",
+      "labels": {
+        "fr": "Métaobjets",
+        "en": "Metaobjects"
+      }
+    },
+    {
+      "id": "online_store",
+      "labels": {
+        "fr": "Boutique en ligne",
+        "en": "Online store"
+      }
+    },
+    {
+      "id": "order_edits",
+      "labels": {
+        "fr": "Modifications de commandes",
+        "en": "Order edits"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "pixels",
+      "labels": {
+        "fr": "Pixels",
+        "en": "Pixels"
+      }
+    },
+    {
+      "id": "point_of_sale",
+      "labels": {
+        "fr": "Point de vente",
+        "en": "Point of sale"
+      }
+    },
+    {
+      "id": "product_variants",
+      "labels": {
+        "fr": "Variantes de produits",
+        "en": "Product variants"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits",
+        "en": "Products"
+      }
+    },
+    {
+      "id": "returns",
+      "labels": {
+        "fr": "Retours et remboursements",
+        "en": "Returns and refunds"
+      }
+    },
+    {
+      "id": "sales_channels",
+      "labels": {
+        "fr": "Canaux de vente et publications",
+        "en": "Sales channels and publications"
+      }
+    },
+    {
+      "id": "segments",
+      "labels": {
+        "fr": "Segments de clients",
+        "en": "Customer segments"
+      }
+    },
+    {
+      "id": "selling_plans",
+      "labels": {
+        "fr": "Plans de vente",
+        "en": "Selling plans"
+      }
+    },
+    {
+      "id": "shop",
+      "labels": {
+        "fr": "Boutique",
+        "en": "Shop"
+      }
+    },
+    {
+      "id": "store_credit",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Store credit"
+      }
+    },
+    {
+      "id": "subscription_contracts",
+      "labels": {
+        "fr": "Contrats d'abonnement",
+        "en": "Subscription contracts"
+      }
+    },
+    {
+      "id": "themes",
+      "labels": {
+        "fr": "Thèmes",
+        "en": "Themes"
+      }
+    },
+    {
+      "id": "translations",
+      "labels": {
+        "fr": "Traductions et langues",
+        "en": "Translations and locales"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-shopify-hmac-sha256",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "subscription": "shopify_webhook_subscription",
+      "subscription_options": {
+        "topic": "ORDERS_CREATE"
+      },
+      "config": {
+        "fields": {
+          "topic": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TAX_SUMMARIES_CREATE",
+                    "APP_UNINSTALLED",
+                    "APP_SCOPES_UPDATE",
+                    "CARTS_CREATE",
+                    "CARTS_UPDATE",
+                    "CHANNELS_DELETE",
+                    "CHECKOUTS_CREATE",
+                    "CHECKOUTS_DELETE",
+                    "CHECKOUTS_UPDATE",
+                    "CUSTOMER_PAYMENT_METHODS_CREATE",
+                    "CUSTOMER_PAYMENT_METHODS_UPDATE",
+                    "CUSTOMER_PAYMENT_METHODS_REVOKE",
+                    "COLLECTION_LISTINGS_ADD",
+                    "COLLECTION_LISTINGS_REMOVE",
+                    "COLLECTION_LISTINGS_UPDATE",
+                    "COLLECTION_PUBLICATIONS_CREATE",
+                    "COLLECTION_PUBLICATIONS_DELETE",
+                    "COLLECTION_PUBLICATIONS_UPDATE",
+                    "COLLECTIONS_CREATE",
+                    "COLLECTIONS_DELETE",
+                    "COLLECTIONS_UPDATE",
+                    "CUSTOMER_GROUPS_CREATE",
+                    "CUSTOMER_GROUPS_DELETE",
+                    "CUSTOMER_GROUPS_UPDATE",
+                    "CUSTOMERS_CREATE",
+                    "CUSTOMERS_DELETE",
+                    "CUSTOMERS_DISABLE",
+                    "CUSTOMERS_ENABLE",
+                    "CUSTOMERS_UPDATE",
+                    "CUSTOMERS_PURCHASING_SUMMARY",
+                    "CUSTOMERS_MARKETING_CONSENT_UPDATE",
+                    "CUSTOMERS_WHATS_APP_MARKETING_CONSENT_UPDATE",
+                    "CUSTOMER_TAGS_ADDED",
+                    "CUSTOMER_TAGS_REMOVED",
+                    "CUSTOMERS_EMAIL_MARKETING_CONSENT_UPDATE",
+                    "DISPUTES_CREATE",
+                    "DISPUTES_UPDATE",
+                    "DRAFT_ORDERS_CREATE",
+                    "DRAFT_ORDERS_DELETE",
+                    "DRAFT_ORDERS_UPDATE",
+                    "FULFILLMENT_EVENTS_CREATE",
+                    "FULFILLMENT_EVENTS_DELETE",
+                    "FULFILLMENTS_CREATE",
+                    "FULFILLMENTS_UPDATE",
+                    "ORDER_TRANSACTIONS_CREATE",
+                    "ORDERS_CANCELLED",
+                    "ORDERS_CREATE",
+                    "ORDERS_DELETE",
+                    "ORDERS_EDITED",
+                    "ORDERS_FULFILLED",
+                    "ORDERS_PAID",
+                    "ORDERS_PARTIALLY_FULFILLED",
+                    "ORDERS_UPDATED",
+                    "ORDERS_LINK_REQUESTED",
+                    "FULFILLMENT_ORDERS_MOVED",
+                    "FULFILLMENT_ORDERS_HOLD_RELEASED",
+                    "FULFILLMENT_ORDERS_SCHEDULED_FULFILLMENT_ORDER_READY",
+                    "FULFILLMENT_HOLDS_RELEASED",
+                    "FULFILLMENT_ORDERS_ORDER_ROUTING_COMPLETE",
+                    "FULFILLMENT_ORDERS_CANCELLED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_SERVICE_FAILED_TO_COMPLETE",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_REJECTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_SUBMITTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_ACCEPTED",
+                    "FULFILLMENT_ORDERS_CANCELLATION_REQUEST_REJECTED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_SUBMITTED",
+                    "FULFILLMENT_ORDERS_FULFILLMENT_REQUEST_ACCEPTED",
+                    "FULFILLMENT_HOLDS_ADDED",
+                    "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_LOCAL_DELIVERY",
+                    "FULFILLMENT_ORDERS_PLACED_ON_HOLD",
+                    "FULFILLMENT_ORDERS_MERGED",
+                    "FULFILLMENT_ORDERS_SPLIT",
+                    "FULFILLMENT_ORDERS_PROGRESS_REPORTED",
+                    "FULFILLMENT_ORDERS_MANUALLY_REPORTED_PROGRESS_STOPPED",
+                    "PRODUCT_LISTINGS_ADD",
+                    "PRODUCT_LISTINGS_REMOVE",
+                    "PRODUCT_LISTINGS_UPDATE",
+                    "SCHEDULED_PRODUCT_LISTINGS_ADD",
+                    "SCHEDULED_PRODUCT_LISTINGS_UPDATE",
+                    "SCHEDULED_PRODUCT_LISTINGS_REMOVE",
+                    "PRODUCT_PUBLICATIONS_CREATE",
+                    "PRODUCT_PUBLICATIONS_DELETE",
+                    "PRODUCT_PUBLICATIONS_UPDATE",
+                    "PRODUCTS_CREATE",
+                    "PRODUCTS_DELETE",
+                    "PRODUCTS_UPDATE",
+                    "REFUNDS_CREATE",
+                    "SEGMENTS_CREATE",
+                    "SEGMENTS_DELETE",
+                    "SEGMENTS_UPDATE",
+                    "SHIPPING_ADDRESSES_CREATE",
+                    "SHIPPING_ADDRESSES_UPDATE",
+                    "SHOP_UPDATE",
+                    "TAX_PARTNERS_UPDATE",
+                    "TAX_SERVICES_CREATE",
+                    "TAX_SERVICES_UPDATE",
+                    "THEMES_CREATE",
+                    "THEMES_DELETE",
+                    "THEMES_PUBLISH",
+                    "THEMES_UPDATE",
+                    "VARIANTS_IN_STOCK",
+                    "VARIANTS_OUT_OF_STOCK",
+                    "INVENTORY_LEVELS_CONNECT",
+                    "INVENTORY_LEVELS_UPDATE",
+                    "INVENTORY_LEVELS_DISCONNECT",
+                    "INVENTORY_ITEMS_CREATE",
+                    "INVENTORY_ITEMS_UPDATE",
+                    "INVENTORY_ITEMS_DELETE",
+                    "LOCATIONS_ACTIVATE",
+                    "LOCATIONS_DEACTIVATE",
+                    "LOCATIONS_CREATE",
+                    "LOCATIONS_UPDATE",
+                    "LOCATIONS_DELETE",
+                    "TENDER_TRANSACTIONS_CREATE",
+                    "APP_PURCHASES_ONE_TIME_UPDATE",
+                    "APP_SUBSCRIPTIONS_APPROACHING_CAPPED_AMOUNT",
+                    "APP_SUBSCRIPTIONS_UPDATE",
+                    "LOCALES_CREATE",
+                    "LOCALES_UPDATE",
+                    "LOCALES_DESTROY",
+                    "MACHINE_TRANSLATION_BATCH_COMPLETED",
+                    "DOMAINS_CREATE",
+                    "DOMAINS_UPDATE",
+                    "DOMAINS_DESTROY",
+                    "SUBSCRIPTION_CONTRACTS_CREATE",
+                    "SUBSCRIPTION_CONTRACTS_UPDATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_CREATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_UPDATE",
+                    "SUBSCRIPTION_BILLING_CYCLE_EDITS_DELETE",
+                    "PROFILES_CREATE",
+                    "PROFILES_UPDATE",
+                    "PROFILES_DELETE",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_SUCCESS",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_FAILURE",
+                    "SUBSCRIPTION_BILLING_ATTEMPTS_CHALLENGED",
+                    "RETURNS_CANCEL",
+                    "RETURNS_CLOSE",
+                    "RETURNS_REOPEN",
+                    "RETURNS_REQUEST",
+                    "RETURNS_APPROVE",
+                    "RETURNS_UPDATE",
+                    "RETURNS_PROCESS",
+                    "RETURNS_DECLINE",
+                    "REVERSE_DELIVERIES_ATTACH_DELIVERABLE",
+                    "REVERSE_FULFILLMENT_ORDERS_DISPOSE",
+                    "PAYMENT_TERMS_CREATE",
+                    "PAYMENT_TERMS_DELETE",
+                    "PAYMENT_TERMS_UPDATE",
+                    "PAYMENT_SCHEDULES_DUE",
+                    "SELLING_PLAN_GROUPS_CREATE",
+                    "SELLING_PLAN_GROUPS_UPDATE",
+                    "SELLING_PLAN_GROUPS_DELETE",
+                    "BULK_OPERATIONS_FINISH",
+                    "PRODUCT_FEEDS_CREATE",
+                    "PRODUCT_FEEDS_UPDATE",
+                    "PRODUCT_FEEDS_INCREMENTAL_SYNC",
+                    "PRODUCT_FEEDS_FULL_SYNC",
+                    "PRODUCT_FEEDS_FULL_SYNC_FINISH",
+                    "MARKETS_CREATE",
+                    "MARKETS_UPDATE",
+                    "MARKETS_DELETE",
+                    "ORDERS_RISK_ASSESSMENT_CHANGED",
+                    "ORDERS_SHOPIFY_PROTECT_ELIGIBILITY_CHANGED",
+                    "FINANCE_KYC_INFORMATION_UPDATE",
+                    "FULFILLMENT_ORDERS_RESCHEDULED",
+                    "PUBLICATIONS_DELETE",
+                    "AUDIT_EVENTS_ADMIN_API_ACTIVITY",
+                    "FULFILLMENT_ORDERS_LINE_ITEMS_PREPARED_FOR_PICKUP",
+                    "COMPANIES_CREATE",
+                    "COMPANIES_UPDATE",
+                    "COMPANIES_DELETE",
+                    "COMPANY_LOCATIONS_CREATE",
+                    "COMPANY_LOCATIONS_UPDATE",
+                    "COMPANY_LOCATIONS_DELETE",
+                    "COMPANY_CONTACTS_CREATE",
+                    "COMPANY_CONTACTS_UPDATE",
+                    "COMPANY_CONTACTS_DELETE",
+                    "CUSTOMERS_MERGE",
+                    "INVENTORY_TRANSFERS_ADD_ITEMS",
+                    "INVENTORY_TRANSFERS_UPDATE_ITEM_QUANTITIES",
+                    "INVENTORY_TRANSFERS_REMOVE_ITEMS",
+                    "INVENTORY_TRANSFERS_READY_TO_SHIP",
+                    "INVENTORY_TRANSFERS_CANCEL",
+                    "INVENTORY_TRANSFERS_COMPLETE",
+                    "INVENTORY_TRANSFERS_UPDATED",
+                    "INVENTORY_SHIPMENTS_DELETE",
+                    "INVENTORY_SHIPMENTS_CREATE",
+                    "INVENTORY_SHIPMENTS_MARK_IN_TRANSIT",
+                    "INVENTORY_SHIPMENTS_UPDATE_TRACKING",
+                    "INVENTORY_SHIPMENTS_ADD_ITEMS",
+                    "INVENTORY_SHIPMENTS_UPDATE_ITEM_QUANTITIES",
+                    "INVENTORY_SHIPMENTS_REMOVE_ITEMS",
+                    "INVENTORY_SHIPMENTS_RECEIVE_ITEMS",
+                    "CUSTOMER_ACCOUNT_SETTINGS_UPDATE",
+                    "CUSTOMER_JOINED_SEGMENT",
+                    "CUSTOMER_LEFT_SEGMENT",
+                    "COMPANY_CONTACT_ROLES_ASSIGN",
+                    "COMPANY_CONTACT_ROLES_REVOKE",
+                    "SUBSCRIPTION_CONTRACTS_ACTIVATE",
+                    "SUBSCRIPTION_CONTRACTS_PAUSE",
+                    "SUBSCRIPTION_CONTRACTS_CANCEL",
+                    "SUBSCRIPTION_CONTRACTS_FAIL",
+                    "SUBSCRIPTION_CONTRACTS_EXPIRE",
+                    "SUBSCRIPTION_CONTRACT_CALCULATIONS_SUCCEED",
+                    "SUBSCRIPTION_CONTRACT_CALCULATIONS_FAIL",
+                    "SUBSCRIPTION_BILLING_CYCLES_SKIP",
+                    "SUBSCRIPTION_BILLING_CYCLES_UNSKIP",
+                    "METAOBJECTS_CREATE",
+                    "METAOBJECTS_UPDATE",
+                    "METAOBJECTS_DELETE",
+                    "FINANCE_APP_STAFF_MEMBER_GRANT",
+                    "FINANCE_APP_STAFF_MEMBER_REVOKE",
+                    "FINANCE_APP_STAFF_MEMBER_DELETE",
+                    "FINANCE_APP_STAFF_MEMBER_UPDATE",
+                    "ROLLOUTS_CREATE",
+                    "ROLLOUTS_DELETE",
+                    "ROLLOUTS_RESOURCE_CHANGE_ADDED",
+                    "ROLLOUTS_RESOURCE_CHANGE_REMOVED",
+                    "ROLLOUTS_RESOURCE_CHANGE_UPDATED",
+                    "ROLLOUTS_UPDATE",
+                    "DISCOUNTS_CREATE",
+                    "DISCOUNTS_UPDATE",
+                    "DISCOUNTS_DELETE",
+                    "DISCOUNTS_REDEEMCODE_ADDED",
+                    "DISCOUNTS_REDEEMCODE_REMOVED",
+                    "METAFIELD_DEFINITIONS_CREATE",
+                    "METAFIELD_DEFINITIONS_UPDATE",
+                    "METAFIELD_DEFINITIONS_DELETE",
+                    "DELIVERY_PROMISE_SETTINGS_UPDATE",
+                    "MARKETS_BACKUP_REGION_UPDATE",
+                    "CHECKOUT_AND_ACCOUNTS_CONFIGURATIONS_UPDATE",
+                    "REQUESTED_ORDER_EDIT_CREATED",
+                    "REQUESTED_ORDER_EDIT_RESOLVED",
+                    "REQUESTED_ORDER_EDIT_DECLINED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-shopify-webhook-id"
+      ],
+      "event_type_header": "x-shopify-topic",
+      "labels": {
+        "name": "connect.shopify.events"
+      }
+    }
+  ]
+}

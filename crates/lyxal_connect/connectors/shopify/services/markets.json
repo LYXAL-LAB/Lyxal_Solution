@@ -1,0 +1,4109 @@
+{
+  "operations": [
+    {
+      "id": "backup_region_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la région de secours",
+        "en": "Update the backup region that is used when we have no better signal of what region a buyer is in"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BackupRegionUpdate($region: BackupRegionUpdateInput) {\n  backupRegionUpdate(region: $region) {\n    backupRegion { createdAt id name }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "region": "input.region"
+            },
+            "operation_name": "BackupRegionUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/backupRegionUpdate/backupRegion",
+        "key": "backup_region"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/backupRegionUpdate/userErrors"
+      }
+    },
+    {
+      "id": "market_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un marché",
+        "en": "Creates a [`Market`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market) to deliver customized shopping experiences"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "regions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "countryCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AF",
+                                                  "AX",
+                                                  "AL",
+                                                  "DZ",
+                                                  "AD",
+                                                  "AO",
+                                                  "AI",
+                                                  "AG",
+                                                  "AR",
+                                                  "AM",
+                                                  "AW",
+                                                  "AC",
+                                                  "AU",
+                                                  "AT",
+                                                  "AZ",
+                                                  "BS",
+                                                  "BH",
+                                                  "BD",
+                                                  "BB",
+                                                  "BY",
+                                                  "BE",
+                                                  "BZ",
+                                                  "BJ",
+                                                  "BM",
+                                                  "BT",
+                                                  "BO",
+                                                  "BA",
+                                                  "BW",
+                                                  "BV",
+                                                  "BR",
+                                                  "IO",
+                                                  "BN",
+                                                  "BG",
+                                                  "BF",
+                                                  "BI",
+                                                  "KH",
+                                                  "CA",
+                                                  "CV",
+                                                  "BQ",
+                                                  "KY",
+                                                  "CF",
+                                                  "TD",
+                                                  "CL",
+                                                  "CN",
+                                                  "CX",
+                                                  "CC",
+                                                  "CO",
+                                                  "KM",
+                                                  "CG",
+                                                  "CD",
+                                                  "CK",
+                                                  "CR",
+                                                  "HR",
+                                                  "CU",
+                                                  "CW",
+                                                  "CY",
+                                                  "CZ",
+                                                  "CI",
+                                                  "DK",
+                                                  "DJ",
+                                                  "DM",
+                                                  "DO",
+                                                  "EC",
+                                                  "EG",
+                                                  "SV",
+                                                  "GQ",
+                                                  "ER",
+                                                  "EE",
+                                                  "SZ",
+                                                  "ET",
+                                                  "FK",
+                                                  "FO",
+                                                  "FJ",
+                                                  "FI",
+                                                  "FR",
+                                                  "GF",
+                                                  "PF",
+                                                  "TF",
+                                                  "GA",
+                                                  "GM",
+                                                  "GE",
+                                                  "DE",
+                                                  "GH",
+                                                  "GI",
+                                                  "GR",
+                                                  "GL",
+                                                  "GD",
+                                                  "GP",
+                                                  "GT",
+                                                  "GG",
+                                                  "GN",
+                                                  "GW",
+                                                  "GY",
+                                                  "HT",
+                                                  "HM",
+                                                  "VA",
+                                                  "HN",
+                                                  "HK",
+                                                  "HU",
+                                                  "IS",
+                                                  "IN",
+                                                  "ID",
+                                                  "IR",
+                                                  "IQ",
+                                                  "IE",
+                                                  "IM",
+                                                  "IL",
+                                                  "IT",
+                                                  "JM",
+                                                  "JP",
+                                                  "JE",
+                                                  "JO",
+                                                  "KZ",
+                                                  "KE",
+                                                  "KI",
+                                                  "KP",
+                                                  "XK",
+                                                  "KW",
+                                                  "KG",
+                                                  "LA",
+                                                  "LV",
+                                                  "LB",
+                                                  "LS",
+                                                  "LR",
+                                                  "LY",
+                                                  "LI",
+                                                  "LT",
+                                                  "LU",
+                                                  "MO",
+                                                  "MG",
+                                                  "MW",
+                                                  "MY",
+                                                  "MV",
+                                                  "ML",
+                                                  "MT",
+                                                  "MQ",
+                                                  "MR",
+                                                  "MU",
+                                                  "YT",
+                                                  "MX",
+                                                  "MD",
+                                                  "MC",
+                                                  "MN",
+                                                  "ME",
+                                                  "MS",
+                                                  "MA",
+                                                  "MZ",
+                                                  "MM",
+                                                  "NA",
+                                                  "NR",
+                                                  "NP",
+                                                  "NL",
+                                                  "AN",
+                                                  "NC",
+                                                  "NZ",
+                                                  "NI",
+                                                  "NE",
+                                                  "NG",
+                                                  "NU",
+                                                  "NF",
+                                                  "MK",
+                                                  "NO",
+                                                  "OM",
+                                                  "PK",
+                                                  "PS",
+                                                  "PA",
+                                                  "PG",
+                                                  "PY",
+                                                  "PE",
+                                                  "PH",
+                                                  "PN",
+                                                  "PL",
+                                                  "PT",
+                                                  "QA",
+                                                  "CM",
+                                                  "RE",
+                                                  "RO",
+                                                  "RU",
+                                                  "RW",
+                                                  "BL",
+                                                  "SH",
+                                                  "KN",
+                                                  "LC",
+                                                  "MF",
+                                                  "PM",
+                                                  "WS",
+                                                  "SM",
+                                                  "ST",
+                                                  "SA",
+                                                  "SN",
+                                                  "RS",
+                                                  "SC",
+                                                  "SL",
+                                                  "SG",
+                                                  "SX",
+                                                  "SK",
+                                                  "SI",
+                                                  "SB",
+                                                  "SO",
+                                                  "ZA",
+                                                  "GS",
+                                                  "KR",
+                                                  "SS",
+                                                  "ES",
+                                                  "LK",
+                                                  "VC",
+                                                  "SD",
+                                                  "SR",
+                                                  "SJ",
+                                                  "SE",
+                                                  "CH",
+                                                  "SY",
+                                                  "TW",
+                                                  "TJ",
+                                                  "TZ",
+                                                  "TH",
+                                                  "TL",
+                                                  "TG",
+                                                  "TK",
+                                                  "TO",
+                                                  "TT",
+                                                  "TA",
+                                                  "TN",
+                                                  "TR",
+                                                  "TM",
+                                                  "TC",
+                                                  "TV",
+                                                  "UG",
+                                                  "UA",
+                                                  "AE",
+                                                  "GB",
+                                                  "US",
+                                                  "UM",
+                                                  "UY",
+                                                  "UZ",
+                                                  "VU",
+                                                  "VE",
+                                                  "VN",
+                                                  "VG",
+                                                  "WF",
+                                                  "EH",
+                                                  "YE",
+                                                  "ZM",
+                                                  "ZW",
+                                                  "ZZ"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "conditions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "companyLocationsCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "companyLocationIds": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "applicationLevel": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "SPECIFIED",
+                                                        "ALL"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "locationsCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "locationIds": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "applicationLevel": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "SPECIFIED",
+                                                        "ALL"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "regionsCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "regionIds": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "regions": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "applicationLevel": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "SPECIFIED",
+                                                        "ALL"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "channelsCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "channelIds": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "catalogs": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "makeDuplicateRegionMarketsDraft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "makeDuplicateUniqueMarketsDraft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "DRAFT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "webPresences": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "currencySettings": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "baseCurrency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "baseCurrencyManualRate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "localCurrencies": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "roundingEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "priceInclusions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "taxPricingStrategy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ADD_TAXES_AT_CHECKOUT",
+                                            "INCLUDES_TAXES_IN_PRICE",
+                                            "INCLUDES_TAXES_IN_PRICE_BASED_ON_COUNTRY"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "dutiesPricingStrategy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ADD_DUTIES_AT_CHECKOUT",
+                                            "INCLUDE_DUTIES_IN_PRICE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "adaptivePricingEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "discounts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "delivery": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "shipping": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "isEnabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "optionDefinitions": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "returnPolicyProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketCreate($input: MarketCreateInput!) {\n  marketCreate(input: $input) {\n    market { createdAt handle id name returnPolicyProfile { id } status type }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "MarketCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketCreate/market",
+        "key": "market"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketCreate/userErrors"
+      }
+    },
+    {
+      "id": "market_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un marché",
+        "en": "Deletes a market definition"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketDelete($id: ID!) {\n  marketDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MarketDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketDelete",
+        "key": "market_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketDelete/userErrors"
+      }
+    },
+    {
+      "id": "market_localizations_register",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer des traductions propres à un marché",
+        "en": "Creates or updates market localizations"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "market_localizations": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "marketId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "marketLocalizableContentDigest": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketLocalizationsRegister($resourceId: ID!, $marketLocalizations: [MarketLocalizationRegisterInput!]!) {\n  marketLocalizationsRegister(resourceId: $resourceId, marketLocalizations: $marketLocalizations) {\n    marketLocalizations { key market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id",
+              "marketLocalizations": "input.market_localizations"
+            },
+            "operation_name": "MarketLocalizationsRegister"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketLocalizationsRegister/marketLocalizations",
+        "key": "market_localizations"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketLocalizationsRegister/userErrors"
+      }
+    },
+    {
+      "id": "market_localizations_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des traductions propres à un marché",
+        "en": "Deletes market localizations"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "market_localization_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "market_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketLocalizationsRemove($resourceId: ID!, $marketLocalizationKeys: [String!]!, $marketIds: [ID!]!) {\n  marketLocalizationsRemove(resourceId: $resourceId, marketLocalizationKeys: $marketLocalizationKeys, marketIds: $marketIds) {\n    marketLocalizations { key market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id",
+              "marketLocalizationKeys": "input.market_localization_keys",
+              "marketIds": "input.market_ids"
+            },
+            "operation_name": "MarketLocalizationsRemove"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketLocalizationsRemove/marketLocalizations",
+        "key": "market_localizations"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketLocalizationsRemove/userErrors"
+      }
+    },
+    {
+      "id": "market_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un marché",
+        "en": "Updates the properties of a market"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "conditions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "conditionsToAdd": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "companyLocationsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "companyLocationIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "locationsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "locationIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "regionsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "regionIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "regions": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_objects",
+                                                                "options": {
+                                                                  "allow_empty_objects": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "each",
+                                                                "options": {
+                                                                  "pipeline": [
+                                                                    {
+                                                                      "rule": "is_object"
+                                                                    },
+                                                                    {
+                                                                      "rule": "max_serialized_length",
+                                                                      "options": {
+                                                                        "max_length": 65536
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "channelsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "channelIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "conditionsToDelete": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "companyLocationsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "companyLocationIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "locationsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "locationIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "regionsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "regionIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "regions": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_objects",
+                                                                "options": {
+                                                                  "allow_empty_objects": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "each",
+                                                                "options": {
+                                                                  "pipeline": [
+                                                                    {
+                                                                      "rule": "is_object"
+                                                                    },
+                                                                    {
+                                                                      "rule": "max_serialized_length",
+                                                                      "options": {
+                                                                        "max_length": 65536
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "applicationLevel": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "SPECIFIED",
+                                                                    "ALL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "channelsCondition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "channelIds": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_of_strings",
+                                                                "options": {
+                                                                  "allow_empty": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "catalogsToAdd": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "catalogsToDelete": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "webPresencesToAdd": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "webPresencesToDelete": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "discountsToAdd": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "discountsToDelete": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "makeDuplicateRegionMarketsDraft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "makeDuplicateUniqueMarketsDraft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "DRAFT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "currencySettings": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "baseCurrency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "baseCurrencyManualRate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "localCurrencies": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "roundingEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "removeCurrencySettings": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "removePriceInclusions": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "priceInclusions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "taxPricingStrategy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ADD_TAXES_AT_CHECKOUT",
+                                            "INCLUDES_TAXES_IN_PRICE",
+                                            "INCLUDES_TAXES_IN_PRICE_BASED_ON_COUNTRY"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "dutiesPricingStrategy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ADD_DUTIES_AT_CHECKOUT",
+                                            "INCLUDE_DUTIES_IN_PRICE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "adaptivePricingEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "delivery": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "shipping": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "isEnabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "optionDefinitionsToCreate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "optionDefinitionsToUpdate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "optionDefinitionsToDelete": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "removeShipping": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "returnPolicyProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "removeReturnPolicyProfile": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketUpdate($id: ID!, $input: MarketUpdateInput!) {\n  marketUpdate(id: $id, input: $input) {\n    market { createdAt handle id name returnPolicyProfile { id } status type }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "MarketUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketUpdate/market",
+        "key": "market"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketUpdate/userErrors"
+      }
+    },
+    {
+      "id": "web_presence_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une présence web",
+        "en": "Creates a web presence"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "domainId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultLocale": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "alternateLocales": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subfolderSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPresenceCreate($input: WebPresenceCreateInput!) {\n  webPresenceCreate(input: $input) {\n    userErrors { code field message }\n    webPresence { createdAt domain { id } id subfolderSuffix }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "WebPresenceCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPresenceCreate/webPresence",
+        "key": "web_presence"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPresenceCreate/userErrors"
+      }
+    },
+    {
+      "id": "web_presence_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une présence web",
+        "en": "Deletes a web presence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPresenceDelete($id: ID!) {\n  webPresenceDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebPresenceDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPresenceDelete",
+        "key": "web_presence_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPresenceDelete/userErrors"
+      }
+    },
+    {
+      "id": "web_presence_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une présence web",
+        "en": "Updates a web presence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "defaultLocale": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "alternateLocales": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subfolderSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPresenceUpdate($id: ID!, $input: WebPresenceUpdateInput!) {\n  webPresenceUpdate(id: $id, input: $input) {\n    userErrors { code field message }\n    webPresence { createdAt domain { id } id subfolderSuffix }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "WebPresenceUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPresenceUpdate/webPresence",
+        "key": "web_presence"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPresenceUpdate/userErrors"
+      }
+    },
+    {
+      "id": "available_backup_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions de secours disponibles",
+        "en": "The geographic regions that you can set as the [`Shop`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Shop)'s backup region"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AvailableBackupRegions {\n  availableBackupRegions {\n    createdAt\n    id\n    name\n  }\n}",
+            "operation_name": "AvailableBackupRegions"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/availableBackupRegions",
+        "key": "available_backup_regions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "backup_region_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la région de secours",
+        "en": "The backup region of the shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query BackupRegion {\n  backupRegion {\n    createdAt\n    id\n    name\n  }\n}",
+            "operation_name": "BackupRegion"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/backupRegion",
+        "key": "backup_region"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un marché",
+        "en": "Returns a `Market` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Market($id: ID!) {\n  market(id: $id) {\n    catalogsCount { count precision }\n    childMarketsCount { count precision }\n    conditions { conditionTypes }\n    createdAt\n    currencySettings { localCurrencies roundingEnabled }\n    discountsCount { count precision }\n    handle\n    id\n    name\n    parentMarketsCount { count precision }\n    priceInclusions { adaptivePricingEnabled inclusiveDutiesPricingStrategy inclusiveTaxPricingStrategy }\n    returnPolicyProfile { createdAt default id markets { id } name updatedAt }\n    status\n    type\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Market"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/market",
+        "key": "market"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_localizable_resource_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ressource traduisible par marché",
+        "en": "A resource that can have localized values for different markets"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketLocalizableResource($resourceId: ID!) {\n  marketLocalizableResource(resourceId: $resourceId) {\n    marketLocalizableContent { digest key value }\n    resourceId\n  }\n}",
+            "variables": {
+              "resourceId": "input.resource_id"
+            },
+            "operation_name": "MarketLocalizableResource"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketLocalizableResource",
+        "key": "market_localizable_resource"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_localizable_resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources traduisibles par marché",
+        "en": "Resources that can have localized values for different markets"
+      },
+      "input": {
+        "fields": {
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "METAFIELD",
+                    "METAOBJECT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketLocalizableResources($resourceType: MarketLocalizableResourceType!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  marketLocalizableResources(resourceType: $resourceType, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "resourceType": "input.resource_type",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "MarketLocalizableResources"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/marketLocalizableResources/pageInfo/endCursor",
+        "has_more": "/data/marketLocalizableResources/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/marketLocalizableResources/nodes",
+        "key": "market_localizable_resources"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_localizable_resources_by_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister des ressources traduisibles par marché par identifiants",
+        "en": "Resources that can have localized values for different markets"
+      },
+      "input": {
+        "fields": {
+          "resource_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketLocalizableResourcesByIds($resourceIds: [ID!]!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  marketLocalizableResourcesByIds(resourceIds: $resourceIds, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { resourceId }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "resourceIds": "input.resource_ids",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "MarketLocalizableResourcesByIds"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/marketLocalizableResourcesByIds/pageInfo/endCursor",
+        "has_more": "/data/marketLocalizableResourcesByIds/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/marketLocalizableResourcesByIds/nodes",
+        "key": "market_localizable_resources_by_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_relationship_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les relations des marchés",
+        "en": "The relationships between all markets in the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketRelationships($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  marketRelationships(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { childMarket { id } id parentMarket { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "MarketRelationships"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/marketRelationships/pageInfo/endCursor",
+        "has_more": "/data/marketRelationships/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/marketRelationships/nodes",
+        "key": "market_relationships"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_relationships_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état des relations des marchés",
+        "en": "The state of the shop's market relationships"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketRelationshipsStatus {\n  marketRelationshipsStatus {\n    version\n  }\n}",
+            "operation_name": "MarketRelationshipsStatus"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketRelationshipsStatus",
+        "key": "market_relationships_status"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "market_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les marchés",
+        "en": "Returns a paginated list of [`Market`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market) objects configured for the shop"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "REGION",
+                    "LOCATION",
+                    "COMPANY_LOCATION",
+                    "CHANNEL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "MARKET_CONDITION_TYPES",
+                    "MARKET_TYPE",
+                    "NAME",
+                    "STATUS",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Markets($type: MarketType, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MarketsSortKeys, $query: String) {\n  markets(type: $type, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt handle id name returnPolicyProfile { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "type": "input.type",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "Markets"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/markets/pageInfo/endCursor",
+        "has_more": "/data/markets/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/markets/nodes",
+        "key": "markets"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "markets_resolved_values_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les valeurs résolues des marchés",
+        "en": "The resolved values for a buyer signal"
+      },
+      "input": {
+        "fields": {
+          "buyer_signal": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketsResolvedValues($buyerSignal: BuyerSignalInput!) {\n  marketsResolvedValues(buyerSignal: $buyerSignal) {\n    currencyCode\n    priceInclusivity { dutiesIncluded taxesIncluded }\n  }\n}",
+            "variables": {
+              "buyerSignal": "input.buyer_signal"
+            },
+            "operation_name": "MarketsResolvedValues"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketsResolvedValues",
+        "key": "markets_resolved_values"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "web_presence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les présences web",
+        "en": "The web presences for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebPresences($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  webPresences(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt domain { id } id subfolderSuffix }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "WebPresences"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/webPresences/pageInfo/endCursor",
+        "has_more": "/data/webPresences/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/webPresences/nodes",
+        "key": "web_presences"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

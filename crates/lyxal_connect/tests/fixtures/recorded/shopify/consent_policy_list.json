@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ConsentPolicy($id: ID, $countryCode: PrivacyCountryCode, $regionCode: String, $consentRequired: Boolean, $dataSaleOptOutRequired: Boolean) {\n  consentPolicy(id: $id, countryCode: $countryCode, regionCode: $regionCode, consentRequired: $consentRequired, dataSaleOptOutRequired: $dataSaleOptOutRequired) {\n    consentRequired\n    countryCode\n    dataSaleOptOutRequired\n    id\n    regionCode\n    shopId\n  }\n}",
+      "variables": {},
+      "operationName": "ConsentPolicy"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "consentPolicy": [
+          {
+            "consentRequired": false,
+            "countryCode": "AN",
+            "dataSaleOptOutRequired": false,
+            "id": "id-1",
+            "regionCode": "exemple",
+            "shopId": "id-1"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "consent_policy": [
+      {
+        "consentRequired": false,
+        "countryCode": "AN",
+        "dataSaleOptOutRequired": false,
+        "id": "id-1",
+        "regionCode": "exemple",
+        "shopId": "id-1"
+      }
+    ]
+  }
+}

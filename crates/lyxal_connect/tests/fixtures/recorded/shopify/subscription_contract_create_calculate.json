@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "contract_create_input": {
+      "withMerchandiseCustomizations": false,
+      "customerId": "exemple",
+      "currencyCode": "USD",
+      "lines": [
+        {}
+      ],
+      "manualDiscounts": [
+        {}
+      ],
+      "billingPolicy": {
+        "cadence": {
+          "unit": "DAY",
+          "count": 1
+        }
+      },
+      "deliveryPolicy": {},
+      "deliveryMethod": {},
+      "paymentMethod": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SubscriptionContractCreateCalculate($contractCreateInput: SubscriptionContractCalculationContractCreateInput!) {\n  subscriptionContractCreateCalculate(contractCreateInput: $contractCreateInput) {\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "contractCreateInput": {
+          "withMerchandiseCustomizations": false,
+          "customerId": "exemple",
+          "currencyCode": "USD",
+          "lines": [
+            {}
+          ],
+          "manualDiscounts": [
+            {}
+          ],
+          "billingPolicy": {
+            "cadence": {
+              "unit": "DAY",
+              "count": 1
+            }
+          },
+          "deliveryPolicy": {},
+          "deliveryMethod": {},
+          "paymentMethod": {}
+        }
+      },
+      "operationName": "SubscriptionContractCreateCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "subscriptionContractCreateCalculate": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "subscription_contract_create_calculate": {
+      "userErrors": []
+    }
+  }
+}

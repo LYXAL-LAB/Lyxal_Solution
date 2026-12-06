@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query DeliveryProfiles($merchantOwnedOnly: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  deliveryProfiles(merchantOwnedOnly: $merchantOwnedOnly, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { activeMethodDefinitionsCount coversAllItems createdAt default id locationsWithoutRatesCount name originLocationCount unassignedLocations { id } version zoneCountryCount }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "DeliveryProfiles"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deliveryProfiles": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "activeMethodDefinitionsCount": 1,
+              "coversAllItems": false,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "default": false,
+              "id": "id-1",
+              "locationsWithoutRatesCount": 1,
+              "name": "exemple",
+              "originLocationCount": 1,
+              "unassignedLocations": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "version": 1,
+              "zoneCountryCount": 1
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "delivery_profiles": [
+      {
+        "activeMethodDefinitionsCount": 1,
+        "coversAllItems": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "default": false,
+        "id": "id-1",
+        "locationsWithoutRatesCount": 1,
+        "name": "exemple",
+        "originLocationCount": 1,
+        "unassignedLocations": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "version": 1,
+        "zoneCountryCount": 1
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

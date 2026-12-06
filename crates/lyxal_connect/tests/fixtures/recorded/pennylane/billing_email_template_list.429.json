@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "filter": "[{\"field\": \"kind\", \"operator\": \"eq\", \"value\": \"billing_email_invoice\"}]",
+    "sort": "id",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/billing_email_templates",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20",
+      "filter": "[{\"field\": \"kind\", \"operator\": \"eq\", \"value\": \"billing_email_invoice\"}]",
+      "sort": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query StandardMetafieldDefinitionTemplates($constraintSubtype: MetafieldDefinitionConstraintSubtypeIdentifier, $constraintStatus: MetafieldDefinitionConstraintStatus, $excludeActivated: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  standardMetafieldDefinitionTemplates(constraintSubtype: $constraintSubtype, constraintStatus: $constraintStatus, excludeActivated: $excludeActivated, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { description id key name namespace ownerTypes visibleToStorefrontApi }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "StandardMetafieldDefinitionTemplates"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "standardMetafieldDefinitionTemplates": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "description": "exemple",
+              "id": "id-1",
+              "key": "exemple",
+              "name": "exemple",
+              "namespace": "exemple",
+              "ownerTypes": [
+                "API_PERMISSION"
+              ],
+              "visibleToStorefrontApi": false
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "standard_metafield_definition_templates": [
+      {
+        "description": "exemple",
+        "id": "id-1",
+        "key": "exemple",
+        "name": "exemple",
+        "namespace": "exemple",
+        "ownerTypes": [
+          "API_PERMISSION"
+        ],
+        "visibleToStorefrontApi": false
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

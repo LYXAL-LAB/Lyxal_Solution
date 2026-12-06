@@ -1,0 +1,2249 @@
+{
+  "operations": [
+    {
+      "id": "app_purchase_one_time_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un achat ponctuel d'application",
+        "en": "Creates a one-time charge for app features or services that don't require recurring billing"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "test": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppPurchaseOneTimeCreate($name: String!, $price: MoneyInput!, $returnUrl: URL!, $test: Boolean) {\n  appPurchaseOneTimeCreate(name: $name, price: $price, returnUrl: $returnUrl, test: $test) {\n    appPurchaseOneTime { createdAt id name status test }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "name": "input.name",
+              "price": "input.price",
+              "returnUrl": "input.return_url",
+              "test": "input.test"
+            },
+            "operation_name": "AppPurchaseOneTimeCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appPurchaseOneTimeCreate/appPurchaseOneTime",
+        "key": "app_purchase_one_time"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appPurchaseOneTimeCreate/userErrors"
+      }
+    },
+    {
+      "id": "app_revoke_access_scopes",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des portées d'accès à l'application",
+        "en": "Revokes previously granted access scopes from an app installation, allowing merchants to reduce an app's permissions without completely uninstalling it"
+      },
+      "input": {
+        "fields": {
+          "scopes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppRevokeAccessScopes($scopes: [String!]!) {\n  appRevokeAccessScopes(scopes: $scopes) {\n    revoked { description handle }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "scopes": "input.scopes"
+            },
+            "operation_name": "AppRevokeAccessScopes"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appRevokeAccessScopes/revoked",
+        "key": "revoked"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appRevokeAccessScopes/userErrors"
+      }
+    },
+    {
+      "id": "app_subscription_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un abonnement d'application",
+        "en": "Cancels an active app subscription, stopping future billing cycles"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "prorate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppSubscriptionCancel($id: ID!, $prorate: Boolean) {\n  appSubscriptionCancel(id: $id, prorate: $prorate) {\n    appSubscription { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "prorate": "input.prorate"
+            },
+            "operation_name": "AppSubscriptionCancel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appSubscriptionCancel/appSubscription",
+        "key": "app_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appSubscriptionCancel/userErrors"
+      }
+    },
+    {
+      "id": "app_subscription_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonnement d'application",
+        "en": "Creates a recurring or usage-based [`AppSubscription`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppSubscription) that charges merchants for app features and services"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "plan": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "appUsagePricingDetails": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "cappedAmount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "terms": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "appRecurringPricingDetails": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "interval": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "ANNUAL",
+                                                              "EVERY_30_DAYS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "price": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "discount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "test": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "trial_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "replacement_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "APPLY_IMMEDIATELY",
+                    "APPLY_ON_NEXT_BILLING_CYCLE",
+                    "STANDARD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppSubscriptionCreate($name: String!, $lineItems: [AppSubscriptionLineItemInput!]!, $test: Boolean, $trialDays: Int, $returnUrl: URL!, $replacementBehavior: AppSubscriptionReplacementBehavior) {\n  appSubscriptionCreate(name: $name, lineItems: $lineItems, test: $test, trialDays: $trialDays, returnUrl: $returnUrl, replacementBehavior: $replacementBehavior) {\n    appSubscription { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "name": "input.name",
+              "lineItems": "input.line_items",
+              "test": "input.test",
+              "trialDays": "input.trial_days",
+              "returnUrl": "input.return_url",
+              "replacementBehavior": "input.replacement_behavior"
+            },
+            "operation_name": "AppSubscriptionCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appSubscriptionCreate/appSubscription",
+        "key": "app_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appSubscriptionCreate/userErrors"
+      }
+    },
+    {
+      "id": "app_subscription_line_item_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le plafond d'une ligne d'abonnement d'application",
+        "en": "Updates the capped amount on usage-based billing for an [`AppSubscriptionLineItem`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppSubscriptionLineItem)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "capped_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppSubscriptionLineItemUpdate($id: ID!, $cappedAmount: MoneyInput!) {\n  appSubscriptionLineItemUpdate(id: $id, cappedAmount: $cappedAmount) {\n    appSubscription { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "cappedAmount": "input.capped_amount"
+            },
+            "operation_name": "AppSubscriptionLineItemUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appSubscriptionLineItemUpdate/appSubscription",
+        "key": "app_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appSubscriptionLineItemUpdate/userErrors"
+      }
+    },
+    {
+      "id": "app_subscription_trial_extend",
+      "effect": "write",
+      "labels": {
+        "fr": "Prolonger l'essai d'un abonnement d'application",
+        "en": "Extends the trial period for an existing app subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppSubscriptionTrialExtend($id: ID!, $days: Int!) {\n  appSubscriptionTrialExtend(id: $id, days: $days) {\n    appSubscription { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "days": "input.days"
+            },
+            "operation_name": "AppSubscriptionTrialExtend"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appSubscriptionTrialExtend/appSubscription",
+        "key": "app_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appSubscriptionTrialExtend/userErrors"
+      }
+    },
+    {
+      "id": "app_uninstall",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinstaller l'application de la boutique",
+        "en": "Uninstalls an [`App`](https://shopify.dev/docs/api/admin-graphql/latest/objects/App) from a shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppUninstall {\n  appUninstall {\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    userErrors { code field message }\n  }\n}",
+            "operation_name": "AppUninstall"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appUninstall/app",
+        "key": "app"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appUninstall/userErrors"
+      }
+    },
+    {
+      "id": "app_usage_record_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facturation à l'usage d'application",
+        "en": "Creates a usage charge for an app subscription with usage-based pricing"
+      },
+      "input": {
+        "fields": {
+          "subscription_line_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AppUsageRecordCreate($subscriptionLineItemId: ID!, $price: MoneyInput!, $description: String!, $idempotencyKey: String) {\n  appUsageRecordCreate(subscriptionLineItemId: $subscriptionLineItemId, price: $price, description: $description, idempotencyKey: $idempotencyKey) {\n    appUsageRecord { createdAt description id idempotencyKey subscriptionLineItem { id } }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "subscriptionLineItemId": "input.subscription_line_item_id",
+              "price": "input.price",
+              "description": "input.description",
+              "idempotencyKey": "input.idempotency_key"
+            },
+            "operation_name": "AppUsageRecordCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appUsageRecordCreate/appUsageRecord",
+        "key": "app_usage_record"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/appUsageRecordCreate/userErrors"
+      }
+    },
+    {
+      "id": "mobile_platform_application_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une application de plateforme mobile",
+        "en": "Create a mobile platform application"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "android": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "applicationId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sha256CertFingerprints": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "appLinksEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "apple": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "appId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "universalLinksEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "sharedWebCredentialsEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "appClipsEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "appClipApplicationId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MobilePlatformApplicationCreate($input: MobilePlatformApplicationCreateInput!) {\n  mobilePlatformApplicationCreate(input: $input) {\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "MobilePlatformApplicationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/mobilePlatformApplicationCreate",
+        "key": "mobile_platform_application_create"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/mobilePlatformApplicationCreate/userErrors"
+      }
+    },
+    {
+      "id": "mobile_platform_application_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une application de plateforme mobile",
+        "en": "Delete a mobile platform application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MobilePlatformApplicationDelete($id: ID!) {\n  mobilePlatformApplicationDelete(id: $id) {\n    deletedMobilePlatformApplicationId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MobilePlatformApplicationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/mobilePlatformApplicationDelete",
+        "key": "mobile_platform_application_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/mobilePlatformApplicationDelete/userErrors"
+      }
+    },
+    {
+      "id": "mobile_platform_application_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une application de plateforme mobile",
+        "en": "Update a mobile platform application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "android": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "applicationId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sha256CertFingerprints": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "appLinksEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "apple": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "appId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "universalLinksEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sharedWebCredentialsEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "appClipsEnabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "appClipApplicationId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MobilePlatformApplicationUpdate($id: ID!, $input: MobilePlatformApplicationUpdateInput!) {\n  mobilePlatformApplicationUpdate(id: $id, input: $input) {\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "MobilePlatformApplicationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/mobilePlatformApplicationUpdate",
+        "key": "mobile_platform_application_update"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/mobilePlatformApplicationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "preview_install",
+      "effect": "write",
+      "labels": {
+        "fr": "Installer l'aperçu de génération de la vitrine",
+        "en": "Installs storefront generation preview for shop"
+      },
+      "input": {
+        "fields": {
+          "storefront_generation_preview_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PreviewInstall($storefrontGenerationPreviewUuid: String!) {\n  previewInstall(storefrontGenerationPreviewUuid: $storefrontGenerationPreviewUuid) {\n    newTheme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "storefrontGenerationPreviewUuid": "input.storefront_generation_preview_uuid"
+            },
+            "operation_name": "PreviewInstall"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/previewInstall/newTheme",
+        "key": "new_theme"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/previewInstall/userErrors"
+      }
+    },
+    {
+      "id": "app_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application",
+        "en": "Retrieves an [`App`](https://shopify.dev/docs/api/admin-graphql/latest/objects/App) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query App($id: ID) {\n  app(id: $id) {\n    apiKey\n    appStoreAppUrl\n    appStoreDeveloperUrl\n    availableAccessScopes { description handle }\n    banner { altText createdAt height id thumbhash url width }\n    createdAt\n    description\n    developerName\n    developerType\n    embedded\n    failedRequirements { action { id } message }\n    features\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    handle\n    icon { altText createdAt height id thumbhash url width }\n    id\n    installUrl\n    installation { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    isPostPurchaseAppInUse\n    optionalAccessScopes { description handle }\n    previouslyInstalled\n    pricingDetails\n    pricingDetailsSummary\n    privacyPolicyUrl\n    publicCategory\n    published\n    requestedAccessScopes { description handle }\n    screenshots { altText createdAt height id thumbhash url width }\n    shopifyDeveloped\n    title\n    uninstallMessage\n    webhookApiVersion\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "App"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/app",
+        "key": "app"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "app_by_handle_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application par son identifiant lisible",
+        "en": "Retrieves an app by its unique handle"
+      },
+      "input": {
+        "fields": {
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AppByHandle($handle: String!) {\n  appByHandle(handle: $handle) {\n    apiKey\n    appStoreAppUrl\n    appStoreDeveloperUrl\n    availableAccessScopes { description handle }\n    banner { altText createdAt height id thumbhash url width }\n    createdAt\n    description\n    developerName\n    developerType\n    embedded\n    failedRequirements { action { id } message }\n    features\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    handle\n    icon { altText createdAt height id thumbhash url width }\n    id\n    installUrl\n    installation { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    isPostPurchaseAppInUse\n    optionalAccessScopes { description handle }\n    previouslyInstalled\n    pricingDetails\n    pricingDetailsSummary\n    privacyPolicyUrl\n    publicCategory\n    published\n    requestedAccessScopes { description handle }\n    screenshots { altText createdAt height id thumbhash url width }\n    shopifyDeveloped\n    title\n    uninstallMessage\n    webhookApiVersion\n  }\n}",
+            "variables": {
+              "handle": "input.handle"
+            },
+            "operation_name": "AppByHandle"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appByHandle",
+        "key": "app_by_handle"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "app_by_key_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application par sa clé d'API",
+        "en": "Retrieves an [`App`](https://shopify.dev/docs/api/admin-graphql/latest/objects/App) by its client ID (API key)"
+      },
+      "input": {
+        "fields": {
+          "api_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AppByKey($apiKey: String!) {\n  appByKey(apiKey: $apiKey) {\n    apiKey\n    appStoreAppUrl\n    appStoreDeveloperUrl\n    availableAccessScopes { description handle }\n    banner { altText createdAt height id thumbhash url width }\n    createdAt\n    description\n    developerName\n    developerType\n    embedded\n    failedRequirements { action { id } message }\n    features\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    handle\n    icon { altText createdAt height id thumbhash url width }\n    id\n    installUrl\n    installation { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    isPostPurchaseAppInUse\n    optionalAccessScopes { description handle }\n    previouslyInstalled\n    pricingDetails\n    pricingDetailsSummary\n    privacyPolicyUrl\n    publicCategory\n    published\n    requestedAccessScopes { description handle }\n    screenshots { altText createdAt height id thumbhash url width }\n    shopifyDeveloped\n    title\n    uninstallMessage\n    webhookApiVersion\n  }\n}",
+            "variables": {
+              "apiKey": "input.api_key"
+            },
+            "operation_name": "AppByKey"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appByKey",
+        "key": "app_by_key"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "app_installation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une installation d'application",
+        "en": "Retrieves an [`AppInstallation`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AppInstallation($id: ID) {\n  appInstallation(id: $id) {\n    accessScopes { description handle }\n    activeSubscriptions { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    id\n    launchUrl\n    uninstallUrl\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AppInstallation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/appInstallation",
+        "key": "app_installation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "app_installation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les installations d'applications",
+        "en": "A paginated list of [`AppInstallation`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation) objects across multiple stores where your app is installed"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "APP_TITLE",
+                    "ID",
+                    "INSTALLED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CHANNEL",
+                    "POS_EMBEDDED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PUBLIC",
+                    "PRIVATE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AppInstallations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: AppInstallationSortKeys, $category: AppInstallationCategory, $privacy: AppInstallationPrivacy) {\n  appInstallations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, category: $category, privacy: $privacy) {\n    edges { cursor node { id } }\n    nodes { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "category": "input.category",
+              "privacy": "input.privacy"
+            },
+            "operation_name": "AppInstallations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/appInstallations/pageInfo/endCursor",
+        "has_more": "/data/appInstallations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/appInstallations/nodes",
+        "key": "app_installations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "current_app_installation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'installation de l'application appelante",
+        "en": "Returns the [`AppInstallation`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation) for the currently authenticated app"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CurrentAppInstallation {\n  currentAppInstallation {\n    accessScopes { description handle }\n    activeSubscriptions { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    id\n    launchUrl\n    uninstallUrl\n  }\n}",
+            "operation_name": "CurrentAppInstallation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/currentAppInstallation",
+        "key": "current_app_installation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "mobile_platform_application_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application de plateforme mobile",
+        "en": "Return a mobile platform application by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MobilePlatformApplication($id: ID!) {\n  mobilePlatformApplication(id: $id) {\n    __typename\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MobilePlatformApplication"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/mobilePlatformApplication",
+        "key": "mobile_platform_application"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "mobile_platform_application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les applications de plateforme mobile",
+        "en": "List the mobile platform applications"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MobilePlatformApplications($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  mobilePlatformApplications(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "MobilePlatformApplications"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/mobilePlatformApplications/pageInfo/endCursor",
+        "has_more": "/data/mobilePlatformApplications/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/mobilePlatformApplications/nodes",
+        "key": "mobile_platform_applications"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "public_api_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions publiques de l'API d'administration",
+        "en": "The list of publicly-accessible Admin API versions, including supported versions, the release candidate, and unstable versions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PublicApiVersions {\n  publicApiVersions {\n    displayName\n    handle\n    supported\n  }\n}",
+            "operation_name": "PublicApiVersions"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publicApiVersions",
+        "key": "public_api_versions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

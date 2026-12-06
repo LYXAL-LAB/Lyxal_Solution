@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoice.write"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "send_to": [
+      "accounting@acme.com"
+    ],
+    "rules": [
+      {
+        "operator": "on",
+        "offset_days": 7,
+        "email_title": "Reminder: invoice due in 7 days",
+        "email_body": "Your invoice is due in 7 days."
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/reminders/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "send_to": [
+        "accounting@acme.com"
+      ],
+      "rules": [
+        {
+          "operator": "on",
+          "offset_days": 7,
+          "email_title": "Reminder: invoice due in 7 days",
+          "email_body": "Your invoice is due in 7 days."
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reminder": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "send_to": [
+          "client@exemple.test"
+        ],
+        "copy_to_self": false,
+        "rules": [
+          {
+            "operator": "on",
+            "offset_days": 1,
+            "email_title": "exemple",
+            "email_body": "exemple"
+          }
+        ],
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "reminder": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "send_to": [
+        "client@exemple.test"
+      ],
+      "copy_to_self": false,
+      "rules": [
+        {
+          "operator": "on",
+          "offset_days": 1,
+          "email_title": "exemple",
+          "email_body": "exemple"
+        }
+      ],
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  }
+}

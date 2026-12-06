@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_id": "exemple",
+    "billing_address": {},
+    "encrypted_duplication_data": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerPaymentMethodCreateFromDuplicationData($customerId: ID!, $billingAddress: MailingAddressInput!, $encryptedDuplicationData: String!) {\n  customerPaymentMethodCreateFromDuplicationData(customerId: $customerId, billingAddress: $billingAddress, encryptedDuplicationData: $encryptedDuplicationData) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "customerId": "exemple",
+        "billingAddress": {},
+        "encryptedDuplicationData": "exemple"
+      },
+      "operationName": "CustomerPaymentMethodCreateFromDuplicationData"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

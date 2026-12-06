@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 1,
+    "x_company_id": "12345",
+    "name": "Pennylane",
+    "establishment_no": "82762938500014",
+    "reg_no": "827629385",
+    "vat_number": "FR32123456789",
+    "emails": [
+      "hello@example.org"
+    ],
+    "iban": "FR3330002005500000157841Z25",
+    "supplier_due_date_delay": 30,
+    "external_reference": "FR123"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/external/v2/suppliers/1",
+    "query": {},
+    "body_json": {
+      "name": "Pennylane",
+      "establishment_no": "82762938500014",
+      "reg_no": "827629385",
+      "vat_number": "FR32123456789",
+      "emails": [
+        "hello@example.org"
+      ],
+      "iban": "FR3330002005500000157841Z25",
+      "supplier_due_date_delay": 30,
+      "external_reference": "FR123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "name": "Pennylane",
+      "establishment_no": "82762938500014",
+      "reg_no": "827629385",
+      "vat_number": "FR32123456789",
+      "ledger_account": {
+        "id": 1
+      },
+      "emails": [
+        "hello@example.org"
+      ],
+      "iban": "FRXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "bic": "BNPAFRPPXXX",
+      "postal_address": {
+        "address": "exemple",
+        "postal_code": "exemple",
+        "city": "exemple",
+        "country_alpha2": "exemple"
+      },
+      "supplier_payment_method": "automatic_transfer",
+      "supplier_due_date_delay": 30,
+      "supplier_due_date_rule": "days",
+      "external_reference": "FR123",
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z"
+    }
+  },
+  "output": {
+    "id": 42,
+    "name": "Pennylane",
+    "establishment_no": "82762938500014",
+    "reg_no": "827629385",
+    "vat_number": "FR32123456789",
+    "ledger_account": {
+      "id": 1
+    },
+    "emails": [
+      "hello@example.org"
+    ],
+    "iban": "FRXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "bic": "BNPAFRPPXXX",
+    "postal_address": {
+      "address": "exemple",
+      "postal_code": "exemple",
+      "city": "exemple",
+      "country_alpha2": "exemple"
+    },
+    "supplier_payment_method": "automatic_transfer",
+    "supplier_due_date_delay": 30,
+    "supplier_due_date_rule": "days",
+    "external_reference": "FR123",
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z"
+  }
+}

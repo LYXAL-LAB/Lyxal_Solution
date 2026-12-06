@@ -1,0 +1,151 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "document_type": "proforma",
+    "date": "2023-08-30",
+    "deadline": "2023-09-02",
+    "customer_id": 42,
+    "commercial_document_template_id": 42,
+    "pdf_invoice_free_text": "Additional free field",
+    "pdf_invoice_subject": "Document subject",
+    "pdf_description": "Document description",
+    "special_mention": "Additional details",
+    "external_reference": "FR123",
+    "invoice_lines": [
+      {}
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/commercial_documents",
+    "query": {},
+    "body_json": {
+      "document_type": "proforma",
+      "date": "2023-08-30",
+      "deadline": "2023-09-02",
+      "customer_id": 42,
+      "commercial_document_template_id": 42,
+      "pdf_invoice_free_text": "Additional free field",
+      "pdf_invoice_subject": "Document subject",
+      "pdf_description": "Document description",
+      "special_mention": "Additional details",
+      "external_reference": "FR123",
+      "invoice_lines": [
+        {}
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "label": "Commercial document label",
+      "document_number": "PLERYGTXYOIMZZ",
+      "document_type": "proforma",
+      "currency": "EUR",
+      "amount": "230.32",
+      "currency_amount": "230.32",
+      "currency_amount_before_tax": "196.32",
+      "exchange_rate": "1.0",
+      "date": "2020-01-01",
+      "deadline": "2020-12-31",
+      "currency_tax": "34.0",
+      "tax": "34.0",
+      "language": "fr_FR",
+      "discount": {
+        "type": "absolute",
+        "value": "25"
+      },
+      "public_file_url": "https://app.pennylane.com/.../file.pdf",
+      "filename": "my_file.pdf",
+      "special_mention": "Additional details",
+      "customer": {
+        "id": 42,
+        "url": "https://app.pennylane.com/api/external/v2/customers/42"
+      },
+      "invoice_line_sections": {
+        "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/invoice_line_sections"
+      },
+      "invoice_lines": {
+        "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/invoice_lines"
+      },
+      "quote": {
+        "id": 201,
+        "url": "https://app.pennylane.com/api/external/v2/quotes/201"
+      },
+      "pdf_invoice_free_text": "Document details",
+      "pdf_invoice_subject": "Document subject",
+      "pdf_description": "Document description",
+      "commercial_document_template": {
+        "id": 1
+      },
+      "appendices": {
+        "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/appendices"
+      },
+      "external_reference": "FR123",
+      "archived_at": "2023-08-30T10:08:08.146343Z",
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z"
+    }
+  },
+  "output": {
+    "id": 42,
+    "label": "Commercial document label",
+    "document_number": "PLERYGTXYOIMZZ",
+    "document_type": "proforma",
+    "currency": "EUR",
+    "amount": "230.32",
+    "currency_amount": "230.32",
+    "currency_amount_before_tax": "196.32",
+    "exchange_rate": "1.0",
+    "date": "2020-01-01",
+    "deadline": "2020-12-31",
+    "currency_tax": "34.0",
+    "tax": "34.0",
+    "language": "fr_FR",
+    "discount": {
+      "type": "absolute",
+      "value": "25"
+    },
+    "public_file_url": "https://app.pennylane.com/.../file.pdf",
+    "filename": "my_file.pdf",
+    "special_mention": "Additional details",
+    "customer": {
+      "id": 42,
+      "url": "https://app.pennylane.com/api/external/v2/customers/42"
+    },
+    "invoice_line_sections": {
+      "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/invoice_line_sections"
+    },
+    "invoice_lines": {
+      "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/invoice_lines"
+    },
+    "quote": {
+      "id": 201,
+      "url": "https://app.pennylane.com/api/external/v2/quotes/201"
+    },
+    "pdf_invoice_free_text": "Document details",
+    "pdf_invoice_subject": "Document subject",
+    "pdf_description": "Document description",
+    "commercial_document_template": {
+      "id": 1
+    },
+    "appendices": {
+      "url": "https://app.pennylane.com/api/external/v2/commercial_documents/42/appendices"
+    },
+    "external_reference": "FR123",
+    "archived_at": "2023-08-30T10:08:08.146343Z",
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "tags": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DraftOrderBulkAddTags($search: String, $savedSearchId: ID, $ids: [ID!], $tags: [String!]!) {\n  draftOrderBulkAddTags(search: $search, savedSearchId: $savedSearchId, ids: $ids, tags: $tags) {\n    job { done id }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "tags": [
+          "exemple"
+        ]
+      },
+      "operationName": "DraftOrderBulkAddTags"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

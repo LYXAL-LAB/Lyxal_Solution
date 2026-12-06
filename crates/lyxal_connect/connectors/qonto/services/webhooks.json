@@ -1,0 +1,392 @@
+{
+  "operations": [
+    {
+      "id": "webhook_subscription_list",
+      "effect": "read",
+      "scopes": [
+        "webhook"
+      ],
+      "labels": {
+        "fr": "Lister les abonnements aux webhooks",
+        "en": "List webhook subscriptions"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhook_subscriptions"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/subscriptions",
+        "key": "webhook_subscriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_create",
+      "effect": "write",
+      "scopes": [
+        "webhook"
+      ],
+      "labels": {
+        "fr": "Créer un abonnement aux webhooks",
+        "en": "Create a new webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 512
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://.*"
+                }
+              }
+            ],
+            "required": true
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "v1/transactions",
+                          "v1/accounts",
+                          "v1/organizations",
+                          "v1/memberships",
+                          "v1/consent-revocations",
+                          "v1/cards",
+                          "v1/payment-links",
+                          "v1/payment-links-connections",
+                          "v1/beneficiaries",
+                          "v1/client-invoices",
+                          "v1/sepa-direct-debit-mandates",
+                          "v1/sepa-direct-debit-collections",
+                          "v1/terminal-payments",
+                          "v1/clients",
+                          "v1/products",
+                          "v1/transfers",
+                          "v1/recurring-transfers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "secret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 32,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhook_subscriptions"
+        ],
+        "body": {
+          "json": {
+            "callback_url": "input.callback_url",
+            "types": "input.types",
+            "secret": "input.secret",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_get",
+      "effect": "read",
+      "scopes": [
+        "webhook"
+      ],
+      "labels": {
+        "fr": "Lire un abonnement aux webhooks",
+        "en": "Get a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhook_subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_update",
+      "effect": "write",
+      "scopes": [
+        "webhook"
+      ],
+      "labels": {
+        "fr": "Modifier un abonnement aux webhooks",
+        "en": "Update a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 512
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://.*"
+                }
+              }
+            ],
+            "required": true
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "v1/transactions",
+                          "v1/accounts",
+                          "v1/organizations",
+                          "v1/memberships",
+                          "v1/consent-revocations",
+                          "v1/cards",
+                          "v1/payment-links",
+                          "v1/payment-links-connections",
+                          "v1/beneficiaries",
+                          "v1/client-invoices",
+                          "v1/sepa-direct-debit-mandates",
+                          "v1/sepa-direct-debit-collections",
+                          "v1/terminal-payments",
+                          "v1/clients",
+                          "v1/products",
+                          "v1/transfers",
+                          "v1/recurring-transfers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "webhook_subscriptions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "callback_url": "input.callback_url",
+            "types": "input.types",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_delete",
+      "effect": "write",
+      "scopes": [
+        "webhook"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement aux webhooks",
+        "en": "Delete a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhook_subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "moves": [
+      {
+        "id": "exemple",
+        "newPosition": {}
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CollectionReorderProducts($id: ID!, $moves: [MoveInput!]!) {\n  collectionReorderProducts(id: $id, moves: $moves) {\n    job { done id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "moves": [
+          {
+            "id": "exemple",
+            "newPosition": {}
+          }
+        ]
+      },
+      "operationName": "CollectionReorderProducts"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionReorderProducts": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "job": {
+      "done": false,
+      "id": "id-1"
+    }
+  }
+}

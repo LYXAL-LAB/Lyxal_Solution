@@ -1,0 +1,97 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoice.write"
+  ],
+  "input": {
+    "client_id": "5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11",
+    "start_date": "2030-01-01",
+    "frequency": {
+      "value": 1,
+      "recurrence": "monthly"
+    },
+    "payment_terms_days": 30,
+    "currency": "EUR",
+    "bank_account": {
+      "iban": "FR7630006000011234567890189"
+    },
+    "items": [
+      {
+        "title": "Consulting",
+        "quantity": "1",
+        "unit_price": {
+          "value": "100.00",
+          "currency": "EUR"
+        },
+        "vat_rate": "0.2"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/recurring_invoices",
+    "query": {},
+    "body_json": {
+      "client_id": "5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11",
+      "start_date": "2030-01-01",
+      "frequency": {
+        "value": 1,
+        "recurrence": "monthly"
+      },
+      "payment_terms_days": 30,
+      "currency": "EUR",
+      "bank_account": {
+        "iban": "FR7630006000011234567890189"
+      },
+      "items": [
+        {
+          "title": "Consulting",
+          "quantity": "1",
+          "unit_price": {
+            "value": "100.00",
+            "currency": "EUR"
+          },
+          "vat_rate": "0.2"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "recurring_invoice": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "status": "scheduled",
+        "start_date": "2026-01-15",
+        "frequency": {
+          "value": 1,
+          "recurrence": "weekly"
+        },
+        "payment_terms_days": 1,
+        "invoice_status": "draft",
+        "invoice_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      }
+    }
+  },
+  "output": {
+    "recurring_invoice": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "status": "scheduled",
+      "start_date": "2026-01-15",
+      "frequency": {
+        "value": 1,
+        "recurrence": "weekly"
+      },
+      "payment_terms_days": 1,
+      "invoice_status": "draft",
+      "invoice_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MarketingActivity($id: ID!) {\n  marketingActivity(id: $id) {\n    activityListUrl\n    adSpend { amount currencyCode }\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    appErrors { code }\n    budget { budgetType }\n    createdAt\n    formData\n    hierarchyLevel\n    id\n    inMainWorkflowVersion\n    isExternal\n    marketingChannelType\n    marketingEvent { app { id } channelHandle createdAt description endedAt id legacyResourceId manageUrl marketingChannelType previewUrl remoteId scheduledToEndAt sourceAndMedium startedAt type utmCampaign utmMedium utmSource }\n    parentActivityId\n    parentRemoteId\n    sourceAndMedium\n    status\n    statusBadgeTypeV2\n    statusLabel\n    statusTransitionedAt\n    tactic\n    targetStatus\n    title\n    updatedAt\n    urlParameterValue\n    utmParameters { campaign content medium source term }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MarketingActivity"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingActivity": {
+          "activityListUrl": "https://exemple.test/a",
+          "adSpend": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "app": {
+            "apiKey": "exemple",
+            "appStoreAppUrl": "https://exemple.test/a",
+            "appStoreDeveloperUrl": "https://exemple.test/a",
+            "banner": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "developerName": "exemple",
+            "developerType": "SHOPIFY",
+            "embedded": false,
+            "features": [
+              "exemple"
+            ],
+            "handle": "exemple",
+            "icon": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "installUrl": "https://exemple.test/a",
+            "installation": {
+              "id": "id-1"
+            },
+            "isPostPurchaseAppInUse": false,
+            "previouslyInstalled": false,
+            "pricingDetails": "exemple",
+            "pricingDetailsSummary": "exemple",
+            "privacyPolicyUrl": "https://exemple.test/a",
+            "publicCategory": "PRIVATE",
+            "published": false,
+            "screenshots": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shopifyDeveloped": false,
+            "title": "exemple",
+            "uninstallMessage": "exemple",
+            "webhookApiVersion": "exemple"
+          },
+          "appErrors": {
+            "code": "NOT_ONBOARDED_ERROR"
+          },
+          "budget": {
+            "budgetType": "DAILY"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "formData": "exemple",
+          "hierarchyLevel": "AD",
+          "id": "id-1",
+          "inMainWorkflowVersion": false,
+          "isExternal": false,
+          "marketingChannelType": "SEARCH",
+          "marketingEvent": {
+            "app": {
+              "id": "id-1"
+            },
+            "channelHandle": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "endedAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "legacyResourceId": "exemple",
+            "manageUrl": "https://exemple.test/a",
+            "marketingChannelType": "SEARCH",
+            "previewUrl": "https://exemple.test/a",
+            "remoteId": "exemple",
+            "scheduledToEndAt": "2026-01-15T10:00:00Z",
+            "sourceAndMedium": "exemple",
+            "startedAt": "2026-01-15T10:00:00Z",
+            "type": "ABANDONED_CART",
+            "utmCampaign": "exemple",
+            "utmMedium": "exemple",
+            "utmSource": "exemple"
+          },
+          "parentActivityId": "id-1",
+          "parentRemoteId": "exemple",
+          "sourceAndMedium": "exemple",
+          "status": "ACTIVE",
+          "statusBadgeTypeV2": "DEFAULT",
+          "statusLabel": "exemple",
+          "statusTransitionedAt": "2026-01-15T10:00:00Z",
+          "tactic": "ABANDONED_CART",
+          "targetStatus": "ACTIVE",
+          "title": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "urlParameterValue": "exemple",
+          "utmParameters": {
+            "campaign": "exemple",
+            "content": "exemple",
+            "medium": "exemple",
+            "source": "exemple",
+            "term": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_activity": {
+      "activityListUrl": "https://exemple.test/a",
+      "adSpend": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "app": {
+        "apiKey": "exemple",
+        "appStoreAppUrl": "https://exemple.test/a",
+        "appStoreDeveloperUrl": "https://exemple.test/a",
+        "banner": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "developerName": "exemple",
+        "developerType": "SHOPIFY",
+        "embedded": false,
+        "features": [
+          "exemple"
+        ],
+        "handle": "exemple",
+        "icon": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "installUrl": "https://exemple.test/a",
+        "installation": {
+          "id": "id-1"
+        },
+        "isPostPurchaseAppInUse": false,
+        "previouslyInstalled": false,
+        "pricingDetails": "exemple",
+        "pricingDetailsSummary": "exemple",
+        "privacyPolicyUrl": "https://exemple.test/a",
+        "publicCategory": "PRIVATE",
+        "published": false,
+        "screenshots": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shopifyDeveloped": false,
+        "title": "exemple",
+        "uninstallMessage": "exemple",
+        "webhookApiVersion": "exemple"
+      },
+      "appErrors": {
+        "code": "NOT_ONBOARDED_ERROR"
+      },
+      "budget": {
+        "budgetType": "DAILY"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "formData": "exemple",
+      "hierarchyLevel": "AD",
+      "id": "id-1",
+      "inMainWorkflowVersion": false,
+      "isExternal": false,
+      "marketingChannelType": "SEARCH",
+      "marketingEvent": {
+        "app": {
+          "id": "id-1"
+        },
+        "channelHandle": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "endedAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "legacyResourceId": "exemple",
+        "manageUrl": "https://exemple.test/a",
+        "marketingChannelType": "SEARCH",
+        "previewUrl": "https://exemple.test/a",
+        "remoteId": "exemple",
+        "scheduledToEndAt": "2026-01-15T10:00:00Z",
+        "sourceAndMedium": "exemple",
+        "startedAt": "2026-01-15T10:00:00Z",
+        "type": "ABANDONED_CART",
+        "utmCampaign": "exemple",
+        "utmMedium": "exemple",
+        "utmSource": "exemple"
+      },
+      "parentActivityId": "id-1",
+      "parentRemoteId": "exemple",
+      "sourceAndMedium": "exemple",
+      "status": "ACTIVE",
+      "statusBadgeTypeV2": "DEFAULT",
+      "statusLabel": "exemple",
+      "statusTransitionedAt": "2026-01-15T10:00:00Z",
+      "tactic": "ABANDONED_CART",
+      "targetStatus": "ACTIVE",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "urlParameterValue": "exemple",
+      "utmParameters": {
+        "campaign": "exemple",
+        "content": "exemple",
+        "medium": "exemple",
+        "source": "exemple",
+        "term": "exemple"
+      }
+    }
+  }
+}

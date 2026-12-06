@@ -1,0 +1,131 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "updated_at_from": "2019-01-10T11:47:53.123Z",
+    "updated_at_to": "2019-01-10T11:47:53.123Z",
+    "scheduled_date_from": "2019-01-10",
+    "scheduled_date_to": "2019-01-10",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/sepa/transfers",
+    "query": {
+      "per_page": "1",
+      "updated_at_from": "2019-01-10T11:47:53.123Z",
+      "updated_at_to": "2019-01-10T11:47:53.123Z",
+      "scheduled_date_from": "2019-01-10",
+      "scheduled_date_to": "2019-01-10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transfers": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "initiator_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "amount": 1100.5,
+          "amount_cents": 110050,
+          "amount_currency": "EUR",
+          "status": "pending",
+          "beneficiary_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "reference": "Lease payment",
+          "note": "Lease payment for offices in Paris",
+          "declined_reason": "beneficiary_bic_invalid",
+          "scheduled_date": "2026-01-15",
+          "created_at": "2025-04-22T12:00:00Z",
+          "updated_at": "2025-04-22T12:00:00Z",
+          "processed_at": "2025-04-22T12:00:00Z",
+          "completed_at": "2025-04-22T12:00:00Z",
+          "transaction_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "recurring_transfer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      ],
+      "multi_transfers": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "status": "pending",
+          "amount": 1250.5,
+          "amount_cents": 125050,
+          "amount_currency": "EUR",
+          "reference": "October payroll",
+          "is_aggregated": true,
+          "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "transfers_count": 120,
+          "failed_transfers_count": 3,
+          "transaction_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "created_at": "2026-10-01T09:00:00Z",
+          "updated_at": "2026-10-01T09:05:00Z",
+          "transfers": [
+            {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "initiator_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "amount": 1100.5,
+              "amount_cents": 110050,
+              "amount_currency": "EUR",
+              "status": "pending",
+              "beneficiary_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "reference": "Lease payment",
+              "note": "Lease payment for offices in Paris",
+              "declined_reason": "beneficiary_bic_invalid",
+              "scheduled_date": "2026-01-15",
+              "created_at": "2025-04-22T12:00:00Z",
+              "updated_at": "2025-04-22T12:00:00Z",
+              "processed_at": "2025-04-22T12:00:00Z",
+              "completed_at": "2025-04-22T12:00:00Z",
+              "transaction_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "recurring_transfer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "transfers": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "initiator_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "amount": 1100.5,
+        "amount_cents": 110050,
+        "amount_currency": "EUR",
+        "status": "pending",
+        "beneficiary_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "reference": "Lease payment",
+        "note": "Lease payment for offices in Paris",
+        "declined_reason": "beneficiary_bic_invalid",
+        "scheduled_date": "2026-01-15",
+        "created_at": "2025-04-22T12:00:00Z",
+        "updated_at": "2025-04-22T12:00:00Z",
+        "processed_at": "2025-04-22T12:00:00Z",
+        "completed_at": "2025-04-22T12:00:00Z",
+        "transaction_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "recurring_transfer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

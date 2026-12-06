@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MarketingEvent($id: ID!) {\n  marketingEvent(id: $id) {\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    channelHandle\n    createdAt\n    description\n    endedAt\n    id\n    legacyResourceId\n    manageUrl\n    marketingChannelType\n    previewUrl\n    remoteId\n    scheduledToEndAt\n    sourceAndMedium\n    startedAt\n    type\n    utmCampaign\n    utmMedium\n    utmSource\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MarketingEvent"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingEvent": {
+          "app": {
+            "apiKey": "exemple",
+            "appStoreAppUrl": "https://exemple.test/a",
+            "appStoreDeveloperUrl": "https://exemple.test/a",
+            "banner": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "developerName": "exemple",
+            "developerType": "SHOPIFY",
+            "embedded": false,
+            "features": [
+              "exemple"
+            ],
+            "handle": "exemple",
+            "icon": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "installUrl": "https://exemple.test/a",
+            "installation": {
+              "id": "id-1"
+            },
+            "isPostPurchaseAppInUse": false,
+            "previouslyInstalled": false,
+            "pricingDetails": "exemple",
+            "pricingDetailsSummary": "exemple",
+            "privacyPolicyUrl": "https://exemple.test/a",
+            "publicCategory": "PRIVATE",
+            "published": false,
+            "screenshots": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shopifyDeveloped": false,
+            "title": "exemple",
+            "uninstallMessage": "exemple",
+            "webhookApiVersion": "exemple"
+          },
+          "channelHandle": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "endedAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "legacyResourceId": "exemple",
+          "manageUrl": "https://exemple.test/a",
+          "marketingChannelType": "SEARCH",
+          "previewUrl": "https://exemple.test/a",
+          "remoteId": "exemple",
+          "scheduledToEndAt": "2026-01-15T10:00:00Z",
+          "sourceAndMedium": "exemple",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "type": "ABANDONED_CART",
+          "utmCampaign": "exemple",
+          "utmMedium": "exemple",
+          "utmSource": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_event": {
+      "app": {
+        "apiKey": "exemple",
+        "appStoreAppUrl": "https://exemple.test/a",
+        "appStoreDeveloperUrl": "https://exemple.test/a",
+        "banner": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "developerName": "exemple",
+        "developerType": "SHOPIFY",
+        "embedded": false,
+        "features": [
+          "exemple"
+        ],
+        "handle": "exemple",
+        "icon": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "installUrl": "https://exemple.test/a",
+        "installation": {
+          "id": "id-1"
+        },
+        "isPostPurchaseAppInUse": false,
+        "previouslyInstalled": false,
+        "pricingDetails": "exemple",
+        "pricingDetailsSummary": "exemple",
+        "privacyPolicyUrl": "https://exemple.test/a",
+        "publicCategory": "PRIVATE",
+        "published": false,
+        "screenshots": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shopifyDeveloped": false,
+        "title": "exemple",
+        "uninstallMessage": "exemple",
+        "webhookApiVersion": "exemple"
+      },
+      "channelHandle": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "endedAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "legacyResourceId": "exemple",
+      "manageUrl": "https://exemple.test/a",
+      "marketingChannelType": "SEARCH",
+      "previewUrl": "https://exemple.test/a",
+      "remoteId": "exemple",
+      "scheduledToEndAt": "2026-01-15T10:00:00Z",
+      "sourceAndMedium": "exemple",
+      "startedAt": "2026-01-15T10:00:00Z",
+      "type": "ABANDONED_CART",
+      "utmCampaign": "exemple",
+      "utmMedium": "exemple",
+      "utmSource": "exemple"
+    }
+  }
+}

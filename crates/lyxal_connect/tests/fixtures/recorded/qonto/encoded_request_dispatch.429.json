@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "data": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/encoded_requests/dispatch",
+    "query": {},
+    "body_json": {
+      "data": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

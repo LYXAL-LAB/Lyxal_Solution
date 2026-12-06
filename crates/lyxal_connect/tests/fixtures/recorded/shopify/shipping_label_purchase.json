@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "shipping_label_purchase": {
+      "fulfillmentOrderId": "exemple",
+      "shippingDatetime": "2026-01-15T10:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShippingLabelPurchase($shippingLabelPurchase: ShippingLabelPurchaseInput!) {\n  shippingLabelPurchase(shippingLabelPurchase: $shippingLabelPurchase) {\n    shippingLabelPurchaseResult { done id shippingLabels { id } status }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "shippingLabelPurchase": {
+          "fulfillmentOrderId": "exemple",
+          "shippingDatetime": "2026-01-15T10:00:00Z"
+        }
+      },
+      "operationName": "ShippingLabelPurchase"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shippingLabelPurchase": {
+          "shippingLabelPurchaseResult": {
+            "done": false,
+            "id": "id-1",
+            "shippingLabels": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "status": "PENDING_PURCHASE"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "shipping_label_purchase_result": {
+      "done": false,
+      "id": "id-1",
+      "shippingLabels": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "status": "PENDING_PURCHASE"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sepa_direct_debit.read"
+  ],
+  "input": {
+    "direct_debit_subscription_id": "?direct_debit_subscription_id=123e4567-e89b-12d3-a456-426614174000",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/sepa/direct_debit_collections",
+    "query": {
+      "per_page": "1",
+      "direct_debit_subscription_id": "?direct_debit_subscription_id=123e4567-e89b-12d3-a456-426614174000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "direct_debit_collections": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "direct_debit_subscription_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "amount": {
+            "value": "102.34",
+            "currency": "EUR"
+          },
+          "collection_date": "2026-01-01",
+          "reference": "INV-2025-001",
+          "status": "completed",
+          "status_reason": "exemple",
+          "status_reason_code": "exemple",
+          "status_reason_group": "insufficient_funds",
+          "unique_mandate_reference": "exemple"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "direct_debit_collections": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "direct_debit_subscription_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "amount": {
+          "value": "102.34",
+          "currency": "EUR"
+        },
+        "collection_date": "2026-01-01",
+        "reference": "INV-2025-001",
+        "status": "completed",
+        "status_reason": "exemple",
+        "status_reason_code": "exemple",
+        "status_reason_group": "insufficient_funds",
+        "unique_mandate_reference": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

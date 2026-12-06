@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "contract_id": "exemple",
+    "contract_update_input": {
+      "withMerchandiseCustomizations": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SubscriptionContractUpdateCalculate($actor: SubscriptionActor, $contractId: ID!, $contractUpdateInput: SubscriptionContractCalculationContractUpdateInput!) {\n  subscriptionContractUpdateCalculate(actor: $actor, contractId: $contractId, contractUpdateInput: $contractUpdateInput) {\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "contractId": "exemple",
+        "contractUpdateInput": {
+          "withMerchandiseCustomizations": false
+        }
+      },
+      "operationName": "SubscriptionContractUpdateCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "subscriptionContractUpdateCalculate": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "subscription_contract_update_calculate": {
+      "userErrors": []
+    }
+  }
+}

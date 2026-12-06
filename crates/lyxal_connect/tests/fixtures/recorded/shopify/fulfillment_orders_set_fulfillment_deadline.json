@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "fulfillment_order_ids": [
+      "exemple"
+    ],
+    "fulfillment_deadline": "2026-01-15T10:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrdersSetFulfillmentDeadline($fulfillmentOrderIds: [ID!]!, $fulfillmentDeadline: DateTime!) {\n  fulfillmentOrdersSetFulfillmentDeadline(fulfillmentOrderIds: $fulfillmentOrderIds, fulfillmentDeadline: $fulfillmentDeadline) {\n    success\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "fulfillmentOrderIds": [
+          "exemple"
+        ],
+        "fulfillmentDeadline": "2026-01-15T10:00:00Z"
+      },
+      "operationName": "FulfillmentOrdersSetFulfillmentDeadline"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrdersSetFulfillmentDeadline": {
+          "success": false,
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_orders_set_fulfillment_deadline": {
+      "success": false,
+      "userErrors": []
+    }
+  }
+}

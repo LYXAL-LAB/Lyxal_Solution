@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "fulfillment_order_merge_inputs": [
+      {
+        "mergeIntents": [
+          {
+            "fulfillmentOrderId": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrderMerge($fulfillmentOrderMergeInputs: [FulfillmentOrderMergeInput!]!) {\n  fulfillmentOrderMerge(fulfillmentOrderMergeInputs: $fulfillmentOrderMergeInputs) {\n    fulfillmentOrderMerges { fulfillmentOrder { id } }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "fulfillmentOrderMergeInputs": [
+          {
+            "mergeIntents": [
+              {
+                "fulfillmentOrderId": "exemple"
+              }
+            ]
+          }
+        ]
+      },
+      "operationName": "FulfillmentOrderMerge"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrderMerge": {
+          "fulfillmentOrderMerges": [
+            {
+              "fulfillmentOrder": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_order_merges": [
+      {
+        "fulfillmentOrder": {
+          "id": "id-1"
+        }
+      }
+    ]
+  }
+}

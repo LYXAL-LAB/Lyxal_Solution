@@ -22,8 +22,8 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, GITHUB, GOOGLE,
-    HTTP, HUBSPOT, MICROSOFT, NOTION, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
+    HTTP, HUBSPOT, MICROSOFT, NOTION, PENNYLANE, QONTO, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -60,6 +60,10 @@ const HOSTS: &[&str] = &[
     "api.brevo.com",
     "graph.facebook.com",
     "api.hubapi.com",
+    "thirdparty.qonto.com",
+    "oauth.qonto.com",
+    "app.pennylane.com",
+    "boutique-essai.myshopify.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1274,6 +1278,9 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
         BREVO,
         HUBSPOT,
         WHATSAPP,
+        QONTO,
+        PENNYLANE,
+        SHOPIFY,
         TEST_SHOP,
         TEST_OPENAPI,
         TEST_GRAPHQL,
@@ -1448,5 +1455,14 @@ fn regex_free_patterns() -> Vec<&'static str> {
         "pat-na1-",
         "pat-eu1-",
         "\"EAA",
+        "whsec_",
+        "ory_at_",
+        "ory_rt_",
+        "shpat_",
+        "shpca_",
+        "shppa_",
+        "shpss_",
+        // identifiant de clé d'accès AWS (adresse présignée d'un exemple)
+        "AKIA",
     ]
 }

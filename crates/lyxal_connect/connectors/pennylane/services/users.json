@@ -1,0 +1,62 @@
+{
+  "operations": [
+    {
+      "id": "me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'utilisateur, l'entreprise et les portées du jeton",
+        "en": "User Profile"
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/scopes",
+        "key": "me"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "me_whoami",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire l'entreprise Pennylane connectée (qui suis-je)",
+        "en": "Read the connected Pennylane company (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

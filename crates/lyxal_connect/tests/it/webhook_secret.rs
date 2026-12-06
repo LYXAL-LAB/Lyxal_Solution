@@ -1352,7 +1352,7 @@ async fn lot_b_subscriptions_are_created_rotated_and_deleted_at_the_provider() {
 
     // Qonto : secret rendu une fois par le fournisseur
     world.provider.reply(
-        "/v1/webhook_subscriptions",
+        "/v1/v2/webhook_subscriptions",
         Answer::json(
             201,
             json!({ "webhook_subscription": { "id": "ws_1", "secret": "secret-qonto" } }),
@@ -1373,7 +1373,7 @@ async fn lot_b_subscriptions_are_created_rotated_and_deleted_at_the_provider() {
         .expect("abonnement Qonto");
     assert_eq!(bank.webhook.subscription_id.as_deref(), Some("ws_1"));
     assert_eq!(
-        world.provider.received("/v1/webhook_subscriptions")[0].json()["types"],
+        world.provider.received("/v1/v2/webhook_subscriptions")[0].json()["types"],
         json!(["transaction.created"])
     );
     let body = br#"{"id":"q1"}"#;

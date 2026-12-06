@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoices.read"
+  ],
+  "input": {
+    "filter_created_at_from": "2022-02-01T12:01:02Z",
+    "filter_created_at_to": "2022-04-23T16:23:00Z",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/quotes",
+    "query": {
+      "filter[created_at_from]": "2022-02-01T12:01:02Z",
+      "filter[created_at_to]": "2022-04-23T16:23:00Z",
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

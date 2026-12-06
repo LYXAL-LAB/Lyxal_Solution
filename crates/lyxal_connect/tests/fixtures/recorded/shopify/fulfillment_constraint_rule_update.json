@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "delivery_method_types": [
+      "SHIPPING"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentConstraintRuleUpdate($id: ID!, $deliveryMethodTypes: [DeliveryMethodType!]!) {\n  fulfillmentConstraintRuleUpdate(id: $id, deliveryMethodTypes: $deliveryMethodTypes) {\n    fulfillmentConstraintRule { deliveryMethodTypes function { id } id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "deliveryMethodTypes": [
+          "SHIPPING"
+        ]
+      },
+      "operationName": "FulfillmentConstraintRuleUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentConstraintRuleUpdate": {
+          "fulfillmentConstraintRule": {
+            "deliveryMethodTypes": [
+              "SHIPPING"
+            ],
+            "function": {
+              "id": "exemple"
+            },
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_constraint_rule": {
+      "deliveryMethodTypes": [
+        "SHIPPING"
+      ],
+      "function": {
+        "id": "exemple"
+      },
+      "id": "id-1"
+    }
+  }
+}

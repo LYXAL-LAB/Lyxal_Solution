@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 42,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/ledger_entries/42",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "label": "Payment for Services",
+      "piece_number": "TENSNYLUGV",
+      "date": "2023-08-30",
+      "due_date": "2023-08-30",
+      "invoice_number": "FAC-2024-001",
+      "created_at": "2023-06-14T12:12:56.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z",
+      "journal": {
+        "id": 123,
+        "url": "https://app.pennylane.com/api/external/v2/journals/123"
+      },
+      "status": "accounting_needed",
+      "categories": [
+        {
+          "id": 421,
+          "label": "HR - Salaries",
+          "weight": "0.25",
+          "category_group": {
+            "id": 229
+          },
+          "analytical_code": "CODE123",
+          "created_at": "2023-08-30T10:08:08.146343Z",
+          "updated_at": "2023-08-30T10:08:08.146343Z"
+        }
+      ],
+      "attachment": {
+        "filename": "filename.pdf",
+        "url": "jeton-exemple"
+      },
+      "ledger_entry_lines": [
+        {
+          "id": 42,
+          "debit": "100.00",
+          "credit": "0.00",
+          "ledger_account": {
+            "id": 987,
+            "number": "411000",
+            "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/42"
+          },
+          "label": "Transaction label",
+          "quantity": "100.00",
+          "unit": "KGM",
+          "alternative_quantity": "100.00",
+          "alternative_unit": "LTR"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "label": "Payment for Services",
+    "piece_number": "TENSNYLUGV",
+    "date": "2023-08-30",
+    "due_date": "2023-08-30",
+    "invoice_number": "FAC-2024-001",
+    "created_at": "2023-06-14T12:12:56.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z",
+    "journal": {
+      "id": 123,
+      "url": "https://app.pennylane.com/api/external/v2/journals/123"
+    },
+    "status": "accounting_needed",
+    "categories": [
+      {
+        "id": 421,
+        "label": "HR - Salaries",
+        "weight": "0.25",
+        "category_group": {
+          "id": 229
+        },
+        "analytical_code": "CODE123",
+        "created_at": "2023-08-30T10:08:08.146343Z",
+        "updated_at": "2023-08-30T10:08:08.146343Z"
+      }
+    ],
+    "attachment": {
+      "filename": "filename.pdf",
+      "url": "jeton-exemple"
+    },
+    "ledger_entry_lines": [
+      {
+        "id": 42,
+        "debit": "100.00",
+        "credit": "0.00",
+        "ledger_account": {
+          "id": 987,
+          "number": "411000",
+          "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/42"
+        },
+        "label": "Transaction label",
+        "quantity": "100.00",
+        "unit": "KGM",
+        "alternative_quantity": "100.00",
+        "alternative_unit": "LTR"
+      }
+    ]
+  }
+}

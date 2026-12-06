@@ -1,0 +1,126 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Article($id: ID!) {\n  article(id: $id) {\n    author { name }\n    blog { commentPolicy createdAt handle id tags templateSuffix title updatedAt }\n    body\n    commentsCount { count precision }\n    createdAt\n    defaultCursor\n    handle\n    id\n    image { altText createdAt height id thumbhash url width }\n    isPublished\n    publishedAt\n    summary\n    tags\n    templateSuffix\n    title\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Article"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "article": {
+          "author": {
+            "name": "exemple"
+          },
+          "blog": {
+            "commentPolicy": "AUTO_PUBLISHED",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "handle": "exemple",
+            "id": "id-1",
+            "tags": [
+              "exemple"
+            ],
+            "templateSuffix": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "body": "exemple",
+          "commentsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "handle": "exemple",
+          "id": "id-1",
+          "image": {
+            "altText": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "height": 1,
+            "id": "id-1",
+            "thumbhash": "exemple",
+            "url": "https://exemple.test/a",
+            "width": 1
+          },
+          "isPublished": false,
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "summary": "exemple",
+          "tags": [
+            "exemple"
+          ],
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "article": {
+      "author": {
+        "name": "exemple"
+      },
+      "blog": {
+        "commentPolicy": "AUTO_PUBLISHED",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "handle": "exemple",
+        "id": "id-1",
+        "tags": [
+          "exemple"
+        ],
+        "templateSuffix": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "body": "exemple",
+      "commentsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "handle": "exemple",
+      "id": "id-1",
+      "image": {
+        "altText": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "height": 1,
+        "id": "id-1",
+        "thumbhash": "exemple",
+        "url": "https://exemple.test/a",
+        "width": 1
+      },
+      "isPublished": false,
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "summary": "exemple",
+      "tags": [
+        "exemple"
+      ],
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

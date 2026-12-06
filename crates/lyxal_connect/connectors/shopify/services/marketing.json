@@ -1,0 +1,3886 @@
+{
+  "operations": [
+    {
+      "id": "marketing_activities_delete_all_external",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer toutes les activités marketing externes",
+        "en": "Deletes all external marketing activities"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivitiesDeleteAllExternal {\n  marketingActivitiesDeleteAllExternal {\n    job { done id }\n    userErrors { code field message }\n  }\n}",
+            "operation_name": "MarketingActivitiesDeleteAllExternal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivitiesDeleteAllExternal/job",
+        "key": "job"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivitiesDeleteAllExternal/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une activité marketing",
+        "en": "Create new marketing activity"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "marketingActivityTitle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "formData": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "marketingActivityExtensionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "context": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "utm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "campaign": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "medium": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "urlParameterValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "DELETED",
+                                "DELETED_EXTERNALLY",
+                                "DISCONNECTED",
+                                "DRAFT",
+                                "FAILED",
+                                "INACTIVE",
+                                "PAUSED",
+                                "PENDING",
+                                "SCHEDULED",
+                                "UNDEFINED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "budget": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "budgetType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DAILY",
+                                            "LIFETIME"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "total": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currencyCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "USD",
+                                                        "EUR",
+                                                        "GBP",
+                                                        "CAD",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "DZD",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AMD",
+                                                        "AWG",
+                                                        "AUD",
+                                                        "BBD",
+                                                        "AZN",
+                                                        "BDT",
+                                                        "BSD",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BYN",
+                                                        "BZD",
+                                                        "BMD",
+                                                        "BTN",
+                                                        "BAM",
+                                                        "BRL",
+                                                        "BOB",
+                                                        "BWP",
+                                                        "BND",
+                                                        "BGN",
+                                                        "MMK",
+                                                        "KHR",
+                                                        "CVE",
+                                                        "XCG",
+                                                        "KYD",
+                                                        "XAF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "KMF",
+                                                        "CDF",
+                                                        "CRC",
+                                                        "HRK",
+                                                        "CZK",
+                                                        "DKK",
+                                                        "DJF",
+                                                        "DOP",
+                                                        "XCD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "FKP",
+                                                        "XPF",
+                                                        "FJD",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GHS",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "GEL",
+                                                        "GNF",
+                                                        "HTG",
+                                                        "HNL",
+                                                        "HKD",
+                                                        "HUF",
+                                                        "ISK",
+                                                        "INR",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "IRR",
+                                                        "IQD",
+                                                        "JMD",
+                                                        "JPY",
+                                                        "JEP",
+                                                        "JOD",
+                                                        "KZT",
+                                                        "KES",
+                                                        "KID",
+                                                        "KWD",
+                                                        "KGS",
+                                                        "LAK",
+                                                        "LVL",
+                                                        "LBP",
+                                                        "LSL",
+                                                        "LRD",
+                                                        "LYD",
+                                                        "LTL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MOP",
+                                                        "MWK",
+                                                        "MVR",
+                                                        "MRU",
+                                                        "MXN",
+                                                        "MYR",
+                                                        "MUR",
+                                                        "MDL",
+                                                        "MAD",
+                                                        "MNT",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "NIO",
+                                                        "NGN",
+                                                        "NOK",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PKR",
+                                                        "PGK",
+                                                        "PYG",
+                                                        "PEN",
+                                                        "PHP",
+                                                        "PLN",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "WST",
+                                                        "SHP",
+                                                        "SAR",
+                                                        "RSD",
+                                                        "SCR",
+                                                        "SLL",
+                                                        "SGD",
+                                                        "SDG",
+                                                        "SOS",
+                                                        "SYP",
+                                                        "ZAR",
+                                                        "KRW",
+                                                        "SSP",
+                                                        "SBD",
+                                                        "LKR",
+                                                        "SRD",
+                                                        "SZL",
+                                                        "SEK",
+                                                        "CHF",
+                                                        "TWD",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TZS",
+                                                        "TOP",
+                                                        "TTD",
+                                                        "TND",
+                                                        "TRY",
+                                                        "TMT",
+                                                        "UGX",
+                                                        "UAH",
+                                                        "AED",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VUV",
+                                                        "VES",
+                                                        "VND",
+                                                        "XOF",
+                                                        "YER",
+                                                        "ZMW",
+                                                        "USDC",
+                                                        "STN",
+                                                        "VED",
+                                                        "XXX"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivityCreate($input: MarketingActivityCreateInput!) {\n  marketingActivityCreate(input: $input) {\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "MarketingActivityCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivityCreate",
+        "key": "marketing_activity_create"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivityCreate/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_delete_external",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une activité marketing externe",
+        "en": "Deletes an external marketing activity"
+      },
+      "input": {
+        "fields": {
+          "marketing_activity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivityDeleteExternal($marketingActivityId: ID, $remoteId: String) {\n  marketingActivityDeleteExternal(marketingActivityId: $marketingActivityId, remoteId: $remoteId) {\n    deletedMarketingActivityId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "marketingActivityId": "input.marketing_activity_id",
+              "remoteId": "input.remote_id"
+            },
+            "operation_name": "MarketingActivityDeleteExternal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivityDeleteExternal",
+        "key": "marketing_activity_delete_external"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivityDeleteExternal/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une activité marketing",
+        "en": "Updates a marketing activity with the latest information"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "marketingRecommendationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "budget": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "budgetType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DAILY",
+                                            "LIFETIME"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "total": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currencyCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "USD",
+                                                        "EUR",
+                                                        "GBP",
+                                                        "CAD",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "DZD",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AMD",
+                                                        "AWG",
+                                                        "AUD",
+                                                        "BBD",
+                                                        "AZN",
+                                                        "BDT",
+                                                        "BSD",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BYN",
+                                                        "BZD",
+                                                        "BMD",
+                                                        "BTN",
+                                                        "BAM",
+                                                        "BRL",
+                                                        "BOB",
+                                                        "BWP",
+                                                        "BND",
+                                                        "BGN",
+                                                        "MMK",
+                                                        "KHR",
+                                                        "CVE",
+                                                        "XCG",
+                                                        "KYD",
+                                                        "XAF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "KMF",
+                                                        "CDF",
+                                                        "CRC",
+                                                        "HRK",
+                                                        "CZK",
+                                                        "DKK",
+                                                        "DJF",
+                                                        "DOP",
+                                                        "XCD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "FKP",
+                                                        "XPF",
+                                                        "FJD",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GHS",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "GEL",
+                                                        "GNF",
+                                                        "HTG",
+                                                        "HNL",
+                                                        "HKD",
+                                                        "HUF",
+                                                        "ISK",
+                                                        "INR",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "IRR",
+                                                        "IQD",
+                                                        "JMD",
+                                                        "JPY",
+                                                        "JEP",
+                                                        "JOD",
+                                                        "KZT",
+                                                        "KES",
+                                                        "KID",
+                                                        "KWD",
+                                                        "KGS",
+                                                        "LAK",
+                                                        "LVL",
+                                                        "LBP",
+                                                        "LSL",
+                                                        "LRD",
+                                                        "LYD",
+                                                        "LTL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MOP",
+                                                        "MWK",
+                                                        "MVR",
+                                                        "MRU",
+                                                        "MXN",
+                                                        "MYR",
+                                                        "MUR",
+                                                        "MDL",
+                                                        "MAD",
+                                                        "MNT",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "NIO",
+                                                        "NGN",
+                                                        "NOK",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PKR",
+                                                        "PGK",
+                                                        "PYG",
+                                                        "PEN",
+                                                        "PHP",
+                                                        "PLN",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "WST",
+                                                        "SHP",
+                                                        "SAR",
+                                                        "RSD",
+                                                        "SCR",
+                                                        "SLL",
+                                                        "SGD",
+                                                        "SDG",
+                                                        "SOS",
+                                                        "SYP",
+                                                        "ZAR",
+                                                        "KRW",
+                                                        "SSP",
+                                                        "SBD",
+                                                        "LKR",
+                                                        "SRD",
+                                                        "SZL",
+                                                        "SEK",
+                                                        "CHF",
+                                                        "TWD",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TZS",
+                                                        "TOP",
+                                                        "TTD",
+                                                        "TND",
+                                                        "TRY",
+                                                        "TMT",
+                                                        "UGX",
+                                                        "UAH",
+                                                        "AED",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VUV",
+                                                        "VES",
+                                                        "VND",
+                                                        "XOF",
+                                                        "YER",
+                                                        "ZMW",
+                                                        "USDC",
+                                                        "STN",
+                                                        "VED",
+                                                        "XXX"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adSpend": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "DELETED",
+                                "DELETED_EXTERNALLY",
+                                "DISCONNECTED",
+                                "DRAFT",
+                                "FAILED",
+                                "INACTIVE",
+                                "PAUSED",
+                                "PENDING",
+                                "SCHEDULED",
+                                "UNDEFINED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "DELETED",
+                                "DELETED_EXTERNALLY",
+                                "DISCONNECTED",
+                                "DRAFT",
+                                "FAILED",
+                                "INACTIVE",
+                                "PAUSED",
+                                "PENDING",
+                                "SCHEDULED",
+                                "UNDEFINED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "formData": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "utm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "campaign": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "medium": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "urlParameterValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "marketedResources": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "context": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "errors": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivityUpdate($input: MarketingActivityUpdateInput!) {\n  marketingActivityUpdate(input: $input) {\n    marketingActivity { activityListUrl app { id } createdAt formData hierarchyLevel id inMainWorkflowVersion isExternal marketingChannelType marketingEvent { id } parentActivityId parentRemoteId sourceAndMedium status statusBadgeTypeV2 statusLabel statusTransitionedAt tactic targetStatus title updatedAt urlParameterValue }\n    redirectPath\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "MarketingActivityUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivityUpdate/marketingActivity",
+        "key": "marketing_activity"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivityUpdate/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_update_external",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une activité marketing externe",
+        "en": "Update an external marketing activity"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "budget": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "budgetType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DAILY",
+                                            "LIFETIME"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "total": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currencyCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "USD",
+                                                        "EUR",
+                                                        "GBP",
+                                                        "CAD",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "DZD",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AMD",
+                                                        "AWG",
+                                                        "AUD",
+                                                        "BBD",
+                                                        "AZN",
+                                                        "BDT",
+                                                        "BSD",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BYN",
+                                                        "BZD",
+                                                        "BMD",
+                                                        "BTN",
+                                                        "BAM",
+                                                        "BRL",
+                                                        "BOB",
+                                                        "BWP",
+                                                        "BND",
+                                                        "BGN",
+                                                        "MMK",
+                                                        "KHR",
+                                                        "CVE",
+                                                        "XCG",
+                                                        "KYD",
+                                                        "XAF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "KMF",
+                                                        "CDF",
+                                                        "CRC",
+                                                        "HRK",
+                                                        "CZK",
+                                                        "DKK",
+                                                        "DJF",
+                                                        "DOP",
+                                                        "XCD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "FKP",
+                                                        "XPF",
+                                                        "FJD",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GHS",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "GEL",
+                                                        "GNF",
+                                                        "HTG",
+                                                        "HNL",
+                                                        "HKD",
+                                                        "HUF",
+                                                        "ISK",
+                                                        "INR",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "IRR",
+                                                        "IQD",
+                                                        "JMD",
+                                                        "JPY",
+                                                        "JEP",
+                                                        "JOD",
+                                                        "KZT",
+                                                        "KES",
+                                                        "KID",
+                                                        "KWD",
+                                                        "KGS",
+                                                        "LAK",
+                                                        "LVL",
+                                                        "LBP",
+                                                        "LSL",
+                                                        "LRD",
+                                                        "LYD",
+                                                        "LTL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MOP",
+                                                        "MWK",
+                                                        "MVR",
+                                                        "MRU",
+                                                        "MXN",
+                                                        "MYR",
+                                                        "MUR",
+                                                        "MDL",
+                                                        "MAD",
+                                                        "MNT",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "NIO",
+                                                        "NGN",
+                                                        "NOK",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PKR",
+                                                        "PGK",
+                                                        "PYG",
+                                                        "PEN",
+                                                        "PHP",
+                                                        "PLN",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "WST",
+                                                        "SHP",
+                                                        "SAR",
+                                                        "RSD",
+                                                        "SCR",
+                                                        "SLL",
+                                                        "SGD",
+                                                        "SDG",
+                                                        "SOS",
+                                                        "SYP",
+                                                        "ZAR",
+                                                        "KRW",
+                                                        "SSP",
+                                                        "SBD",
+                                                        "LKR",
+                                                        "SRD",
+                                                        "SZL",
+                                                        "SEK",
+                                                        "CHF",
+                                                        "TWD",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TZS",
+                                                        "TOP",
+                                                        "TTD",
+                                                        "TND",
+                                                        "TRY",
+                                                        "TMT",
+                                                        "UGX",
+                                                        "UAH",
+                                                        "AED",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VUV",
+                                                        "VES",
+                                                        "VND",
+                                                        "XOF",
+                                                        "YER",
+                                                        "ZMW",
+                                                        "USDC",
+                                                        "STN",
+                                                        "VED",
+                                                        "XXX"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adSpend": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "remoteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "remotePreviewImageUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tactic": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ABANDONED_CART",
+                                "AD",
+                                "AFFILIATE",
+                                "LINK",
+                                "LOYALTY",
+                                "MESSAGE",
+                                "NEWSLETTER",
+                                "NOTIFICATION",
+                                "POST",
+                                "RETARGETING",
+                                "TRANSACTIONAL",
+                                "STOREFRONT_APP",
+                                "SEO"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "channel": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SEARCH",
+                                "DISPLAY",
+                                "SOCIAL",
+                                "EMAIL",
+                                "REFERRAL"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "marketingChannelType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SEARCH",
+                                "DISPLAY",
+                                "SOCIAL",
+                                "EMAIL",
+                                "REFERRAL"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "referringDomain": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduledStart": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduledEnd": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "INACTIVE",
+                                "PAUSED",
+                                "SCHEDULED",
+                                "DELETED_EXTERNALLY",
+                                "UNDEFINED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "marketing_activity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "utm": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "campaign": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "source": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "medium": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivityUpdateExternal($input: MarketingActivityUpdateExternalInput!, $marketingActivityId: ID, $remoteId: String, $utm: UTMInput) {\n  marketingActivityUpdateExternal(input: $input, marketingActivityId: $marketingActivityId, remoteId: $remoteId, utm: $utm) {\n    marketingActivity { activityListUrl app { id } createdAt formData hierarchyLevel id inMainWorkflowVersion isExternal marketingChannelType marketingEvent { id } parentActivityId parentRemoteId sourceAndMedium status statusBadgeTypeV2 statusLabel statusTransitionedAt tactic targetStatus title updatedAt urlParameterValue }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input",
+              "marketingActivityId": "input.marketing_activity_id",
+              "remoteId": "input.remote_id",
+              "utm": "input.utm"
+            },
+            "operation_name": "MarketingActivityUpdateExternal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivityUpdateExternal/marketingActivity",
+        "key": "marketing_activity"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivityUpdateExternal/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_upsert_external",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier une activité marketing externe",
+        "en": "Creates a new external marketing activity or updates an existing one"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "utm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "campaign": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "medium": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "budget": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "budgetType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DAILY",
+                                            "LIFETIME"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "total": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currencyCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "USD",
+                                                        "EUR",
+                                                        "GBP",
+                                                        "CAD",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "DZD",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AMD",
+                                                        "AWG",
+                                                        "AUD",
+                                                        "BBD",
+                                                        "AZN",
+                                                        "BDT",
+                                                        "BSD",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BYN",
+                                                        "BZD",
+                                                        "BMD",
+                                                        "BTN",
+                                                        "BAM",
+                                                        "BRL",
+                                                        "BOB",
+                                                        "BWP",
+                                                        "BND",
+                                                        "BGN",
+                                                        "MMK",
+                                                        "KHR",
+                                                        "CVE",
+                                                        "XCG",
+                                                        "KYD",
+                                                        "XAF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "KMF",
+                                                        "CDF",
+                                                        "CRC",
+                                                        "HRK",
+                                                        "CZK",
+                                                        "DKK",
+                                                        "DJF",
+                                                        "DOP",
+                                                        "XCD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "FKP",
+                                                        "XPF",
+                                                        "FJD",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GHS",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "GEL",
+                                                        "GNF",
+                                                        "HTG",
+                                                        "HNL",
+                                                        "HKD",
+                                                        "HUF",
+                                                        "ISK",
+                                                        "INR",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "IRR",
+                                                        "IQD",
+                                                        "JMD",
+                                                        "JPY",
+                                                        "JEP",
+                                                        "JOD",
+                                                        "KZT",
+                                                        "KES",
+                                                        "KID",
+                                                        "KWD",
+                                                        "KGS",
+                                                        "LAK",
+                                                        "LVL",
+                                                        "LBP",
+                                                        "LSL",
+                                                        "LRD",
+                                                        "LYD",
+                                                        "LTL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MOP",
+                                                        "MWK",
+                                                        "MVR",
+                                                        "MRU",
+                                                        "MXN",
+                                                        "MYR",
+                                                        "MUR",
+                                                        "MDL",
+                                                        "MAD",
+                                                        "MNT",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "NIO",
+                                                        "NGN",
+                                                        "NOK",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PKR",
+                                                        "PGK",
+                                                        "PYG",
+                                                        "PEN",
+                                                        "PHP",
+                                                        "PLN",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "WST",
+                                                        "SHP",
+                                                        "SAR",
+                                                        "RSD",
+                                                        "SCR",
+                                                        "SLL",
+                                                        "SGD",
+                                                        "SDG",
+                                                        "SOS",
+                                                        "SYP",
+                                                        "ZAR",
+                                                        "KRW",
+                                                        "SSP",
+                                                        "SBD",
+                                                        "LKR",
+                                                        "SRD",
+                                                        "SZL",
+                                                        "SEK",
+                                                        "CHF",
+                                                        "TWD",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TZS",
+                                                        "TOP",
+                                                        "TTD",
+                                                        "TND",
+                                                        "TRY",
+                                                        "TMT",
+                                                        "UGX",
+                                                        "UAH",
+                                                        "AED",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VUV",
+                                                        "VES",
+                                                        "VND",
+                                                        "XOF",
+                                                        "YER",
+                                                        "ZMW",
+                                                        "USDC",
+                                                        "STN",
+                                                        "VED",
+                                                        "XXX"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adSpend": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "remoteId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "INACTIVE",
+                                "PAUSED",
+                                "SCHEDULED",
+                                "DELETED_EXTERNALLY",
+                                "UNDEFINED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "remoteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "remotePreviewImageUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tactic": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ABANDONED_CART",
+                                "AD",
+                                "AFFILIATE",
+                                "LINK",
+                                "LOYALTY",
+                                "MESSAGE",
+                                "NEWSLETTER",
+                                "NOTIFICATION",
+                                "POST",
+                                "RETARGETING",
+                                "TRANSACTIONAL",
+                                "STOREFRONT_APP",
+                                "SEO"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "marketingChannelType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SEARCH",
+                                "DISPLAY",
+                                "SOCIAL",
+                                "EMAIL",
+                                "REFERRAL"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "referringDomain": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "channelHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduledStart": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduledEnd": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "urlParameterValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentRemoteId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "hierarchyLevel": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AD",
+                                "AD_GROUP",
+                                "CAMPAIGN"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingActivityUpsertExternal($input: MarketingActivityUpsertExternalInput!) {\n  marketingActivityUpsertExternal(input: $input) {\n    marketingActivity { activityListUrl app { id } createdAt formData hierarchyLevel id inMainWorkflowVersion isExternal marketingChannelType marketingEvent { id } parentActivityId parentRemoteId sourceAndMedium status statusBadgeTypeV2 statusLabel statusTransitionedAt tactic targetStatus title updatedAt urlParameterValue }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "MarketingActivityUpsertExternal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivityUpsertExternal/marketingActivity",
+        "key": "marketing_activity"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingActivityUpsertExternal/userErrors"
+      }
+    },
+    {
+      "id": "marketing_engagement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un engagement marketing",
+        "en": "Creates a new marketing engagement for a marketing activity"
+      },
+      "input": {
+        "fields": {
+          "marketing_activity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "channel_handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "marketing_engagement": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "occurredOn": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "impressionsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "viewsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "clicksCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sharesCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "favoritesCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "commentsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "unsubscribesCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "complaintsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "failsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sendsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uniqueViewsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uniqueClicksCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adSpend": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isCumulative": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "utcOffset": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sales": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sessionsCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "orders": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstTimeCustomers": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "returningCustomers": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "primaryConversions": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "allConversions": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MarketingEngagementCreate($marketingActivityId: ID, $remoteId: String, $channelHandle: String, $marketingEngagement: MarketingEngagementInput!) {\n  marketingEngagementCreate(marketingActivityId: $marketingActivityId, remoteId: $remoteId, channelHandle: $channelHandle, marketingEngagement: $marketingEngagement) {\n    marketingEngagement { allConversions clicksCount commentsCount complaintsCount failsCount favoritesCount firstTimeCustomers impressionsCount marketingActivity { id } occurredOn orders primaryConversions returningCustomers sendsCount sessionsCount sharesCount uniqueClicksCount uniqueViewsCount unsubscribesCount utcOffset viewsCount }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "marketingActivityId": "input.marketing_activity_id",
+              "remoteId": "input.remote_id",
+              "channelHandle": "input.channel_handle",
+              "marketingEngagement": "input.marketing_engagement"
+            },
+            "operation_name": "MarketingEngagementCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingEngagementCreate/marketingEngagement",
+        "key": "marketing_engagement"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/marketingEngagementCreate/userErrors"
+      }
+    },
+    {
+      "id": "marketing_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les activités marketing",
+        "en": "A list of marketing activities associated with the marketing app"
+      },
+      "input": {
+        "fields": {
+          "marketing_activity_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remote_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "utm": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "campaign": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "source": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "medium": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "TITLE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketingActivities($marketingActivityIds: [ID!], $remoteIds: [String!], $utm: UTMInput, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MarketingActivitySortKeys, $query: String, $savedSearchId: ID) {\n  marketingActivities(marketingActivityIds: $marketingActivityIds, remoteIds: $remoteIds, utm: $utm, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { activityListUrl app { id } createdAt formData hierarchyLevel id inMainWorkflowVersion isExternal marketingChannelType marketingEvent { id } parentActivityId parentRemoteId sourceAndMedium status statusBadgeTypeV2 statusLabel statusTransitionedAt tactic targetStatus title updatedAt urlParameterValue }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "marketingActivityIds": "input.marketing_activity_ids",
+              "remoteIds": "input.remote_ids",
+              "utm": "input.utm",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id"
+            },
+            "operation_name": "MarketingActivities"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/marketingActivities/pageInfo/endCursor",
+        "has_more": "/data/marketingActivities/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/marketingActivities/nodes",
+        "key": "marketing_activities"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "marketing_activity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une activité marketing",
+        "en": "Returns a `MarketingActivity` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketingActivity($id: ID!) {\n  marketingActivity(id: $id) {\n    activityListUrl\n    adSpend { amount currencyCode }\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    appErrors { code }\n    budget { budgetType }\n    createdAt\n    formData\n    hierarchyLevel\n    id\n    inMainWorkflowVersion\n    isExternal\n    marketingChannelType\n    marketingEvent { app { id } channelHandle createdAt description endedAt id legacyResourceId manageUrl marketingChannelType previewUrl remoteId scheduledToEndAt sourceAndMedium startedAt type utmCampaign utmMedium utmSource }\n    parentActivityId\n    parentRemoteId\n    sourceAndMedium\n    status\n    statusBadgeTypeV2\n    statusLabel\n    statusTransitionedAt\n    tactic\n    targetStatus\n    title\n    updatedAt\n    urlParameterValue\n    utmParameters { campaign content medium source term }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MarketingActivity"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingActivity",
+        "key": "marketing_activity"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "marketing_event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement marketing",
+        "en": "Returns a `MarketingEvent` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketingEvent($id: ID!) {\n  marketingEvent(id: $id) {\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    channelHandle\n    createdAt\n    description\n    endedAt\n    id\n    legacyResourceId\n    manageUrl\n    marketingChannelType\n    previewUrl\n    remoteId\n    scheduledToEndAt\n    sourceAndMedium\n    startedAt\n    type\n    utmCampaign\n    utmMedium\n    utmSource\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MarketingEvent"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/marketingEvent",
+        "key": "marketing_event"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "marketing_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements marketing",
+        "en": "A list of marketing events associated with the marketing app"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "STARTED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MarketingEvents($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MarketingEventSortKeys, $query: String) {\n  marketingEvents(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { app { id } channelHandle createdAt description endedAt id legacyResourceId manageUrl marketingChannelType previewUrl remoteId scheduledToEndAt sourceAndMedium startedAt type utmCampaign utmMedium utmSource }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "MarketingEvents"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/marketingEvents/pageInfo/endCursor",
+        "has_more": "/data/marketingEvents/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/marketingEvents/nodes",
+        "key": "marketing_events"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

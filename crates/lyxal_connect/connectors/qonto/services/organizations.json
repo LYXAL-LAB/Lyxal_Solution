@@ -1,0 +1,90 @@
+{
+  "operations": [
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "scopes": [
+        "organization.read"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation authentifiée et ses comptes",
+        "en": "Retrieve the authenticated organization and list bank accounts"
+      },
+      "input": {
+        "fields": {
+          "include_external_accounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "organization"
+        ],
+        "query": {
+          "include_external_accounts": "input.include_external_accounts"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "user_organization_list",
+      "effect": "read",
+      "scopes": [
+        "user_organization.read"
+      ],
+      "labels": {
+        "fr": "Lister les organisations de l'utilisateur authentifié",
+        "en": "List organizations for the authenticated user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "user_organizations"
+        ]
+      },
+      "output": {
+        "pointer": "/organizations",
+        "key": "user_organizations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "organization_whoami",
+      "effect": "read",
+      "scopes": [
+        "organization.read"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation Qonto connectée (qui suis-je)",
+        "en": "Read the connected Qonto organization (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

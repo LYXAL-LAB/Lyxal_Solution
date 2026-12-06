@@ -1,0 +1,551 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur pennylane (lot B, PR B3 ;
+# plan §7.1). API v2 de Pennylane pour une entreprise (app.pennylane.com/api/external/v2),
+# générée depuis la description OpenAPI publiée par Pennylane, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence (seulement les conditions d'utilisation du service) : elle
+# n'est pas recopiée dans le dépôt. Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/pennylane --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+# Opérations écrites à la main, gardées par la régénération : « qui suis-je » (réponse propre),
+# déclencheur par interrogation des journaux de changements (réponse propre { items, cursor })
+keep = ["me_whoami", "changelog_changes"]
+
+# Portées d'une même exigence données comme des alternatives (« x:readonly » ou « x:all » : une
+# seule suffit, guide « Understand Scopes ») : seules les portées communes sont exigées
+scopes_any = true
+
+[connector]
+id = "pennylane"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://pennylane.readme.io/reference"
+base_url = "https://app.pennylane.com/api/external/v2"
+
+[source]
+url = "https://pennylane.readme.io/openapi/accounting.json (téléchargée le 2026-12-06, non recopiée)"
+download = "https://pennylane.readme.io/openapi/accounting.json"
+license = "aucune licence déclarée par la description (conditions d'utilisation de Pennylane seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# OAuth 2.0 : adresse de jeton du guide OAuth 2.0 (/oauth/token ; la description donne
+# /oauth/oauth/token), client en client_secret_post, sans PKCE ; jeton d'accès de 24 heures,
+# jeton de renouvellement à usage unique valable 90 jours ; révocation POST /oauth/revoke.
+# Jeton d'entreprise (« Company API token ») : Bearer.
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.pennylane.com/oauth/authorize", token_url = "https://app.pennylane.com/oauth/token", revoke_url = "https://app.pennylane.com/oauth/revoke", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [] },
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Débit documenté : 25 requêtes par 5 secondes par jeton (429 avec retry-after)
+[rate_limit]
+per_second = 5
+burst = 25
+
+[test]
+operation = "me_whoami"
+
+[whoami]
+operation = "me_whoami"
+
+[cases]
+auth = "bearer"
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+# Abonnements de webhook : portée companies:webhook_subscriptions:all (guide « Subscribing and
+# Managing Subscriptions » ; la description n'en déclare aucune)
+[scopes]
+"GET /api/external/v2/webhook_subscriptions" = ["companies:webhook_subscriptions:all"]
+"POST /api/external/v2/webhook_subscriptions" = ["companies:webhook_subscriptions:all"]
+"GET /api/external/v2/webhook_subscriptions/{id}" = ["companies:webhook_subscriptions:all"]
+"PUT /api/external/v2/webhook_subscriptions/{id}" = ["companies:webhook_subscriptions:all"]
+"DELETE /api/external/v2/webhook_subscriptions/{id}" = ["companies:webhook_subscriptions:all"]
+
+[services.labels.bank_accounts]
+fr = "Comptes bancaires"
+en = "Bank accounts"
+
+[services.labels.bank_establishments]
+fr = "Établissements bancaires"
+en = "Bank establishments"
+
+[services.labels.billing_email_templates]
+fr = "Modèles de courriel de facturation"
+en = "Billing email templates"
+
+[services.labels.billing_subscriptions]
+fr = "Abonnements de facturation"
+en = "Billing subscriptions"
+
+[services.labels.categories]
+fr = "Catégories analytiques"
+en = "Categories"
+
+[services.labels.category_groups]
+fr = "Groupes de catégories"
+en = "Category groups"
+
+[services.labels.changelogs]
+fr = "Journaux de changements"
+en = "Changelogs"
+
+[services.labels.commercial_documents]
+fr = "Documents commerciaux"
+en = "Commercial documents"
+
+[services.labels.company]
+fr = "Entreprise"
+en = "Company"
+
+[services.labels.customer_invoice_templates]
+fr = "Modèles de facture client"
+en = "Customer invoice templates"
+
+[services.labels.customer_invoices]
+fr = "Factures clients"
+en = "Customer invoices"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.exports]
+fr = "Exports comptables"
+en = "Exports"
+
+[services.labels.fiscal_years]
+fr = "Exercices comptables"
+en = "Fiscal years"
+
+[services.labels.journals]
+fr = "Journaux comptables"
+en = "Journals"
+
+[services.labels.ledger_accounts]
+fr = "Comptes du grand livre"
+en = "Ledger accounts"
+
+[services.labels.ledger_entries]
+fr = "Écritures comptables"
+en = "Ledger entries"
+
+[services.labels.ledger_entry_lines]
+fr = "Lignes d'écriture"
+en = "Ledger entry lines"
+
+[services.labels.mandates]
+fr = "Mandats de prélèvement"
+en = "Mandates"
+
+[services.labels.numberings]
+fr = "Numérotations"
+en = "Numberings"
+
+[services.labels.pa_registrations]
+fr = "Inscriptions auprès d'une plateforme agréée"
+en = "PA registrations"
+
+[services.labels.products]
+fr = "Produits"
+en = "Products"
+
+[services.labels.purchase_requests]
+fr = "Demandes d'achat"
+en = "Purchase requests"
+
+[services.labels.quotes]
+fr = "Devis"
+en = "Quotes"
+
+[services.labels.supplier_invoices]
+fr = "Factures fournisseurs"
+en = "Supplier invoices"
+
+[services.labels.suppliers]
+fr = "Fournisseurs"
+en = "Suppliers"
+
+[services.labels.transactions]
+fr = "Transactions bancaires"
+en = "Transactions"
+
+[services.labels.trial_balance]
+fr = "Balance générale"
+en = "Trial balance"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[labels_fr]
+bank_account_list = "Lister les comptes bancaires"
+bank_account_create = "Créer un compte bancaire"
+bank_account_get = "Lire un compte bancaire"
+bank_establishment_list = "Lister les établissements bancaires"
+billing_email_template_list = "Lister les modèles de courriel de facturation"
+billing_subscription_list = "Lister les abonnements de facturation"
+billing_subscription_create = "Créer un abonnement de facturation"
+billing_subscription_invoice_line_section_list = "Lister les sections de lignes de facture d'un abonnement de facturation"
+billing_subscription_invoice_line_list = "Lister les lignes de facture d'un abonnement de facturation"
+billing_subscription_get = "Lire un abonnement de facturation"
+billing_subscription_update = "Modifier un abonnement de facturation"
+category_list = "Lister les catégories analytiques"
+category_create = "Créer une catégorie analytique"
+category_get = "Lire une catégorie analytique"
+category_update = "Modifier une catégorie analytique"
+category_group_list = "Lister les groupes de catégories"
+category_group_create = "Créer un groupe de catégories"
+category_group_category_list = "Lister les catégories d'un groupe de catégories"
+category_group_get = "Lire un groupe de catégories"
+category_group_update = "Modifier un groupe de catégories"
+changelog_customer_invoice_list = "Lister les changements des factures clients"
+changelog_customer_list = "Lister les changements des clients"
+changelog_ledger_entry_list = "Lister les changements des écritures comptables"
+changelog_ledger_entry_category_list = "Lister les changements des catégories des écritures comptables"
+changelog_ledger_entry_line_list = "Lister les changements des lignes d'écriture"
+changelog_ledger_entry_line_category_list = "Lister les changements des catégories des lignes d'écriture"
+changelog_product_list = "Lister les changements des produits"
+changelog_supplier_invoice_list = "Lister les changements des factures fournisseurs"
+changelog_supplier_list = "Lister les changements des fournisseurs"
+changelog_transaction_list = "Lister les changements des transactions bancaires"
+changelog_quote_list = "Lister les changements des devis"
+commercial_document_list = "Lister les documents commerciaux"
+commercial_document_create = "Créer un document commercial"
+commercial_document_appendix_list = "Lister les annexes d'un document commercial"
+commercial_document_invoice_line_section_list = "Lister les sections de lignes de facture d'un document commercial"
+commercial_document_invoice_line_list = "Lister les lignes de facture d'un document commercial"
+commercial_document_get = "Lire un document commercial"
+commercial_document_update = "Modifier un document commercial"
+commercial_document_send_by_email = "Envoyer un document commercial par courriel"
+company_feature_list = "Lister les fonctionnalités de l'entreprise"
+customer_invoice_template_list = "Lister les modèles de facture client"
+customer_invoice_list = "Lister les factures clients"
+customer_invoice_create = "Créer une facture client"
+customer_invoice_create_from_quote = "Créer une facture client à partir d'un devis"
+customer_invoice_import = "Importer une facture client avec son fichier"
+customer_invoice_appendix_list = "Lister les annexes d'une facture client"
+customer_invoice_category_list = "Lister les catégories d'une facture client"
+customer_invoice_category_update = "Catégoriser une facture client"
+customer_invoice_comment_list = "Lister les commentaires d'une facture client"
+customer_invoice_comment_create = "Commenter une facture client"
+customer_invoice_custom_header_field_list = "Lister les champs d'en-tête personnalisés d'une facture client"
+customer_invoice_installment_list = "Lister les échéances d'une facture client"
+customer_invoice_installment_mark_as_paid = "Marquer une échéance d'une facture client comme payée"
+customer_invoice_invoice_line_section_list = "Lister les sections de lignes d'une facture client"
+customer_invoice_invoice_line_list = "Lister les lignes d'une facture client"
+customer_invoice_matched_transaction_list = "Lister les transactions rapprochées d'une facture client"
+customer_invoice_payment_list = "Lister les paiements d'une facture client"
+customer_invoice_get = "Lire une facture client"
+customer_invoice_update = "Modifier une facture client"
+customer_invoice_delete = "Supprimer une facture client en brouillon"
+customer_invoice_finalize = "Finaliser une facture client en brouillon"
+customer_invoice_link_credit_note = "Lier un avoir à une facture client"
+customer_invoice_mark_as_paid = "Marquer une facture client comme payée"
+customer_invoice_send_by_email = "Envoyer une facture client par courriel"
+customer_invoice_send_to_pa = "Transmettre une facture électronique client à la plateforme agréée"
+customer_invoice_imported_update = "Modifier une facture client importée"
+company_customer_create = "Créer un client entreprise"
+company_customer_get = "Lire un client entreprise"
+company_customer_update = "Modifier un client entreprise"
+customer_list = "Lister les clients (entreprises et particuliers)"
+customer_create = "Créer un client (entreprise ou particulier)"
+customer_category_list = "Lister les catégories d'un client"
+customer_category_update = "Catégoriser un client"
+customer_contact_list = "Lister les contacts d'un client"
+customer_contact_create = "Créer un contact d'un client"
+customer_contact_get = "Lire un contact d'un client"
+customer_contact_update = "Modifier un contact d'un client"
+customer_contact_delete = "Supprimer un contact d'un client"
+customer_electronic_billing_address_list = "Lister les adresses de facturation électronique possibles d'un client"
+customer_get = "Lire un client"
+customer_update = "Modifier un client (entreprise ou particulier)"
+individual_customer_create = "Créer un client particulier"
+individual_customer_get = "Lire un client particulier"
+individual_customer_update = "Modifier un client particulier"
+export_analytical_general_ledger_create = "Créer un export du grand livre analytique"
+export_analytical_general_ledger_get = "Lire un export du grand livre analytique"
+export_fec_create = "Créer un export du fichier des écritures comptables (FEC)"
+export_fec_get = "Lire un export du fichier des écritures comptables (FEC)"
+export_general_ledger_create = "Créer un export du grand livre"
+export_general_ledger_get = "Lire un export du grand livre"
+fiscal_year_list = "Lister les exercices comptables de l'entreprise"
+journal_list = "Lister les journaux comptables"
+journal_create = "Créer un journal comptable"
+journal_get = "Lire un journal comptable"
+ledger_account_list = "Lister les comptes du grand livre"
+ledger_account_create = "Créer un compte du grand livre"
+ledger_account_get = "Lire un compte du grand livre"
+ledger_account_update = "Modifier un compte du grand livre"
+ledger_entry_list = "Lister les écritures comptables"
+ledger_entry_create = "Créer une écriture comptable"
+ledger_entry_get = "Lire une écriture comptable"
+ledger_entry_update = "Modifier une écriture comptable"
+ledger_entry_dms_file_list = "Lister les fichiers de la GED d'une écriture comptable"
+ledger_entry_ledger_entry_line_list = "Lister les lignes d'une écriture comptable"
+ledger_entry_line_list = "Lister les lignes d'écriture"
+ledger_entry_line_lettering_create = "Lettrer des lignes d'écriture"
+ledger_entry_line_lettering_delete = "Délettrer des lignes d'écriture"
+ledger_entry_line_get = "Lire une ligne d'écriture"
+ledger_entry_line_category_list = "Lister les catégories d'une ligne d'écriture"
+ledger_entry_line_category_update = "Lier des catégories analytiques à une ligne d'écriture"
+ledger_entry_line_lettered_ledger_entry_line_list = "Lister les lignes d'écriture lettrées avec une ligne d'écriture"
+gocardless_mandate_list = "Lister les mandats GoCardless"
+gocardless_mandate_mail_request_create = "Envoyer une demande de mandat GoCardless par courriel"
+gocardless_mandate_associate = "Associer un mandat GoCardless à un client"
+gocardless_mandate_cancel = "Annuler un mandat GoCardless"
+gocardless_mandate_get = "Lire un mandat GoCardless"
+pro_account_mandate_migration_list = "Lister les mandats à migrer vers le compte pro"
+pro_account_mandate_migration_create = "Migrer un mandat vers le compte pro"
+pro_account_mandate_request_create = "Envoyer une demande de mandat SEPA du compte pro"
+pro_account_mandate_list = "Lister les mandats de paiement du compte pro"
+sepa_mandate_list = "Lister les mandats SEPA"
+sepa_mandate_create = "Créer un mandat SEPA"
+sepa_mandate_get = "Lire un mandat SEPA"
+sepa_mandate_update = "Modifier un mandat SEPA"
+sepa_mandate_delete = "Supprimer un mandat SEPA"
+numbering_list = "Lister les numérotations de documents"
+pa_registration_list = "Lister les inscriptions auprès d'une plateforme agréée"
+product_list = "Lister les produits"
+product_create = "Créer un produit"
+product_get = "Lire un produit"
+product_update = "Modifier un produit"
+purchase_request_list = "Lister les demandes d'achat"
+purchase_request_import = "Importer un bon de commande"
+purchase_request_get = "Lire une demande d'achat"
+quote_list = "Lister les devis"
+quote_create = "Créer un devis"
+quote_get = "Lire un devis"
+quote_update = "Modifier un devis"
+quote_send_by_email = "Envoyer un devis par courriel"
+quote_status_update = "Modifier le statut d'un devis"
+quote_appendix_list = "Lister les annexes d'un devis"
+quote_invoice_line_section_list = "Lister les sections de lignes d'un devis"
+quote_invoice_line_list = "Lister les lignes d'un devis"
+supplier_invoice_list = "Lister les factures fournisseurs"
+supplier_invoice_import = "Importer une facture fournisseur avec son fichier"
+supplier_invoice_get = "Lire une facture fournisseur"
+supplier_invoice_update = "Modifier une facture fournisseur"
+supplier_invoice_accounting_validate = "Valider la comptabilisation d'une facture fournisseur"
+supplier_invoice_category_list = "Lister les catégories d'une facture fournisseur"
+supplier_invoice_category_update = "Catégoriser une facture fournisseur"
+supplier_invoice_e_invoice_status_update = "Modifier le statut de facture électronique d'une facture fournisseur"
+supplier_invoice_invoice_line_list = "Lister les lignes d'une facture fournisseur"
+supplier_invoice_purchase_request_link = "Lier une demande d'achat à une facture fournisseur"
+supplier_invoice_matched_transaction_list = "Lister les transactions rapprochées d'une facture fournisseur"
+supplier_invoice_payment_status_update = "Modifier le statut de paiement d'une facture fournisseur"
+supplier_invoice_payment_list = "Lister les paiements d'une facture fournisseur"
+supplier_list = "Lister les fournisseurs"
+supplier_create = "Créer un fournisseur"
+supplier_get = "Lire un fournisseur"
+supplier_update = "Modifier un fournisseur"
+supplier_category_list = "Lister les catégories d'un fournisseur"
+supplier_category_update = "Catégoriser un fournisseur"
+customer_invoice_matched_transaction_create = "Rapprocher une transaction d'une facture client"
+customer_invoice_matched_transaction_delete = "Défaire le rapprochement d'une transaction et d'une facture client"
+supplier_invoice_matched_transaction_create = "Rapprocher une transaction d'une facture fournisseur"
+supplier_invoice_matched_transaction_delete = "Défaire le rapprochement d'une transaction et d'une facture fournisseur"
+transaction_list = "Lister les transactions bancaires"
+transaction_create = "Créer une transaction bancaire"
+transaction_get = "Lire une transaction bancaire"
+transaction_update = "Modifier une transaction bancaire"
+transaction_category_list = "Lister les catégories d'une transaction bancaire"
+transaction_category_update = "Catégoriser une transaction bancaire"
+transaction_matched_invoice_list = "Lister les factures rapprochées d'une transaction bancaire"
+trial_balance_get = "Lire la balance générale"
+me_get = "Lire l'utilisateur, l'entreprise et les portées du jeton"
+webhook_subscription_list = "Lister les abonnements de webhook"
+webhook_subscription_create = "Créer un abonnement de webhook"
+webhook_subscription_get = "Lire un abonnement de webhook"
+webhook_subscription_update = "Modifier un abonnement de webhook"
+webhook_subscription_delete = "Supprimer un abonnement de webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/external/v2/customer_invoices/{customer_invoice_id}/matched_transactions/{id}" = "customer_invoice_matched_transaction_delete"
+"DELETE /api/external/v2/customer_invoices/{id}" = "customer_invoice_delete"
+"DELETE /api/external/v2/customers/{customer_id}/contacts/{id}" = "customer_contact_delete"
+"DELETE /api/external/v2/ledger_entry_lines/lettering" = "ledger_entry_line_lettering_delete"
+"DELETE /api/external/v2/sepa_mandates/{id}" = "sepa_mandate_delete"
+"DELETE /api/external/v2/supplier_invoices/{supplier_invoice_id}/matched_transactions/{id}" = "supplier_invoice_matched_transaction_delete"
+"DELETE /api/external/v2/webhook_subscriptions/{id}" = "webhook_subscription_delete"
+"GET /api/external/v2/bank_accounts" = "bank_account_list"
+"GET /api/external/v2/bank_accounts/{id}" = "bank_account_get"
+"GET /api/external/v2/bank_establishments" = "bank_establishment_list"
+"GET /api/external/v2/billing_email_templates" = "billing_email_template_list"
+"GET /api/external/v2/billing_subscriptions" = "billing_subscription_list"
+"GET /api/external/v2/billing_subscriptions/{billing_subscription_id}/invoice_line_sections" = "billing_subscription_invoice_line_section_list"
+"GET /api/external/v2/billing_subscriptions/{billing_subscription_id}/invoice_lines" = "billing_subscription_invoice_line_list"
+"GET /api/external/v2/billing_subscriptions/{id}" = "billing_subscription_get"
+"GET /api/external/v2/categories" = "category_list"
+"GET /api/external/v2/categories/{id}" = "category_get"
+"GET /api/external/v2/category_groups" = "category_group_list"
+"GET /api/external/v2/category_groups/{category_group_id}/categories" = "category_group_category_list"
+"GET /api/external/v2/category_groups/{id}" = "category_group_get"
+"GET /api/external/v2/changelogs/customer_invoices" = "changelog_customer_invoice_list"
+"GET /api/external/v2/changelogs/customers" = "changelog_customer_list"
+"GET /api/external/v2/changelogs/ledger_entries" = "changelog_ledger_entry_list"
+"GET /api/external/v2/changelogs/ledger_entries_categories" = "changelog_ledger_entry_category_list"
+"GET /api/external/v2/changelogs/ledger_entry_lines" = "changelog_ledger_entry_line_list"
+"GET /api/external/v2/changelogs/ledger_entry_lines_categories" = "changelog_ledger_entry_line_category_list"
+"GET /api/external/v2/changelogs/products" = "changelog_product_list"
+"GET /api/external/v2/changelogs/quotes" = "changelog_quote_list"
+"GET /api/external/v2/changelogs/supplier_invoices" = "changelog_supplier_invoice_list"
+"GET /api/external/v2/changelogs/suppliers" = "changelog_supplier_list"
+"GET /api/external/v2/changelogs/transactions" = "changelog_transaction_list"
+"GET /api/external/v2/commercial_documents" = "commercial_document_list"
+"GET /api/external/v2/commercial_documents/{commercial_document_id}/appendices" = "commercial_document_appendix_list"
+"GET /api/external/v2/commercial_documents/{commercial_document_id}/invoice_line_sections" = "commercial_document_invoice_line_section_list"
+"GET /api/external/v2/commercial_documents/{commercial_document_id}/invoice_lines" = "commercial_document_invoice_line_list"
+"GET /api/external/v2/commercial_documents/{id}" = "commercial_document_get"
+"GET /api/external/v2/company/features" = "company_feature_list"
+"GET /api/external/v2/company_customers/{id}" = "company_customer_get"
+"GET /api/external/v2/customer_invoice_templates" = "customer_invoice_template_list"
+"GET /api/external/v2/customer_invoices" = "customer_invoice_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/appendices" = "customer_invoice_appendix_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/categories" = "customer_invoice_category_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/comments" = "customer_invoice_comment_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/custom_header_fields" = "customer_invoice_custom_header_field_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/installments" = "customer_invoice_installment_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/invoice_line_sections" = "customer_invoice_invoice_line_section_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/invoice_lines" = "customer_invoice_invoice_line_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/matched_transactions" = "customer_invoice_matched_transaction_list"
+"GET /api/external/v2/customer_invoices/{customer_invoice_id}/payments" = "customer_invoice_payment_list"
+"GET /api/external/v2/customer_invoices/{id}" = "customer_invoice_get"
+"GET /api/external/v2/customers" = "customer_list"
+"GET /api/external/v2/customers/{customer_id}/categories" = "customer_category_list"
+"GET /api/external/v2/customers/{customer_id}/contacts" = "customer_contact_list"
+"GET /api/external/v2/customers/{customer_id}/contacts/{id}" = "customer_contact_get"
+"GET /api/external/v2/customers/{customer_id}/electronic_billing_addresses" = "customer_electronic_billing_address_list"
+"GET /api/external/v2/customers/{id}" = "customer_get"
+"GET /api/external/v2/exports/analytical_general_ledgers/{id}" = "export_analytical_general_ledger_get"
+"GET /api/external/v2/exports/fecs/{id}" = "export_fec_get"
+"GET /api/external/v2/exports/general_ledgers/{id}" = "export_general_ledger_get"
+"GET /api/external/v2/fiscal_years" = "fiscal_year_list"
+"GET /api/external/v2/gocardless_mandates" = "gocardless_mandate_list"
+"GET /api/external/v2/gocardless_mandates/{id}" = "gocardless_mandate_get"
+"GET /api/external/v2/individual_customers/{id}" = "individual_customer_get"
+"GET /api/external/v2/journals" = "journal_list"
+"GET /api/external/v2/journals/{id}" = "journal_get"
+"GET /api/external/v2/ledger_accounts" = "ledger_account_list"
+"GET /api/external/v2/ledger_accounts/{id}" = "ledger_account_get"
+"GET /api/external/v2/ledger_entries" = "ledger_entry_list"
+"GET /api/external/v2/ledger_entries/{id}" = "ledger_entry_get"
+"GET /api/external/v2/ledger_entries/{ledger_entry_id}/dms_files" = "ledger_entry_dms_file_list"
+"GET /api/external/v2/ledger_entries/{ledger_entry_id}/ledger_entry_lines" = "ledger_entry_ledger_entry_line_list"
+"GET /api/external/v2/ledger_entry_lines" = "ledger_entry_line_list"
+"GET /api/external/v2/ledger_entry_lines/{id}" = "ledger_entry_line_get"
+"GET /api/external/v2/ledger_entry_lines/{ledger_entry_line_id}/categories" = "ledger_entry_line_category_list"
+"GET /api/external/v2/ledger_entry_lines/{ledger_entry_line_id}/lettered_ledger_entry_lines" = "ledger_entry_line_lettered_ledger_entry_line_list"
+"GET /api/external/v2/me" = "me_get"
+"GET /api/external/v2/numberings" = "numbering_list"
+"GET /api/external/v2/pa_registrations" = "pa_registration_list"
+"GET /api/external/v2/pro_account/mandate_migrations" = "pro_account_mandate_migration_list"
+"GET /api/external/v2/pro_account/mandates" = "pro_account_mandate_list"
+"GET /api/external/v2/products" = "product_list"
+"GET /api/external/v2/products/{id}" = "product_get"
+"GET /api/external/v2/purchase_requests" = "purchase_request_list"
+"GET /api/external/v2/purchase_requests/{id}" = "purchase_request_get"
+"GET /api/external/v2/quotes" = "quote_list"
+"GET /api/external/v2/quotes/{id}" = "quote_get"
+"GET /api/external/v2/quotes/{quote_id}/appendices" = "quote_appendix_list"
+"GET /api/external/v2/quotes/{quote_id}/invoice_line_sections" = "quote_invoice_line_section_list"
+"GET /api/external/v2/quotes/{quote_id}/invoice_lines" = "quote_invoice_line_list"
+"GET /api/external/v2/sepa_mandates" = "sepa_mandate_list"
+"GET /api/external/v2/sepa_mandates/{id}" = "sepa_mandate_get"
+"GET /api/external/v2/supplier_invoices" = "supplier_invoice_list"
+"GET /api/external/v2/supplier_invoices/{id}" = "supplier_invoice_get"
+"GET /api/external/v2/supplier_invoices/{supplier_invoice_id}/categories" = "supplier_invoice_category_list"
+"GET /api/external/v2/supplier_invoices/{supplier_invoice_id}/invoice_lines" = "supplier_invoice_invoice_line_list"
+"GET /api/external/v2/supplier_invoices/{supplier_invoice_id}/matched_transactions" = "supplier_invoice_matched_transaction_list"
+"GET /api/external/v2/supplier_invoices/{supplier_invoice_id}/payments" = "supplier_invoice_payment_list"
+"GET /api/external/v2/suppliers" = "supplier_list"
+"GET /api/external/v2/suppliers/{id}" = "supplier_get"
+"GET /api/external/v2/suppliers/{supplier_id}/categories" = "supplier_category_list"
+"GET /api/external/v2/transactions" = "transaction_list"
+"GET /api/external/v2/transactions/{id}" = "transaction_get"
+"GET /api/external/v2/transactions/{transaction_id}/categories" = "transaction_category_list"
+"GET /api/external/v2/transactions/{transaction_id}/matched_invoices" = "transaction_matched_invoice_list"
+"GET /api/external/v2/trial_balance" = "trial_balance_get"
+"GET /api/external/v2/webhook_subscriptions" = "webhook_subscription_list"
+"GET /api/external/v2/webhook_subscriptions/{id}" = "webhook_subscription_get"
+"POST /api/external/v2/bank_accounts" = "bank_account_create"
+"POST /api/external/v2/billing_subscriptions" = "billing_subscription_create"
+"POST /api/external/v2/categories" = "category_create"
+"POST /api/external/v2/category_groups" = "category_group_create"
+"POST /api/external/v2/commercial_documents" = "commercial_document_create"
+"POST /api/external/v2/commercial_documents/{id}/send_by_email" = "commercial_document_send_by_email"
+"POST /api/external/v2/company_customers" = "company_customer_create"
+"POST /api/external/v2/customer_invoices" = "customer_invoice_create"
+"POST /api/external/v2/customer_invoices/create_from_quote" = "customer_invoice_create_from_quote"
+"POST /api/external/v2/customer_invoices/import" = "customer_invoice_import"
+"POST /api/external/v2/customer_invoices/{customer_invoice_id}/comments" = "customer_invoice_comment_create"
+"POST /api/external/v2/customer_invoices/{customer_invoice_id}/matched_transactions" = "customer_invoice_matched_transaction_create"
+"POST /api/external/v2/customer_invoices/{id}/link_credit_note" = "customer_invoice_link_credit_note"
+"POST /api/external/v2/customer_invoices/{id}/send_by_email" = "customer_invoice_send_by_email"
+"POST /api/external/v2/customer_invoices/{id}/send_to_pa" = "customer_invoice_send_to_pa"
+"POST /api/external/v2/customers" = "customer_create"
+"POST /api/external/v2/customers/{customer_id}/contacts" = "customer_contact_create"
+"POST /api/external/v2/exports/analytical_general_ledgers" = "export_analytical_general_ledger_create"
+"POST /api/external/v2/exports/fecs" = "export_fec_create"
+"POST /api/external/v2/exports/general_ledgers" = "export_general_ledger_create"
+"POST /api/external/v2/gocardless_mandates/mail_requests" = "gocardless_mandate_mail_request_create"
+"POST /api/external/v2/gocardless_mandates/{gocardless_mandate_id}/associations" = "gocardless_mandate_associate"
+"POST /api/external/v2/gocardless_mandates/{gocardless_mandate_id}/cancellations" = "gocardless_mandate_cancel"
+"POST /api/external/v2/individual_customers" = "individual_customer_create"
+"POST /api/external/v2/journals" = "journal_create"
+"POST /api/external/v2/ledger_accounts" = "ledger_account_create"
+"POST /api/external/v2/ledger_entries" = "ledger_entry_create"
+"POST /api/external/v2/ledger_entry_lines/lettering" = "ledger_entry_line_lettering_create"
+"POST /api/external/v2/pro_account/mandate_migrations" = "pro_account_mandate_migration_create"
+"POST /api/external/v2/pro_account/mandate_requests" = "pro_account_mandate_request_create"
+"POST /api/external/v2/products" = "product_create"
+"POST /api/external/v2/purchase_requests/imports" = "purchase_request_import"
+"POST /api/external/v2/quotes" = "quote_create"
+"POST /api/external/v2/quotes/{id}/send_by_email" = "quote_send_by_email"
+"POST /api/external/v2/sepa_mandates" = "sepa_mandate_create"
+"POST /api/external/v2/supplier_invoices/import" = "supplier_invoice_import"
+"POST /api/external/v2/supplier_invoices/{supplier_invoice_id}/linked_purchase_requests" = "supplier_invoice_purchase_request_link"
+"POST /api/external/v2/supplier_invoices/{supplier_invoice_id}/matched_transactions" = "supplier_invoice_matched_transaction_create"
+"POST /api/external/v2/suppliers" = "supplier_create"
+"POST /api/external/v2/transactions" = "transaction_create"
+"POST /api/external/v2/webhook_subscriptions" = "webhook_subscription_create"
+"PUT /api/external/v2/billing_subscriptions/{id}" = "billing_subscription_update"
+"PUT /api/external/v2/categories/{id}" = "category_update"
+"PUT /api/external/v2/category_groups/{id}" = "category_group_update"
+"PUT /api/external/v2/commercial_documents/{id}" = "commercial_document_update"
+"PUT /api/external/v2/company_customers/{id}" = "company_customer_update"
+"PUT /api/external/v2/customer_invoices/{customer_invoice_id}/categories" = "customer_invoice_category_update"
+"PUT /api/external/v2/customer_invoices/{customer_invoice_id}/installments/{id}/mark_as_paid" = "customer_invoice_installment_mark_as_paid"
+"PUT /api/external/v2/customer_invoices/{id}" = "customer_invoice_update"
+"PUT /api/external/v2/customer_invoices/{id}/finalize" = "customer_invoice_finalize"
+"PUT /api/external/v2/customer_invoices/{id}/mark_as_paid" = "customer_invoice_mark_as_paid"
+"PUT /api/external/v2/customer_invoices/{id}/update_imported" = "customer_invoice_imported_update"
+"PUT /api/external/v2/customers/{customer_id}/categories" = "customer_category_update"
+"PUT /api/external/v2/customers/{customer_id}/contacts/{id}" = "customer_contact_update"
+"PUT /api/external/v2/customers/{id}" = "customer_update"
+"PUT /api/external/v2/individual_customers/{id}" = "individual_customer_update"
+"PUT /api/external/v2/ledger_accounts/{id}" = "ledger_account_update"
+"PUT /api/external/v2/ledger_entries/{id}" = "ledger_entry_update"
+"PUT /api/external/v2/ledger_entry_lines/{ledger_entry_line_id}/categories" = "ledger_entry_line_category_update"
+"PUT /api/external/v2/products/{id}" = "product_update"
+"PUT /api/external/v2/quotes/{id}" = "quote_update"
+"PUT /api/external/v2/quotes/{id}/update_status" = "quote_status_update"
+"PUT /api/external/v2/sepa_mandates/{id}" = "sepa_mandate_update"
+"PUT /api/external/v2/supplier_invoices/{id}" = "supplier_invoice_update"
+"PUT /api/external/v2/supplier_invoices/{id}/validate_accounting" = "supplier_invoice_accounting_validate"
+"PUT /api/external/v2/supplier_invoices/{supplier_invoice_id}/categories" = "supplier_invoice_category_update"
+"PUT /api/external/v2/supplier_invoices/{supplier_invoice_id}/e_invoice_status" = "supplier_invoice_e_invoice_status_update"
+"PUT /api/external/v2/supplier_invoices/{supplier_invoice_id}/payment_status" = "supplier_invoice_payment_status_update"
+"PUT /api/external/v2/suppliers/{id}" = "supplier_update"
+"PUT /api/external/v2/suppliers/{supplier_id}/categories" = "supplier_category_update"
+"PUT /api/external/v2/transactions/{id}" = "transaction_update"
+"PUT /api/external/v2/transactions/{transaction_id}/categories" = "transaction_category_update"
+"PUT /api/external/v2/webhook_subscriptions/{id}" = "webhook_subscription_update"

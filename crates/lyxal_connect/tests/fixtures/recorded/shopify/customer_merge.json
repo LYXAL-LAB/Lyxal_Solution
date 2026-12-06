@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_one_id": "exemple",
+    "customer_two_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerMerge($customerOneId: ID!, $customerTwoId: ID!, $overrideFields: CustomerMergeOverrideFields) {\n  customerMerge(customerOneId: $customerOneId, customerTwoId: $customerTwoId, overrideFields: $overrideFields) {\n    job { done id }\n    resultingCustomerId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "customerOneId": "exemple",
+        "customerTwoId": "exemple"
+      },
+      "operationName": "CustomerMerge"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerMerge": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "resultingCustomerId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "job": {
+      "done": false,
+      "id": "id-1"
+    }
+  }
+}

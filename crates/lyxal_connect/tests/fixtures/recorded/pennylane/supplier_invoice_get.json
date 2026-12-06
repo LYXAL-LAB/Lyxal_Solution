@@ -1,0 +1,161 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 123,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/supplier_invoices/123",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 123,
+      "label": "Demo label",
+      "invoice_number": "F20230001",
+      "currency": "EUR",
+      "amount": "230.32",
+      "currency_amount": "230.32",
+      "currency_amount_before_tax": "196.32",
+      "exchange_rate": "1.0",
+      "date": "2023-08-30",
+      "deadline": "2023-09-30",
+      "performance_date": "2023-07-31",
+      "currency_tax": "34.0",
+      "tax": "34.0",
+      "reconciled": false,
+      "accounting_status": "draft",
+      "filename": "my_file.pdf",
+      "public_file_url": "https://app.pennylane.com/public/invoice/pdf?encrypted_id=bzjoVJe...3D%3D",
+      "source_file_url": "https://app.pennylane.com/rails/active_storage/blobs/redirect/abc123/invoice.xml",
+      "remaining_amount_with_tax": "20.0",
+      "remaining_amount_without_tax": "16.0",
+      "ledger_entry": {
+        "id": 42003
+      },
+      "supplier": {
+        "id": 456,
+        "url": "https://app.pennylane.com/api/external/v2/suppliers/42"
+      },
+      "payment_method_ledger_account": {
+        "id": 1255,
+        "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/1255"
+      },
+      "invoice_lines": {
+        "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/invoice_lines"
+      },
+      "categories": {
+        "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/categories"
+      },
+      "transaction_reference": {
+        "banking_provider": "bank",
+        "provider_field_name": "label",
+        "provider_field_value": "invoice_number"
+      },
+      "payment_status": "to_be_processed",
+      "paid": false,
+      "payments": {
+        "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/payments"
+      },
+      "matched_transactions": {
+        "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/matched_transactions"
+      },
+      "external_reference": "FR123",
+      "import_source": {
+        "source": "dropbox",
+        "path": "/ACCOUNTING INVOICES/2024/invoice.pdf"
+      },
+      "e_invoicing": {
+        "status": "waiting_for_validation",
+        "reason": "incorrect_vat_rate",
+        "flow": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "source_file_url": "https://app.pennylane.com/rails/active_storage/blobs/redirect/abc123/invoice.xml",
+        "electronic_billing_address": "0009:123456789"
+      },
+      "archived_at": "2023-08-30T10:08:08.146343Z",
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z"
+    }
+  },
+  "output": {
+    "id": 123,
+    "label": "Demo label",
+    "invoice_number": "F20230001",
+    "currency": "EUR",
+    "amount": "230.32",
+    "currency_amount": "230.32",
+    "currency_amount_before_tax": "196.32",
+    "exchange_rate": "1.0",
+    "date": "2023-08-30",
+    "deadline": "2023-09-30",
+    "performance_date": "2023-07-31",
+    "currency_tax": "34.0",
+    "tax": "34.0",
+    "reconciled": false,
+    "accounting_status": "draft",
+    "filename": "my_file.pdf",
+    "public_file_url": "https://app.pennylane.com/public/invoice/pdf?encrypted_id=bzjoVJe...3D%3D",
+    "source_file_url": "https://app.pennylane.com/rails/active_storage/blobs/redirect/abc123/invoice.xml",
+    "remaining_amount_with_tax": "20.0",
+    "remaining_amount_without_tax": "16.0",
+    "ledger_entry": {
+      "id": 42003
+    },
+    "supplier": {
+      "id": 456,
+      "url": "https://app.pennylane.com/api/external/v2/suppliers/42"
+    },
+    "payment_method_ledger_account": {
+      "id": 1255,
+      "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/1255"
+    },
+    "invoice_lines": {
+      "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/invoice_lines"
+    },
+    "categories": {
+      "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/categories"
+    },
+    "transaction_reference": {
+      "banking_provider": "bank",
+      "provider_field_name": "label",
+      "provider_field_value": "invoice_number"
+    },
+    "payment_status": "to_be_processed",
+    "paid": false,
+    "payments": {
+      "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/payments"
+    },
+    "matched_transactions": {
+      "url": "https://app.pennylane.com/api/external/v2/supplier_invoices/42/matched_transactions"
+    },
+    "external_reference": "FR123",
+    "import_source": {
+      "source": "dropbox",
+      "path": "/ACCOUNTING INVOICES/2024/invoice.pdf"
+    },
+    "e_invoicing": {
+      "status": "waiting_for_validation",
+      "reason": "incorrect_vat_rate",
+      "flow": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "source_file_url": "https://app.pennylane.com/rails/active_storage/blobs/redirect/abc123/invoice.xml",
+      "electronic_billing_address": "0009:123456789"
+    },
+    "archived_at": "2023-08-30T10:08:08.146343Z",
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z"
+  }
+}

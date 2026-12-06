@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment.write"
+  ],
+  "input": {
+    "iban": "FR7616958000014849440866435",
+    "beneficiary_name": "Default Match Person"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sepa/verify_payee",
+    "query": {},
+    "body_json": {
+      "iban": "FR7616958000014849440866435",
+      "beneficiary_name": "Default Match Person"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "match_result": "MATCH_RESULT_MATCH",
+      "proof_token": {
+        "token": "proof_1234567890abcdef"
+      }
+    }
+  },
+  "output": {
+    "match_result": "MATCH_RESULT_MATCH",
+    "proof_token": {
+      "token": "proof_1234567890abcdef"
+    }
+  }
+}

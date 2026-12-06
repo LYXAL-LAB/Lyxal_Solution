@@ -1,0 +1,2825 @@
+{
+  "operations": [
+    {
+      "id": "gift_card_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une carte-cadeau",
+        "en": "Creates a new [`GiftCard`](https://shopify.dev/docs/api/admin-graphql/latest/objects/GiftCard) with a specified initial value"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "initialValue": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initialAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expiresOn": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "crossCurrencyRedemptionStrategy": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NONE",
+                                "MARKET_FX",
+                                "SPOT_FX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "recipientAttributes": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "preferredName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "message": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sendNotificationAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "templateSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardCreate($input: GiftCardCreateInput!) {\n  giftCardCreate(input: $input) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    giftCardCode\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "GiftCardCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardCreate/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardCreate/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_credit",
+      "effect": "write",
+      "labels": {
+        "fr": "Créditer une carte-cadeau",
+        "en": "Adds funds to an existing gift card, increasing its available balance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "creditAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "processedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardCredit($id: ID!, $creditInput: GiftCardCreditInput!) {\n  giftCardCredit(id: $id, creditInput: $creditInput) {\n    giftCardCreditTransaction { createdAt giftCard { id } id note processedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "creditInput": "input.credit_input"
+            },
+            "operation_name": "GiftCardCredit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardCredit/giftCardCreditTransaction",
+        "key": "gift_card_credit_transaction"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardCredit/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une carte-cadeau",
+        "en": "Deactivate a gift card"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardDeactivate($id: ID!) {\n  giftCardDeactivate(id: $id) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "GiftCardDeactivate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardDeactivate/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardDeactivate/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_debit",
+      "effect": "write",
+      "labels": {
+        "fr": "Débiter une carte-cadeau",
+        "en": "Removes funds from a gift card, decreasing its available balance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "debit_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "debitAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "processedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardDebit($id: ID!, $debitInput: GiftCardDebitInput!) {\n  giftCardDebit(id: $id, debitInput: $debitInput) {\n    giftCardDebitTransaction { createdAt giftCard { id } id note processedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "debitInput": "input.debit_input"
+            },
+            "operation_name": "GiftCardDebit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardDebit/giftCardDebitTransaction",
+        "key": "gift_card_debit_transaction"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardDebit/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_product_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier un produit carte-cadeau",
+        "en": "Creates or updates a [`gift card`](https://shopify.dev/docs/api/admin-graphql/latest/objects/GiftCard) product"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "descriptionHtml": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "seo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "title": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "description": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "productType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "templateSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "giftCardTemplateSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "vendor": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "redirectNewHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "ARCHIVED",
+                                "DRAFT",
+                                "UNLISTED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "collections": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "files": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "filename": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "contentType": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "IMAGE",
+                                                  "FILE",
+                                                  "VIDEO",
+                                                  "EXTERNAL_VIDEO",
+                                                  "MODEL_3D"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "alt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "duplicateResolutionMode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "APPEND_UUID",
+                                                  "RAISE_ERROR",
+                                                  "REPLACE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "originalSource": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "productOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "position": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "values": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "linkedMetafield": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "namespace": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "key": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "values": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "array_of_strings",
+                                                          "options": {
+                                                            "allow_empty": true
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "array_length",
+                                                          "options": {
+                                                            "max_length": 1000
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issuanceCurrency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "crossCurrencyRedeemable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "variants": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "optionValues": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "price": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_serialized_length",
+                                              "options": {
+                                                "max_length": 65536
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "sku": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "barcode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "barcodes": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "position": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "file": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "filename": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "contentType": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "IMAGE",
+                                                              "FILE",
+                                                              "VIDEO",
+                                                              "EXTERNAL_VIDEO",
+                                                              "MODEL_3D"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "alt": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "duplicateResolutionMode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "APPEND_UUID",
+                                                              "RAISE_ERROR",
+                                                              "REPLACE"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "id": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "originalSource": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "metafields": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "published": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "synchronous": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customId": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "namespace": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "key": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardProductSet($input: GiftCardProductSetInput!, $synchronous: Boolean, $identifier: ProductSetIdentifiers) {\n  giftCardProductSet(input: $input, synchronous: $synchronous, identifier: $identifier) {\n    product { category { id } combinedListingRole createdAt defaultCursor description descriptionHtml featuredMedia { id } giftCardTemplateSuffix handle hasOnlyDefaultVariant hasOutOfStockVariants hasVariantsThatRequiresComponents id isGiftCard legacyResourceId onlineStorePreviewUrl onlineStoreUrl options { id } productType publishedAt requiresSellingPlan status tags templateSuffix title totalInventory tracksInventory updatedAt vendor }\n    productSetOperation { id product { id } status }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input",
+              "synchronous": "input.synchronous",
+              "identifier": "input.identifier"
+            },
+            "operation_name": "GiftCardProductSet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardProductSet",
+        "key": "gift_card_product_set"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardProductSet/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_send_notification_to_customer",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer la notification d'une carte-cadeau au client",
+        "en": "Sends a gift card notification"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardSendNotificationToCustomer($id: ID!) {\n  giftCardSendNotificationToCustomer(id: $id) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "GiftCardSendNotificationToCustomer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardSendNotificationToCustomer/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardSendNotificationToCustomer/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_send_notification_to_recipient",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer la notification d'une carte-cadeau au destinataire",
+        "en": "Sends a notification to the designated recipient of a gift card, delivering the gift card code and redemption instructions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardSendNotificationToRecipient($id: ID!) {\n  giftCardSendNotificationToRecipient(id: $id) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "GiftCardSendNotificationToRecipient"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardSendNotificationToRecipient/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardSendNotificationToRecipient/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une carte-cadeau",
+        "en": "Updates the properties of an existing gift card, such as its expiration date, note, or template suffix"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expiresOn": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "crossCurrencyRedemptionStrategy": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NONE",
+                                "MARKET_FX",
+                                "SPOT_FX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "recipientAttributes": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "preferredName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "message": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sendNotificationAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "templateSuffix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GiftCardUpdate($id: ID!, $input: GiftCardUpdateInput!) {\n  giftCardUpdate(id: $id, input: $input) {\n    giftCard { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "GiftCardUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardUpdate/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/giftCardUpdate/userErrors"
+      }
+    },
+    {
+      "id": "gift_card_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une carte-cadeau",
+        "en": "Retrieves a [`GiftCard`](https://shopify.dev/docs/api/admin-graphql/latest/objects/GiftCard) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query GiftCard($id: ID!) {\n  giftCard(id: $id) {\n    balance { amount currencyCode }\n    createdAt\n    crossCurrencyRedemptionStrategy\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    deactivatedAt\n    enabled\n    expiresOn\n    id\n    initialValue { amount currencyCode }\n    isRedeemable\n    lastCharacters\n    lineItem { contract { id } createdAt currentQuantity duties { id } id image { id } isGiftCard lineItemGroup { id } merchantEditable name nonFulfillableQuantity product { id } quantity refundableQuantity requiresShipping restockable sku staffMember { id } taxable title unfulfilledQuantity variant { id } variantTitle vendor }\n    maskedCode\n    note\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    recipientAttributes { message preferredName recipient { id } sendNotificationAt }\n    templateSuffix\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "GiftCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCard",
+        "key": "gift_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "gift_card_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration des cartes-cadeaux",
+        "en": "The configuration for the shop's gift cards"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query GiftCardConfiguration {\n  giftCardConfiguration {\n    expirationConfiguration { expirationUnit expirationValue }\n    issueLimit { amount currencyCode }\n    purchaseLimit { amount currencyCode }\n  }\n}",
+            "operation_name": "GiftCardConfiguration"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardConfiguration",
+        "key": "gift_card_configuration"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "gift_card_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cartes-cadeaux",
+        "en": "Returns a paginated list of [`GiftCard`](https://shopify.dev/docs/api/admin-graphql/latest/objects/GiftCard) objects issued for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AMOUNT_SPENT",
+                    "BALANCE",
+                    "CODE",
+                    "CREATED_AT",
+                    "CUSTOMER_NAME",
+                    "DISABLED_AT",
+                    "EXPIRES_ON",
+                    "ID",
+                    "INITIAL_VALUE",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query GiftCards($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: GiftCardSortKeys, $query: String, $savedSearchId: ID) {\n  giftCards(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id"
+            },
+            "operation_name": "GiftCards"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/giftCards/pageInfo/endCursor",
+        "has_more": "/data/giftCards/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/giftCards/nodes",
+        "key": "gift_cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "gift_cards_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les cartes-cadeaux",
+        "en": "Returns the total count of gift cards that have been issued by the shop"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query GiftCardsCount($query: String, $savedSearchId: ID, $limit: Int) {\n  giftCardsCount(query: $query, savedSearchId: $savedSearchId, limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id",
+              "limit": "input.limit"
+            },
+            "operation_name": "GiftCardsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/giftCardsCount",
+        "key": "gift_cards_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

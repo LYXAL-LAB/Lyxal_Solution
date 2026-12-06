@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query InventoryTransfer($id: ID!) {\n  inventoryTransfer(id: $id) {\n    createdAt\n    dateCreated\n    destination { location { id } name snapshottedAt }\n    hasTimelineComment\n    id\n    lineItemsCount { count precision }\n    name\n    note\n    origin { location { id } name snapshottedAt }\n    receivedQuantity\n    referenceName\n    status\n    tags\n    totalQuantity\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "InventoryTransfer"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryTransfer": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "dateCreated": "2026-01-15T10:00:00Z",
+          "destination": {
+            "location": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "snapshottedAt": "2026-01-15T10:00:00Z"
+          },
+          "hasTimelineComment": false,
+          "id": "id-1",
+          "lineItemsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "name": "exemple",
+          "note": "exemple",
+          "origin": {
+            "location": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "snapshottedAt": "2026-01-15T10:00:00Z"
+          },
+          "receivedQuantity": 1,
+          "referenceName": "exemple",
+          "status": "DRAFT",
+          "tags": [
+            "exemple"
+          ],
+          "totalQuantity": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_transfer": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "dateCreated": "2026-01-15T10:00:00Z",
+      "destination": {
+        "location": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "snapshottedAt": "2026-01-15T10:00:00Z"
+      },
+      "hasTimelineComment": false,
+      "id": "id-1",
+      "lineItemsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "name": "exemple",
+      "note": "exemple",
+      "origin": {
+        "location": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "snapshottedAt": "2026-01-15T10:00:00Z"
+      },
+      "receivedQuantity": 1,
+      "referenceName": "exemple",
+      "status": "DRAFT",
+      "tags": [
+        "exemple"
+      ],
+      "totalQuantity": 1
+    }
+  }
+}

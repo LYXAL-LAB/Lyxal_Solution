@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetafieldDefinitionPin($definitionId: ID, $identifier: MetafieldDefinitionIdentifierInput) {\n  metafieldDefinitionPin(definitionId: $definitionId, identifier: $identifier) {\n    pinnedDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code field message }\n  }\n}",
+      "variables": {},
+      "operationName": "MetafieldDefinitionPin"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldDefinitionPin": {
+          "pinnedDefinition": {
+            "description": "exemple",
+            "id": "id-1",
+            "key": "exemple",
+            "metafieldsCount": 1,
+            "name": "exemple",
+            "namespace": "exemple",
+            "ownerType": "API_PERMISSION",
+            "pinnedPosition": 1,
+            "standardTemplate": {
+              "id": "id-1"
+            },
+            "useAsCollectionCondition": false,
+            "validationStatus": "ALL_VALID"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "pinned_definition": {
+      "description": "exemple",
+      "id": "id-1",
+      "key": "exemple",
+      "metafieldsCount": 1,
+      "name": "exemple",
+      "namespace": "exemple",
+      "ownerType": "API_PERMISSION",
+      "pinnedPosition": 1,
+      "standardTemplate": {
+        "id": "id-1"
+      },
+      "useAsCollectionCondition": false,
+      "validationStatus": "ALL_VALID"
+    }
+  }
+}

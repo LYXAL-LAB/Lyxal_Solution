@@ -1,0 +1,138 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Market($id: ID!) {\n  market(id: $id) {\n    catalogsCount { count precision }\n    childMarketsCount { count precision }\n    conditions { conditionTypes }\n    createdAt\n    currencySettings { localCurrencies roundingEnabled }\n    discountsCount { count precision }\n    handle\n    id\n    name\n    parentMarketsCount { count precision }\n    priceInclusions { adaptivePricingEnabled inclusiveDutiesPricingStrategy inclusiveTaxPricingStrategy }\n    returnPolicyProfile { createdAt default id markets { id } name updatedAt }\n    status\n    type\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Market"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "market": {
+          "catalogsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "childMarketsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "conditions": {
+            "conditionTypes": [
+              "REGION"
+            ]
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currencySettings": {
+            "localCurrencies": false,
+            "roundingEnabled": false
+          },
+          "discountsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "handle": "exemple",
+          "id": "id-1",
+          "name": "exemple",
+          "parentMarketsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "priceInclusions": {
+            "adaptivePricingEnabled": false,
+            "inclusiveDutiesPricingStrategy": "ADD_DUTIES_AT_CHECKOUT",
+            "inclusiveTaxPricingStrategy": "ADD_TAXES_AT_CHECKOUT"
+          },
+          "returnPolicyProfile": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "default": false,
+            "id": "id-1",
+            "markets": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "name": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "status": "ACTIVE",
+          "type": "NONE"
+        }
+      }
+    }
+  },
+  "output": {
+    "market": {
+      "catalogsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "childMarketsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "conditions": {
+        "conditionTypes": [
+          "REGION"
+        ]
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currencySettings": {
+        "localCurrencies": false,
+        "roundingEnabled": false
+      },
+      "discountsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "handle": "exemple",
+      "id": "id-1",
+      "name": "exemple",
+      "parentMarketsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "priceInclusions": {
+        "adaptivePricingEnabled": false,
+        "inclusiveDutiesPricingStrategy": "ADD_DUTIES_AT_CHECKOUT",
+        "inclusiveTaxPricingStrategy": "ADD_TAXES_AT_CHECKOUT"
+      },
+      "returnPolicyProfile": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "default": false,
+        "id": "id-1",
+        "markets": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "name": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "status": "ACTIVE",
+      "type": "NONE"
+    }
+  }
+}

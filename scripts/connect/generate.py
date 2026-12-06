@@ -85,6 +85,8 @@ MAX_STRING = 4096
 MAX_ARRAY = 1000
 MAX_SERIALIZED = 65536
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+# Forme attendue de l'exemple d'un format : un exemple qui la contredit fait écarter le format
+FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
 TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
 # Préfixes de vrais jetons (même liste que regex_free_patterns de tests/it/execute.rs) : une valeur
@@ -92,7 +94,8 @@ TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
 TOKEN_PREFIXES = (
     "sk_live_", "sk_test_", "rk_live_", "rk_test_", "xoxb-", "xoxp-", "ya29.", "eyJ", "EwB",
     "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "ntn_", "xkeysib-", "xsmtpsib-",
-    "pat-na1-", "pat-eu1-",
+    "pat-na1-", "pat-eu1-", "whsec_", "ory_at_", "ory_rt_", "shpat_", "shpca_", "shppa_", "shpss_",
+    "AKIA",  # identifiant de clé d'accès AWS (adresse présignée d'un exemple)
 )
 # Début de vrais jetons trop court pour être cherché partout (jetons d'accès de Meta : « EAA… ») :
 # une valeur d'exemple qui commence ainsi est remplacée (tests/it/execute.rs cherche « "EAA »).
@@ -761,6 +764,7 @@ class GraphqlConverter:
         self.notes: list[list[str]] = []
         self.unknown_scalars: set[str] = set()
         self.unions: set[str] = set()
+        self.connections_skipped: set[str] = set()
 
     def kind(self, name: str) -> str:
         if name not in self.types:
@@ -819,9 +823,15 @@ class GraphqlConverter:
     def selectable(self, field: dict) -> bool:
         return not field["deprecated"] and not any(a["type"]["kind"] == "NON_NULL" and not a["default"] for a in field["args"])
 
+    def is_connection(self, type_name: str) -> bool:
+        """Type de connexion paginée (champ `pageInfo`)."""
+        return self.kind(type_name) in ("OBJECT", "INTERFACE") and any(f["name"] == "pageInfo" for f in self.types[type_name]["fields"])
+
     def selection(self, type_name: str, depth: int) -> list[tuple[str, list | None, dict]]:
         """Champs choisis d'un objet : scalaires et énumérations ; objets liés développés jusqu'à
-        la profondeur 2, au-delà leur seul identifiant `id`. Unions écartées (signalées)."""
+        la profondeur 2, au-delà leur seul identifiant `id`. Unions écartées (signalées) ;
+        connexions imbriquées écartées avec `[graphql] skip_connections` (Shopify exige `first`
+        ou `last` sur chacune, et chacune multiplie le coût de la requête)."""
         out = []
         for field in self.types[type_name]["fields"]:
             if not self.selectable(field):
@@ -830,6 +840,8 @@ class GraphqlConverter:
             kind = self.kind(target)
             if kind in ("SCALAR", "ENUM"):
                 out.append((field["name"], None, field))
+            elif kind in ("OBJECT", "INTERFACE") and self.settings.get("skip_connections") and self.is_connection(target):
+                self.connections_skipped.add(target)
             elif kind in ("OBJECT", "INTERFACE"):
                 if depth < 2:
                     sub = self.selection(target, depth + 1)
@@ -952,7 +964,13 @@ class GraphqlConverter:
             errors["user_errors"] = f"/data/{name}/userErrors"
         properties = {a["name"]: self.input_schema(a["type"]) for a in args}
         required = sorted(a["name"] for a in args if a["type"]["kind"] == "NON_NULL" and not a["default"])
-        response = {"type": "object", "properties": {"data": {"type": "object", "properties": {
+        # Taille de page par défaut d'une connexion (`[graphql] page_size` : Shopify exige `first`
+        # ou `last`) : valeur donnée à `first` quand l'appelant n'en donne pas
+        page_size = self.settings.get("page_size")
+        first = next((a for a in args if a["name"] == "first"), None)
+        if connection and page_size and first is not None and not first["default"] and "first" not in required:
+            properties["first"] = {**properties["first"], "x-lyxal-default": int(page_size)}
+        response ={"type": "object", "properties": {"data": {"type": "object", "properties": {
             name: self.output_schema(field["type"], selection)}}}}
         return {
             "summary": first_sentence(field.get("description")) or f"{root} {name}",
@@ -991,6 +1009,10 @@ class GraphqlConverter:
             notes.append(["inputs", "scalaires GraphQL sans règle connue (taille sérialisée bornée) : " + ", ".join(sorted(self.unknown_scalars))])
         if self.unions:
             notes.append(["graphql", "unions GraphQL non développées (fragments à écrire à la main) : " + ", ".join(sorted(self.unions))])
+        if self.connections_skipped:
+            notes.append(["graphql", f"connexions imbriquées non sélectionnées ([graphql] skip_connections) : {len(self.connections_skipped)} types, à lire par leur propre requête"])
+        if self.settings.get("page_size"):
+            notes.append(["graphql", f"taille de page par défaut des connexions : first = {int(self.settings['page_size'])} ([graphql] page_size)"])
         return {
             "openapi": "3.0.3",
             "info": {"title": self.settings.get("title", "GraphQL"), "version": self.settings.get("version", "?")},
@@ -1635,6 +1657,13 @@ class Spec:
                 nullable = nullable or any(b.get("type") == "null" for b, _, _ in branches)
                 kinds = {b.get("type") for b in real}
                 rest = {k: v for k, v in schema.items() if k != key}
+                consts = [b["const"] for b in real if "const" in b]
+                if real and len(consts) == len(real) and all(isinstance(c, (str, int)) and not isinstance(c, bool) for c in consts):
+                    # Énumération écrite en `oneOf` de `const` (codes de refus AFNOR de Qonto)
+                    schema = {**rest, "enum": consts}
+                    if "type" not in schema:
+                        schema["type"] = "string" if all(isinstance(c, str) for c in consts) else "integer"
+                    continue
                 if len(kinds) == 1 and None not in kinds and next(iter(kinds)) != "object":
                     schema = {**real[0], **rest}
                     if len(real) > 1:
@@ -1701,6 +1730,14 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
     fmt = schema.get("format")
     low, high = schema.get("minLength"), schema.get("maxLength")
     steps: list[dict] = []
+    example = schema.get("example")
+    shape = FORMAT_SHAPES.get(fmt)
+    if shape and isinstance(example, str) and not re.match(shape, example):
+        # Format contredit par l'exemple de la spécification (IBAN déclaré en uuid, période
+        # « 01-2023 » déclarée en date par Qonto) : écarté, la règle est déduite du nom ou de la
+        # longueur
+        ctx.note("inputs", f"{where} : format {fmt} contredit par l'exemple, écarté")
+        fmt = None
     if fmt == "email":
         steps = [{"rule": "email", "options": {"max_length": min(int(high or 254), 254)}}]
     elif fmt in ("uri", "url"):
@@ -1843,6 +1880,26 @@ def without_tokens(value):
     if isinstance(value, dict):
         return {k: without_tokens(v) for k, v in value.items()}
     return value
+
+
+def example_fits(schema: dict, value) -> bool:
+    """Exemple d'un paramètre conforme au type et à l'énumération de son schéma (aplati)."""
+    if value is None:
+        return True
+    kind = schema.get("type")
+    if isinstance(kind, list):
+        kind = next((k for k in kind if k != "null"), None)
+    expected = {"string": str, "array": list, "object": dict, "boolean": bool}.get(kind)
+    if expected is not None and not isinstance(value, expected):
+        return False
+    if kind in ("integer", "number") and (isinstance(value, bool) or not isinstance(value, (int, float))):
+        return False
+    if isinstance(schema.get("enum"), list) and not isinstance(value, (list, dict)) and value not in schema["enum"]:
+        return False
+    items = schema.get("items")
+    if kind == "array" and isinstance(items, dict) and isinstance(items.get("enum"), list):
+        return all(v in items["enum"] for v in value)
+    return True
 
 
 def schema_example(schema: dict):
@@ -2230,6 +2287,11 @@ class Generator:
         for rule in services.get("prefix", []):
             if operation.path.startswith(rule["prefix"]):
                 return rule["service"]
+        # Opérations sans chemin propre (GraphQL : un seul chemin, aucune étiquette) : service
+        # choisi par la première expression régulière qui trouve la clé (« query products »)
+        for rule in services.get("pattern", []):
+            if re.search(rule["pattern"], operation.key):
+                return rule["service"]
         # Description en plusieurs fichiers (merge_openapi, HubSpot : une par API) : service choisi
         # par le nom du fichier source, sans son extension ([services.files])
         source = Path(str(operation.raw.get("x-lyxal-file") or "")).stem
@@ -2438,6 +2500,10 @@ class Generator:
         # portée déclarée). Une exigence unique : toutes ses portées.
         alternatives = [[s for scheme, scopes in r.items() if scheme in oauth_schemes for s in scopes]
                         for r in security or [] if any(scheme in oauth_schemes for scheme in r)]
+        # Portées d'une même exigence données comme des alternatives par le fournisseur
+        # ([scopes_any] = true, Pennylane : « x:readonly » ou « x:all ») : une alternative par portée
+        if self.settings.get("scopes_any") and len(alternatives) == 1 and len(alternatives[0]) > 1:
+            alternatives = [[s] for s in alternatives[0]]
         found: list[str] = []
         for scope in alternatives[0] if alternatives else []:
             if scope not in found and all(scope in other for other in alternatives[1:]):
@@ -2479,6 +2545,10 @@ class Generator:
         query, headers = {}, {}
         idempotency = None
         fixed = self.fixed_headers()
+        # En-têtes écartés par les réglages ([inputs] headers_omitted : jeton du bac à sable,
+        # session d'authentification forte) : jamais une entrée de l'opération
+        omitted = {str(h).lower() for h in (self.settings.get("inputs") or {}).get("headers_omitted", [])}
+        integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
@@ -2491,6 +2561,9 @@ class Generator:
             if where == "header" and lower in fixed:
                 # En-tête fixé par les réglages ([headers]) : jamais une entrée de l'opération
                 continue
+            if where == "header" and lower in omitted:
+                self.ctx.note("inputs", f"en-tête {original} non repris (réglages [inputs] headers_omitted)")
+                continue
             if where == "header":
                 if "idempotency" in lower and operation.effect == "write":
                     idempotency = lower
@@ -2500,6 +2573,11 @@ class Generator:
                     continue
             schema = parameter.get("schema") or {}
             resolved = self.spec.flatten(schema)[0]
+            if where == "query" and original in integers and resolved.get("type") == "string":
+                # Numéro ou taille de page déclaré en texte par la spécification ([inputs]
+                # integers) : lu comme un entier positif (pagination page_number)
+                schema = resolved = {"type": "integer", "minimum": 1}
+                self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
             if where == "query" and resolved.get("type") == "object":
                 self.ctx.note("inputs", f"{where_label} : paramètre objet {original} (deepObject) non repris")
                 continue
@@ -2550,6 +2628,9 @@ class Generator:
                         entry["required"] = True
                     if nullable:
                         entry["nullable"] = True
+                    if isinstance(sub, dict) and "x-lyxal-default" in sub:
+                        # Valeur par défaut posée par la conversion ([graphql] page_size)
+                        entry["default"] = sub["x-lyxal-default"]
                     fields[field_name] = entry
                     template[key] = f"input.{field_name}"
                     model["body"][key] = field_name
@@ -2603,6 +2684,9 @@ class Generator:
     def example_input(self, operation: Operation, model: dict) -> dict:
         values: dict = {}
         fields = model["fields"]
+        # Entrées fixées par les réglages ([cases.input.<opération>]) : remplacées plus loin, leur
+        # exemple n'est ni contrôlé ni noté
+        given = (self.settings.get("cases", {}).get("input") or {}).get(model["name"]) or {}
         for parameter in operation.parameters:
             key = (parameter.get("in"), parameter.get("name"))
             if key not in model["inputs"] or model["inputs"][key] not in fields:
@@ -2611,6 +2695,11 @@ class Generator:
             found = (True, parameter["example"]) if "example" in parameter else schema_example(self.spec.resolve(parameter.get("schema") or {}))
             if isinstance(parameter.get("examples"), dict) and parameter["examples"] and not found[0]:
                 found = (True, self.spec.resolve(next(iter(parameter["examples"].values()))).get("value"))
+            if found[0] and field_name not in given and not example_fits(self.spec.flatten(parameter.get("schema") or {})[0], found[1]):
+                # Exemple contraire au schéma du paramètre (fragment d'adresse « a[]=x&a[]=y »
+                # pour une liste, valeur hors énumération) : écarté, valeur construite au besoin
+                self.ctx.note("cases", f"{model['name']} : exemple du paramètre {parameter.get('name')} contraire à son schéma, écarté")
+                found = (False, None)
             if found[0]:
                 values[field_name] = found[1]
             elif fields[field_name].get("required"):
@@ -2705,7 +2794,8 @@ class Generator:
             headers["content-type"] = "application/json"
             request["body_json"] = {
                 "query": model["graphql"]["query"],
-                "variables": {k: values[f] for k, f in model["body"].items() if values.get(f) is not None},
+                "variables": {k: values[f] if values.get(f) is not None else model["fields"][f]["default"]
+                              for k, f in model["body"].items() if values.get(f) is not None or "default" in model["fields"].get(f, {})},
                 "operationName": model["graphql"]["operation_name"],
             }
         elif model["body_kind"] == "form":
@@ -2758,6 +2848,10 @@ class Generator:
             case: dict = {"connection": connection}
             if connection == "static":
                 case["auth_mode"] = auth["kind"]
+                # Configuration de la connexion des cas ([cases] config : étiquettes d'adresse,
+                # boutique de l'adresse de base de Shopify)
+                if self.settings.get("cases", {}).get("config"):
+                    case["config"] = dict(self.settings["cases"]["config"])
             else:
                 case["scopes"] = model["scopes"]
             case["input"] = values

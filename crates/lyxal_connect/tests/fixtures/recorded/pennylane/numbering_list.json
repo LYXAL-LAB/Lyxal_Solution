@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/numberings",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 1234,
+          "kind": "invoice",
+          "number_prefix": "F-%Y-%m-",
+          "next_number": 42
+        }
+      ]
+    }
+  },
+  "output": {
+    "numberings": [
+      {
+        "id": 1234,
+        "kind": "invoice",
+        "number_prefix": "F-%Y-%m-",
+        "next_number": 42
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

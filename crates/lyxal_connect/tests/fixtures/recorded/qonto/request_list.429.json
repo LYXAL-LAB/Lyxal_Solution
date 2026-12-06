@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "created_at_from": "2019-01-10T11:47:53.123Z",
+    "processed_at_from": "2019-01-10T11:47:53.123Z",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/requests",
+    "query": {
+      "created_at_from": "2019-01-10T11:47:53.123Z",
+      "processed_at_from": "2019-01-10T11:47:53.123Z",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

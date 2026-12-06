@@ -1,0 +1,84 @@
+{
+  "operations": [
+    {
+      "id": "setting_list",
+      "effect": "read",
+      "scopes": [
+        "client_invoices.read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de facturation",
+        "en": "Get invoicing settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "setting_update",
+      "effect": "write",
+      "scopes": [
+        "client_invoice.write"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de facturation",
+        "en": "Update invoicing settings"
+      },
+      "input": {
+        "fields": {
+          "numbering_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automatic",
+                    "manual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expected_date_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "settings"
+        ],
+        "body": {
+          "json": {
+            "numbering_mode": "input.numbering_mode",
+            "expected_date_enabled": "input.expected_date_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

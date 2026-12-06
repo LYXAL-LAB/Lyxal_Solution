@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"enabled\"}]",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/pro_account/mandates",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20",
+      "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"enabled\"}]"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "status": "enabled",
+          "early_execution_date_permitted": false,
+          "active_billing_subscription": false,
+          "signed_at": "2024-01-15",
+          "created_at": "2024-01-15T10:30:00Z",
+          "pdf_url": "https://example.com/mandate.pdf",
+          "customer": {
+            "id": 47334785,
+            "url": "https://api.example.com/api/external/v2/customers/47334785"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "mandates": [
+      {
+        "status": "enabled",
+        "early_execution_date_permitted": false,
+        "active_billing_subscription": false,
+        "signed_at": "2024-01-15",
+        "created_at": "2024-01-15T10:30:00Z",
+        "pdf_url": "https://example.com/mandate.pdf",
+        "customer": {
+          "id": 47334785,
+          "url": "https://api.example.com/api/external/v2/customers/47334785"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

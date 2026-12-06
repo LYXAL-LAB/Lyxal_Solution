@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "name": "exemple",
+      "callbackUrl": "https://exemple.test/a",
+      "supportsServiceDiscovery": false,
+      "active": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CarrierServiceCreate($input: DeliveryCarrierServiceCreateInput!) {\n  carrierServiceCreate(input: $input) {\n    carrierService { active callbackUrl createdAt formattedName icon { id } id name supportsServiceDiscovery }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple",
+          "callbackUrl": "https://exemple.test/a",
+          "supportsServiceDiscovery": false,
+          "active": false
+        }
+      },
+      "operationName": "CarrierServiceCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

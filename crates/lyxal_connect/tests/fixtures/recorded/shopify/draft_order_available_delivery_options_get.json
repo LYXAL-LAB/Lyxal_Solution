@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query DraftOrderAvailableDeliveryOptions($input: DraftOrderAvailableDeliveryOptionsInput!, $search: String, $localPickupFrom: Int, $localPickupCount: Int, $sessionToken: String) {\n  draftOrderAvailableDeliveryOptions(input: $input, search: $search, localPickupFrom: $localPickupFrom, localPickupCount: $localPickupCount, sessionToken: $sessionToken) {\n    availableLocalDeliveryRates { code handle source title }\n    availableLocalPickupOptions { code handle instructions locationId source title }\n    availableShippingRates { code handle source title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "DraftOrderAvailableDeliveryOptions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "draftOrderAvailableDeliveryOptions": {
+          "availableLocalDeliveryRates": [
+            {
+              "code": "exemple",
+              "handle": "exemple",
+              "source": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "availableLocalPickupOptions": [
+            {
+              "code": "exemple",
+              "handle": "exemple",
+              "instructions": "exemple",
+              "locationId": "id-1",
+              "source": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "availableShippingRates": [
+            {
+              "code": "exemple",
+              "handle": "exemple",
+              "source": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "draft_order_available_delivery_options": {
+      "availableLocalDeliveryRates": [
+        {
+          "code": "exemple",
+          "handle": "exemple",
+          "source": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "availableLocalPickupOptions": [
+        {
+          "code": "exemple",
+          "handle": "exemple",
+          "instructions": "exemple",
+          "locationId": "id-1",
+          "source": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "availableShippingRates": [
+        {
+          "code": "exemple",
+          "handle": "exemple",
+          "source": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "pageInfo": {
+        "endCursor": "exemple",
+        "hasNextPage": false,
+        "hasPreviousPage": false,
+        "startCursor": "exemple"
+      }
+    }
+  }
+}

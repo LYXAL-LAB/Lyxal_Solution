@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ShopPayPaymentRequestReceipts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ShopPayPaymentRequestReceiptsSortKeys, $query: String) {\n  shopPayPaymentRequestReceipts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor }\n    nodes { createdAt order { id } sourceIdentifier token }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "ShopPayPaymentRequestReceipts"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopPayPaymentRequestReceipts": {
+          "edges": [
+            {
+              "cursor": "exemple"
+            }
+          ],
+          "nodes": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "order": {
+                "id": "id-1"
+              },
+              "sourceIdentifier": "exemple",
+              "token": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "shop_pay_payment_request_receipts": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "order": {
+          "id": "id-1"
+        },
+        "sourceIdentifier": "exemple",
+        "token": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

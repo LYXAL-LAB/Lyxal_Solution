@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Menu($id: ID!) {\n  menu(id: $id) {\n    createdAt\n    handle\n    id\n    isDefault\n    items { id items { id } resourceId tags title type url }\n    title\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Menu"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "menu": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "handle": "exemple",
+          "id": "id-1",
+          "isDefault": false,
+          "items": [
+            {
+              "id": "id-1",
+              "items": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "resourceId": "id-1",
+              "tags": [
+                "exemple"
+              ],
+              "title": "exemple",
+              "type": "FRONTPAGE",
+              "url": "exemple"
+            }
+          ],
+          "title": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "menu": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "handle": "exemple",
+      "id": "id-1",
+      "isDefault": false,
+      "items": [
+        {
+          "id": "id-1",
+          "items": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "resourceId": "id-1",
+          "tags": [
+            "exemple"
+          ],
+          "title": "exemple",
+          "type": "FRONTPAGE",
+          "url": "exemple"
+        }
+      ],
+      "title": "exemple"
+    }
+  }
+}

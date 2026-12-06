@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MetafieldDefinitionTypes {\n  metafieldDefinitionTypes {\n    category\n    name\n    supportedValidations { name type }\n    supportsDefinitionMigrations\n  }\n}",
+      "variables": {},
+      "operationName": "MetafieldDefinitionTypes"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldDefinitionTypes": [
+          {
+            "category": "exemple",
+            "name": "exemple",
+            "supportedValidations": [
+              {
+                "name": "exemple",
+                "type": "exemple"
+              }
+            ],
+            "supportsDefinitionMigrations": false
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "metafield_definition_types": [
+      {
+        "category": "exemple",
+        "name": "exemple",
+        "supportedValidations": [
+          {
+            "name": "exemple",
+            "type": "exemple"
+          }
+        ],
+        "supportsDefinitionMigrations": false
+      }
+    ]
+  }
+}

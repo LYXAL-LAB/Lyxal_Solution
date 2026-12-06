@@ -308,6 +308,37 @@ class Generation(unittest.TestCase):
         self.assertIn("now_get", self.workspace.operations())
 
 
+class NestedConnections(unittest.TestCase):
+    """Réglages de la PR B3 (Shopify) : connexions imbriquées écartées, taille de page par défaut."""
+
+    def test_skip_connections_and_page_size(self):
+        sdl = SDL.replace("type Shop { id: ID! name: String!", "type Shop { id: ID! name: String! items(first: Int, after: String): ItemConnection!")
+        sdl = sdl.replace("  items(first: Int = 10, after: String, kind: Kind): ItemConnection!",
+                          "  items(first: Int, after: String, kind: Kind): ItemConnection!")
+        settings = SETTINGS.replace("[services]", "[graphql]\nskip_connections = true\npage_size = 25\n\n[services]")
+        workspace = Workspace(sdl, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertNotIn("items", operations["shop_get"]["http"]["body"]["graphql"]["query"])
+            self.assertEqual(operations["item_list"]["input"]["fields"]["first"]["default"], 25)
+            self.assertEqual(workspace.case("item_list")["request"]["body_json"]["variables"]["first"], 25)
+            coverage = workspace.coverage()
+            self.assertIn("connexions imbriquées non sélectionnées ([graphql] skip_connections) : 1 types", coverage)
+            self.assertIn("taille de page par défaut des connexions : first = 25 ([graphql] page_size)", coverage)
+        finally:
+            workspace.close()
+        # Sans les réglages : connexion imbriquée sélectionnée, aucune valeur par défaut
+        workspace = Workspace(sdl)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertIn("items {", operations["shop_get"]["http"]["body"]["graphql"]["query"])
+            self.assertNotIn("default", operations["item_list"]["input"]["fields"]["first"])
+        finally:
+            workspace.close()
+
+
 class TestGraphql(unittest.TestCase):
     def test_test_graphql_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_GRAPHQL), "--check"]), 0)

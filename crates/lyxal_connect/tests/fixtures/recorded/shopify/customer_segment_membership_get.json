@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "segment_ids": [
+      "exemple"
+    ],
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CustomerSegmentMembership($segmentIds: [ID!]!, $customerId: ID!) {\n  customerSegmentMembership(segmentIds: $segmentIds, customerId: $customerId) {\n    memberships { isMember segmentId }\n  }\n}",
+      "variables": {
+        "segmentIds": [
+          "exemple"
+        ],
+        "customerId": "exemple"
+      },
+      "operationName": "CustomerSegmentMembership"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerSegmentMembership": {
+          "memberships": [
+            {
+              "isMember": false,
+              "segmentId": "id-1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_segment_membership": {
+      "memberships": [
+        {
+          "isMember": false,
+          "segmentId": "id-1"
+        }
+      ]
+    }
+  }
+}

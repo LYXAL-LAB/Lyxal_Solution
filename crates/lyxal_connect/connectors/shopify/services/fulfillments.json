@@ -1,0 +1,4152 @@
+{
+  "operations": [
+    {
+      "id": "fulfillment_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un traitement",
+        "en": "Cancels an existing [`Fulfillment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Fulfillment) and reverses its effects on associated [`FulfillmentOrder`](https://shopify.dev/docs/api/admi"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentCancel($id: ID!) {\n  fulfillmentCancel(id: $id) {\n    fulfillment { createdAt deliveredAt displayStatus estimatedDeliveryAt id inTransitAt legacyResourceId location { id } name order { id } requiresShipping service { id } shippingLabel { id } status totalQuantity updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentCancel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentCancel/fulfillment",
+        "key": "fulfillment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentCancel/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un traitement",
+        "en": "Creates a fulfillment for one or more [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder) objects"
+      },
+      "input": {
+        "fields": {
+          "fulfillment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "trackingInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "url": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "url",
+                                        "options": {
+                                          "max_length": 2048
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "company": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "numbers": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "urls": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "url",
+                                              "options": {
+                                                "max_length": 2048
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notifyCustomer": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lineItemsByFulfillmentOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "fulfillmentOrderId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "fulfillmentOrderLineItems": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "originAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "zip": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "provinceCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentCreate($fulfillment: FulfillmentInput!, $message: String) {\n  fulfillmentCreate(fulfillment: $fulfillment, message: $message) {\n    fulfillment { createdAt deliveredAt displayStatus estimatedDeliveryAt id inTransitAt legacyResourceId location { id } name order { id } requiresShipping service { id } shippingLabel { id } status totalQuantity updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "fulfillment": "input.fulfillment",
+              "message": "input.message"
+            },
+            "operation_name": "FulfillmentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentCreate/fulfillment",
+        "key": "fulfillment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentCreate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_event_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un événement de traitement",
+        "en": "Creates a [`FulfillmentEvent`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentEvent) to track the shipment status and location of items that have shipped"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_event": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "estimatedDeliveryAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "happenedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "fulfillmentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LABEL_PURCHASED",
+                                "LABEL_PRINTED",
+                                "READY_FOR_PICKUP",
+                                "CONFIRMED",
+                                "IN_TRANSIT",
+                                "OUT_FOR_DELIVERY",
+                                "ATTEMPTED_DELIVERY",
+                                "DELAYED",
+                                "DELIVERED",
+                                "FAILURE",
+                                "CARRIER_PICKED_UP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentEventCreate($fulfillmentEvent: FulfillmentEventInput!) {\n  fulfillmentEventCreate(fulfillmentEvent: $fulfillmentEvent) {\n    fulfillmentEvent { address1 city country createdAt estimatedDeliveryAt happenedAt id latitude longitude message province status zip }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "fulfillmentEvent": "input.fulfillment_event"
+            },
+            "operation_name": "FulfillmentEventCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentEventCreate/fulfillmentEvent",
+        "key": "fulfillment_event"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentEventCreate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_accept_cancellation_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter une demande d'annulation d'un ordre de traitement",
+        "en": "Accept a cancellation request sent to a fulfillment service for a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderAcceptCancellationRequest($id: ID!, $message: String) {\n  fulfillmentOrderAcceptCancellationRequest(id: $id, message: $message) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message"
+            },
+            "operation_name": "FulfillmentOrderAcceptCancellationRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderAcceptCancellationRequest/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderAcceptCancellationRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_accept_fulfillment_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter une demande de traitement d'un ordre de traitement",
+        "en": "Accepts a fulfillment request that the fulfillment service has received for a [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder) which signals that the fu"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "estimated_shipped_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderAcceptFulfillmentRequest($id: ID!, $message: String, $estimatedShippedAt: DateTime) {\n  fulfillmentOrderAcceptFulfillmentRequest(id: $id, message: $message, estimatedShippedAt: $estimatedShippedAt) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message",
+              "estimatedShippedAt": "input.estimated_shipped_at"
+            },
+            "operation_name": "FulfillmentOrderAcceptFulfillmentRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderAcceptFulfillmentRequest/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderAcceptFulfillmentRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un ordre de traitement",
+        "en": "Cancels a [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder) and creates a replacement fulfillment order to represent the work left to be done"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderCancel($id: ID!) {\n  fulfillmentOrderCancel(id: $id) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    replacementFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentOrderCancel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderCancel",
+        "key": "fulfillment_order_cancel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderCancel/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Clore un ordre de traitement",
+        "en": "Marks an in-progress fulfillment order as incomplete, indicating the fulfillment service is unable to ship any remaining items, and closes the fulfillment request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderClose($id: ID!, $message: String) {\n  fulfillmentOrderClose(id: $id, message: $message) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message"
+            },
+            "operation_name": "FulfillmentOrderClose"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderClose/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderClose/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_hold",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre un ordre de traitement",
+        "en": "Applies a fulfillment hold on a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fulfillment_hold": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AWAITING_PAYMENT",
+                                "HIGH_RISK_OF_FRAUD",
+                                "INCORRECT_ADDRESS",
+                                "INVENTORY_OUT_OF_STOCK",
+                                "UNKNOWN_DELIVERY_DATE",
+                                "ONLINE_STORE_POST_PURCHASE_CROSS_SELL",
+                                "AWAITING_RETURN_ITEMS",
+                                "OTHER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reasonNotes": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notifyMerchant": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "externalId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "fulfillmentOrderLineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderHold($id: ID!, $fulfillmentHold: FulfillmentOrderHoldInput!) {\n  fulfillmentOrderHold(id: $id, fulfillmentHold: $fulfillmentHold) {\n    fulfillmentHold { displayReason handle heldByApp { id } heldByRequestingApp id reason reasonNotes }\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    remainingFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "fulfillmentHold": "input.fulfillment_hold"
+            },
+            "operation_name": "FulfillmentOrderHold"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderHold",
+        "key": "fulfillment_order_hold"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderHold/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_line_items_prepared_for_pickup",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer des ordres de traitement prêts pour le retrait",
+        "en": "Marks [fulfillment order line items](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrderLineItem) as ready for customer pickup"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "lineItemsByFulfillmentOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "fulfillmentOrderId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderLineItemsPreparedForPickup($input: FulfillmentOrderLineItemsPreparedForPickupInput!) {\n  fulfillmentOrderLineItemsPreparedForPickup(input: $input) {\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "FulfillmentOrderLineItemsPreparedForPickup"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderLineItemsPreparedForPickup",
+        "key": "fulfillment_order_line_items_prepared_for_pickup"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderLineItemsPreparedForPickup/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_merge",
+      "effect": "write",
+      "labels": {
+        "fr": "Fusionner des ordres de traitement",
+        "en": "Merges a set or multiple sets of fulfillment orders together into one based on line item inputs and quantities"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_order_merge_inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "mergeIntents": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "fulfillmentOrderLineItems": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "fulfillmentOrderId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderMerge($fulfillmentOrderMergeInputs: [FulfillmentOrderMergeInput!]!) {\n  fulfillmentOrderMerge(fulfillmentOrderMergeInputs: $fulfillmentOrderMergeInputs) {\n    fulfillmentOrderMerges { fulfillmentOrder { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fulfillmentOrderMergeInputs": "input.fulfillment_order_merge_inputs"
+            },
+            "operation_name": "FulfillmentOrderMerge"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderMerge/fulfillmentOrderMerges",
+        "key": "fulfillment_order_merges"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderMerge/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un ordre de traitement vers un autre emplacement",
+        "en": "Changes the location which is assigned to fulfill a number of unfulfilled fulfillment order line items"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fulfillment_order_line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderMove($id: ID!, $newLocationId: ID!, $fulfillmentOrderLineItems: [FulfillmentOrderLineItemInput!]) {\n  fulfillmentOrderMove(id: $id, newLocationId: $newLocationId, fulfillmentOrderLineItems: $fulfillmentOrderLineItems) {\n    movedFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    originalFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    remainingFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "newLocationId": "input.new_location_id",
+              "fulfillmentOrderLineItems": "input.fulfillment_order_line_items"
+            },
+            "operation_name": "FulfillmentOrderMove"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderMove",
+        "key": "fulfillment_order_move"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderMove/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_open",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ordre de traitement planifié",
+        "en": "Marks a scheduled fulfillment order as open"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderOpen($id: ID!) {\n  fulfillmentOrderOpen(id: $id) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentOrderOpen"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderOpen/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderOpen/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_reject_cancellation_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser une demande d'annulation d'un ordre de traitement",
+        "en": "Rejects a cancellation request sent to a fulfillment service for a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderRejectCancellationRequest($id: ID!, $message: String) {\n  fulfillmentOrderRejectCancellationRequest(id: $id, message: $message) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message"
+            },
+            "operation_name": "FulfillmentOrderRejectCancellationRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderRejectCancellationRequest/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderRejectCancellationRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_reject_fulfillment_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser une demande de traitement d'un ordre de traitement",
+        "en": "Rejects a fulfillment request sent to a fulfillment service for a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "INCORRECT_ADDRESS",
+                    "INVENTORY_OUT_OF_STOCK",
+                    "INELIGIBLE_PRODUCT",
+                    "UNDELIVERABLE_DESTINATION",
+                    "INTERNATIONAL_SHIPPING_UNAVAILABLE",
+                    "INCORRECT_PRODUCT_INFO",
+                    "MISSING_CUSTOMS_INFO",
+                    "INVALID_SKU",
+                    "PAYMENT_DECLINED",
+                    "PACKAGE_PREFERENCE_NOT_SET",
+                    "INVALID_CONTACT_INFORMATION",
+                    "ORDER_TOO_LARGE",
+                    "MERCHANT_BLOCKED_OR_SUSPENDED",
+                    "OTHER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fulfillmentOrderLineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "message": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderRejectFulfillmentRequest($id: ID!, $reason: FulfillmentOrderRejectionReason, $message: String, $lineItems: [IncomingRequestLineItemInput!]) {\n  fulfillmentOrderRejectFulfillmentRequest(id: $id, reason: $reason, message: $message, lineItems: $lineItems) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "reason": "input.reason",
+              "message": "input.message",
+              "lineItems": "input.line_items"
+            },
+            "operation_name": "FulfillmentOrderRejectFulfillmentRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderRejectFulfillmentRequest/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderRejectFulfillmentRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_release_hold",
+      "effect": "write",
+      "labels": {
+        "fr": "Lever la suspension d'un ordre de traitement",
+        "en": "Releases the fulfillment hold on a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "hold_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderReleaseHold($id: ID!, $holdIds: [ID!], $externalId: String) {\n  fulfillmentOrderReleaseHold(id: $id, holdIds: $holdIds, externalId: $externalId) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "holdIds": "input.hold_ids",
+              "externalId": "input.external_id"
+            },
+            "operation_name": "FulfillmentOrderReleaseHold"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderReleaseHold/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderReleaseHold/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_report_progress",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler l'avancement d'un ordre de traitement",
+        "en": "Reports the progress of an open or in-progress fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "progress_report": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reasonNotes": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderReportProgress($id: ID!, $progressReport: FulfillmentOrderReportProgressInput) {\n  fulfillmentOrderReportProgress(id: $id, progressReport: $progressReport) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "progressReport": "input.progress_report"
+            },
+            "operation_name": "FulfillmentOrderReportProgress"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderReportProgress/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderReportProgress/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_reschedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Replanifier un ordre de traitement",
+        "en": "Reschedules a scheduled fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fulfill_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderReschedule($id: ID!, $fulfillAt: DateTime!) {\n  fulfillmentOrderReschedule(id: $id, fulfillAt: $fulfillAt) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "fulfillAt": "input.fulfill_at"
+            },
+            "operation_name": "FulfillmentOrderReschedule"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderReschedule/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderReschedule/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_split",
+      "effect": "write",
+      "labels": {
+        "fr": "Scinder des ordres de traitement",
+        "en": "Splits [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder) objects by moving the specified [`LineItem`](https://shopify.dev/docs/api/admin-graphql/latest/o"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_order_splits": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fulfillmentOrderLineItems": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "quantity": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer",
+                                                    "options": {
+                                                      "min_value": -2147483648,
+                                                      "max_value": 2147483647
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fulfillmentOrderId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderSplit($fulfillmentOrderSplits: [FulfillmentOrderSplitInput!]!) {\n  fulfillmentOrderSplit(fulfillmentOrderSplits: $fulfillmentOrderSplits) {\n    fulfillmentOrderSplits { fulfillmentOrder { id } remainingFulfillmentOrder { id } replacementFulfillmentOrder { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fulfillmentOrderSplits": "input.fulfillment_order_splits"
+            },
+            "operation_name": "FulfillmentOrderSplit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderSplit/fulfillmentOrderSplits",
+        "key": "fulfillment_order_splits"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderSplit/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_submit_cancellation_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une demande d'annulation d'un ordre de traitement",
+        "en": "Sends a cancellation request to the fulfillment service of a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderSubmitCancellationRequest($id: ID!, $message: String) {\n  fulfillmentOrderSubmitCancellationRequest(id: $id, message: $message) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message"
+            },
+            "operation_name": "FulfillmentOrderSubmitCancellationRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderSubmitCancellationRequest/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderSubmitCancellationRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_order_submit_fulfillment_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une demande de traitement d'un ordre de traitement",
+        "en": "Sends a fulfillment request to the fulfillment service assigned to a [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "notify_customer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "fulfillment_order_line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrderSubmitFulfillmentRequest($id: ID!, $message: String, $notifyCustomer: Boolean, $fulfillmentOrderLineItems: [FulfillmentOrderLineItemInput!]) {\n  fulfillmentOrderSubmitFulfillmentRequest(id: $id, message: $message, notifyCustomer: $notifyCustomer, fulfillmentOrderLineItems: $fulfillmentOrderLineItems) {\n    originalFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    submittedFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    unsubmittedFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "message": "input.message",
+              "notifyCustomer": "input.notify_customer",
+              "fulfillmentOrderLineItems": "input.fulfillment_order_line_items"
+            },
+            "operation_name": "FulfillmentOrderSubmitFulfillmentRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrderSubmitFulfillmentRequest",
+        "key": "fulfillment_order_submit_fulfillment_request"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrderSubmitFulfillmentRequest/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_orders_reroute",
+      "effect": "write",
+      "labels": {
+        "fr": "Réacheminer des ordres de traitement",
+        "en": "Route the fulfillment orders to an alternative location, according to the shop's order routing settings"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_order_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "included_location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "excluded_location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrdersReroute($fulfillmentOrderIds: [ID!]!, $includedLocationIds: [ID!], $excludedLocationIds: [ID!]) {\n  fulfillmentOrdersReroute(fulfillmentOrderIds: $fulfillmentOrderIds, includedLocationIds: $includedLocationIds, excludedLocationIds: $excludedLocationIds) {\n    movedFulfillmentOrders { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fulfillmentOrderIds": "input.fulfillment_order_ids",
+              "includedLocationIds": "input.included_location_ids",
+              "excludedLocationIds": "input.excluded_location_ids"
+            },
+            "operation_name": "FulfillmentOrdersReroute"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrdersReroute/movedFulfillmentOrders",
+        "key": "moved_fulfillment_orders"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrdersReroute/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_orders_set_fulfillment_deadline",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer l'échéance de traitement d'ordres de traitement",
+        "en": "Sets the latest date and time by which the fulfillment orders need to be fulfilled"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_order_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "fulfillment_deadline": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentOrdersSetFulfillmentDeadline($fulfillmentOrderIds: [ID!]!, $fulfillmentDeadline: DateTime!) {\n  fulfillmentOrdersSetFulfillmentDeadline(fulfillmentOrderIds: $fulfillmentOrderIds, fulfillmentDeadline: $fulfillmentDeadline) {\n    success\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fulfillmentOrderIds": "input.fulfillment_order_ids",
+              "fulfillmentDeadline": "input.fulfillment_deadline"
+            },
+            "operation_name": "FulfillmentOrdersSetFulfillmentDeadline"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrdersSetFulfillmentDeadline",
+        "key": "fulfillment_orders_set_fulfillment_deadline"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentOrdersSetFulfillmentDeadline/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_tracking_info_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi d'un traitement",
+        "en": "Updates tracking information for a fulfillment, including the carrier name, tracking numbers, and tracking URLs"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_info_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "numbers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "urls": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "url",
+                                  "options": {
+                                    "max_length": 2048
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_customer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentTrackingInfoUpdate($fulfillmentId: ID!, $trackingInfoInput: FulfillmentTrackingInput!, $notifyCustomer: Boolean) {\n  fulfillmentTrackingInfoUpdate(fulfillmentId: $fulfillmentId, trackingInfoInput: $trackingInfoInput, notifyCustomer: $notifyCustomer) {\n    fulfillment { createdAt deliveredAt displayStatus estimatedDeliveryAt id inTransitAt legacyResourceId location { id } name order { id } requiresShipping service { id } shippingLabel { id } status totalQuantity updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "fulfillmentId": "input.fulfillment_id",
+              "trackingInfoInput": "input.tracking_info_input",
+              "notifyCustomer": "input.notify_customer"
+            },
+            "operation_name": "FulfillmentTrackingInfoUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentTrackingInfoUpdate/fulfillment",
+        "key": "fulfillment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentTrackingInfoUpdate/userErrors"
+      }
+    },
+    {
+      "id": "shipping_label_purchase",
+      "effect": "write",
+      "labels": {
+        "fr": "Acheter une étiquette d'expédition",
+        "en": "Purchases a shipping label for a fulfillment order"
+      },
+      "input": {
+        "fields": {
+          "shipping_label_purchase": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fulfillmentOrderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "shippingDatetime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "packageInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customPackage": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "weight": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "value": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "number"
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          },
+                                                          "unit": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "KILOGRAMS",
+                                                                    "GRAMS",
+                                                                    "POUNDS",
+                                                                    "OUNCES"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "dimensions": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "length": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "number"
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          },
+                                                          "width": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "number"
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          },
+                                                          "height": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "number"
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          },
+                                                          "unit": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "MILLIMETERS",
+                                                                    "CENTIMETERS",
+                                                                    "METERS",
+                                                                    "INCHES",
+                                                                    "FEET",
+                                                                    "YARDS"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "BOX",
+                                                        "FLAT_RATE",
+                                                        "ENVELOPE",
+                                                        "SOFT_PACK"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "carrierPackage": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "carrierCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "carrierPackageCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "totalWeight": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "KILOGRAMS",
+                                            "GRAMS",
+                                            "POUNDS",
+                                            "OUNCES"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notifyCustomer": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "preferredRateSelection": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "carrierCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "serviceCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "originAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "company": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "country_code_iso2"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "AF",
+                                            "AX",
+                                            "AL",
+                                            "DZ",
+                                            "AD",
+                                            "AO",
+                                            "AI",
+                                            "AG",
+                                            "AR",
+                                            "AM",
+                                            "AW",
+                                            "AC",
+                                            "AU",
+                                            "AT",
+                                            "AZ",
+                                            "BS",
+                                            "BH",
+                                            "BD",
+                                            "BB",
+                                            "BY",
+                                            "BE",
+                                            "BZ",
+                                            "BJ",
+                                            "BM",
+                                            "BT",
+                                            "BO",
+                                            "BA",
+                                            "BW",
+                                            "BV",
+                                            "BR",
+                                            "IO",
+                                            "BN",
+                                            "BG",
+                                            "BF",
+                                            "BI",
+                                            "KH",
+                                            "CA",
+                                            "CV",
+                                            "BQ",
+                                            "KY",
+                                            "CF",
+                                            "TD",
+                                            "CL",
+                                            "CN",
+                                            "CX",
+                                            "CC",
+                                            "CO",
+                                            "KM",
+                                            "CG",
+                                            "CD",
+                                            "CK",
+                                            "CR",
+                                            "HR",
+                                            "CU",
+                                            "CW",
+                                            "CY",
+                                            "CZ",
+                                            "CI",
+                                            "DK",
+                                            "DJ",
+                                            "DM",
+                                            "DO",
+                                            "EC",
+                                            "EG",
+                                            "SV",
+                                            "GQ",
+                                            "ER",
+                                            "EE",
+                                            "SZ",
+                                            "ET",
+                                            "FK",
+                                            "FO",
+                                            "FJ",
+                                            "FI",
+                                            "FR",
+                                            "GF",
+                                            "PF",
+                                            "TF",
+                                            "GA",
+                                            "GM",
+                                            "GE",
+                                            "DE",
+                                            "GH",
+                                            "GI",
+                                            "GR",
+                                            "GL",
+                                            "GD",
+                                            "GP",
+                                            "GT",
+                                            "GG",
+                                            "GN",
+                                            "GW",
+                                            "GY",
+                                            "HT",
+                                            "HM",
+                                            "VA",
+                                            "HN",
+                                            "HK",
+                                            "HU",
+                                            "IS",
+                                            "IN",
+                                            "ID",
+                                            "IR",
+                                            "IQ",
+                                            "IE",
+                                            "IM",
+                                            "IL",
+                                            "IT",
+                                            "JM",
+                                            "JP",
+                                            "JE",
+                                            "JO",
+                                            "KZ",
+                                            "KE",
+                                            "KI",
+                                            "KP",
+                                            "XK",
+                                            "KW",
+                                            "KG",
+                                            "LA",
+                                            "LV",
+                                            "LB",
+                                            "LS",
+                                            "LR",
+                                            "LY",
+                                            "LI",
+                                            "LT",
+                                            "LU",
+                                            "MO",
+                                            "MG",
+                                            "MW",
+                                            "MY",
+                                            "MV",
+                                            "ML",
+                                            "MT",
+                                            "MQ",
+                                            "MR",
+                                            "MU",
+                                            "YT",
+                                            "MX",
+                                            "MD",
+                                            "MC",
+                                            "MN",
+                                            "ME",
+                                            "MS",
+                                            "MA",
+                                            "MZ",
+                                            "MM",
+                                            "NA",
+                                            "NR",
+                                            "NP",
+                                            "NL",
+                                            "AN",
+                                            "NC",
+                                            "NZ",
+                                            "NI",
+                                            "NE",
+                                            "NG",
+                                            "NU",
+                                            "NF",
+                                            "MK",
+                                            "NO",
+                                            "OM",
+                                            "PK",
+                                            "PS",
+                                            "PA",
+                                            "PG",
+                                            "PY",
+                                            "PE",
+                                            "PH",
+                                            "PN",
+                                            "PL",
+                                            "PT",
+                                            "QA",
+                                            "CM",
+                                            "RE",
+                                            "RO",
+                                            "RU",
+                                            "RW",
+                                            "BL",
+                                            "SH",
+                                            "KN",
+                                            "LC",
+                                            "MF",
+                                            "PM",
+                                            "WS",
+                                            "SM",
+                                            "ST",
+                                            "SA",
+                                            "SN",
+                                            "RS",
+                                            "SC",
+                                            "SL",
+                                            "SG",
+                                            "SX",
+                                            "SK",
+                                            "SI",
+                                            "SB",
+                                            "SO",
+                                            "ZA",
+                                            "GS",
+                                            "KR",
+                                            "SS",
+                                            "ES",
+                                            "LK",
+                                            "VC",
+                                            "SD",
+                                            "SR",
+                                            "SJ",
+                                            "SE",
+                                            "CH",
+                                            "SY",
+                                            "TW",
+                                            "TJ",
+                                            "TZ",
+                                            "TH",
+                                            "TL",
+                                            "TG",
+                                            "TK",
+                                            "TO",
+                                            "TT",
+                                            "TA",
+                                            "TN",
+                                            "TR",
+                                            "TM",
+                                            "TC",
+                                            "TV",
+                                            "UG",
+                                            "UA",
+                                            "AE",
+                                            "GB",
+                                            "US",
+                                            "UM",
+                                            "UY",
+                                            "UZ",
+                                            "VU",
+                                            "VE",
+                                            "VN",
+                                            "VG",
+                                            "WF",
+                                            "EH",
+                                            "YE",
+                                            "ZM",
+                                            "ZW",
+                                            "ZZ"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "firstName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "lastName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "phone": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "phone"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "province": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "provinceCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "zip": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShippingLabelPurchase($shippingLabelPurchase: ShippingLabelPurchaseInput!) {\n  shippingLabelPurchase(shippingLabelPurchase: $shippingLabelPurchase) {\n    shippingLabelPurchaseResult { done id shippingLabels { id } status }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "shippingLabelPurchase": "input.shipping_label_purchase"
+            },
+            "operation_name": "ShippingLabelPurchase"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shippingLabelPurchase/shippingLabelPurchaseResult",
+        "key": "shipping_label_purchase_result"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shippingLabelPurchase/userErrors"
+      }
+    },
+    {
+      "id": "shipping_package_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un colis",
+        "en": "Deletes a shipping package"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShippingPackageDelete($id: ID!) {\n  shippingPackageDelete(id: $id) {\n    deletedId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ShippingPackageDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shippingPackageDelete",
+        "key": "shipping_package_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shippingPackageDelete/userErrors"
+      }
+    },
+    {
+      "id": "shipping_package_make_default",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir le colis par défaut",
+        "en": "Set a shipping package as the default"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShippingPackageMakeDefault($id: ID!) {\n  shippingPackageMakeDefault(id: $id) {\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ShippingPackageMakeDefault"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shippingPackageMakeDefault",
+        "key": "shipping_package_make_default"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shippingPackageMakeDefault/userErrors"
+      }
+    },
+    {
+      "id": "shipping_package_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un colis",
+        "en": "Updates a shipping package"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_package": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "weight": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "KILOGRAMS",
+                                            "GRAMS",
+                                            "POUNDS",
+                                            "OUNCES"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "dimensions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "length": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "width": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "height": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MILLIMETERS",
+                                            "CENTIMETERS",
+                                            "METERS",
+                                            "INCHES",
+                                            "FEET",
+                                            "YARDS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "default": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "BOX",
+                                "FLAT_RATE",
+                                "ENVELOPE",
+                                "SOFT_PACK"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShippingPackageUpdate($id: ID!, $shippingPackage: CustomShippingPackageInput!) {\n  shippingPackageUpdate(id: $id, shippingPackage: $shippingPackage) {\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "shippingPackage": "input.shipping_package"
+            },
+            "operation_name": "ShippingPackageUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shippingPackageUpdate",
+        "key": "shipping_package_update"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shippingPackageUpdate/userErrors"
+      }
+    },
+    {
+      "id": "assigned_fulfillment_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ordres de traitement attribués",
+        "en": "The paginated list of fulfillment orders assigned to the shop locations owned by the app"
+      },
+      "input": {
+        "fields": {
+          "assignment_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CANCELLATION_REQUESTED",
+                    "FULFILLMENT_REQUESTED",
+                    "FULFILLMENT_ACCEPTED",
+                    "FULFILLMENT_UNSUBMITTED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ID",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AssignedFulfillmentOrders($assignmentStatus: FulfillmentOrderAssignmentStatus, $locationIds: [ID!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys) {\n  assignedFulfillmentOrders(assignmentStatus: $assignmentStatus, locationIds: $locationIds, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "assignmentStatus": "input.assignment_status",
+              "locationIds": "input.location_ids",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key"
+            },
+            "operation_name": "AssignedFulfillmentOrders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/assignedFulfillmentOrders/pageInfo/endCursor",
+        "has_more": "/data/assignedFulfillmentOrders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/assignedFulfillmentOrders/nodes",
+        "key": "assigned_fulfillment_orders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fulfillment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un traitement",
+        "en": "Retrieves a [`Fulfillment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Fulfillment) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Fulfillment($id: ID!) {\n  fulfillment(id: $id) {\n    createdAt\n    deliveredAt\n    displayStatus\n    estimatedDeliveryAt\n    id\n    inTransitAt\n    legacyResourceId\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    name\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    originAddress { address1 address2 city countryCode provinceCode zip }\n    requiresShipping\n    service { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    shippingLabel { cancellable id location { id } printed }\n    status\n    totalQuantity\n    trackingInfo { company number url }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Fulfillment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillment",
+        "key": "fulfillment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fulfillment_order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un ordre de traitement",
+        "en": "Returns a `FulfillmentOrder` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FulfillmentOrder($id: ID!) {\n  fulfillmentOrder(id: $id) {\n    assignedLocation { address1 address2 city countryCode location { id } name phone province zip }\n    createdAt\n    deliveryMethod { id maxDeliveryDateTime methodType minDeliveryDateTime presentedName serviceCode sourceReference }\n    destination { address1 address2 city company countryCode email firstName id lastName location { id } phone province zip }\n    fulfillAt\n    fulfillBy\n    fulfillmentHolds { displayReason handle heldByApp { id } heldByRequestingApp id reason reasonNotes }\n    id\n    internationalDuties { incoterm }\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    orderId\n    orderName\n    orderProcessedAt\n    remainingLineItemsWeight { unit value }\n    requestStatus\n    status\n    supportedActions { action externalUrl }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentOrder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentOrder",
+        "key": "fulfillment_order"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fulfillment_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ordres de traitement",
+        "en": "The paginated list of all fulfillment orders"
+      },
+      "input": {
+        "fields": {
+          "include_closed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ID",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FulfillmentOrders($includeClosed: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: FulfillmentOrderSortKeys, $query: String) {\n  fulfillmentOrders(includeClosed: $includeClosed, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "includeClosed": "input.include_closed",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "FulfillmentOrders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/fulfillmentOrders/pageInfo/endCursor",
+        "has_more": "/data/fulfillmentOrders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/fulfillmentOrders/nodes",
+        "key": "fulfillment_orders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "manual_holds_fulfillment_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ordres de traitement suspendus à la main",
+        "en": "Returns a list of fulfillment orders that are on hold"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ManualHoldsFulfillmentOrders($query: String, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  manualHoldsFulfillmentOrders(query: $query, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "query": "input.query",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "ManualHoldsFulfillmentOrders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/manualHoldsFulfillmentOrders/pageInfo/endCursor",
+        "has_more": "/data/manualHoldsFulfillmentOrders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/manualHoldsFulfillmentOrders/nodes",
+        "key": "manual_holds_fulfillment_orders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shipping_label_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette d'expédition",
+        "en": "Returns a `ShippingLabel` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShippingLabel($id: ID!) {\n  shippingLabel(id: $id) {\n    cancellable\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    printed\n    shippingDocuments { documentType format printedAt shippingLabelId url }\n    trackingInfo { company number url }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ShippingLabel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shippingLabel",
+        "key": "shipping_label"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

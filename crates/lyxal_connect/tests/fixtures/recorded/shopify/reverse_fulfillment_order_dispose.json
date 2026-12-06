@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "disposition_inputs": [
+      {
+        "reverseFulfillmentOrderLineItemId": "exemple",
+        "quantity": 1,
+        "dispositionType": "RESTOCKED"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ReverseFulfillmentOrderDispose($dispositionInputs: [ReverseFulfillmentOrderDisposeInput!]!) {\n  reverseFulfillmentOrderDispose(dispositionInputs: $dispositionInputs) {\n    reverseFulfillmentOrderLineItems { createdAt dispositions { id } fulfillmentLineItem { id } id totalQuantity }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "dispositionInputs": [
+          {
+            "reverseFulfillmentOrderLineItemId": "exemple",
+            "quantity": 1,
+            "dispositionType": "RESTOCKED"
+          }
+        ]
+      },
+      "operationName": "ReverseFulfillmentOrderDispose"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "reverseFulfillmentOrderDispose": {
+          "reverseFulfillmentOrderLineItems": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "dispositions": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "fulfillmentLineItem": {
+                "id": "id-1"
+              },
+              "id": "id-1",
+              "totalQuantity": 1
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "reverse_fulfillment_order_line_items": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "dispositions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "fulfillmentLineItem": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "totalQuantity": 1
+      }
+    ]
+  }
+}

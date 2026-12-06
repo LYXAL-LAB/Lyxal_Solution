@@ -1,0 +1,791 @@
+{
+  "operations": [
+    {
+      "id": "file_acknowledge_update_failed",
+      "effect": "write",
+      "labels": {
+        "fr": "Prendre acte de l'échec de mise à jour de fichiers",
+        "en": "Acknowledges file update failure by resetting FAILED status to READY and clearing any media errors"
+      },
+      "input": {
+        "fields": {
+          "file_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FileAcknowledgeUpdateFailed($fileIds: [ID!]!) {\n  fileAcknowledgeUpdateFailed(fileIds: $fileIds) {\n    files { alt createdAt fileStatus id updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fileIds": "input.file_ids"
+            },
+            "operation_name": "FileAcknowledgeUpdateFailed"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fileAcknowledgeUpdateFailed/files",
+        "key": "files"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fileAcknowledgeUpdateFailed/userErrors"
+      }
+    },
+    {
+      "id": "file_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des fichiers",
+        "en": "Creates file assets for a store from external URLs or files that were previously uploaded using the [`stagedUploadsCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/stageduploadscre"
+      },
+      "input": {
+        "fields": {
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "contentType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "IMAGE",
+                                      "FILE",
+                                      "VIDEO",
+                                      "EXTERNAL_VIDEO",
+                                      "MODEL_3D"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "alt": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "duplicateResolutionMode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "APPEND_UUID",
+                                      "RAISE_ERROR",
+                                      "REPLACE"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "originalSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FileCreate($files: [FileCreateInput!]!) {\n  fileCreate(files: $files) {\n    files { alt createdAt fileStatus id updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "files": "input.files"
+            },
+            "operation_name": "FileCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fileCreate/files",
+        "key": "files"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fileCreate/userErrors"
+      }
+    },
+    {
+      "id": "file_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des fichiers",
+        "en": "Deletes file assets that were previously uploaded to your store"
+      },
+      "input": {
+        "fields": {
+          "file_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FileDelete($fileIds: [ID!]!) {\n  fileDelete(fileIds: $fileIds) {\n    deletedFileIds\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "fileIds": "input.file_ids"
+            },
+            "operation_name": "FileDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fileDelete",
+        "key": "file_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fileDelete/userErrors"
+      }
+    },
+    {
+      "id": "file_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des fichiers",
+        "en": "Updates properties, content, and metadata associated with an existing file asset that has already been uploaded to Shopify"
+      },
+      "input": {
+        "fields": {
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "alt": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "originalSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "previewImageSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "referencesToAdd": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "referencesToRemove": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FileUpdate($files: [FileUpdateInput!]!) {\n  fileUpdate(files: $files) {\n    files { alt createdAt fileStatus id updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "files": "input.files"
+            },
+            "operation_name": "FileUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fileUpdate/files",
+        "key": "files"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fileUpdate/userErrors"
+      }
+    },
+    {
+      "id": "staged_uploads_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des cibles de téléversement préparé",
+        "en": "Creates staged upload targets for file uploads such as images, videos, and 3D models"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "resource": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "COLLECTION_IMAGE",
+                                      "FILE",
+                                      "IMAGE",
+                                      "MODEL_3D",
+                                      "VIDEO",
+                                      "BULK_MUTATION_VARIABLES",
+                                      "RETURN_LABEL",
+                                      "URL_REDIRECT_IMPORT",
+                                      "DISPUTE_FILE_UPLOAD"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "mimeType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "httpMethod": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "POST",
+                                      "PUT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "fileSize": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation StagedUploadsCreate($input: [StagedUploadInput!]!) {\n  stagedUploadsCreate(input: $input) {\n    stagedTargets { resourceUrl url }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "StagedUploadsCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/stagedUploadsCreate/stagedTargets",
+        "key": "staged_targets"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/stagedUploadsCreate/userErrors"
+      }
+    },
+    {
+      "id": "file_saved_search_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les recherches enregistrées des fichiers",
+        "en": "A list of the shop's file saved searches"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FileSavedSearches($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  fileSavedSearches(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id legacyResourceId name query resourceType searchTerms }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "FileSavedSearches"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/fileSavedSearches/pageInfo/endCursor",
+        "has_more": "/data/fileSavedSearches/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/fileSavedSearches/nodes",
+        "key": "file_saved_searches"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers",
+        "en": "Retrieves a paginated list of files that have been uploaded to a Shopify store"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "FILENAME",
+                    "ID",
+                    "ORIGINAL_UPLOAD_SIZE",
+                    "RELEVANCE",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Files($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: FileSortKeys, $query: String, $savedSearchId: ID) {\n  files(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { alt createdAt fileStatus id updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id"
+            },
+            "operation_name": "Files"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/files/pageInfo/endCursor",
+        "has_more": "/data/files/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/files/nodes",
+        "key": "files"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

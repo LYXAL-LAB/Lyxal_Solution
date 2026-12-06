@@ -1,0 +1,98 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sepa_direct_debit.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/sepa/direct_debit_mandates",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "direct_debit_mandates": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "unique_mandate_reference": "exemple",
+          "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "status": "pending_signature",
+          "is_cancelable": false,
+          "mandate_signature_date": "2026-01-01T00:00:00Z",
+          "schedule_type": "one_off",
+          "notify_client": false,
+          "payment_info": {
+            "first_payment": {
+              "collection_date": "2026-10-15",
+              "amount": {
+                "value": "102.34",
+                "currency": "EUR"
+              }
+            },
+            "notify_client": false,
+            "schedule_type": "one_off",
+            "schedule_custom_interval": 2,
+            "schedule_custom_unit": "weeks",
+            "schedule_total_collection_count": 12
+          },
+          "sign_url": "https://exemple.test/a",
+          "iban": "FR7630006000011234567890189",
+          "created_at": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "direct_debit_mandates": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "unique_mandate_reference": "exemple",
+        "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "status": "pending_signature",
+        "is_cancelable": false,
+        "mandate_signature_date": "2026-01-01T00:00:00Z",
+        "schedule_type": "one_off",
+        "notify_client": false,
+        "payment_info": {
+          "first_payment": {
+            "collection_date": "2026-10-15",
+            "amount": {
+              "value": "102.34",
+              "currency": "EUR"
+            }
+          },
+          "notify_client": false,
+          "schedule_type": "one_off",
+          "schedule_custom_interval": 2,
+          "schedule_custom_unit": "weeks",
+          "schedule_total_collection_count": 12
+        },
+        "sign_url": "https://exemple.test/a",
+        "iban": "FR7630006000011234567890189",
+        "created_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

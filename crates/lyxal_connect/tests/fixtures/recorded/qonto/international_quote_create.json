@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "international_transfer.write"
+  ],
+  "input": {
+    "source_currency": "EUR",
+    "target_currency": "USD",
+    "source_amount": "100.00",
+    "target_amount": "110.00"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/international/quotes",
+    "query": {},
+    "body_json": {
+      "source_currency": "EUR",
+      "target_currency": "USD",
+      "source_amount": "100.00",
+      "target_amount": "110.00"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "quote": {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "PENDING",
+        "created_at": "2025-01-01T08:00:00.000Z",
+        "expired_at": "2025-01-01T08:00:00.000Z",
+        "source_amount": {
+          "currency": "EUR",
+          "value": "100.00"
+        },
+        "target_amount": {
+          "currency": "USD",
+          "value": "110.00"
+        },
+        "rate": 1.1,
+        "fees": {
+          "total_amount": {
+            "currency": "EUR",
+            "value": "10.10"
+          },
+          "details": [
+            {
+              "currency": "EUR",
+              "value": "10.10"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "quote": {
+      "id": "123e4567-e89b-12d3-a456-426614174000",
+      "status": "PENDING",
+      "created_at": "2025-01-01T08:00:00.000Z",
+      "expired_at": "2025-01-01T08:00:00.000Z",
+      "source_amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      },
+      "target_amount": {
+        "currency": "USD",
+        "value": "110.00"
+      },
+      "rate": 1.1,
+      "fees": {
+        "total_amount": {
+          "currency": "EUR",
+          "value": "10.10"
+        },
+        "details": [
+          {
+            "currency": "EUR",
+            "value": "10.10"
+          }
+        ]
+      }
+    }
+  }
+}

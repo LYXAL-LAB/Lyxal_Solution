@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "currency": "EUR",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/international/beneficiaries",
+    "query": {
+      "currency": "EUR",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "beneficiaries": [
+        {
+          "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+          "name": "John Doe",
+          "country": "US",
+          "currency": "USD",
+          "payment_type": "aba",
+          "account_identifier": "123456789",
+          "bank_identifier": "AAABBB00",
+          "branch_identifier": "123456789",
+          "legal_type": "LEGAL_TYPE_COMPANY",
+          "owned_by_customer": false
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "previous_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "beneficiaries": [
+      {
+        "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+        "name": "John Doe",
+        "country": "US",
+        "currency": "USD",
+        "payment_type": "aba",
+        "account_identifier": "123456789",
+        "bank_identifier": "AAABBB00",
+        "branch_identifier": "123456789",
+        "legal_type": "LEGAL_TYPE_COMPANY",
+        "owned_by_customer": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

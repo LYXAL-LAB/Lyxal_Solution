@@ -1,0 +1,85 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "supplier_invoice.read"
+  ],
+  "input": {
+    "filter_status": "to_review",
+    "filter_attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "query_filter_attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "filter_created_at_from": "2025-07-23T13:35:36Z",
+    "filter_created_at_to": "2026-07-23T13:35:36Z",
+    "filter_updated_at_from": "2025-07-23T13:35:36Z",
+    "filter_updated_at_to": "2026-07-23T13:35:36Z",
+    "filter_payment_date": "yesterday",
+    "filter_issue_date": "yesterday",
+    "filter_missing_data": false,
+    "filter_matched_transactions": false,
+    "filter_marked_as_read": true,
+    "filter_document_type": "duplicates",
+    "query_filter_document_type": "duplicates",
+    "filter_exclude_credit_notes": false,
+    "filter_payable_amount": "filter[payable_amount]=lte:100.00:EUR",
+    "filter_ids": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "filter_supplier_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "filter_source": "email_forward",
+    "filter_attachment_category": "INVOICE",
+    "filter_currency": "EUR",
+    "query": "Qonto",
+    "query_fields": "supplier_name,amount,file_name,invoice_number",
+    "page": 1,
+    "per_page": 1,
+    "sort_by": "name:desc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/supplier_invoices",
+    "query": {
+      "filter[status]": "to_review",
+      "filter[attachment_id]": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "filter[attachment_id][]": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "filter[created_at_from]": "2025-07-23T13:35:36Z",
+      "filter[created_at_to]": "2026-07-23T13:35:36Z",
+      "filter[updated_at_from]": "2025-07-23T13:35:36Z",
+      "filter[updated_at_to]": "2026-07-23T13:35:36Z",
+      "filter[payment_date]": "yesterday",
+      "filter[issue_date]": "yesterday",
+      "filter[missing_data]": "false",
+      "filter[matched_transactions]": "false",
+      "filter[marked_as_read]": "true",
+      "filter[document_type]": "duplicates",
+      "filter[document_type][]": "duplicates",
+      "filter[exclude_credit_notes]": "false",
+      "filter[payable_amount]": "filter[payable_amount]=lte:100.00:EUR",
+      "filter[ids][]": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "filter[supplier_id][]": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "filter[source][]": "email_forward",
+      "filter[attachment_category][]": "INVOICE",
+      "filter[currency][]": "EUR",
+      "query": "Qonto",
+      "query_fields": "supplier_name,amount,file_name,invoice_number",
+      "page": "1",
+      "per_page": "1",
+      "sort_by": "name:desc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

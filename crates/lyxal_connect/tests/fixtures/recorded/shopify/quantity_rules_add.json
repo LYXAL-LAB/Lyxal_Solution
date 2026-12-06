@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "price_list_id": "exemple",
+    "quantity_rules": [
+      {
+        "increment": 1,
+        "minimum": 1,
+        "variantId": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation QuantityRulesAdd($priceListId: ID!, $quantityRules: [QuantityRuleInput!]!) {\n  quantityRulesAdd(priceListId: $priceListId, quantityRules: $quantityRules) {\n    quantityRules { increment isDefault maximum minimum originType productVariant { id } }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "priceListId": "exemple",
+        "quantityRules": [
+          {
+            "increment": 1,
+            "minimum": 1,
+            "variantId": "exemple"
+          }
+        ]
+      },
+      "operationName": "QuantityRulesAdd"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "quantityRulesAdd": {
+          "quantityRules": [
+            {
+              "increment": 1,
+              "isDefault": false,
+              "maximum": 1,
+              "minimum": 1,
+              "originType": "FIXED",
+              "productVariant": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "quantity_rules": [
+      {
+        "increment": 1,
+        "isDefault": false,
+        "maximum": 1,
+        "minimum": 1,
+        "originType": "FIXED",
+        "productVariant": {
+          "id": "id-1"
+        }
+      }
+    ]
+  }
+}

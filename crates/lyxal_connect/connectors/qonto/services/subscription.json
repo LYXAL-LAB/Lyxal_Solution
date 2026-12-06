@@ -1,0 +1,30 @@
+{
+  "operations": [
+    {
+      "id": "subscription_get",
+      "effect": "read",
+      "scopes": [
+        "subscription.read"
+      ],
+      "labels": {
+        "fr": "Lire l'abonnement Qonto de l'organisation",
+        "en": "Retrieve the organization's current subscription plan"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "subscription"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "name": "My company",
+    "vat_number": "FR12345678901",
+    "reg_no": "123456789",
+    "phone": "+33612345678",
+    "billing_address": {
+      "address": "8 rue de la paix",
+      "postal_code": "75002",
+      "city": "Paris",
+      "country_alpha2": "FR"
+    },
+    "billing_iban": "FR1420041010050500013M02606",
+    "recipient": "John Doe",
+    "reference": "REF-1234",
+    "notes": "Some notes",
+    "emails": [
+      "hello@example.org"
+    ],
+    "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/company_customers",
+    "query": {},
+    "body_json": {
+      "name": "My company",
+      "vat_number": "FR12345678901",
+      "reg_no": "123456789",
+      "phone": "+33612345678",
+      "billing_address": {
+        "address": "8 rue de la paix",
+        "postal_code": "75002",
+        "city": "Paris",
+        "country_alpha2": "FR"
+      },
+      "billing_iban": "FR1420041010050500013M02606",
+      "recipient": "John Doe",
+      "reference": "REF-1234",
+      "notes": "Some notes",
+      "emails": [
+        "hello@example.org"
+      ],
+      "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

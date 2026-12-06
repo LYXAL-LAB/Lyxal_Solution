@@ -1,0 +1,31 @@
+{
+  "operations": [
+    {
+      "id": "einvoicing_setting_get",
+      "effect": "read",
+      "scopes": [
+        "einvoicing.read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de facturation électronique",
+        "en": "Get e-invoicing settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "einvoicing",
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

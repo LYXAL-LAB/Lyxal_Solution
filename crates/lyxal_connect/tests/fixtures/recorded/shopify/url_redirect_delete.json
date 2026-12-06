@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation UrlRedirectDelete($id: ID!) {\n  urlRedirectDelete(id: $id) {\n    deletedUrlRedirectId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "UrlRedirectDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "urlRedirectDelete": {
+          "deletedUrlRedirectId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "url_redirect_delete": {
+      "deletedUrlRedirectId": "id-1",
+      "userErrors": []
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "order_risk_assessment_input": {
+      "orderId": "exemple",
+      "riskLevel": "HIGH",
+      "facts": [
+        {
+          "sentiment": "POSITIVE",
+          "description": "exemple"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation OrderRiskAssessmentCreate($orderRiskAssessmentInput: OrderRiskAssessmentCreateInput!) {\n  orderRiskAssessmentCreate(orderRiskAssessmentInput: $orderRiskAssessmentInput) {\n    orderRiskAssessment { provider { id } riskLevel }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "orderRiskAssessmentInput": {
+          "orderId": "exemple",
+          "riskLevel": "HIGH",
+          "facts": [
+            {
+              "sentiment": "POSITIVE",
+              "description": "exemple"
+            }
+          ]
+        }
+      },
+      "operationName": "OrderRiskAssessmentCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "orderRiskAssessmentCreate": {
+          "orderRiskAssessment": {
+            "provider": {
+              "id": "id-1"
+            },
+            "riskLevel": "HIGH"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "order_risk_assessment": {
+      "provider": {
+        "id": "id-1"
+      },
+      "riskLevel": "HIGH"
+    }
+  }
+}

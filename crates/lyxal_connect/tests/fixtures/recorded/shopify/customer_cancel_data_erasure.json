@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerCancelDataErasure($customerId: ID!) {\n  customerCancelDataErasure(customerId: $customerId) {\n    customerId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "customerId": "exemple"
+      },
+      "operationName": "CustomerCancelDataErasure"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerCancelDataErasure": {
+          "customerId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_cancel_data_erasure": {
+      "customerId": "id-1",
+      "userErrors": []
+    }
+  }
+}

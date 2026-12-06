@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query UrlRedirectImport($id: ID!) {\n  urlRedirectImport(id: $id) {\n    count\n    createdCount\n    failedCount\n    finished\n    finishedAt\n    id\n    previewRedirects { path target }\n    updatedCount\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "UrlRedirectImport"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "urlRedirectImport": {
+          "count": 1,
+          "createdCount": 1,
+          "failedCount": 1,
+          "finished": false,
+          "finishedAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "previewRedirects": [
+            {
+              "path": "exemple",
+              "target": "exemple"
+            }
+          ],
+          "updatedCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "url_redirect_import": {
+      "count": 1,
+      "createdCount": 1,
+      "failedCount": 1,
+      "finished": false,
+      "finishedAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "previewRedirects": [
+        {
+          "path": "exemple",
+          "target": "exemple"
+        }
+      ],
+      "updatedCount": 1
+    }
+  }
+}

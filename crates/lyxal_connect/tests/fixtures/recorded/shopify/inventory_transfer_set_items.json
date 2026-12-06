@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "id": "exemple",
+      "lineItems": [
+        {
+          "inventoryItemId": "exemple",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryTransferSetItems($input: InventoryTransferSetItemsInput!) {\n  inventoryTransferSetItems(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    updatedLineItems { deltaQuantity inventoryItemId newQuantity }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "lineItems": [
+            {
+              "inventoryItemId": "exemple",
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "operationName": "InventoryTransferSetItems"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryTransferSetItems": {
+          "inventoryTransfer": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dateCreated": "2026-01-15T10:00:00Z",
+            "hasTimelineComment": false,
+            "id": "id-1",
+            "name": "exemple",
+            "note": "exemple",
+            "receivedQuantity": 1,
+            "referenceName": "exemple",
+            "status": "DRAFT",
+            "tags": [
+              "exemple"
+            ],
+            "totalQuantity": 1
+          },
+          "updatedLineItems": [
+            {
+              "deltaQuantity": 1,
+              "inventoryItemId": "id-1",
+              "newQuantity": 1
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_transfer_set_items": {
+      "inventoryTransfer": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "dateCreated": "2026-01-15T10:00:00Z",
+        "hasTimelineComment": false,
+        "id": "id-1",
+        "name": "exemple",
+        "note": "exemple",
+        "receivedQuantity": 1,
+        "referenceName": "exemple",
+        "status": "DRAFT",
+        "tags": [
+          "exemple"
+        ],
+        "totalQuantity": 1
+      },
+      "updatedLineItems": [
+        {
+          "deltaQuantity": 1,
+          "inventoryItemId": "id-1",
+          "newQuantity": 1
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

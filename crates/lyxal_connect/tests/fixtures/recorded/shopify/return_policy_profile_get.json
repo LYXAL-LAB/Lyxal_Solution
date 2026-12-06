@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ReturnPolicyProfile($id: ID!) {\n  returnPolicyProfile(id: $id) {\n    createdAt\n    default\n    editRules { canAcceptEdits editWindowMinutes }\n    id\n    markets { createdAt handle id name returnPolicyProfile { id } status type }\n    name\n    returnRules { canAcceptReturns extendWindowToBusinessDay returnWindowDays returnWindowStartingFrom }\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ReturnPolicyProfile"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "returnPolicyProfile": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "default": false,
+          "editRules": {
+            "canAcceptEdits": false,
+            "editWindowMinutes": 1
+          },
+          "id": "id-1",
+          "markets": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "handle": "exemple",
+              "id": "id-1",
+              "name": "exemple",
+              "returnPolicyProfile": {
+                "id": "id-1"
+              },
+              "status": "ACTIVE",
+              "type": "NONE"
+            }
+          ],
+          "name": "exemple",
+          "returnRules": {
+            "canAcceptReturns": false,
+            "extendWindowToBusinessDay": false,
+            "returnWindowDays": 1,
+            "returnWindowStartingFrom": "ITEM_DELIVERY_DATE"
+          },
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "return_policy_profile": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "default": false,
+      "editRules": {
+        "canAcceptEdits": false,
+        "editWindowMinutes": 1
+      },
+      "id": "id-1",
+      "markets": [
+        {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "handle": "exemple",
+          "id": "id-1",
+          "name": "exemple",
+          "returnPolicyProfile": {
+            "id": "id-1"
+          },
+          "status": "ACTIVE",
+          "type": "NONE"
+        }
+      ],
+      "name": "exemple",
+      "returnRules": {
+        "canAcceptReturns": false,
+        "extendWindowToBusinessDay": false,
+        "returnWindowDays": 1,
+        "returnWindowStartingFrom": "ITEM_DELIVERY_DATE"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

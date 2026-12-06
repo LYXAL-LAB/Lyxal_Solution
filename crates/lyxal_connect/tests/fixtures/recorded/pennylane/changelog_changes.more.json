@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "resource": "suppliers",
+    "cursor": "2026-12-01T10:15:30Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/changelogs/suppliers",
+    "query": {
+      "start_date": "2026-12-01T10:15:30Z",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 77,
+          "operation": "delete",
+          "processed_at": "2026-12-01T10:20:00.000001Z",
+          "updated_at": "2026-12-01T10:19:59.000000Z",
+          "created_at": "2026-11-02T08:00:00.000000Z"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "MjAyNi0xMi0wMVQxMDoyMDowMC4wMDAwMDFa"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "77|delete|2026-12-01T10:20:00.000001Z",
+        "at": "2026-12-01T10:20:00.000001Z",
+        "type": "suppliers.delete",
+        "data": {
+          "resource": "suppliers",
+          "id": 77,
+          "operation": "delete",
+          "processed_at": "2026-12-01T10:20:00.000001Z",
+          "updated_at": "2026-12-01T10:19:59.000000Z",
+          "created_at": "2026-11-02T08:00:00.000000Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MjAyNi0xMi0wMVQxMDoyMDowMC4wMDAwMDFa",
+    "top": "2026-12-01T10:20:00Z"
+  }
+}

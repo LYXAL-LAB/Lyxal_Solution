@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ShopifyPaymentsAccount {\n  shopifyPaymentsAccount {\n    accountOpenerName\n    activated\n    balance { amount currencyCode }\n    chargeStatementDescriptors { default prefix }\n    country\n    defaultCurrency\n    id\n    onboardable\n    payoutSchedule { interval monthlyAnchor weeklyAnchor }\n    payoutStatementDescriptor\n  }\n}",
+      "variables": {},
+      "operationName": "ShopifyPaymentsAccount"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopifyPaymentsAccount": {
+          "accountOpenerName": "exemple",
+          "activated": false,
+          "balance": [
+            {
+              "amount": "exemple",
+              "currencyCode": "USD"
+            }
+          ],
+          "chargeStatementDescriptors": {
+            "default": "exemple",
+            "prefix": "exemple"
+          },
+          "country": "exemple",
+          "defaultCurrency": "USD",
+          "id": "id-1",
+          "onboardable": false,
+          "payoutSchedule": {
+            "interval": "DAILY",
+            "monthlyAnchor": 1,
+            "weeklyAnchor": "MONDAY"
+          },
+          "payoutStatementDescriptor": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "shopify_payments_account": {
+      "accountOpenerName": "exemple",
+      "activated": false,
+      "balance": [
+        {
+          "amount": "exemple",
+          "currencyCode": "USD"
+        }
+      ],
+      "chargeStatementDescriptors": {
+        "default": "exemple",
+        "prefix": "exemple"
+      },
+      "country": "exemple",
+      "defaultCurrency": "USD",
+      "id": "id-1",
+      "onboardable": false,
+      "payoutSchedule": {
+        "interval": "DAILY",
+        "monthlyAnchor": 1,
+        "weeklyAnchor": "MONDAY"
+      },
+      "payoutStatementDescriptor": "exemple"
+    }
+  }
+}

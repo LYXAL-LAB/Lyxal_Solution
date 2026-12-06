@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "name": "exemple",
+    "price": {
+      "amount": {},
+      "currencyCode": "USD"
+    },
+    "return_url": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation AppPurchaseOneTimeCreate($name: String!, $price: MoneyInput!, $returnUrl: URL!, $test: Boolean) {\n  appPurchaseOneTimeCreate(name: $name, price: $price, returnUrl: $returnUrl, test: $test) {\n    appPurchaseOneTime { createdAt id name status test }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "name": "exemple",
+        "price": {
+          "amount": {},
+          "currencyCode": "USD"
+        },
+        "returnUrl": "https://exemple.test/a"
+      },
+      "operationName": "AppPurchaseOneTimeCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "appPurchaseOneTimeCreate": {
+          "appPurchaseOneTime": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "name": "exemple",
+            "status": "ACTIVE",
+            "test": false
+          },
+          "confirmationUrl": "https://exemple.test/a",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "app_purchase_one_time": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "name": "exemple",
+      "status": "ACTIVE",
+      "test": false
+    }
+  }
+}

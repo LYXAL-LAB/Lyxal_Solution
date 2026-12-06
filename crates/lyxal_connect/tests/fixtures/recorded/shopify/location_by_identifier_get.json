@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "identifier": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query LocationByIdentifier($identifier: LocationIdentifierInput!) {\n  locationByIdentifier(identifier: $identifier) {\n    activatable\n    address { address1 address2 city country countryCode formatted latitude longitude phone province provinceCode zip }\n    addressVerified\n    createdAt\n    deactivatable\n    deactivatedAt\n    deletable\n    fulfillmentService { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    fulfillsOnlineOrders\n    hasActiveInventory\n    hasUnfulfilledOrders\n    id\n    isActive\n    isFulfillmentService\n    legacyResourceId\n    localPickupSettingsV2 { instructions pickupTime }\n    name\n    shipsInventory\n    suggestedAddresses { address1 address2 city country countryCode formatted province provinceCode zip }\n    updatedAt\n  }\n}",
+      "variables": {
+        "identifier": {}
+      },
+      "operationName": "LocationByIdentifier"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "locationByIdentifier": {
+          "activatable": false,
+          "address": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "country": "exemple",
+            "countryCode": "exemple",
+            "formatted": [
+              "exemple"
+            ],
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "phone": "exemple",
+            "province": "exemple",
+            "provinceCode": "exemple",
+            "zip": "exemple"
+          },
+          "addressVerified": false,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "deactivatable": false,
+          "deactivatedAt": "exemple",
+          "deletable": false,
+          "fulfillmentService": {
+            "callbackUrl": "https://exemple.test/a",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "handle": "exemple",
+            "id": "id-1",
+            "inventoryManagement": false,
+            "location": {
+              "id": "id-1"
+            },
+            "requiresShippingMethod": false,
+            "serviceName": "exemple",
+            "trackingSupport": false,
+            "type": "GIFT_CARD"
+          },
+          "fulfillsOnlineOrders": false,
+          "hasActiveInventory": false,
+          "hasUnfulfilledOrders": false,
+          "id": "id-1",
+          "isActive": false,
+          "isFulfillmentService": false,
+          "legacyResourceId": "exemple",
+          "localPickupSettingsV2": {
+            "instructions": "exemple",
+            "pickupTime": "ONE_HOUR"
+          },
+          "name": "exemple",
+          "shipsInventory": false,
+          "suggestedAddresses": [
+            {
+              "address1": "exemple",
+              "address2": "exemple",
+              "city": "exemple",
+              "country": "exemple",
+              "countryCode": "AF",
+              "formatted": [
+                "exemple"
+              ],
+              "province": "exemple",
+              "provinceCode": "exemple",
+              "zip": "exemple"
+            }
+          ],
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "location_by_identifier": {
+      "activatable": false,
+      "address": {
+        "address1": "exemple",
+        "address2": "exemple",
+        "city": "exemple",
+        "country": "exemple",
+        "countryCode": "exemple",
+        "formatted": [
+          "exemple"
+        ],
+        "latitude": 1.5,
+        "longitude": 1.5,
+        "phone": "exemple",
+        "province": "exemple",
+        "provinceCode": "exemple",
+        "zip": "exemple"
+      },
+      "addressVerified": false,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "deactivatable": false,
+      "deactivatedAt": "exemple",
+      "deletable": false,
+      "fulfillmentService": {
+        "callbackUrl": "https://exemple.test/a",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "handle": "exemple",
+        "id": "id-1",
+        "inventoryManagement": false,
+        "location": {
+          "id": "id-1"
+        },
+        "requiresShippingMethod": false,
+        "serviceName": "exemple",
+        "trackingSupport": false,
+        "type": "GIFT_CARD"
+      },
+      "fulfillsOnlineOrders": false,
+      "hasActiveInventory": false,
+      "hasUnfulfilledOrders": false,
+      "id": "id-1",
+      "isActive": false,
+      "isFulfillmentService": false,
+      "legacyResourceId": "exemple",
+      "localPickupSettingsV2": {
+        "instructions": "exemple",
+        "pickupTime": "ONE_HOUR"
+      },
+      "name": "exemple",
+      "shipsInventory": false,
+      "suggestedAddresses": [
+        {
+          "address1": "exemple",
+          "address2": "exemple",
+          "city": "exemple",
+          "country": "exemple",
+          "countryCode": "AF",
+          "formatted": [
+            "exemple"
+          ],
+          "province": "exemple",
+          "provinceCode": "exemple",
+          "zip": "exemple"
+        }
+      ],
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query DiscountRedeemCodeBulkCreation($id: ID!) {\n  discountRedeemCodeBulkCreation(id: $id) {\n    codesCount\n    createdAt\n    discountCode { createdAt id }\n    done\n    failedCount\n    id\n    importedCount\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "DiscountRedeemCodeBulkCreation"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountRedeemCodeBulkCreation": {
+          "codesCount": 1,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "discountCode": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1"
+          },
+          "done": false,
+          "failedCount": 1,
+          "id": "id-1",
+          "importedCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "discount_redeem_code_bulk_creation": {
+      "codesCount": 1,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "discountCode": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1"
+      },
+      "done": false,
+      "failedCount": 1,
+      "id": "id-1",
+      "importedCount": 1
+    }
+  }
+}

@@ -16,21 +16,25 @@
 //!
 //! Pour le lot B (plan §5.4 ; forme écrite d'après la documentation publique des fournisseurs,
 //! confirmée à la PR B qui ajoute leurs connecteurs : `github_hook` en B1, `brevo_webhook` en B2,
-//! les autres en B3) :
+//! les trois autres en B3) :
 //!
 //! * `github_hook` : crochet d'un dépôt ou d'une organisation (`POST <path>`, `path` des options,
 //!   `:owner` et `:repo` ou `:org` de la configuration ; secret de signature dans
 //!   `config.secret`), secret changé par `PATCH`, supprimé par `DELETE <path>/<id>` ;
 //! * `shopify_webhook_subscription` : mutation GraphQL `webhookSubscriptionCreate` (sujet de la
-//!   configuration ou des options), suppression par `webhookSubscriptionDelete` ; le secret est
-//!   celui de l'application, jamais envoyé ;
+//!   configuration ou des options, adresse dans `uri` : `callbackUrl` est déprécié en 2026-10),
+//!   suppression par `webhookSubscriptionDelete` ; le secret est celui de l'application, jamais
+//!   envoyé (forme corrigée en B3 sur le schéma de Shopify) ;
 //! * `brevo_webhook` : `POST webhooks` (adresse, événements, sorte ; réponse `201` `{ id }`),
 //!   jeton porteur rendu par Brevo dans `Authorization` (`auth { type: bearer, token }`), changé
 //!   par `PUT webhooks/<id>` (sans sorte, `204`), supprimé par `DELETE webhooks/<id>` (forme
 //!   confirmée en B2 sur la spécification de Brevo) ;
 //! * `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `POST <path>` (adresse,
-//!   sortes d'événements), secret de signature rendu une seule fois par le fournisseur, supprimé
-//!   par `DELETE <path>/<id>`.
+//!   sortes d'événements : `types` pour Qonto, `events` pour Pennylane), secret de signature rendu
+//!   une seule fois par le fournisseur, supprimé par `DELETE <path>/<id>` ; chemin par défaut
+//!   `v2/webhook_subscriptions` pour Qonto (adresse de base à la racine de l'hôte), corrigé en B3,
+//!   `webhook_subscriptions` pour Pennylane, confirmé en B3 (forme vérifiée sur les
+//!   spécifications et guides des deux fournisseurs).
 //!
 //! Rotation du secret de signature (plan §5.4, [`rotate`]) : un schéma qui porte le secret chez le
 //! fournisseur le reçoit à nouveau — canal Google et abonnement Microsoft recréés, crochet GitHub
@@ -649,7 +653,10 @@ fn scheme_path(scheme: Scheme, trigger: &Value, config: &Value) -> ConnectResult
     }
     let default: &[&str] = match scheme {
         Scheme::Brevo => &["webhooks"],
-        Scheme::Qonto | Scheme::Pennylane => &["webhook_subscriptions"],
+        // Qonto : adresse de base à la racine de l'hôte, version dans le chemin ; Pennylane :
+        // adresse de base qui porte déjà /api/external/v2
+        Scheme::Qonto => &["v2", "webhook_subscriptions"],
+        Scheme::Pennylane => &["webhook_subscriptions"],
         Scheme::Shopify => &["graphql.json"],
         _ => return Err(invalid("chemin de l'abonnement absent des options")),
     };
@@ -772,7 +779,7 @@ async fn shopify_create(
         trigger,
         config,
         "mutation lyxalWebhookCreate($topic: WebhookSubscriptionTopic!, $subscription: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $subscription) { webhookSubscription { id } userErrors { field message } } }",
-        json!({ "topic": topic, "subscription": { "callbackUrl": address, "format": "JSON" } }),
+        json!({ "topic": topic, "subscription": { "uri": address, "format": "JSON" } }),
     )?;
     let response = client
         .call_scheme(prepared, &request, Effect::Write)
@@ -971,6 +978,10 @@ mod tests {
         );
         assert_eq!(
             scheme_path(Scheme::Qonto, &none, &none).expect("chemin"),
+            vec!["v2", "webhook_subscriptions"]
+        );
+        assert_eq!(
+            scheme_path(Scheme::Pennylane, &none, &none).expect("chemin"),
             vec!["webhook_subscriptions"]
         );
         assert!(scheme_path(Scheme::GithubHook, &none, &none).is_err());

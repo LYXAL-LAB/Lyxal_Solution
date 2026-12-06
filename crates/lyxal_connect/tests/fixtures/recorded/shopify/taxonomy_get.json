@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Taxonomy {\n  taxonomy {\n    __typename\n  }\n}",
+      "variables": {},
+      "operationName": "Taxonomy"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "taxonomy": {
+          "__typename": "Taxonomy"
+        }
+      }
+    }
+  },
+  "output": {
+    "taxonomy": {
+      "__typename": "Taxonomy"
+    }
+  }
+}

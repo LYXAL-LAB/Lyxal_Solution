@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "request_review.write"
+  ],
+  "input": {
+    "id": "exemple",
+    "request_type": "flash_cards",
+    "debit_iban": "FR7616958000019475096658493"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/requests/flash_cards/exemple/approve",
+    "query": {},
+    "body_json": {
+      "debit_iban": "FR7616958000019475096658493"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "request_transfer": {
+        "id": "be160c90-058e-487a-b775-5b5cad3992aa",
+        "request_type": "transfer",
+        "initiator_id": "8fdb86eb-8e49-4be8-ab60-658b680629af",
+        "approver_id": null,
+        "note": "personal needs",
+        "declined_note": null,
+        "status": "approved",
+        "reference": "Invoice 2026-01",
+        "currency": "EUR",
+        "processed_at": null,
+        "created_at": "2021-10-11T14:28:28Z"
+      }
+    }
+  },
+  "output": {
+    "request_transfer": {
+      "id": "be160c90-058e-487a-b775-5b5cad3992aa",
+      "request_type": "transfer",
+      "initiator_id": "8fdb86eb-8e49-4be8-ab60-658b680629af",
+      "approver_id": null,
+      "note": "personal needs",
+      "declined_note": null,
+      "status": "approved",
+      "reference": "Invoice 2026-01",
+      "currency": "EUR",
+      "processed_at": null,
+      "created_at": "2021-10-11T14:28:28Z"
+    }
+  }
+}

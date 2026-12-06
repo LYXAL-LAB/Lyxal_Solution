@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "filter": "[{\"field\": \"id\", \"operator\": \"eq\", \"value\": \"42\"}]",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/sepa_mandates",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20",
+      "filter": "[{\"field\": \"id\", \"operator\": \"eq\", \"value\": \"42\"}]"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 12345,
+          "bank": "BNP Paribas",
+          "bic": "BNPAFRPP",
+          "iban": "FR3612739000506556687647Z31",
+          "sequence_type": "RCUR",
+          "signed_at": "2025-04-24",
+          "identifier": "K-02-2023-12345",
+          "customer": {
+            "id": 42,
+            "url": "https://app.pennylane.com/api/external/v2/customers/42"
+          },
+          "created_at": "2023-08-07T14:23:12.000Z",
+          "updated_at": "2023-08-07T14:23:12.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sepa_mandates": [
+      {
+        "id": 12345,
+        "bank": "BNP Paribas",
+        "bic": "BNPAFRPP",
+        "iban": "FR3612739000506556687647Z31",
+        "sequence_type": "RCUR",
+        "signed_at": "2025-04-24",
+        "identifier": "K-02-2023-12345",
+        "customer": {
+          "id": 42,
+          "url": "https://app.pennylane.com/api/external/v2/customers/42"
+        },
+        "created_at": "2023-08-07T14:23:12.000Z",
+        "updated_at": "2023-08-07T14:23:12.000Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

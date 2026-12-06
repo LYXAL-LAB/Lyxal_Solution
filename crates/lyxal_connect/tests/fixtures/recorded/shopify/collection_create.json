@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CollectionCreate($input: CollectionInput, $collection: CollectionCreateInput) {\n  collectionCreate(input: $input, collection: $collection) {\n    collection { createdAt description descriptionHtml handle id image { id } legacyResourceId sortOrder sources { id } templateSuffix title updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {},
+      "operationName": "CollectionCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionCreate": {
+          "collection": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "descriptionHtml": "exemple",
+            "handle": "exemple",
+            "id": "id-1",
+            "image": {
+              "id": "id-1"
+            },
+            "legacyResourceId": "exemple",
+            "sortOrder": "ALPHA_ASC",
+            "sources": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "templateSuffix": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "collection": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "descriptionHtml": "exemple",
+      "handle": "exemple",
+      "id": "id-1",
+      "image": {
+        "id": "id-1"
+      },
+      "legacyResourceId": "exemple",
+      "sortOrder": "ALPHA_ASC",
+      "sources": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

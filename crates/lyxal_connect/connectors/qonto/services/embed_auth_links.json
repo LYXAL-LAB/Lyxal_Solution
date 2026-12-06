@@ -1,0 +1,78 @@
+{
+  "operations": [
+    {
+      "id": "embed_auth_link_create",
+      "effect": "write",
+      "scopes": [
+        "embed_auth_link.write"
+      ],
+      "labels": {
+        "fr": "Créer un lien d'authentification intégrée",
+        "en": "Create an Embed Auth Link"
+      },
+      "input": {
+        "fields": {
+          "embed_auth_link": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "post_authn_action": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "create_payment_link"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "callback_url": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "embed_auth_links"
+        ],
+        "body": {
+          "json": {
+            "embed_auth_link": "input.embed_auth_link"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

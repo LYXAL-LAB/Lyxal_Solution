@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query WebPixel($id: ID) {\n  webPixel(id: $id) {\n    id\n    settings\n  }\n}",
+      "variables": {},
+      "operationName": "WebPixel"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webPixel": {
+          "id": "id-1",
+          "settings": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "web_pixel": {
+      "id": "id-1",
+      "settings": "exemple"
+    }
+  }
+}

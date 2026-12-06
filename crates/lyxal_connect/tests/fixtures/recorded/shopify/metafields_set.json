@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "metafields": [
+      {
+        "ownerId": "exemple",
+        "key": "exemple",
+        "value": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetafieldsSet($metafields: [MetafieldsSetInput!]!) {\n  metafieldsSet(metafields: $metafields) {\n    metafields { compareDigest createdAt definition { id } id jsonValue key legacyResourceId namespace ownerType sizeInBytes translatable type updatedAt value }\n    userErrors { code elementIndex field message }\n  }\n}",
+      "variables": {
+        "metafields": [
+          {
+            "ownerId": "exemple",
+            "key": "exemple",
+            "value": "exemple"
+          }
+        ]
+      },
+      "operationName": "MetafieldsSet"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldsSet": {
+          "metafields": [
+            {
+              "compareDigest": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "definition": {
+                "id": "id-1"
+              },
+              "id": "id-1",
+              "jsonValue": "exemple",
+              "key": "exemple",
+              "legacyResourceId": "exemple",
+              "namespace": "exemple",
+              "ownerType": "API_PERMISSION",
+              "sizeInBytes": 1,
+              "translatable": false,
+              "type": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "value": "exemple"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "metafields": [
+      {
+        "compareDigest": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "definition": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "jsonValue": "exemple",
+        "key": "exemple",
+        "legacyResourceId": "exemple",
+        "namespace": "exemple",
+        "ownerType": "API_PERMISSION",
+        "sizeInBytes": 1,
+        "translatable": false,
+        "type": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "value": "exemple"
+      }
+    ]
+  }
+}

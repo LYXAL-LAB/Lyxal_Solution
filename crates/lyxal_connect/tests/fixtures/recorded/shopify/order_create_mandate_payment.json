@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "idempotency_key": "exemple",
+    "mandate_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation OrderCreateMandatePayment($id: ID!, $paymentScheduleId: ID, $idempotencyKey: String!, $mandateId: ID!, $amount: MoneyInput, $autoCapture: Boolean) {\n  orderCreateMandatePayment(id: $id, paymentScheduleId: $paymentScheduleId, idempotencyKey: $idempotencyKey, mandateId: $mandateId, amount: $amount, autoCapture: $autoCapture) {\n    job { done id }\n    jobResult { done id order { id } status }\n    paymentReferenceId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "idempotencyKey": "exemple",
+        "mandateId": "exemple"
+      },
+      "operationName": "OrderCreateMandatePayment"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "orderCreateMandatePayment": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "jobResult": {
+            "done": false,
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "status": "STARTED"
+          },
+          "paymentReferenceId": "exemple",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "order_create_mandate_payment": {
+      "job": {
+        "done": false,
+        "id": "id-1"
+      },
+      "jobResult": {
+        "done": false,
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "status": "STARTED"
+      },
+      "paymentReferenceId": "exemple",
+      "userErrors": []
+    }
+  }
+}

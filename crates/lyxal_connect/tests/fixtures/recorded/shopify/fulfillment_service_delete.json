@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentServiceDelete($id: ID!, $destinationLocationId: ID, $inventoryAction: FulfillmentServiceDeleteInventoryAction) {\n  fulfillmentServiceDelete(id: $id, destinationLocationId: $destinationLocationId, inventoryAction: $inventoryAction) {\n    deletedId\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "FulfillmentServiceDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentServiceDelete": {
+          "deletedId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_service_delete": {
+      "deletedId": "id-1",
+      "userErrors": []
+    }
+  }
+}

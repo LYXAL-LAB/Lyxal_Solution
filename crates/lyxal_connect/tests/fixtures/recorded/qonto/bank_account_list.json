@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/bank_accounts",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_accounts": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "Primary bank account",
+          "organization_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "status": "active",
+          "main": false,
+          "iban": "FR7616958000010123456789037",
+          "bic": "BNPAFRPPXXX",
+          "currency": "EUR",
+          "balance": "142188.43",
+          "balance_cents": 14218843,
+          "authorized_balance": "141148.12",
+          "authorized_balance_cents": 14114812,
+          "updated_at": "2024-04-03T12:00:00Z",
+          "is_external_account": false,
+          "account_number": 1234567890
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_accounts": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "name": "Primary bank account",
+        "organization_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "status": "active",
+        "main": false,
+        "iban": "FR7616958000010123456789037",
+        "bic": "BNPAFRPPXXX",
+        "currency": "EUR",
+        "balance": "142188.43",
+        "balance_cents": 14218843,
+        "authorized_balance": "141148.12",
+        "authorized_balance_cents": 14114812,
+        "updated_at": "2024-04-03T12:00:00Z",
+        "is_external_account": false,
+        "account_number": 1234567890
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

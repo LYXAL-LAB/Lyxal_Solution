@@ -1,0 +1,134 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "x_company_id": "12345",
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone": "+33612345678",
+    "billing_iban": "FR1420041010050500013M02606",
+    "recipient": "John Doe",
+    "reference": "REF-1234",
+    "notes": "Some notes",
+    "emails": [
+      "hello@example.org"
+    ],
+    "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/external/v2/individual_customers/exemple",
+    "query": {},
+    "body_json": {
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone": "+33612345678",
+      "billing_iban": "FR1420041010050500013M02606",
+      "recipient": "John Doe",
+      "reference": "REF-1234",
+      "notes": "Some notes",
+      "emails": [
+        "hello@example.org"
+      ],
+      "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "name": "John Doe",
+      "billing_iban": "FR1420041010050500013M02606",
+      "payment_conditions": "upon_receipt",
+      "recipient": "John Doe",
+      "phone": "+33612345678",
+      "reference": "REF-1234",
+      "notes": "Some notes",
+      "first_name": "John",
+      "last_name": "Doe",
+      "ledger_account": {
+        "id": 1
+      },
+      "emails": [
+        "hello@example.org"
+      ],
+      "billing_address": {
+        "address": "exemple",
+        "postal_code": "exemple",
+        "city": "exemple",
+        "country_alpha2": "exemple"
+      },
+      "delivery_address": {
+        "address": "exemple",
+        "postal_code": "exemple",
+        "city": "exemple",
+        "country_alpha2": "exemple"
+      },
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z",
+      "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a",
+      "billing_language": "fr_FR",
+      "mandates": {
+        "url": "https://app.pennylane.com/api/external/v2/gocardless_mandates?filter=%5B%7B%5C\"field%5C\":%5C\"customer_id%5C\",%5C\"operator%5C\":%5C\"eq%5C\",%5C\"value%5C\":%5C\"42%5C\"%7D%5D"
+      },
+      "pro_account_mandates": {
+        "url": "https://app.pennylane.com/api/external/v2/pro_account/mandates?filter=%5B%7B%22field%22%3A%22customer_id%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A%2242%22%7D%5D"
+      },
+      "contacts": {
+        "url": "https://app.pennylane.com/api/external/v2/customers/42/contacts"
+      }
+    }
+  },
+  "output": {
+    "id": 42,
+    "name": "John Doe",
+    "billing_iban": "FR1420041010050500013M02606",
+    "payment_conditions": "upon_receipt",
+    "recipient": "John Doe",
+    "phone": "+33612345678",
+    "reference": "REF-1234",
+    "notes": "Some notes",
+    "first_name": "John",
+    "last_name": "Doe",
+    "ledger_account": {
+      "id": 1
+    },
+    "emails": [
+      "hello@example.org"
+    ],
+    "billing_address": {
+      "address": "exemple",
+      "postal_code": "exemple",
+      "city": "exemple",
+      "country_alpha2": "exemple"
+    },
+    "delivery_address": {
+      "address": "exemple",
+      "postal_code": "exemple",
+      "city": "exemple",
+      "country_alpha2": "exemple"
+    },
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z",
+    "external_reference": "0e67fc3c-c632-4feb-ad34-e18ed5fbf66a",
+    "billing_language": "fr_FR",
+    "mandates": {
+      "url": "https://app.pennylane.com/api/external/v2/gocardless_mandates?filter=%5B%7B%5C\"field%5C\":%5C\"customer_id%5C\",%5C\"operator%5C\":%5C\"eq%5C\",%5C\"value%5C\":%5C\"42%5C\"%7D%5D"
+    },
+    "pro_account_mandates": {
+      "url": "https://app.pennylane.com/api/external/v2/pro_account/mandates?filter=%5B%7B%22field%22%3A%22customer_id%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A%2242%22%7D%5D"
+    },
+    "contacts": {
+      "url": "https://app.pennylane.com/api/external/v2/customers/42/contacts"
+    }
+  }
+}

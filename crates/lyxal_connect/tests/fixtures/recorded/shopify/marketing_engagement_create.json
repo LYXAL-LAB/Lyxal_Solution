@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "marketing_engagement": {
+      "occurredOn": "2026-01-15",
+      "utcOffset": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MarketingEngagementCreate($marketingActivityId: ID, $remoteId: String, $channelHandle: String, $marketingEngagement: MarketingEngagementInput!) {\n  marketingEngagementCreate(marketingActivityId: $marketingActivityId, remoteId: $remoteId, channelHandle: $channelHandle, marketingEngagement: $marketingEngagement) {\n    marketingEngagement { allConversions clicksCount commentsCount complaintsCount failsCount favoritesCount firstTimeCustomers impressionsCount marketingActivity { id } occurredOn orders primaryConversions returningCustomers sendsCount sessionsCount sharesCount uniqueClicksCount uniqueViewsCount unsubscribesCount utcOffset viewsCount }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "marketingEngagement": {
+          "occurredOn": "2026-01-15",
+          "utcOffset": {}
+        }
+      },
+      "operationName": "MarketingEngagementCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingEngagementCreate": {
+          "marketingEngagement": {
+            "allConversions": "exemple",
+            "clicksCount": 1,
+            "commentsCount": 1,
+            "complaintsCount": 1,
+            "failsCount": 1,
+            "favoritesCount": 1,
+            "firstTimeCustomers": "exemple",
+            "impressionsCount": 1,
+            "marketingActivity": {
+              "id": "id-1"
+            },
+            "occurredOn": "2026-01-15",
+            "orders": "exemple",
+            "primaryConversions": "exemple",
+            "returningCustomers": "exemple",
+            "sendsCount": 1,
+            "sessionsCount": 1,
+            "sharesCount": 1,
+            "uniqueClicksCount": 1,
+            "uniqueViewsCount": 1,
+            "unsubscribesCount": 1,
+            "utcOffset": "exemple",
+            "viewsCount": 1
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_engagement": {
+      "allConversions": "exemple",
+      "clicksCount": 1,
+      "commentsCount": 1,
+      "complaintsCount": 1,
+      "failsCount": 1,
+      "favoritesCount": 1,
+      "firstTimeCustomers": "exemple",
+      "impressionsCount": 1,
+      "marketingActivity": {
+        "id": "id-1"
+      },
+      "occurredOn": "2026-01-15",
+      "orders": "exemple",
+      "primaryConversions": "exemple",
+      "returningCustomers": "exemple",
+      "sendsCount": 1,
+      "sessionsCount": 1,
+      "sharesCount": 1,
+      "uniqueClicksCount": 1,
+      "uniqueViewsCount": 1,
+      "unsubscribesCount": 1,
+      "utcOffset": "exemple",
+      "viewsCount": 1
+    }
+  }
+}

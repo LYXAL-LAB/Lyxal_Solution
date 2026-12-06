@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "definition": {
+      "type": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetaobjectDefinitionCreate($definition: MetaobjectDefinitionCreateInput!) {\n  metaobjectDefinitionCreate(definition: $definition) {\n    metaobjectDefinition { createdAt createdByApp { id } createdByStaff { id } description displayNameKey hasThumbnailField id metaobjectsCount name type updatedAt }\n    userErrors { code elementIndex elementKey field message }\n  }\n}",
+      "variables": {
+        "definition": {
+          "type": "exemple"
+        }
+      },
+      "operationName": "MetaobjectDefinitionCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metaobjectDefinitionCreate": {
+          "metaobjectDefinition": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "createdByApp": {
+              "id": "id-1"
+            },
+            "createdByStaff": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "displayNameKey": "exemple",
+            "hasThumbnailField": false,
+            "id": "id-1",
+            "metaobjectsCount": 1,
+            "name": "exemple",
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "metaobject_definition": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "createdByApp": {
+        "id": "id-1"
+      },
+      "createdByStaff": {
+        "id": "id-1"
+      },
+      "description": "exemple",
+      "displayNameKey": "exemple",
+      "hasThumbnailField": false,
+      "id": "id-1",
+      "metaobjectsCount": 1,
+      "name": "exemple",
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

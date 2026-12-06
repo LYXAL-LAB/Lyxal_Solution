@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_invoice_id": 1,
+    "x_company_id": "12345",
+    "transaction_id": 42
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/customer_invoices/1/matched_transactions",
+    "query": {},
+    "body_json": {
+      "transaction_id": 42
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

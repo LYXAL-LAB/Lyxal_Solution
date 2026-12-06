@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "point_of_sale_device_payment_session_id": "exemple",
+    "cash": {
+      "amount": {},
+      "currencyCode": "USD"
+    },
+    "staff_member_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PointOfSaleDevicePaymentSessionAdjust($pointOfSaleDevicePaymentSessionId: ID!, $cash: MoneyInput!, $staffMemberId: ID!, $reasonCodeId: ID, $note: String, $time: DateTime) {\n  pointOfSaleDevicePaymentSessionAdjust(pointOfSaleDevicePaymentSessionId: $pointOfSaleDevicePaymentSessionId, cash: $cash, staffMemberId: $staffMemberId, reasonCodeId: $reasonCodeId, note: $note, time: $time) {\n    pointOfSaleDevicePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "pointOfSaleDevicePaymentSessionId": "exemple",
+        "cash": {
+          "amount": {},
+          "currencyCode": "USD"
+        },
+        "staffMemberId": "exemple"
+      },
+      "operationName": "PointOfSaleDevicePaymentSessionAdjust"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "pointOfSaleDevicePaymentSessionAdjust": {
+          "pointOfSaleDevicePaymentSession": {
+            "cashDrawer": {
+              "id": "id-1"
+            },
+            "closingNote": "exemple",
+            "closingStaffMember": {
+              "id": "id-1"
+            },
+            "closingTime": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "exemple",
+            "id": "id-1",
+            "location": {
+              "id": "id-1"
+            },
+            "openingNote": "exemple",
+            "openingStaffMember": {
+              "id": "id-1"
+            },
+            "openingTime": "2026-01-15T10:00:00Z",
+            "pointOfSaleDevice": {
+              "id": "id-1"
+            },
+            "status": "OPEN",
+            "totalsReady": false
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "point_of_sale_device_payment_session": {
+      "cashDrawer": {
+        "id": "id-1"
+      },
+      "closingNote": "exemple",
+      "closingStaffMember": {
+        "id": "id-1"
+      },
+      "closingTime": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currency": "exemple",
+      "id": "id-1",
+      "location": {
+        "id": "id-1"
+      },
+      "openingNote": "exemple",
+      "openingStaffMember": {
+        "id": "id-1"
+      },
+      "openingTime": "2026-01-15T10:00:00Z",
+      "pointOfSaleDevice": {
+        "id": "id-1"
+      },
+      "status": "OPEN",
+      "totalsReady": false
+    }
+  }
+}

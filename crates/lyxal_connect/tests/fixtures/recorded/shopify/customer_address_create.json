@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_id": "exemple",
+    "address": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerAddressCreate($customerId: ID!, $address: MailingAddressInput!, $setAsDefault: Boolean) {\n  customerAddressCreate(customerId: $customerId, address: $address, setAsDefault: $setAsDefault) {\n    address { address1 address2 city company coordinatesValidated country countryCodeV2 createdAt firstName formatted formattedArea id lastName latitude longitude name phone province provinceCode timeZone validationResultSummary zip }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "customerId": "exemple",
+        "address": {}
+      },
+      "operationName": "CustomerAddressCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerAddressCreate": {
+          "address": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "company": "exemple",
+            "coordinatesValidated": false,
+            "country": "exemple",
+            "countryCodeV2": "AF",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "firstName": "exemple",
+            "formatted": [
+              "exemple"
+            ],
+            "formattedArea": "exemple",
+            "id": "id-1",
+            "lastName": "exemple",
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "name": "exemple",
+            "phone": "exemple",
+            "province": "exemple",
+            "provinceCode": "exemple",
+            "timeZone": "exemple",
+            "validationResultSummary": "NO_ISSUES",
+            "zip": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "address": {
+      "address1": "exemple",
+      "address2": "exemple",
+      "city": "exemple",
+      "company": "exemple",
+      "coordinatesValidated": false,
+      "country": "exemple",
+      "countryCodeV2": "AF",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "firstName": "exemple",
+      "formatted": [
+        "exemple"
+      ],
+      "formattedArea": "exemple",
+      "id": "id-1",
+      "lastName": "exemple",
+      "latitude": 1.5,
+      "longitude": 1.5,
+      "name": "exemple",
+      "phone": "exemple",
+      "province": "exemple",
+      "provinceCode": "exemple",
+      "timeZone": "exemple",
+      "validationResultSummary": "NO_ISSUES",
+      "zip": "exemple"
+    }
+  }
+}

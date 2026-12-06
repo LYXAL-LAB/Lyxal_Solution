@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "mandate_type": "Mandate",
+    "mandate_id": 12345,
+    "early_execution_date_permitted": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/pro_account/mandate_migrations",
+    "query": {},
+    "body_json": {
+      "mandate_type": "Mandate",
+      "mandate_id": 12345,
+      "early_execution_date_permitted": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mandate_migration": {
+        "id": 42,
+        "status": "pending",
+        "direct_debit_method": "GoCardless",
+        "signed_at": "2023-08-07T14:23:12.000Z",
+        "error_message": null,
+        "migrated_at": null,
+        "migration_started_at": null,
+        "created_at": "2023-08-07T14:23:12.000Z",
+        "updated_at": "2023-08-07T14:23:12.000Z",
+        "mandate": {
+          "id": 42,
+          "type": "SepaMandate"
+        },
+        "customer": {
+          "id": 42,
+          "url": "https://app.pennylane.com/api/external/v2/customers/42",
+          "pro_account_mandate": {
+            "url": "https://app.pennylane.com/api/external/v2/pro_account/mandates?filter=..."
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "mandate_migration": {
+      "id": 42,
+      "status": "pending",
+      "direct_debit_method": "GoCardless",
+      "signed_at": "2023-08-07T14:23:12.000Z",
+      "error_message": null,
+      "migrated_at": null,
+      "migration_started_at": null,
+      "created_at": "2023-08-07T14:23:12.000Z",
+      "updated_at": "2023-08-07T14:23:12.000Z",
+      "mandate": {
+        "id": 42,
+        "type": "SepaMandate"
+      },
+      "customer": {
+        "id": 42,
+        "url": "https://app.pennylane.com/api/external/v2/customers/42",
+        "pro_account_mandate": {
+          "url": "https://app.pennylane.com/api/external/v2/pro_account/mandates?filter=..."
+        }
+      }
+    }
+  }
+}

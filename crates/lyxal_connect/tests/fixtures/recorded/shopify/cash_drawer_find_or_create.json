@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "location_id": "exemple",
+    "name": "exemple",
+    "point_of_sale_device_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CashDrawerFindOrCreate($locationId: ID!, $name: String!, $pointOfSaleDeviceId: ID!) {\n  cashDrawerFindOrCreate(locationId: $locationId, name: $name, pointOfSaleDeviceId: $pointOfSaleDeviceId) {\n    cashDrawer { createdAt id location { id } name }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "locationId": "exemple",
+        "name": "exemple",
+        "pointOfSaleDeviceId": "exemple"
+      },
+      "operationName": "CashDrawerFindOrCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cashDrawerFindOrCreate": {
+          "cashDrawer": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "location": {
+              "id": "id-1"
+            },
+            "name": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "cash_drawer": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "location": {
+        "id": "id-1"
+      },
+      "name": "exemple"
+    }
+  }
+}

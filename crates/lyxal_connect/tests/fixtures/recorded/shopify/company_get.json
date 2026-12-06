@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Company($id: ID!) {\n  company(id: $id) {\n    contactsCount { count precision }\n    createdAt\n    customerSince\n    defaultCursor\n    defaultRole { createdAt id name note }\n    externalId\n    hasTimelineComment\n    id\n    lifetimeDuration\n    locationsCount { count precision }\n    mainContact { company { id } createdAt customer { id } id isMainContact lifetimeDuration locale title updatedAt }\n    name\n    note\n    ordersCount { count precision }\n    totalSpent { amount currencyCode }\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Company"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "company": {
+          "contactsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "customerSince": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "defaultRole": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "name": "exemple",
+            "note": "exemple"
+          },
+          "externalId": "exemple",
+          "hasTimelineComment": false,
+          "id": "id-1",
+          "lifetimeDuration": "exemple",
+          "locationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "mainContact": {
+            "company": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customer": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "isMainContact": false,
+            "lifetimeDuration": "exemple",
+            "locale": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "name": "exemple",
+          "note": "exemple",
+          "ordersCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "totalSpent": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "company": {
+      "contactsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customerSince": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "defaultRole": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "name": "exemple",
+        "note": "exemple"
+      },
+      "externalId": "exemple",
+      "hasTimelineComment": false,
+      "id": "id-1",
+      "lifetimeDuration": "exemple",
+      "locationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "mainContact": {
+        "company": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "customer": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "isMainContact": false,
+        "lifetimeDuration": "exemple",
+        "locale": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "name": "exemple",
+      "note": "exemple",
+      "ordersCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "totalSpent": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

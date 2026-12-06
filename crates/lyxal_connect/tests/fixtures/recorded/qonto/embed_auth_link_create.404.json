@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "embed_auth_link.write"
+  ],
+  "input": {
+    "embed_auth_link": {
+      "post_authn_action": "create_payment_link",
+      "callback_url": "https://your-website.com/callback"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/embed_auth_links",
+    "query": {},
+    "body_json": {
+      "embed_auth_link": {
+        "post_authn_action": "create_payment_link",
+        "callback_url": "https://your-website.com/callback"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

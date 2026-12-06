@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "inventory_item_id": "exemple",
+    "location_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryActivate($inventoryItemId: ID!, $locationId: ID!, $available: Int, $onHand: Int, $stockAtLegacyLocation: Boolean) {\n  inventoryActivate(inventoryItemId: $inventoryItemId, locationId: $locationId, available: $available, onHand: $onHand, stockAtLegacyLocation: $stockAtLegacyLocation) {\n    inventoryLevel { canDeactivate createdAt deactivationAlert id isActive item { id } location { id } updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "inventoryItemId": "exemple",
+        "locationId": "exemple"
+      },
+      "operationName": "InventoryActivate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryActivate": {
+          "inventoryLevel": {
+            "canDeactivate": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deactivationAlert": "exemple",
+            "id": "id-1",
+            "isActive": false,
+            "item": {
+              "id": "id-1"
+            },
+            "location": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_level": {
+      "canDeactivate": false,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "deactivationAlert": "exemple",
+      "id": "id-1",
+      "isActive": false,
+      "item": {
+        "id": "id-1"
+      },
+      "location": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

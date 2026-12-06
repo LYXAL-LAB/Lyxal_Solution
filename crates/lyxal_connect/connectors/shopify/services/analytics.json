@@ -1,0 +1,760 @@
+{
+  "operations": [
+    {
+      "id": "analytics_annotation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une annotation d'analyse",
+        "en": "Creates an [analytics annotation](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsAnnotation) on the shop"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "startedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "endedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsAnnotationCreate($input: AnalyticsAnnotationCreateInput!) {\n  analyticsAnnotationCreate(input: $input) {\n    analyticsAnnotation { createdAt createdByApp { id } description endedAt id source startedAt title type updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AnalyticsAnnotationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsAnnotationCreate/analyticsAnnotation",
+        "key": "analytics_annotation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsAnnotationCreate/userErrors"
+      }
+    },
+    {
+      "id": "analytics_annotation_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une annotation d'analyse",
+        "en": "Deletes an [analytics annotation](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsAnnotation)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsAnnotationDelete($id: ID!) {\n  analyticsAnnotationDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AnalyticsAnnotationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsAnnotationDelete",
+        "key": "analytics_annotation_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsAnnotationDelete/userErrors"
+      }
+    },
+    {
+      "id": "analytics_annotation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une annotation d'analyse",
+        "en": "Updates an existing [analytics annotation](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsAnnotation)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "startedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "endedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsAnnotationUpdate($id: ID!, $input: AnalyticsAnnotationUpdateInput!) {\n  analyticsAnnotationUpdate(id: $id, input: $input) {\n    analyticsAnnotation { createdAt createdByApp { id } description endedAt id source startedAt title type updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "AnalyticsAnnotationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsAnnotationUpdate/analyticsAnnotation",
+        "key": "analytics_annotation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsAnnotationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "analytics_target_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un objectif d'analyse",
+        "en": "Creates an [analytics target](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsTarget) that defines a merchant's goal for a specific metric over a date range"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metric": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "startDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "endDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "expectedValue": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsTargetCreate($input: AnalyticsTargetCreateInput!) {\n  analyticsTargetCreate(input: $input) {\n    analyticsTarget { createdAt currencyCode endDate expectedValue filters id metric name shopifyqlQuery startDate updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AnalyticsTargetCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsTargetCreate/analyticsTarget",
+        "key": "analytics_target"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsTargetCreate/userErrors"
+      }
+    },
+    {
+      "id": "analytics_target_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un objectif d'analyse",
+        "en": "Updates an existing [analytics target](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsTarget)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metric": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "endDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedValue": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsTargetUpdate($id: ID!, $input: AnalyticsTargetUpdateInput!) {\n  analyticsTargetUpdate(id: $id, input: $input) {\n    analyticsTarget { createdAt currencyCode endDate expectedValue filters id metric name shopifyqlQuery startDate updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "AnalyticsTargetUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsTargetUpdate/analyticsTarget",
+        "key": "analytics_target"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsTargetUpdate/userErrors"
+      }
+    },
+    {
+      "id": "analytics_targets_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des objectifs d'analyse",
+        "en": "Deletes one or more [analytics targets](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsTarget)"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AnalyticsTargetsDelete($ids: [ID!]!) {\n  analyticsTargetsDelete(ids: $ids) {\n    deletedIds\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "AnalyticsTargetsDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/analyticsTargetsDelete",
+        "key": "analytics_targets_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/analyticsTargetsDelete/userErrors"
+      }
+    },
+    {
+      "id": "analytics_target_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les objectifs d'analyse",
+        "en": "Returns a paginated list of [analytics targets](https://shopify.dev/docs/api/admin-graphql/latest/objects/AnalyticsTarget) for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "END_DATE",
+                    "EXPECTED_VALUE",
+                    "ID",
+                    "METRIC",
+                    "NAME",
+                    "START_DATE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AnalyticsTargets($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: AnalyticsTargetSortKeys, $query: String) {\n  analyticsTargets(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt currencyCode endDate expectedValue filters id metric name shopifyqlQuery startDate updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "AnalyticsTargets"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/analyticsTargets/pageInfo/endCursor",
+        "has_more": "/data/analyticsTargets/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/analyticsTargets/nodes",
+        "key": "analytics_targets"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shopifyql_query_run",
+      "effect": "read",
+      "labels": {
+        "fr": "Exécuter une requête ShopifyQL",
+        "en": "Executes a [ShopifyQL query](https://shopify.dev/docs/apps/build/shopifyql) to analyze store data and returns results in a tabular format"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopifyqlQuery($query: String!) {\n  shopifyqlQuery(query: $query) {\n    analyticsTargets { createdAt currencyCode endDate expectedValue filters id metric name shopifyqlQuery startDate updatedAt }\n    parseErrors\n    parseWarnings\n    tableData { rows }\n  }\n}",
+            "variables": {
+              "query": "input.query"
+            },
+            "operation_name": "ShopifyqlQuery"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopifyqlQuery",
+        "key": "shopifyql_query"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

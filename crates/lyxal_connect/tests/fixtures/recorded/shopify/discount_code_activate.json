@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountCodeActivate($id: ID!) {\n  discountCodeActivate(id: $id) {\n    codeDiscountNode { createdAt id }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "DiscountCodeActivate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountCodeActivate": {
+          "codeDiscountNode": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "code_discount_node": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1"
+    }
+  }
+}

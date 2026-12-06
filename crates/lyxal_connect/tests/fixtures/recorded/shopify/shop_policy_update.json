@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "shop_policy": {
+      "type": "REFUND_POLICY",
+      "body": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShopPolicyUpdate($shopPolicy: ShopPolicyInput!) {\n  shopPolicyUpdate(shopPolicy: $shopPolicy) {\n    shopPolicy { body createdAt id title type updatedAt url }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "shopPolicy": {
+          "type": "REFUND_POLICY",
+          "body": "exemple"
+        }
+      },
+      "operationName": "ShopPolicyUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopPolicyUpdate": {
+          "shopPolicy": {
+            "body": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "title": "exemple",
+            "type": "REFUND_POLICY",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "https://exemple.test/a"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "shop_policy": {
+      "body": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "title": "exemple",
+      "type": "REFUND_POLICY",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "https://exemple.test/a"
+    }
+  }
+}

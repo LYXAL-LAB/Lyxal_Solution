@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "paymentTermsId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PaymentTermsDelete($input: PaymentTermsDeleteInput!) {\n  paymentTermsDelete(input: $input) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "paymentTermsId": "exemple"
+        }
+      },
+      "operationName": "PaymentTermsDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentTermsDelete": {
+          "deletedId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_terms_delete": {
+      "deletedId": "id-1",
+      "userErrors": []
+    }
+  }
+}

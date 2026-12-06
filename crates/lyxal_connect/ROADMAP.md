@@ -42,13 +42,10 @@ le plan (§6.1 bis, §6.1 ter, §6.4 bis). À venir :
 
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
-B1 (GitHub, Notion, Dropbox) et B2 (HubSpot, Brevo, WhatsApp Business) sont faites : voir le
-`README.md` (« Connecteurs du lot B, PR B1 » et « PR B2 ») et le plan (§7.11, §7.12). À venir :
+B1 (GitHub, Notion, Dropbox), B2 (HubSpot, Brevo, WhatsApp Business) et B3 (Qonto, Pennylane,
+Shopify) sont faites : voir le `README.md` (« Connecteurs du lot B, PR B1 », « PR B2 » et
+« PR B3 ») et le plan (§7.11, §7.12, §7.13). Le lot B est terminé ; restent :
 
-* **B3** (Qonto, Pennylane, Shopify) : services complets (plan §7). Les schémas d'abonnement
-  `shopify_webhook_subscription`, `qonto_webhook_subscription` et
-  `pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
-  d'essai des fournisseurs (chemins, champs rendus, signature de Qonto et de Pennylane).
 * Reste de B1 : webhook d'application GitHub routé par `installation.id` ; application GitHub de
   l'installation partagée et parcours d'installation par redirection (README, « Décisions prises
   en PR A7 ») ; fichiers joints d'une version GitHub (`uploads.github.com`) ; webhook Dropbox
@@ -64,6 +61,16 @@ B1 (GitHub, Notion, Dropbox) et B2 (HubSpot, Brevo, WhatsApp Business) sont fait
   WhatsApp par son adresse temporaire (autre hôte) ; règle générée d'une entrée sans type
   (`max_serialized_length`, qui refuse un scalaire) à remplacer par une règle « toute valeur
   bornée » dans le générateur, puis régénération de tous les connecteurs générés.
+* Reste de B3 : abonnements `qonto_webhook_subscription`, `pennylane_webhook_subscription` et
+  `shopify_webhook_subscription` à confirmer sur les comptes d'essai des fournisseurs (essais
+  réels) ; portées distinctes des écritures sensibles de Shopify (le schéma n'en déclare aucune :
+  liste des portées par champ à relever dans la documentation) ; désactivation par organisation
+  des écritures sensibles (virements, cartes) ; webhooks RGPD obligatoires d'une application
+  Shopify publique (`customers/data_request`, `customers/redact`, `shop/redact`) ; résultat JSONL
+  des opérations en masse de Shopify téléchargé en flux vers `lyxal_storage` (plan §15 point 11) ;
+  téléversements `multipart/form-data` de Qonto (pièces jointes, imports de factures) et de
+  Pennylane (7 opérations) ; règle « UUID en texte » du Core (signalée au CTO) puis régénération
+  de Qonto.
 
 ## Complétion des connecteurs de la V1
 

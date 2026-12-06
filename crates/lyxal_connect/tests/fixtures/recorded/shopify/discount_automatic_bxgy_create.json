@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "automatic_bxgy_discount": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountAutomaticBxgyCreate($automaticBxgyDiscount: DiscountAutomaticBxgyInput!) {\n  discountAutomaticBxgyCreate(automaticBxgyDiscount: $automaticBxgyDiscount) {\n    automaticDiscountNode { createdAt id }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "automaticBxgyDiscount": {}
+      },
+      "operationName": "DiscountAutomaticBxgyCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountAutomaticBxgyCreate": {
+          "automaticDiscountNode": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "automatic_discount_node": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1"
+    }
+  }
+}

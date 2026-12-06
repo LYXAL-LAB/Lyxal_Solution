@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_contact_id": "exemple",
+    "company_contact_role_assignment_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyContactRevokeRole($companyContactId: ID!, $companyContactRoleAssignmentId: ID!) {\n  companyContactRevokeRole(companyContactId: $companyContactId, companyContactRoleAssignmentId: $companyContactRoleAssignmentId) {\n    revokedCompanyContactRoleAssignmentId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyContactId": "exemple",
+        "companyContactRoleAssignmentId": "exemple"
+      },
+      "operationName": "CompanyContactRevokeRole"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyContactRevokeRole": {
+          "revokedCompanyContactRoleAssignmentId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "company_contact_revoke_role": {
+      "revokedCompanyContactRoleAssignmentId": "id-1",
+      "userErrors": []
+    }
+  }
+}

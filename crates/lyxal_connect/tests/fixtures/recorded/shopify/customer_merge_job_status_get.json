@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "job_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CustomerMergeJobStatus($jobId: ID!) {\n  customerMergeJobStatus(jobId: $jobId) {\n    customerMergeErrors { errorFields message }\n    jobId\n    resultingCustomerId\n    status\n  }\n}",
+      "variables": {
+        "jobId": "exemple"
+      },
+      "operationName": "CustomerMergeJobStatus"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerMergeJobStatus": {
+          "customerMergeErrors": [
+            {
+              "errorFields": [
+                "DELETED_AT"
+              ],
+              "message": "exemple"
+            }
+          ],
+          "jobId": "id-1",
+          "resultingCustomerId": "id-1",
+          "status": "REQUESTED"
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_merge_job_status": {
+      "customerMergeErrors": [
+        {
+          "errorFields": [
+            "DELETED_AT"
+          ],
+          "message": "exemple"
+        }
+      ],
+      "jobId": "id-1",
+      "resultingCustomerId": "id-1",
+      "status": "REQUESTED"
+    }
+  }
+}

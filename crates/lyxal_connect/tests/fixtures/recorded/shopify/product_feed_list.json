@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ProductFeeds($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  productFeeds(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { channelId country createdAt id language status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "ProductFeeds"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productFeeds": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "channelId": "id-1",
+              "country": "AF",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "language": "AF",
+              "status": "ACTIVE"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "product_feeds": [
+      {
+        "channelId": "id-1",
+        "country": "AF",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "language": "AF",
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

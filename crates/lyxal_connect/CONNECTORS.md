@@ -355,12 +355,12 @@ publication à chaud.
 | Famille | Valeurs |
 | :--- | :--- |
 | Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4` |
-| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth ou `github_app_installation` s'applique en `bearer`) |
+| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth ou `github_app_installation` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
 | Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
-| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`) ; lot B (forme à confirmer à la PR B3) : `shopify_webhook_subscription`, `qonto_webhook_subscription`, `pennylane_webhook_subscription` (§14) |
+| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`), `qonto_webhook_subscription` (forme corrigée en B3 sur la spécification de Qonto : `POST v2/webhook_subscriptions` `{ callback_url, types }` → `{ id, secret }`, `DELETE v2/webhook_subscriptions/<id>`), `pennylane_webhook_subscription` (forme confirmée en B3 : `POST webhook_subscriptions` `{ callback_url, events }` → `201 { id, secret }`), `shopify_webhook_subscription` (forme corrigée en B3 sur le schéma `2026-10` : mutation `webhookSubscriptionCreate` avec `topic` et `webhookSubscription { uri }`, `callbackUrl` étant déprécié) (§14) |
 
 ## 9. Ce que fait l'exécution
 
@@ -503,22 +503,30 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   exclues, écarts, points à relire). `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
-* **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`), `[stone]` (`title`,
+* **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
+  connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
+  de `first` des connexions de premier niveau), `[stone]` (`title`,
   `version`), `[connector]` (`id`, `version` initiale, `stability`,
   `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
   `[source]` (`path`, `url`, `download`, `license` ; `download` : adresse HTTPS du fichier publié,
   lue seulement par `spec_watch.py --fetch`, §11.1), `[services]` (`map` étiquette → service, `prefix` par
   préfixe de chemin, `files` nom du fichier source → service pour une API décrite en plusieurs
-  fichiers, `labels`, `default`), `[paths.fixed]` (paramètre de chemin fixé à un segment
+  fichiers, `labels`, `default` ; `[[services.pattern]]` : `regex` sur la clé de l'opération
+  (`query products`, `mutation productCreate`, `GET /v2/cards`) et `service`, pour un schéma
+  sans étiquette), `[paths.fixed]` (paramètre de chemin fixé à un segment
   littéral, ex. version `{Version}` de Meta : jamais une entrée), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
   `[labels_fr]` (opération → libellé français), `[auth] entries` (moyens écrits à la main),
-  `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
-  `[scopes]`, `[writes] idempotency_header`, `[rate_limit]`, `[test]`, `[whoami]`, `keep`
+  `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `integers` :
+  paramètres de requête déclarés en texte lus comme entiers), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
+  `[scopes]` (et `scopes_any` : portées d'une même exigence données comme des
+  alternatives, une seule exigée), `[writes] idempotency_header`, `[rate_limit]`, `[test]`, `[whoami]`, `keep`
   (opérations écrites à la main, gardées telles quelles), `[headers]` (en-têtes littéraux ajoutés
   à chaque opération : version de l'API, type accepté ; jamais un en-tête réservé ni une
   liaison), `[effects]` (`"MÉTHODE /chemin" = "read"` ou `"write"` : effet imposé, ex. lecture
-  par `POST`), `[cases] auth`, `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
-  de la spécification contredit son propre schéma ; noté dans le rapport), et en dernier la table
+  par `POST`), `[cases] auth` et `config` (configuration de la connexion des cas : étiquettes
+  d'adresse), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
+  de la spécification contredit son propre schéma ; noté dans le rapport ; un exemple de
+  paramètre contraire à son schéma, type ou énumération, est écarté du cas et noté), et en dernier la table
   `[names]`, tenue par le générateur.
 * **Plusieurs fichiers** : une API décrite par plusieurs descriptions OpenAPI 3 (HubSpot : une
   par API) se lit dans un répertoire (`--spec <répertoire>` ou `[source] path`) : descriptions
@@ -535,7 +543,7 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   objets imbriqués jusqu'à 4 niveaux puis `max_serialized_length`, `allOf`/`oneOf`/`anyOf` (une
   seule forme : retenue ; formes d'objets : la plus large, `max_serialized_length` ; formes
   mêlées dont un scalaire : `allowed_types`, types admis seulement ; signalé), identifiants propres (`iban`, `siret`, `phone`…) déduits du nom et
-  signalés. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
+  signalés ; un format `uuid`, `date` ou `date-time` contredit par l'exemple de la spécification est écarté et noté. Un `oneOf` de `const` est lu comme une énumération. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
   texte passe par `regex`, la règle `uuid` n'acceptant qu'un UUID natif).
 * **Effet** : `read` pour `GET`, `write` sinon (une lecture par `POST` : recherche, lecture
   par lot, aperçu, est déclarée par `[effects]` ; sa réponse se rend entière par
@@ -561,7 +569,7 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   conforme ; requête attendue calculée par le générateur indépendamment des fonctions déclarées ;
   réponse tirée des exemples), plus un `404` et un `429` pour la première opération de chaque
   service. Aucun secret : une valeur d'exemple à l'allure d'un vrai jeton (`ghp_`, `github_pat_`,
-  `ntn_`, `sk_live_`…) est remplacée par `jeton-exemple`.
+  `ntn_`, `sk_live_`, `whsec_`, `ory_at_`, `shpat_`, `AKIA`…) est remplacée par `jeton-exemple`.
 * **Régénération** : la version de la spécification lue est notée ; le rapport donne les écarts
   (opérations ajoutées, retirées, modifiées, entrées obligatoires ajoutées) et la version du
   connecteur change : en `0.y.z` (pré-production), une rupture (opération retirée ou renommée,
@@ -687,6 +695,9 @@ téléchargement).
 | [`hubspot`](connectors/hubspot/) | 56 services (généré depuis 107 descriptions OpenAPI ; spécification non recopiée, aucune licence) | OAuth 2.0 de l'application publique (client en `client_secret_post`, sans PKCE), jeton d'application privée (Bearer) | 1 038 : générées, plus `account_whoami` (essai, « qui suis-je » : portail), `crm_object_changes` (interrogation) (propres) | Chemins versionnés (`/crm/objects/2026-09/…`) ; pages par `after` (`paging.next.after`) ; erreurs `hubspot` ; objets du CRM générés une fois par objet, chemins génériques dans `objects` |
 | [`brevo`](connectors/brevo/) | 37 services (généré) | Clé d'API (en-tête `api-key`) | 311 : générées, plus `account_whoami` (essai, « qui suis-je » : organisation), `crm_file_upload` (`multipart_form_data`), `conversation_visitor_group_update`, `email_event_changes` (interrogation) (propres) | Erreurs au pointeur `/code` ; webhooks créés par l'API (`brevo_webhook`, jeton porteur) ; événements des courriels filtrés au jour par Brevo |
 | [`whatsapp`](connectors/whatsapp/) | 13 services (généré) | Jeton d'utilisateur système (Bearer) | 86 : générées, plus `me_whoami` (essai, « qui suis-je »), `media_upload`, `flow_create`, `flow_update`, `flow_migrate`, `flow_asset_update`, `business_encryption_key_set` (`multipart_form_data`), `flow_asset_list`, `business_account_assigned_user_add` (corps JSON) (propres) | Version `v23.0` fixée dans le chemin ; erreurs `meta` ; opérations des fournisseurs de solutions exclues ; média de 4 Mio au plus |
+| [`qonto`](connectors/qonto/) | 36 services (généré depuis les blocs OpenAPI de la référence ; spécification non recopiée, aucune licence) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, `offline_access`), clé d'API `identifiant:clé secrète` (`composite_key`) | 188 : générées, plus `organization_whoami` (essai, « qui suis-je » : organisation), `transaction_changes` (interrogation) (propres) | Adresse de base à la racine de l'hôte (version dans le chemin) ; erreurs propres (`errors[0].code`) ; sessions d'authentification forte et du bac à sable exclues ; virements, cartes et suppressions sous des portées distinctes |
+| [`pennylane`](connectors/pennylane/) | 30 services (généré ; spécification non recopiée, aucune licence) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, révocation), jeton d'entreprise (Bearer) | 182 : générées, plus `me_whoami` (essai, « qui suis-je » : entreprise), `changelog_changes` (interrogation) (propres) | Portées `x:readonly` ou `x:all` en alternatives ; erreurs au pointeur `/code` ; `multipart/form-data` exclus |
+| [`shopify`](connectors/shopify/) | 42 services (généré depuis le schéma GraphQL d'administration `2026-10` ; non recopié, aucune licence) | Jeton d'application personnalisée, OAuth 2.0 par boutique (étiquette d'adresse `shop`, portées à virgules, sans PKCE) ; jeton dans `X-Shopify-Access-Token` | 757 : générées (requêtes et mutations GraphQL), plus `shop_whoami` (essai, « qui suis-je » : boutique) (propre) | Adresse `https://{shop}.myshopify.com/admin/api/2026-10/graphql.json` ; erreurs `graphql_errors` (`ACCESS_DENIED` en portée manquante) ; connexions imbriquées non sélectionnées ; champs dépréciés et mutations qui rendent un secret exclus |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -700,7 +711,12 @@ vie) ; `github` → `repo_events` et `org_events` (abonnement `github_hook` cré
 poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; `brevo` → `transactional_events` et
 `marketing_events` (abonnement `brevo_webhook` créé par l'API, jeton porteur vérifié en
 `shared_token`) ; `whatsapp` → `events` (webhook saisi, poignée de main `meta_hub_challenge`,
-`X-Hub-Signature-256`, éléments `entry[]`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`X-Hub-Signature-256`, éléments `entry[]`) ; `qonto` → `events` (abonnement
+`qonto_webhook_subscription`, `X-Qonto-Signature` `t=…,v1=…`, secret rendu par Qonto) ;
+`pennylane` → `events` (abonnement `pennylane_webhook_subscription`, `X-Pennylane-Signature`) ;
+`shopify` → `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256`
+en Base64, secret de l'application saisi, identifiant `X-Shopify-Webhook-Id`, sujet
+`X-Shopify-Topic`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
@@ -713,7 +729,9 @@ grand identifiant d'événement) ; `notion` → `pages` (recherche triée par `l
 de `files/list_folder`, `reset` repris neuf) ; `hubspot` → `crm_objects` (recherche d'un type
 d'objet filtrée sur la date de dernière modification, curseur = plus grand `updatedAt`) ;
 `brevo` → `email_events` (événements des courriels transactionnels, fenêtre au jour, curseur =
-plus grand horodatage à la seconde).
+plus grand horodatage à la seconde) ; `qonto` → `transactions` (transactions d'un compte,
+curseur = plus grand `updated_at`) ; `pennylane` → `changes` (journal des changements d'une
+ressource, curseur = plus grand `processed_at`, 4 semaines conservées).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
@@ -735,7 +753,7 @@ clés inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
 | `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal), `supplied` (saisi à la création ; obligatoire pour `webhook_app` et les signatures asymétriques), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui, Stripe, Qonto, Pennylane ; sinon saisi), `handshake` (envoyé par le fournisseur à sa poignée de main, Asana et Notion ; reçu une seule fois, jamais changé par une rotation ; obligatoire avec `asana_hook_secret` et `notion_verification_token`, refusé sans eux : `CONNECT_HANDSHAKE_REQUIRED`) |
 | `handshake` | `POST` : `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification), `google_channel_sync` (message `sync` du canal accepté, rien de rangé), `zoom_url_validation` (après la vérification : `{ plainToken, encryptedToken }`, HMAC-SHA256 hexadécimal du jeton), `asana_hook_secret` (`X-Hook-Secret` rangé et renvoyé), `notion_verification_token` (`verification_token` du corps rangé ; réaffiché par la route de l'adresse pour être recopié dans Notion) ; `GET` (la réception n'accepte `GET` que pour elles) : `meta_hub_challenge` (`hub.challenge` renvoyé si `hub.verify_token` est le jeton de vérification tiré par Lyxal, rendu à la création et au réaffichage), `dropbox_challenge` (`challenge` renvoyé en texte), `twitter_crc` (`{ response_token: "sha256=<Base64>" }`) |
 | `body_format` | `json` (défaut) ou `form` (corps `application/x-www-form-urlencoded`, Twilio : rangé en objet de textes) |
-| `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) ; `github_hook` : `{ path, events }` (`path` obligatoire : `["repos", ":owner", ":repo", "hooks"]`) ; `shopify_webhook_subscription` : `{ path, topic }` (`graphql.json` par défaut, `config.topic` prioritaire) ; `brevo_webhook` : `{ path, events, type }` (`webhooks` et `transactional` par défaut ; vérifier en `shared_token` sur `authorization`, préfixe `Bearer`) ; `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `{ path, events }` (`webhook_subscriptions` par défaut, secret `provider`) ; `config.events` remplace `events` |
+| `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) ; `github_hook` : `{ path, events }` (`path` obligatoire : `["repos", ":owner", ":repo", "hooks"]`) ; `shopify_webhook_subscription` : `{ path, topic }` (`graphql.json` par défaut, `config.topic` prioritaire ; adresse rendue dans `uri`) ; `brevo_webhook` : `{ path, events, type }` (`webhooks` et `transactional` par défaut ; vérifier en `shared_token` sur `authorization`, préfixe `Bearer`) ; `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `{ path, events }` (`v2/webhook_subscriptions` par défaut pour Qonto, dont l'adresse de base est à la racine de l'hôte, `webhook_subscriptions` pour Pennylane ; événements envoyés dans `types` pour Qonto, `events` pour Pennylane ; secret `provider`) ; `config.events` remplace `events` |
 | `scopes` | portées exigées d'une connexion OAuth pour créer le point (`CONNECT_SCOPE_MISSING`) |
 | `config` | schéma de la configuration du point au format de règles de `lyxal_core` ; sans schéma : aucune configuration |
 | `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft) : chaque élément est rangé à part |

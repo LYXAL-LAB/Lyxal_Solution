@@ -1,0 +1,544 @@
+{
+  "operations": [
+    {
+      "id": "ledger_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes du grand livre",
+        "en": "List Ledger Accounts"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ledger_accounts"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "filter": "input.filter",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "ledger_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ledger_account_create",
+      "effect": "write",
+      "scopes": [
+        "ledger_accounts:all"
+      ],
+      "labels": {
+        "fr": "Créer un compte du grand livre",
+        "en": "Create a ledger account"
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\S+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "vat_rate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FR_1_05",
+                    "FR_1_75",
+                    "FR_09",
+                    "FR_21",
+                    "FR_40",
+                    "FR_50",
+                    "FR_55",
+                    "FR_60",
+                    "FR_65",
+                    "FR_85",
+                    "FR_92",
+                    "FR_100",
+                    "FR_130",
+                    "FR_15_385",
+                    "FR_160",
+                    "FR_196",
+                    "FR_200",
+                    "AD_10",
+                    "AD_45",
+                    "AD_95",
+                    "AT_100",
+                    "AT_130",
+                    "AT_190",
+                    "AT_200",
+                    "BE_60",
+                    "BE_120",
+                    "BE_210",
+                    "BG_90",
+                    "BG_200",
+                    "CH_25",
+                    "CH_37",
+                    "CH_77",
+                    "CH_26",
+                    "CH_38",
+                    "CH_81",
+                    "CY_30",
+                    "CY_50",
+                    "CY_80",
+                    "CY_90",
+                    "CY_190",
+                    "CZ_100",
+                    "CZ_120",
+                    "CZ_150",
+                    "CZ_210",
+                    "DE_70",
+                    "DE_190",
+                    "DK_250",
+                    "EE_90",
+                    "EE_200",
+                    "EE_220",
+                    "EE_240",
+                    "ES_40",
+                    "ES_70",
+                    "ES_100",
+                    "ES_210",
+                    "FI_100",
+                    "FI_135",
+                    "FI_140",
+                    "FI_240",
+                    "FI_255",
+                    "GB_50",
+                    "GB_200",
+                    "GR_60",
+                    "GR_130",
+                    "GR_170",
+                    "GR_240",
+                    "GR_40",
+                    "HR_50",
+                    "HR_130",
+                    "HR_250",
+                    "HU_50",
+                    "HU_180",
+                    "HU_270",
+                    "IE_48",
+                    "IE_90",
+                    "IE_135",
+                    "IE_210",
+                    "IE_230",
+                    "IT_40",
+                    "IT_50",
+                    "IT_100",
+                    "IT_220",
+                    "LT_50",
+                    "LT_90",
+                    "LT_120",
+                    "LT_210",
+                    "LU_30",
+                    "LU_70",
+                    "LU_80",
+                    "LU_120",
+                    "LU_130",
+                    "LU_140",
+                    "LU_160",
+                    "LU_170",
+                    "LV_50",
+                    "LV_120",
+                    "LV_210",
+                    "MC_09",
+                    "MC_21",
+                    "MC_55",
+                    "MC_85",
+                    "MC_100",
+                    "MC_200",
+                    "MT_50",
+                    "MT_70",
+                    "MT_120",
+                    "MT_180",
+                    "MU_150",
+                    "NL_90",
+                    "NL_210",
+                    "PL_50",
+                    "PL_80",
+                    "PL_230",
+                    "PT_60",
+                    "PT_130",
+                    "PT_160",
+                    "PT_180",
+                    "PT_220",
+                    "PT_230",
+                    "RO_50",
+                    "RO_90",
+                    "RO_110",
+                    "RO_190",
+                    "RO_210",
+                    "SE_60",
+                    "SE_120",
+                    "SE_250",
+                    "SI_50",
+                    "SI_95",
+                    "SI_220",
+                    "SK_100",
+                    "SK_190",
+                    "SK_200",
+                    "SK_230",
+                    "SK_50",
+                    "NO_120",
+                    "NO_150",
+                    "NO_250",
+                    "DE_70_BU0002",
+                    "DE_190_BU0003",
+                    "DE_70_BU0008",
+                    "DE_190_BU0009",
+                    "DE_intracom_70_BU0012",
+                    "DE_intracom_190_BU0013",
+                    "DE_190_electronic_BU0226",
+                    "DE_intracom_exempt_BU0011",
+                    "DE_intracom_exempt_BU0047",
+                    "DE_intracom_exempt_BU0233",
+                    "DE_exempt_BU0001",
+                    "DE_exempt_BU0181",
+                    "DE_exempt_BU0490",
+                    "DE_intracom_70_BU0018",
+                    "DE_intracom_190_BU0019",
+                    "DE_intracom_190_BU0506",
+                    "DE_extracom_BU0173",
+                    "DE_extracom_BU0191",
+                    "DE_extracom_190_BU0511",
+                    "DE_exempt_construction_BU0046",
+                    "DE_190_construction_BU0526",
+                    "DE_190_construction_BU0546",
+                    "exempt",
+                    "intracom_21",
+                    "intracom_55",
+                    "intracom_85",
+                    "intracom_100",
+                    "crossborder",
+                    "ES_intracom_sales_goods",
+                    "ES_intracom_sales_services",
+                    "extracom",
+                    "ES_isp_sales",
+                    "ES_suplido",
+                    "FR_21_construction",
+                    "FR_85_construction",
+                    "FR_100_construction",
+                    "FR_200_construction",
+                    "ES_isp_purchases_210",
+                    "ES_isp_purchases_100",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country_alpha2": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AT",
+                    "BE",
+                    "BG",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DK",
+                    "EE",
+                    "ES",
+                    "FI",
+                    "FR",
+                    "GR",
+                    "HR",
+                    "HU",
+                    "IE",
+                    "IT",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "MT",
+                    "NL",
+                    "PL",
+                    "PT",
+                    "RO",
+                    "SE",
+                    "SI",
+                    "SK",
+                    "GB",
+                    "MC",
+                    "CH",
+                    "AD",
+                    "MU",
+                    "NO",
+                    "XK",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ledger_accounts"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "number": "input.number",
+            "label": "input.label",
+            "vat_rate": "input.vat_rate",
+            "country_alpha2": "input.country_alpha2"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ledger_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte du grand livre",
+        "en": "Get a ledger account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ledger_accounts",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ledger_account_update",
+      "effect": "write",
+      "scopes": [
+        "ledger_accounts:all"
+      ],
+      "labels": {
+        "fr": "Modifier un compte du grand livre",
+        "en": "Update a ledger account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "letterable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ledger_accounts",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "label": "input.label",
+            "letterable": "input.letterable",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

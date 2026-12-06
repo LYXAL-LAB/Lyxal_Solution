@@ -1,0 +1,398 @@
+{
+  "operations": [
+    {
+      "id": "cash_flow_category_list",
+      "effect": "read",
+      "scopes": [
+        "cash_flow_category.read"
+      ],
+      "labels": {
+        "fr": "Lister les catégories de trésorerie",
+        "en": "List cash flow categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "cash_flow_categories"
+        ]
+      },
+      "output": {
+        "pointer": "/cash_flow_categories",
+        "key": "cash_flow_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_category_create",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Créer une catégorie de trésorerie",
+        "en": "Create a cash flow category"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CATEGORY_TYPE_INFLOW",
+                    "CATEGORY_TYPE_OUTFLOW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "vat_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "cash_flow_categories"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "vat_rate": "input.vat_rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_category_assign",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Affecter une catégorie de trésorerie à des transactions",
+        "en": "Assign a cash flow category to transactions"
+      },
+      "input": {
+        "fields": {
+          "transaction_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "cash_flow_categories",
+          "assignments"
+        ],
+        "body": {
+          "json": {
+            "transaction_ids": "input.transaction_ids",
+            "category_id": "input.category_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_category_unassign",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Retirer une catégorie de trésorerie de transactions",
+        "en": "Unassign a cash flow category from transactions"
+      },
+      "input": {
+        "fields": {
+          "transaction_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "cash_flow_categories",
+          "unassignments"
+        ],
+        "body": {
+          "json": {
+            "transaction_ids": "input.transaction_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_subcategory_create",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Créer une sous-catégorie de trésorerie",
+        "en": "Create a cash flow subcategory"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "vat_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "cash_flow_categories",
+          "input.category_id",
+          "subcategories"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "vat_rate": "input.vat_rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_category_update",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Modifier une catégorie de trésorerie",
+        "en": "Update a cash flow category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CATEGORY_TYPE_INFLOW",
+                    "CATEGORY_TYPE_OUTFLOW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "cash_flow_categories",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_category_delete",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une catégorie de trésorerie",
+        "en": "Delete a cash flow category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "cash_flow_categories",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

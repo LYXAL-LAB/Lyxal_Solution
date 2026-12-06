@@ -1,0 +1,182 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "handle": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ChannelByHandle($handle: String!) {\n  channelByHandle(handle: $handle) {\n    accountId\n    accountName\n    activeRegions\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    handle\n    id\n    marketsCount { count precision }\n    name\n    productsCount { count precision }\n    resourceFeedback { app { id } channel { id } feedbackGeneratedAt state }\n    specificationHandle\n    supportsFuturePublishing\n  }\n}",
+      "variables": {
+        "handle": "exemple"
+      },
+      "operationName": "ChannelByHandle"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "channelByHandle": {
+          "accountId": "exemple",
+          "accountName": "exemple",
+          "activeRegions": [
+            "AF"
+          ],
+          "app": {
+            "apiKey": "exemple",
+            "appStoreAppUrl": "https://exemple.test/a",
+            "appStoreDeveloperUrl": "https://exemple.test/a",
+            "banner": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "developerName": "exemple",
+            "developerType": "SHOPIFY",
+            "embedded": false,
+            "features": [
+              "exemple"
+            ],
+            "handle": "exemple",
+            "icon": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "installUrl": "https://exemple.test/a",
+            "installation": {
+              "id": "id-1"
+            },
+            "isPostPurchaseAppInUse": false,
+            "previouslyInstalled": false,
+            "pricingDetails": "exemple",
+            "pricingDetailsSummary": "exemple",
+            "privacyPolicyUrl": "https://exemple.test/a",
+            "publicCategory": "PRIVATE",
+            "published": false,
+            "screenshots": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shopifyDeveloped": false,
+            "title": "exemple",
+            "uninstallMessage": "exemple",
+            "webhookApiVersion": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "handle": "exemple",
+          "id": "id-1",
+          "marketsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "name": "exemple",
+          "productsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "resourceFeedback": {
+            "app": {
+              "id": "id-1"
+            },
+            "channel": {
+              "id": "id-1"
+            },
+            "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+            "state": "ACCEPTED"
+          },
+          "specificationHandle": "exemple",
+          "supportsFuturePublishing": false
+        }
+      }
+    }
+  },
+  "output": {
+    "channel_by_handle": {
+      "accountId": "exemple",
+      "accountName": "exemple",
+      "activeRegions": [
+        "AF"
+      ],
+      "app": {
+        "apiKey": "exemple",
+        "appStoreAppUrl": "https://exemple.test/a",
+        "appStoreDeveloperUrl": "https://exemple.test/a",
+        "banner": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "developerName": "exemple",
+        "developerType": "SHOPIFY",
+        "embedded": false,
+        "features": [
+          "exemple"
+        ],
+        "handle": "exemple",
+        "icon": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "installUrl": "https://exemple.test/a",
+        "installation": {
+          "id": "id-1"
+        },
+        "isPostPurchaseAppInUse": false,
+        "previouslyInstalled": false,
+        "pricingDetails": "exemple",
+        "pricingDetailsSummary": "exemple",
+        "privacyPolicyUrl": "https://exemple.test/a",
+        "publicCategory": "PRIVATE",
+        "published": false,
+        "screenshots": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shopifyDeveloped": false,
+        "title": "exemple",
+        "uninstallMessage": "exemple",
+        "webhookApiVersion": "exemple"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "handle": "exemple",
+      "id": "id-1",
+      "marketsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "name": "exemple",
+      "productsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "resourceFeedback": {
+        "app": {
+          "id": "id-1"
+        },
+        "channel": {
+          "id": "id-1"
+        },
+        "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+        "state": "ACCEPTED"
+      },
+      "specificationHandle": "exemple",
+      "supportsFuturePublishing": false
+    }
+  }
+}

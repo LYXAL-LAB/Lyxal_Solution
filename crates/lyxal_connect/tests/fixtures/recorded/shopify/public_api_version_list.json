@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query PublicApiVersions {\n  publicApiVersions {\n    displayName\n    handle\n    supported\n  }\n}",
+      "variables": {},
+      "operationName": "PublicApiVersions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "publicApiVersions": [
+          {
+            "displayName": "exemple",
+            "handle": "exemple",
+            "supported": false
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "public_api_versions": [
+      {
+        "displayName": "exemple",
+        "handle": "exemple",
+        "supported": false
+      }
+    ]
+  }
+}

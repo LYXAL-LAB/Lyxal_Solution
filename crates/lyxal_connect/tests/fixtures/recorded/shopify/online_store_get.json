@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query OnlineStore {\n  onlineStore {\n    passwordProtection { enabled }\n  }\n}",
+      "variables": {},
+      "operationName": "OnlineStore"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "onlineStore": {
+          "passwordProtection": {
+            "enabled": false
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "online_store": {
+      "passwordProtection": {
+        "enabled": false
+      }
+    }
+  }
+}

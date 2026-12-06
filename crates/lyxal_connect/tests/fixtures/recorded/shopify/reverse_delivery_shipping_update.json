@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "reverse_delivery_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ReverseDeliveryShippingUpdate($reverseDeliveryId: ID!, $trackingInput: ReverseDeliveryTrackingInput, $labelInput: ReverseDeliveryLabelInput, $notifyCustomer: Boolean) {\n  reverseDeliveryShippingUpdate(reverseDeliveryId: $reverseDeliveryId, trackingInput: $trackingInput, labelInput: $labelInput, notifyCustomer: $notifyCustomer) {\n    reverseDelivery { createdAt id reverseFulfillmentOrder { id } }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "reverseDeliveryId": "exemple"
+      },
+      "operationName": "ReverseDeliveryShippingUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "reverseDeliveryShippingUpdate": {
+          "reverseDelivery": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "reverseFulfillmentOrder": {
+              "id": "id-1"
+            }
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "reverse_delivery": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "reverseFulfillmentOrder": {
+        "id": "id-1"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "order_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ReturnableFulfillments($orderId: ID!, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  returnableFulfillments(orderId: $orderId, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt fulfillment { id } id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "orderId": "exemple",
+        "first": 50
+      },
+      "operationName": "ReturnableFulfillments"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "returnableFulfillments": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "fulfillment": {
+                "id": "id-1"
+              },
+              "id": "id-1"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "returnable_fulfillments": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "fulfillment": {
+          "id": "id-1"
+        },
+        "id": "id-1"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

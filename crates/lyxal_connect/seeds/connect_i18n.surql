@@ -6,9 +6,9 @@
 -- Rejouable et non destructif (CREATE protégé par record::exists). Espace de noms connect,
 -- langue source fr, traduction anglaise fournie : catégories du catalogue, libellés du
 -- connecteur d'essai test_echo, des connecteurs de la V1 (http, slack, stripe, google,
--- microsoft) et du lot B (github, notion, dropbox, brevo, hubspot, whatsapp) : nom, description,
--- déclencheurs. Les libellés d'un connecteur publié à chaud sont des clés de cet espace, ajoutées
--- par lyxal_i18n (CONNECTORS.md).
+-- microsoft) et du lot B (github, notion, dropbox, brevo, hubspot, whatsapp, qonto, pennylane,
+-- shopify) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
     CREATE i18n_namespace:connect CONTENT { key: "connect", module: "lyxal_connect", description: "Libellés des connecteurs", source_locale: i18n_locale:⟨fr⟩, created_at: time::now(), updated_at: time::now() }
@@ -676,4 +676,146 @@ IF !record::exists(i18n_translation:["connect.whatsapp.events", "fr", "installat
 ) END;
 IF !record::exists(i18n_translation:["connect.whatsapp.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.whatsapp.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.events⟩, locale: i18n_locale:⟨en⟩, text: "WhatsApp Business event: message received, message status, template (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement WhatsApp Business : message reçu, statut d'un message, modèle (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Connecteurs de la PR B3 (qonto, pennylane, shopify) : catégories, nom, description, déclencheurs
+
+IF !record::exists(i18n_key:⟨connect.category.banking⟩) THEN (
+    CREATE i18n_key:⟨connect.category.banking⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.banking", full_key: "connect.category.banking", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.banking", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.banking", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.banking⟩, locale: i18n_locale:⟨fr⟩, text: "Banque", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.banking", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.banking", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.banking⟩, locale: i18n_locale:⟨en⟩, text: "Banking", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.category.accounting⟩) THEN (
+    CREATE i18n_key:⟨connect.category.accounting⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.accounting", full_key: "connect.category.accounting", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.accounting", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.accounting", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.accounting⟩, locale: i18n_locale:⟨fr⟩, text: "Comptabilité", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.accounting", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.accounting", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.accounting⟩, locale: i18n_locale:⟨en⟩, text: "Accounting", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.category.ecommerce⟩) THEN (
+    CREATE i18n_key:⟨connect.category.ecommerce⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.ecommerce", full_key: "connect.category.ecommerce", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.ecommerce", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.ecommerce", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.ecommerce⟩, locale: i18n_locale:⟨fr⟩, text: "Commerce en ligne", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce en ligne"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.ecommerce", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.ecommerce", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.ecommerce⟩, locale: i18n_locale:⟨en⟩, text: "E-commerce", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce en ligne"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.qonto.name⟩) THEN (
+    CREATE i18n_key:⟨connect.qonto.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "qonto.name", full_key: "connect.qonto.name", description: "Nom du connecteur qonto", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.name⟩, locale: i18n_locale:⟨fr⟩, text: "Qonto", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Qonto"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.name⟩, locale: i18n_locale:⟨en⟩, text: "Qonto", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Qonto"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.qonto.description⟩) THEN (
+    CREATE i18n_key:⟨connect.qonto.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "qonto.description", full_key: "connect.qonto.description", description: "Description du connecteur qonto", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.description⟩, locale: i18n_locale:⟨fr⟩, text: "Qonto : organisation et comptes, transactions et relevés, virements, cartes, dépenses, encaissements, facturation", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Qonto : organisation et comptes, transactions et relevés, virements, cartes, dépenses, encaissements, facturation"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.description⟩, locale: i18n_locale:⟨en⟩, text: "Qonto: organization and accounts, transactions and statements, transfers, cards, expenses, collections, invoicing", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Qonto : organisation et comptes, transactions et relevés, virements, cartes, dépenses, encaissements, facturation"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.qonto.events⟩) THEN (
+    CREATE i18n_key:⟨connect.qonto.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "qonto.events", full_key: "connect.qonto.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Qonto : transaction, compte, carte, virement, facture (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Qonto : transaction, compte, carte, virement, facture (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.events⟩, locale: i18n_locale:⟨en⟩, text: "Qonto event: transaction, account, card, transfer, invoice (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Qonto : transaction, compte, carte, virement, facture (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.qonto.transactions⟩) THEN (
+    CREATE i18n_key:⟨connect.qonto.transactions⟩ CONTENT { namespace: i18n_namespace:connect, name: "qonto.transactions", full_key: "connect.qonto.transactions", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.transactions", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.transactions", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.transactions⟩, locale: i18n_locale:⟨fr⟩, text: "Transaction Qonto créée ou modifiée (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Transaction Qonto créée ou modifiée (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.qonto.transactions", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.qonto.transactions", "en", "installation"] CONTENT { key: i18n_key:⟨connect.qonto.transactions⟩, locale: i18n_locale:⟨en⟩, text: "Qonto transaction created or updated (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Transaction Qonto créée ou modifiée (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pennylane.name⟩) THEN (
+    CREATE i18n_key:⟨connect.pennylane.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "pennylane.name", full_key: "connect.pennylane.name", description: "Nom du connecteur pennylane", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.name⟩, locale: i18n_locale:⟨fr⟩, text: "Pennylane", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pennylane"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.name⟩, locale: i18n_locale:⟨en⟩, text: "Pennylane", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pennylane"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pennylane.description⟩) THEN (
+    CREATE i18n_key:⟨connect.pennylane.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "pennylane.description", full_key: "connect.pennylane.description", description: "Description du connecteur pennylane", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.description⟩, locale: i18n_locale:⟨fr⟩, text: "Pennylane : comptabilité, factures clientes et fournisseurs, clients et fournisseurs, banque, exports, facture électronique", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pennylane : comptabilité, factures clientes et fournisseurs, clients et fournisseurs, banque, exports, facture électronique"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.description⟩, locale: i18n_locale:⟨en⟩, text: "Pennylane: accounting, customer and supplier invoices, customers and suppliers, banking, exports, e-invoicing", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pennylane : comptabilité, factures clientes et fournisseurs, clients et fournisseurs, banque, exports, facture électronique"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pennylane.events⟩) THEN (
+    CREATE i18n_key:⟨connect.pennylane.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "pennylane.events", full_key: "connect.pennylane.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Pennylane : facture électronique, document reçu (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Pennylane : facture électronique, document reçu (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.events⟩, locale: i18n_locale:⟨en⟩, text: "Pennylane event: e-invoice, document received (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Pennylane : facture électronique, document reçu (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pennylane.changes⟩) THEN (
+    CREATE i18n_key:⟨connect.pennylane.changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "pennylane.changes", full_key: "connect.pennylane.changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement d'une ressource Pennylane : création, modification, suppression (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement d'une ressource Pennylane : création, modification, suppression (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pennylane.changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pennylane.changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pennylane.changes⟩, locale: i18n_locale:⟨en⟩, text: "Pennylane resource change: insert, update, delete (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement d'une ressource Pennylane : création, modification, suppression (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.shopify.name⟩) THEN (
+    CREATE i18n_key:⟨connect.shopify.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "shopify.name", full_key: "connect.shopify.name", description: "Nom du connecteur shopify", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.name⟩, locale: i18n_locale:⟨fr⟩, text: "Shopify", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shopify"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.name⟩, locale: i18n_locale:⟨en⟩, text: "Shopify", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shopify"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.shopify.description⟩) THEN (
+    CREATE i18n_key:⟨connect.shopify.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "shopify.description", full_key: "connect.shopify.description", description: "Description du connecteur shopify", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.description⟩, locale: i18n_locale:⟨fr⟩, text: "Shopify (API GraphQL d'administration) : produits, collections, stocks, commandes, clients, réductions, traitement, marchés, boutique en ligne", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shopify (API GraphQL d'administration) : produits, collections, stocks, commandes, clients, réductions, traitement, marchés, boutique en ligne"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.description⟩, locale: i18n_locale:⟨en⟩, text: "Shopify (Admin GraphQL API): products, collections, inventory, orders, customers, discounts, fulfillment, markets, online store", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shopify (API GraphQL d'administration) : produits, collections, stocks, commandes, clients, réductions, traitement, marchés, boutique en ligne"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.shopify.events⟩) THEN (
+    CREATE i18n_key:⟨connect.shopify.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "shopify.events", full_key: "connect.shopify.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'une boutique Shopify, par sujet (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une boutique Shopify, par sujet (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shopify.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shopify.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.events⟩, locale: i18n_locale:⟨en⟩, text: "Shopify shop event, by topic (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une boutique Shopify, par sujet (webhook)"), created_at: time::now(), updated_at: time::now() }
 ) END;

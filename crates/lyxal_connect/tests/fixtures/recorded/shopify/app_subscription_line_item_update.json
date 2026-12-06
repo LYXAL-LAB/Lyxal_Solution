@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "capped_amount": {
+      "amount": {},
+      "currencyCode": "USD"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation AppSubscriptionLineItemUpdate($id: ID!, $cappedAmount: MoneyInput!) {\n  appSubscriptionLineItemUpdate(id: $id, cappedAmount: $cappedAmount) {\n    appSubscription { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "cappedAmount": {
+          "amount": {},
+          "currencyCode": "USD"
+        }
+      },
+      "operationName": "AppSubscriptionLineItemUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "appSubscriptionLineItemUpdate": {
+          "appSubscription": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currentPeriodEnd": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "lineItems": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "name": "exemple",
+            "returnUrl": "https://exemple.test/a",
+            "status": "PENDING",
+            "test": false,
+            "trialDays": 1
+          },
+          "confirmationUrl": "https://exemple.test/a",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "app_subscription": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currentPeriodEnd": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "lineItems": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "name": "exemple",
+      "returnUrl": "https://exemple.test/a",
+      "status": "PENDING",
+      "test": false,
+      "trialDays": 1
+    }
+  }
+}

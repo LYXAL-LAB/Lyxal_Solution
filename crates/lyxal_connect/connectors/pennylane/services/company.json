@@ -1,0 +1,42 @@
+{
+  "operations": [
+    {
+      "id": "company_feature_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonctionnalités de l'entreprise",
+        "en": "Company features"
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "company",
+          "features"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "international_transfer.write"
+  ],
+  "input": {
+    "beneficiary_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+    "bank_account_id": "0196edb0-9b6e-7554-9864-d111285a0a42",
+    "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a43",
+    "target_account_id": "123456",
+    "attachment_ids": [
+      "0196edb0-9b6e-7554-9864-d111285a0a40"
+    ],
+    "details": {
+      "reference": "Payment for invoice #123"
+    },
+    "source_amount": {
+      "currency": "EUR",
+      "value": "100.00"
+    },
+    "target_amount": {
+      "currency": "EUR",
+      "value": "100.00"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/international/transfers",
+    "query": {},
+    "body_json": {
+      "beneficiary_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+      "bank_account_id": "0196edb0-9b6e-7554-9864-d111285a0a42",
+      "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a43",
+      "target_account_id": "123456",
+      "attachment_ids": [
+        "0196edb0-9b6e-7554-9864-d111285a0a40"
+      ],
+      "details": {
+        "reference": "Payment for invoice #123"
+      },
+      "source_amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      },
+      "target_amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transfer": {
+        "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+        "beneficiary_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+        "bank_account_id": "0196edb0-9b6e-7554-9864-d111285a0a42",
+        "source_amount": {
+          "currency": "EUR",
+          "value": "100.00"
+        },
+        "target_amount": {
+          "currency": "USD",
+          "value": "110.00"
+        },
+        "status": "TRANSACTION_STATUS_PROCESSING"
+      }
+    }
+  },
+  "output": {
+    "transfer": {
+      "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+      "beneficiary_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+      "bank_account_id": "0196edb0-9b6e-7554-9864-d111285a0a42",
+      "source_amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      },
+      "target_amount": {
+        "currency": "USD",
+        "value": "110.00"
+      },
+      "status": "TRANSACTION_STATUS_PROCESSING"
+    }
+  }
+}

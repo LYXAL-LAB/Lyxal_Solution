@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/me",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user": {
+        "id": 12345,
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "jdoe@pennylane.com",
+        "locale": "fr"
+      },
+      "company": {
+        "id": 123456,
+        "name": "Pennylane",
+        "reg_no": "123456789",
+        "trade_name": "Pennylane",
+        "accounting_logic": "FR_PCG"
+      },
+      "scopes": [
+        "customer_invoices",
+        "suppliers"
+      ]
+    }
+  },
+  "output": {
+    "me": [
+      "customer_invoices",
+      "suppliers"
+    ]
+  }
+}

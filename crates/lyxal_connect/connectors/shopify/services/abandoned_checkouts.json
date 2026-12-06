@@ -1,0 +1,410 @@
+{
+  "operations": [
+    {
+      "id": "abandonment_update_activities_delivery_statuses",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les statuts de remise des activités marketing d'un abandon de panier",
+        "en": "Updates the marketing activities delivery statuses for an abandonment"
+      },
+      "input": {
+        "fields": {
+          "abandonment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marketing_activity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivery_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SENT",
+                    "SENT",
+                    "SCHEDULED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivered_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delivery_status_change_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AbandonmentUpdateActivitiesDeliveryStatuses($abandonmentId: ID!, $marketingActivityId: ID!, $deliveryStatus: AbandonmentDeliveryState!, $deliveredAt: DateTime, $deliveryStatusChangeReason: String) {\n  abandonmentUpdateActivitiesDeliveryStatuses(abandonmentId: $abandonmentId, marketingActivityId: $marketingActivityId, deliveryStatus: $deliveryStatus, deliveredAt: $deliveredAt, deliveryStatusChangeReason: $deliveryStatusChangeReason) {\n    abandonment { abandonedCheckoutPayload { id } abandonmentType app { id } cartUrl createdAt customer { id } customerHasNoDraftOrderSinceAbandonment customerHasNoOrderSinceAbandonment daysSinceLastAbandonmentEmail emailSentAt emailState hoursSinceLastAbandonedCheckout id inventoryAvailable isFromCustomStorefront isFromOnlineStore isFromShopApp isFromShopPay isMostSignificantAbandonment lastBrowseAbandonmentDate lastCartAbandonmentDate lastCheckoutAbandonmentDate mostRecentStep visitStartedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "abandonmentId": "input.abandonment_id",
+              "marketingActivityId": "input.marketing_activity_id",
+              "deliveryStatus": "input.delivery_status",
+              "deliveredAt": "input.delivered_at",
+              "deliveryStatusChangeReason": "input.delivery_status_change_reason"
+            },
+            "operation_name": "AbandonmentUpdateActivitiesDeliveryStatuses"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/abandonmentUpdateActivitiesDeliveryStatuses/abandonment",
+        "key": "abandonment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/abandonmentUpdateActivitiesDeliveryStatuses/userErrors"
+      }
+    },
+    {
+      "id": "abandoned_checkout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paniers abandonnés",
+        "en": "Returns a list of abandoned checkouts"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CHECKOUT_ID",
+                    "CREATED_AT",
+                    "CUSTOMER_NAME",
+                    "ID",
+                    "RELEVANCE",
+                    "TOTAL_PRICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AbandonedCheckouts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: AbandonedCheckoutSortKeys, $query: String, $savedSearchId: ID) {\n  abandonedCheckouts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { abandonedCheckoutUrl billingAddress { id } completedAt createdAt customer { id } defaultCursor discountCodes id name note shippingAddress { id } taxesIncluded updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id"
+            },
+            "operation_name": "AbandonedCheckouts"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/abandonedCheckouts/pageInfo/endCursor",
+        "has_more": "/data/abandonedCheckouts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/abandonedCheckouts/nodes",
+        "key": "abandoned_checkouts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "abandoned_checkouts_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les paniers abandonnés",
+        "en": "Returns the count of abandoned checkouts for the given shop"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AbandonedCheckoutsCount($query: String, $savedSearchId: ID, $limit: Int) {\n  abandonedCheckoutsCount(query: $query, savedSearchId: $savedSearchId, limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id",
+              "limit": "input.limit"
+            },
+            "operation_name": "AbandonedCheckoutsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/abandonedCheckoutsCount",
+        "key": "abandoned_checkouts_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "abandonment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abandon de panier",
+        "en": "Returns a `Abandonment` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Abandonment($id: ID!) {\n  abandonment(id: $id) {\n    abandonedCheckoutPayload { abandonedCheckoutUrl billingAddress { id } completedAt createdAt customer { id } defaultCursor discountCodes id name note shippingAddress { id } taxesIncluded updatedAt }\n    abandonmentType\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    cartUrl\n    createdAt\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    customerHasNoDraftOrderSinceAbandonment\n    customerHasNoOrderSinceAbandonment\n    daysSinceLastAbandonmentEmail\n    emailSentAt\n    emailState\n    hoursSinceLastAbandonedCheckout\n    id\n    inventoryAvailable\n    isFromCustomStorefront\n    isFromOnlineStore\n    isFromShopApp\n    isFromShopPay\n    isMostSignificantAbandonment\n    lastBrowseAbandonmentDate\n    lastCartAbandonmentDate\n    lastCheckoutAbandonmentDate\n    mostRecentStep\n    visitStartedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Abandonment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/abandonment",
+        "key": "abandonment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "abandonment_by_abandoned_checkout_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abandon par l'identifiant du panier abandonné",
+        "en": "Returns an Abandonment by the Abandoned Checkout ID"
+      },
+      "input": {
+        "fields": {
+          "abandoned_checkout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AbandonmentByAbandonedCheckoutId($abandonedCheckoutId: ID!) {\n  abandonmentByAbandonedCheckoutId(abandonedCheckoutId: $abandonedCheckoutId) {\n    abandonedCheckoutPayload { abandonedCheckoutUrl billingAddress { id } completedAt createdAt customer { id } defaultCursor discountCodes id name note shippingAddress { id } taxesIncluded updatedAt }\n    abandonmentType\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    cartUrl\n    createdAt\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    customerHasNoDraftOrderSinceAbandonment\n    customerHasNoOrderSinceAbandonment\n    daysSinceLastAbandonmentEmail\n    emailSentAt\n    emailState\n    hoursSinceLastAbandonedCheckout\n    id\n    inventoryAvailable\n    isFromCustomStorefront\n    isFromOnlineStore\n    isFromShopApp\n    isFromShopPay\n    isMostSignificantAbandonment\n    lastBrowseAbandonmentDate\n    lastCartAbandonmentDate\n    lastCheckoutAbandonmentDate\n    mostRecentStep\n    visitStartedAt\n  }\n}",
+            "variables": {
+              "abandonedCheckoutId": "input.abandoned_checkout_id"
+            },
+            "operation_name": "AbandonmentByAbandonedCheckoutId"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/abandonmentByAbandonedCheckoutId",
+        "key": "abandonment_by_abandoned_checkout_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

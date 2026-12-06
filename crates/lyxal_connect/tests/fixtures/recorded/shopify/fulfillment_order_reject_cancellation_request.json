@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrderRejectCancellationRequest($id: ID!, $message: String) {\n  fulfillmentOrderRejectCancellationRequest(id: $id, message: $message) {\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "FulfillmentOrderRejectCancellationRequest"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrderRejectCancellationRequest": {
+          "fulfillmentOrder": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deliveryMethod": {
+              "id": "id-1"
+            },
+            "destination": {
+              "id": "id-1"
+            },
+            "fulfillAt": "2026-01-15T10:00:00Z",
+            "fulfillBy": "2026-01-15T10:00:00Z",
+            "fulfillmentHolds": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "orderId": "id-1",
+            "orderName": "exemple",
+            "orderProcessedAt": "2026-01-15T10:00:00Z",
+            "requestStatus": "UNSUBMITTED",
+            "status": "OPEN",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_order": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "deliveryMethod": {
+        "id": "id-1"
+      },
+      "destination": {
+        "id": "id-1"
+      },
+      "fulfillAt": "2026-01-15T10:00:00Z",
+      "fulfillBy": "2026-01-15T10:00:00Z",
+      "fulfillmentHolds": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "id": "id-1",
+      "order": {
+        "id": "id-1"
+      },
+      "orderId": "id-1",
+      "orderName": "exemple",
+      "orderProcessedAt": "2026-01-15T10:00:00Z",
+      "requestStatus": "UNSUBMITTED",
+      "status": "OPEN",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

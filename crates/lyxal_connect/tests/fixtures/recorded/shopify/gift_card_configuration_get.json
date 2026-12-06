@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query GiftCardConfiguration {\n  giftCardConfiguration {\n    expirationConfiguration { expirationUnit expirationValue }\n    issueLimit { amount currencyCode }\n    purchaseLimit { amount currencyCode }\n  }\n}",
+      "variables": {},
+      "operationName": "GiftCardConfiguration"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "giftCardConfiguration": {
+          "expirationConfiguration": {
+            "expirationUnit": "DAYS",
+            "expirationValue": 1
+          },
+          "issueLimit": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "purchaseLimit": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "gift_card_configuration": {
+      "expirationConfiguration": {
+        "expirationUnit": "DAYS",
+        "expirationValue": 1
+      },
+      "issueLimit": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "purchaseLimit": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      }
+    }
+  }
+}

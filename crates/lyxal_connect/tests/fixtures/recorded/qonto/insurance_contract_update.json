@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "insurance_contract.write"
+  ],
+  "input": {
+    "id": "exemple",
+    "insurance_contract": {
+      "name": "ProLiability Plan 2024",
+      "contract_id": "12345",
+      "origin": "insurance_hub",
+      "provider_slug": "axa",
+      "type": "business_liability",
+      "status": "active",
+      "troubleshooting_url": "https://patner.com/troubleshoot",
+      "service_url": "https://partner.com/service",
+      "expiration_date": "2025-12-31",
+      "start_date": "2024-12-31",
+      "renewal_date": "2025-12-31",
+      "payment_frequency": "month"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/insurance_contracts/exemple",
+    "query": {},
+    "body_json": {
+      "insurance_contract": {
+        "name": "ProLiability Plan 2024",
+        "contract_id": "12345",
+        "origin": "insurance_hub",
+        "provider_slug": "axa",
+        "type": "business_liability",
+        "status": "active",
+        "troubleshooting_url": "https://patner.com/troubleshoot",
+        "service_url": "https://partner.com/service",
+        "expiration_date": "2025-12-31",
+        "start_date": "2024-12-31",
+        "renewal_date": "2025-12-31",
+        "payment_frequency": "month"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "insurance_contract": {
+        "id": "888e4567-e89b-12d3-a456-426614174123",
+        "name": "ProLiability Plan 2024",
+        "contract_id": "12345",
+        "origin": "insurance_hub",
+        "provider_slug": "axa",
+        "type": "business_liability",
+        "status": "active",
+        "troubleshooting_url": "https://patner.com/troubleshoot",
+        "service_url": "https://partner.com/service",
+        "expiration_date": "2025-12-31",
+        "start_date": "2024-12-31",
+        "renewal_date": "2025-12-31",
+        "payment_frequency": "month",
+        "price": {
+          "value": "99.99",
+          "currency": "EUR"
+        }
+      }
+    }
+  },
+  "output": {
+    "insurance_contract": {
+      "id": "888e4567-e89b-12d3-a456-426614174123",
+      "name": "ProLiability Plan 2024",
+      "contract_id": "12345",
+      "origin": "insurance_hub",
+      "provider_slug": "axa",
+      "type": "business_liability",
+      "status": "active",
+      "troubleshooting_url": "https://patner.com/troubleshoot",
+      "service_url": "https://partner.com/service",
+      "expiration_date": "2025-12-31",
+      "start_date": "2024-12-31",
+      "renewal_date": "2025-12-31",
+      "payment_frequency": "month",
+      "price": {
+        "value": "99.99",
+        "currency": "EUR"
+      }
+    }
+  }
+}

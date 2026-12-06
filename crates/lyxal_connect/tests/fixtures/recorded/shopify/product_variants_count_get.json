@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ProductVariantsCount($query: String, $limit: Int) {\n  productVariantsCount(query: $query, limit: $limit) {\n    count\n    precision\n  }\n}",
+      "variables": {},
+      "operationName": "ProductVariantsCount"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productVariantsCount": {
+          "count": 1,
+          "precision": "EXACT"
+        }
+      }
+    }
+  },
+  "output": {
+    "product_variants_count": {
+      "count": 1,
+      "precision": "EXACT"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+    "limit": 20,
+    "start_date": "2025-06-25T11:54:18.589480Z",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/changelogs/ledger_entry_lines_categories",
+    "query": {
+      "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+      "limit": "20",
+      "start_date": "2025-06-25T11:54:18.589480Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 1,
+          "operation": "insert",
+          "ledger_entry_line": {
+            "id": 1
+          },
+          "ledger_entry": {
+            "id": 1,
+            "type": "exemple"
+          },
+          "processed_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "created_at": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    }
+  },
+  "output": {
+    "ledger_entry_lines_categories": [
+      {
+        "id": 1,
+        "operation": "insert",
+        "ledger_entry_line": {
+          "id": 1
+        },
+        "ledger_entry": {
+          "id": 1,
+          "type": "exemple"
+        },
+        "processed_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "created_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "theme_id": "exemple",
+    "files": [
+      {
+        "dstFilename": "exemple",
+        "srcFilename": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ThemeFilesCopy($themeId: ID!, $files: [ThemeFilesCopyFileInput!]!) {\n  themeFilesCopy(themeId: $themeId, files: $files) {\n    copiedThemeFiles { checksumMd5 createdAt filename size updatedAt }\n    userErrors { code field filename message }\n  }\n}",
+      "variables": {
+        "themeId": "exemple",
+        "files": [
+          {
+            "dstFilename": "exemple",
+            "srcFilename": "exemple"
+          }
+        ]
+      },
+      "operationName": "ThemeFilesCopy"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "themeFilesCopy": {
+          "copiedThemeFiles": [
+            {
+              "checksumMd5": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "filename": "exemple",
+              "size": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "copied_theme_files": [
+      {
+        "checksumMd5": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "filename": "exemple",
+        "size": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}

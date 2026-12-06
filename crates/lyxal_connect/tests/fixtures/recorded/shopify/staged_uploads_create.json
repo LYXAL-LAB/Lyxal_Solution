@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": [
+      {
+        "resource": "COLLECTION_IMAGE",
+        "filename": "exemple",
+        "mimeType": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation StagedUploadsCreate($input: [StagedUploadInput!]!) {\n  stagedUploadsCreate(input: $input) {\n    stagedTargets { resourceUrl url }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "input": [
+          {
+            "resource": "COLLECTION_IMAGE",
+            "filename": "exemple",
+            "mimeType": "exemple"
+          }
+        ]
+      },
+      "operationName": "StagedUploadsCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "stagedUploadsCreate": {
+          "stagedTargets": [
+            {
+              "resourceUrl": "https://exemple.test/a",
+              "url": "https://exemple.test/a"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "staged_targets": [
+      {
+        "resourceUrl": "https://exemple.test/a",
+        "url": "https://exemple.test/a"
+      }
+    ]
+  }
+}

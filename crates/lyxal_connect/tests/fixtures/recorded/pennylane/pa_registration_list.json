@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"activated\"}]",
+    "sort": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/pa_registrations",
+    "query": {
+      "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"activated\"}]",
+      "sort": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "emission_activated": false,
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 1,
+          "siret": "98493148500010",
+          "siren": "993369859",
+          "suffix": "invoices",
+          "routing_code": "ROUTING-01",
+          "status": "pending",
+          "exchange_direction": "emission_and_reception",
+          "effective_until": "2027-01-01",
+          "created_at": "2026-02-23T10:53:00.000Z",
+          "updated_at": "2026-02-23T10:53:00.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "pa_registrations": [
+      {
+        "id": 1,
+        "siret": "98493148500010",
+        "siren": "993369859",
+        "suffix": "invoices",
+        "routing_code": "ROUTING-01",
+        "status": "pending",
+        "exchange_direction": "emission_and_reception",
+        "effective_until": "2027-01-01",
+        "created_at": "2026-02-23T10:53:00.000Z",
+        "updated_at": "2026-02-23T10:53:00.000Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "fulfillment_event": {
+      "fulfillmentId": "exemple",
+      "status": "LABEL_PURCHASED"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentEventCreate($fulfillmentEvent: FulfillmentEventInput!) {\n  fulfillmentEventCreate(fulfillmentEvent: $fulfillmentEvent) {\n    fulfillmentEvent { address1 city country createdAt estimatedDeliveryAt happenedAt id latitude longitude message province status zip }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "fulfillmentEvent": {
+          "fulfillmentId": "exemple",
+          "status": "LABEL_PURCHASED"
+        }
+      },
+      "operationName": "FulfillmentEventCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentEventCreate": {
+          "fulfillmentEvent": {
+            "address1": "exemple",
+            "city": "exemple",
+            "country": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "estimatedDeliveryAt": "2026-01-15T10:00:00Z",
+            "happenedAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "message": "exemple",
+            "province": "exemple",
+            "status": "LABEL_PURCHASED",
+            "zip": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_event": {
+      "address1": "exemple",
+      "city": "exemple",
+      "country": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "estimatedDeliveryAt": "2026-01-15T10:00:00Z",
+      "happenedAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "latitude": 1.5,
+      "longitude": 1.5,
+      "message": "exemple",
+      "province": "exemple",
+      "status": "LABEL_PURCHASED",
+      "zip": "exemple"
+    }
+  }
+}

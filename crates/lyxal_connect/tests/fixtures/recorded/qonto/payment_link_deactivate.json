@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment_link.write"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/payment_links/0190a2b4-7c1e-7d3a-9f00-1234567890ab/deactivate",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "status": "open",
+      "expiration_date": "2021-01-01T00:00:00Z",
+      "potential_payment_methods": [
+        "credit_card"
+      ],
+      "amount": {
+        "value": "13.30",
+        "currency": "EUR"
+      },
+      "resource_type": "Basket",
+      "items": [
+        {
+          "title": "Item 1",
+          "type": "good",
+          "description": "Item 1 description",
+          "quantity": 1,
+          "measure_unit": "unit",
+          "unit_price": {
+            "value": "10.99",
+            "currency": "EUR"
+          },
+          "vat_rate": "0.21"
+        }
+      ],
+      "reusable": true,
+      "invoice_id": "550e8400-e29b-41d4-a716-446655440001",
+      "invoice_number": "INV-12345",
+      "debitor_name": "John Doe",
+      "created_at": "2021-01-01T00:00:00Z",
+      "url": "https://pay.qonto.com/019788b3-57ab-727c-b26e-86b95c16e93f?resource_id=4c56f862-6117-4b20-a3e3-7fa6fccea029"
+    }
+  },
+  "output": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "status": "open",
+    "expiration_date": "2021-01-01T00:00:00Z",
+    "potential_payment_methods": [
+      "credit_card"
+    ],
+    "amount": {
+      "value": "13.30",
+      "currency": "EUR"
+    },
+    "resource_type": "Basket",
+    "items": [
+      {
+        "title": "Item 1",
+        "type": "good",
+        "description": "Item 1 description",
+        "quantity": 1,
+        "measure_unit": "unit",
+        "unit_price": {
+          "value": "10.99",
+          "currency": "EUR"
+        },
+        "vat_rate": "0.21"
+      }
+    ],
+    "reusable": true,
+    "invoice_id": "550e8400-e29b-41d4-a716-446655440001",
+    "invoice_number": "INV-12345",
+    "debitor_name": "John Doe",
+    "created_at": "2021-01-01T00:00:00Z",
+    "url": "https://pay.qonto.com/019788b3-57ab-727c-b26e-86b95c16e93f?resource_id=4c56f862-6117-4b20-a3e3-7fa6fccea029"
+  }
+}

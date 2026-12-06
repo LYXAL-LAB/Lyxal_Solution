@@ -1,0 +1,110 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "request_transfers.write"
+  ],
+  "input": {
+    "request_multi_transfer": {
+      "note": "Salary of marketing departmenet. Please approve ASAP.",
+      "transfers": [
+        {
+          "amount": "2000.50",
+          "currency": "EUR",
+          "credit_iban": "FR7630006000011234567890189",
+          "credit_account_name": "URSSAF",
+          "credit_account_currency": "EUR",
+          "reference": "Invoice 2023-01"
+        }
+      ],
+      "scheduled_date": "2023-03-06",
+      "debit_iban": "FR1420041010050500013M02606"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/requests/multi_transfers",
+    "query": {},
+    "body_json": {
+      "request_multi_transfer": {
+        "note": "Salary of marketing departmenet. Please approve ASAP.",
+        "transfers": [
+          {
+            "amount": "2000.50",
+            "currency": "EUR",
+            "credit_iban": "FR7630006000011234567890189",
+            "credit_account_name": "URSSAF",
+            "credit_account_currency": "EUR",
+            "reference": "Invoice 2023-01"
+          }
+        ],
+        "scheduled_date": "2023-03-06",
+        "debit_iban": "FR1420041010050500013M02606"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "request_multi_transfer": {
+        "id": "bb8f8d1d-5f12-486e-8f8e-90cc2af76038",
+        "request_type": "multi_transfer",
+        "status": "pending",
+        "initiator_id": "6b1872e4-08e4-42ec-9c82-b441ec242a9b",
+        "approver_id": null,
+        "note": "Salary of marketing departmenet. Please approve ASAP",
+        "declined_note": null,
+        "total_transfers_amount": "2000.50",
+        "total_transfers_amount_currency": "EUR",
+        "total_transfers_count": 1,
+        "scheduled_date": "2023-03-06",
+        "processed_at": null,
+        "created_at": "2023-02-16T17:33:38.215Z",
+        "transfers": [
+          {
+            "id": "d840f1cb-6adb-48af-9f89-540dcf5ba741",
+            "credit_account_name": "URSSAF",
+            "amount": "2000.50",
+            "currency": "EUR",
+            "reference": "Invoice 2023-01"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "request_multi_transfer": {
+      "id": "bb8f8d1d-5f12-486e-8f8e-90cc2af76038",
+      "request_type": "multi_transfer",
+      "status": "pending",
+      "initiator_id": "6b1872e4-08e4-42ec-9c82-b441ec242a9b",
+      "approver_id": null,
+      "note": "Salary of marketing departmenet. Please approve ASAP",
+      "declined_note": null,
+      "total_transfers_amount": "2000.50",
+      "total_transfers_amount_currency": "EUR",
+      "total_transfers_count": 1,
+      "scheduled_date": "2023-03-06",
+      "processed_at": null,
+      "created_at": "2023-02-16T17:33:38.215Z",
+      "transfers": [
+        {
+          "id": "d840f1cb-6adb-48af-9f89-540dcf5ba741",
+          "credit_account_name": "URSSAF",
+          "amount": "2000.50",
+          "currency": "EUR",
+          "reference": "Invoice 2023-01"
+        }
+      ]
+    }
+  }
+}

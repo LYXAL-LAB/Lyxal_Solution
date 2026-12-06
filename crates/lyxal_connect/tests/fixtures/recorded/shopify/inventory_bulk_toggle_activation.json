@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "inventory_item_id": "exemple",
+    "inventory_item_updates": [
+      {
+        "locationId": "exemple",
+        "activate": false
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryBulkToggleActivation($inventoryItemId: ID!, $inventoryItemUpdates: [InventoryBulkToggleActivationInput!]!) {\n  inventoryBulkToggleActivation(inventoryItemId: $inventoryItemId, inventoryItemUpdates: $inventoryItemUpdates) {\n    inventoryItem { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    inventoryLevels { canDeactivate createdAt deactivationAlert id isActive item { id } location { id } updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "inventoryItemId": "exemple",
+        "inventoryItemUpdates": [
+          {
+            "locationId": "exemple",
+            "activate": false
+          }
+        ]
+      },
+      "operationName": "InventoryBulkToggleActivation"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryBulkToggleActivation": {
+          "inventoryItem": {
+            "countryCodeOfOrigin": "AF",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "duplicateSkuCount": 1,
+            "harmonizedSystemCode": "exemple",
+            "id": "id-1",
+            "inventoryHistoryUrl": "https://exemple.test/a",
+            "legacyResourceId": "exemple",
+            "measurement": {
+              "id": "id-1"
+            },
+            "provinceCodeOfOrigin": "exemple",
+            "requiresShipping": false,
+            "sku": "exemple",
+            "tracked": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "inventoryLevels": [
+            {
+              "canDeactivate": false,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "deactivationAlert": "exemple",
+              "id": "id-1",
+              "isActive": false,
+              "item": {
+                "id": "id-1"
+              },
+              "location": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_bulk_toggle_activation": {
+      "inventoryItem": {
+        "countryCodeOfOrigin": "AF",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "duplicateSkuCount": 1,
+        "harmonizedSystemCode": "exemple",
+        "id": "id-1",
+        "inventoryHistoryUrl": "https://exemple.test/a",
+        "legacyResourceId": "exemple",
+        "measurement": {
+          "id": "id-1"
+        },
+        "provinceCodeOfOrigin": "exemple",
+        "requiresShipping": false,
+        "sku": "exemple",
+        "tracked": false,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "inventoryLevels": [
+        {
+          "canDeactivate": false,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "deactivationAlert": "exemple",
+          "id": "id-1",
+          "isActive": false,
+          "item": {
+            "id": "id-1"
+          },
+          "location": {
+            "id": "id-1"
+          },
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

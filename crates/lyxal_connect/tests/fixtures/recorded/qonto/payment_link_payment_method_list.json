@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment_link.read"
+  ],
+  "input": {
+    "amount": "?amount=10.00",
+    "currency": "?currency=EUR",
+    "locale": "?locale=fr"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payment_links/payment_methods",
+    "query": {
+      "amount": "?amount=10.00",
+      "currency": "?currency=EUR",
+      "locale": "?locale=fr"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payment_link_payment_methods": [
+        {
+          "name": "credit_card",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_methods": [
+      {
+        "name": "credit_card",
+        "enabled": true
+      }
+    ]
+  }
+}
