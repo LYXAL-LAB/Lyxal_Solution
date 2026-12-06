@@ -1254,7 +1254,7 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
     destinataires sont repris 5 minutes plus tard (`RETRY_LATER`). L'essai de bout en bout chauffe
     le cache par un premier envoi. À analyser avec `lyxal_secrets`.
 
-**Sous-lot 7d (ARC).** Soumises au CTO ; aucune ne touche le Core ni un autre module ; dans
+**Sous-lot 7d (ARC).** Validées par le CTO le 2026-12-06 (délégation) ; aucune ne touche le Core ni un autre module ; dans
 `lyxal_crypto`, seuls des vecteurs d'essai (chaînes `resources/arc/001.txt` et `002.txt` de
 `mail-auth`, `tests/it/arc_vectors.rs`) et une phrase du contrat (Q4).
 
