@@ -78,8 +78,8 @@ RETURN fn::connect_op_github_v0_link_next("<https://api.github.com/user/repos?pa
     LET $empty = fn::connect_op_github_v0_notification_changes_response({ response: { status: 200, headers: {}, body: [] }, input: { participating: false }, language: "fr" });
     LET $more = fn::connect_op_github_v0_notification_changes_response({ response: { status: 200, headers: { link: "<https://api.github.com/notifications?page=2>; rel=\"next\"" }, body: [$thread("2", "2026-12-01T09:00:00Z")] }, input: { cursor: "2026-12-01T08:00:00Z" }, language: "fr" });
     LET $last = fn::connect_op_github_v0_notification_changes_response({ response: { status: 200, headers: {}, body: [$thread("3", "2026-12-01T08:30:00Z")] }, input: { cursor: "2026-12-01T08:00:00Z" }, page: { url: "https://api.github.com/notifications?page=2", top: "2026-12-01T09:00:00Z" }, language: "fr" });
-    RETURN $first == { method: "GET", path: ["notifications"], query: { per_page: "50", participating: "false" }, headers: { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }, auth: "default" }
-        AND $again.query == { per_page: "50", participating: "true", since: "2026-12-01T08:00:00Z" }
+    RETURN $first == { method: "GET", path: ["notifications"], query: { per_page: "50", all: "true", participating: "false" }, headers: { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }, auth: "default" }
+        AND $again.query == { per_page: "50", all: "true", participating: "true", since: "2026-12-01T08:00:00Z" }
         AND $page == { method: "GET", url: "https://api.github.com/notifications?page=2", headers: { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }, auth: "default" }
         AND $initial.data.output.cursor = "2026-11-30T10:00:00Z" AND $initial.data.next IS NONE
         AND type::is_string($empty.data.output.cursor) AND $empty.data.output.items == []

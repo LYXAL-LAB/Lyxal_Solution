@@ -146,7 +146,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_files_changes_request($p: ob
     RETURN {
         method: "POST",
         path: ["files", "list_folder", "get_latest_cursor"],
-        body: { json: { path: $p.input.path ?? "", recursive: $p.input.recursive ?? true, include_deleted: true } },
+        body: { json: { path: $p.input.path ?? "", recursive: $p.input.recursive ?? true, include_deleted: true, limit: 400 } },
         auth: "default"
     };
 } COMMENT "Dropbox POST /2/files/list_folder/get_latest_cursor (premier passage) ou /2/files/list_folder/continue : construit la requête ({ input : path, recursive, cursor ; page : { cursor } })" PERMISSIONS FULL;
@@ -168,10 +168,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_files_changes_response($p: o
     IF !type::is_array($entries) OR !array::all($entries, |$e| type::is_string($e[".tag"]) AND type::is_string($e.path_lower)) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 });
     };
+    -- Suppression : chemin et curseur lu (deux suppressions du même chemin restent distinctes, une
+    -- page relue garde ses clés) ; clé de plus de 256 caractères remplacée par son empreinte
+    LET $read = $p.page.cursor ?? $p.input.cursor;
     LET $items = array::map($entries, |$e| {
-        key: string::slice(IF $e[".tag"] = "file" { ($e.id ?? $e.path_lower) + "@" + ($e.rev ?? "") }
+        LET $raw = IF $e[".tag"] = "file" { ($e.id ?? $e.path_lower) + "@" + ($e.rev ?? "") }
             ELSE IF $e[".tag"] = "folder" { ($e.id ?? $e.path_lower) + "@folder" }
-            ELSE { "deleted:" + $e.path_lower }, 0, 512),
+            ELSE { "deleted:" + fn::utils_cache_hash({ key: $read + "\n" + $e.path_lower }) };
+        RETURN {
+            key: IF string::len($raw) <= 256 { $raw } ELSE { "h:" + fn::utils_cache_hash({ key: $raw }) },
         at: $e.server_modified,
         type: $e[".tag"],
         data: {
@@ -184,6 +189,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_files_changes_response($p: o
             server_modified: $e.server_modified,
             content_hash: $e.content_hash
         }
+        };
     });
     IF $body.has_more = true {
         RETURN fn::result_ok({ output: { items: $items }, next: { cursor: $body.cursor } });

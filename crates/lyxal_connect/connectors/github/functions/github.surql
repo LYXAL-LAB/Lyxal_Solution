@@ -122,7 +122,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_github_v0_repo_content_get_request($p: 
 DEFINE FUNCTION OVERWRITE fn::connect_op_github_v0_notification_changes_request($p: object) -> object {
     LET $headers = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" };
     IF $p.page.url IS NOT NONE { RETURN { method: "GET", url: $p.page.url, headers: $headers, auth: "default" }; };
-    LET $query = { per_page: "50", participating: IF $p.input.participating = true { "true" } ELSE { "false" } };
+    LET $query = { per_page: "50", all: "true", participating: IF $p.input.participating = true { "true" } ELSE { "false" } };
     RETURN {
         method: "GET",
         path: ["notifications"],

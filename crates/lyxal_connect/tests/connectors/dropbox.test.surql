@@ -78,12 +78,17 @@
     LET $more = $call({ cursor: "c1" }, NONE, 200, { entries: $entries, cursor: "c2", has_more: true });
     LET $last = $call({ cursor: "c1" }, { cursor: "c2" }, 200, { entries: [], cursor: "c3", has_more: false });
     RETURN fn::connect_op_dropbox_v0_files_changes_request({ input: {}, config: {}, account: {}, language: "fr" })
-            == { method: "POST", path: ["files", "list_folder", "get_latest_cursor"], body: { json: { path: "", recursive: true, include_deleted: true } }, auth: "default" }
+            == { method: "POST", path: ["files", "list_folder", "get_latest_cursor"], body: { json: { path: "", recursive: true, include_deleted: true, limit: 400 } }, auth: "default" }
         AND fn::connect_op_dropbox_v0_files_changes_request({ input: { cursor: "c1" }, config: {}, account: {}, page: { cursor: "c2" }, language: "fr" })
             == { method: "POST", path: ["files", "list_folder", "continue"], body: { json: { cursor: "c2" } }, auth: "default" }
         AND $first.data == { output: { items: [], cursor: "c1" } }
         AND $more.data.next == { cursor: "c2" } AND $more.data.output.cursor IS NONE
-        AND $more.data.output.items.key == ["id:f1@r1", "id:d1@folder", "deleted:/b.txt"]
+        AND $more.data.output.items.key == ["id:f1@r1", "id:d1@folder", "deleted:" + fn::utils_cache_hash({ key: "c1\n/b.txt" })]
+        -- même chemin supprimé lu depuis un autre curseur : clé distincte ; page relue : même clé
+        AND ($call({ cursor: "c9" }, NONE, 200, { entries: [$entries[2]], cursor: "c10" })).data.output.items[0].key != $more.data.output.items[2].key
+        AND ($call({ cursor: "c1" }, NONE, 200, { entries: [$entries[2]], cursor: "c2" })).data.output.items[0].key == $more.data.output.items[2].key
+        -- chemin long sans identifiant : empreinte, 256 caractères au plus
+        AND string::starts_with(($call({ cursor: "c1" }, NONE, 200, { entries: [{ ".tag": "file", path_lower: "/" + string::repeat("a", 300), rev: "r1" }], cursor: "c2" })).data.output.items[0].key, "h:")
         AND $more.data.output.items[0].at = "2026-12-01T09:00:00Z" AND $more.data.output.items[0].data.size = 3
         AND $last.data == { output: { items: [], cursor: "c3" } }
         AND ($call({ cursor: "c0" }, NONE, 409, { error: { ".tag": "reset" } })).error.code = "CONNECT_POLL_CURSOR_INVALID"
