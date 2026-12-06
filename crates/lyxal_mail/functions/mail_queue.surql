@@ -277,11 +277,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $row = (SELECT id, origin, sender, notify, forward, state, prepared_at, expires_at FROM ONLY $p.submission);
     IF $row == NONE { RETURN fn::error_result("MAIL_SUBMISSION_NOT_FOUND", $p.language, { submission: <string> $p.submission }); };
-    IF $row.origin NOTINSIDE ["submission", "module", "report"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
+    IF $row.origin NOTINSIDE ["submission", "module", "report", "forward", "redirect"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
         RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE });
     };
+    -- Transfert, redirection (sous-lot 7d) : sceau ARC seul, adresse de retour posée au dépôt
+    LET $sealed = $row.origin IN ["forward", "redirect"];
+    IF $sealed AND ($p.return_token IS NOT NONE OR $p.malformed) {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: IF $p.malformed { { malformed: ["forward_or_redirect"] } } ELSE { { return_token: ["not_allowed"] } } });
+    };
     -- Jeton de retour : exigé, sauf pour un expéditeur vide (aucune adresse de retour)
-    IF ($row.sender IS NONE) != ($p.return_token IS NONE) {
+    IF !$sealed AND ($row.sender IS NONE) != ($p.return_token IS NONE) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { return_token: [IF $row.sender IS NONE { "not_allowed" } ELSE { "required" }] } });
     };
     LET $now = time::now();
@@ -290,9 +295,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     IF array::len(SELECT VALUE id FROM type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) WHERE state = "running" AND claim = $claim AND locked_until > $now LIMIT 1) = 0 {
         RETURN fn::error_result("MAIL_QUEUE_CLAIM_LOST", $p.language, {});
     };
-    LET $updated = (UPDATE ONLY $row.id SET prepared_at = $now, return_token = $p.return_token, prefix = $p.prefix,
-        envelope_from = IF $p.return_token IS NONE { NONE } ELSE { string::concat("rp=", $p.return_token, "@", array::last(string::split($row.sender, "@"))) },
-        return_expires_at = IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d });
+    LET $updated = IF $sealed {
+        (UPDATE ONLY $row.id SET prepared_at = $now, prefix = $p.prefix)
+    } ELSE {
+        (UPDATE ONLY $row.id SET prepared_at = $now, return_token = $p.return_token, prefix = $p.prefix,
+            envelope_from = IF $p.return_token IS NONE { NONE } ELSE { string::concat("rp=", $p.return_token, "@", array::last(string::split($row.sender, "@"))) },
+            return_expires_at = IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d })
+    };
     IF $updated == NONE OR $updated.prepared_at IS NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_submission" }); };
     -- Message illisible (§12.3) : ses destinataires en attente ou tenus par cette réservation échouent (5.6.0)
     LET $failed = IF $p.malformed {
@@ -303,7 +312,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     LET $submission = (SELECT id, origin, sender, forward FROM ONLY $row.id);
     LET $due = array::filter(array::map($failed, |$r| IF fn::mail_queue_dsn_wanted($submission, $r, "failed") { { submission: $row.id, action: "failed", recipient: $r.id } } ELSE { NONE }), |$d| $d IS NOT NONE);
     RETURN fn::result_ok({ prepared: true, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
-} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_complete

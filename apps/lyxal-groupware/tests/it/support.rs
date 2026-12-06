@@ -20,6 +20,10 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::task::JoinSet;
 
+/// Section `[smtp]` de la configuration de base : nom du nœud et `authserv-id` de l'installation.
+pub const SMTP_IDENTITY: &str =
+    "[smtp]\nhostname = \"mx.lyxal.test\"\nauthserv_id = \"lyxal.test\"\n";
+
 /// Configuration de base des essais (base `mem://`, port HTTP libre), complétée par `extra`.
 pub fn toml(database: &str, extra: &str) -> String {
     format!(
@@ -49,9 +53,7 @@ json_logs = false
 include_target = false
 include_thread_ids = false
 
-[smtp]
-hostname = "mx.lyxal.test"
-{extra}
+{SMTP_IDENTITY}{extra}
 "#
     )
 }

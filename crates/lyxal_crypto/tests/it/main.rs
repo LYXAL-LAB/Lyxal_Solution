@@ -3,6 +3,7 @@
 //! Chaque fichier de ce dossier est un module : Cargo produit un seul exécutable de tests
 //! au lieu d'un par fichier (chaque exécutable embarque le moteur SurrealDB complet).
 
+mod arc_vectors;
 mod dkim_vectors;
 mod encryption;
 mod envelope_v2_fixtures;

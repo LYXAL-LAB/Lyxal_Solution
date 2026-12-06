@@ -68,7 +68,7 @@ use crate::outbound::metrics::ConnectionPolicy;
 use crate::outbound::metrics::{stage_name, OutboundMetrics};
 use crate::outbound::mx::{MxHost, MxPlan, ResolveFailure};
 use crate::outbound::pool::{ConnectionPool, DestinationLimiter, PoolKey};
-use crate::outbound::prepare::Preparer;
+use crate::outbound::prepare::{arc_sealer_domain, ArcSealing, Preparer};
 use crate::report::{Endpoints, ReportLedger, TallyPolicy};
 use crate::store::MailStore;
 use crate::tls_policy::{AppliedPolicy, PolicyFetcher, StsLookup, StsResolver, TlsFailure};
@@ -213,6 +213,7 @@ impl OutboundDispatcher {
             services.secrets.clone(),
             services.keys.clone(),
             config.hostname.clone(),
+            config.authserv_id.clone(),
         );
         let metrics = Arc::new(OutboundMetrics::default());
         if let Some(ledger) = &services.ledger {
@@ -235,6 +236,7 @@ impl OutboundDispatcher {
             services.resolver.clone(),
             services.organizational.clone(),
             config.hostname.clone(),
+            config.authserv_id.clone(),
             metrics.clone(),
         );
         let dsn = DsnComposer::new(
@@ -475,8 +477,12 @@ impl Inner {
                 .collect();
             match result {
                 Ok(preparation) => {
-                    self.metrics
-                        .prepared(preparation.signatures, preparation.malformed);
+                    if preparation.arc == ArcSealing::NotForwarded {
+                        self.metrics
+                            .prepared(preparation.signatures, preparation.malformed);
+                    } else {
+                        self.metrics.arc_sealing(preparation.arc);
+                    }
                     self.produce_dsn(&preparation.dsn, &items).await;
                     if preparation.malformed {
                         // Destinataires mis en échec par fn::mail_queue_prepare
@@ -613,28 +619,36 @@ impl Inner {
                     .map(|(_, d)| d.to_ascii_lowercase())
             })
             .collect();
-        match self
-            .preparer
-            .identities(&first.tenant.to_sql(), &domains)
-            .await
-        {
-            Ok(identities) => {
-                for identity in identities {
-                    let k = match identity.key.algorithm() {
-                        lyxal_crypto::DkimAlgorithm::RsaSha256 => "rsa",
-                        lyxal_crypto::DkimAlgorithm::Ed25519Sha256 => "ed25519",
-                    };
-                    use base64::Engine as _;
-                    let p = base64::engine::general_purpose::STANDARD
-                        .encode(identity.key.public_key_record_bytes());
-                    records.insert(
-                        format!("{}._domainkey.{}", identity.selector, identity.domain),
-                        format!("v=DKIM1; k={k}; p={p}"),
-                    );
+        // Clés des domaines d'auteur (DKIM), puis du domaine qui scelle un transfert (ARC,
+        // sous-lot 7d) quand il n'en est pas un
+        let mut lists = vec![domains.clone()];
+        if let Some(sealer) = arc_sealer_domain(first).filter(|domain| !domains.contains(domain)) {
+            lists.push(vec![sealer]);
+        }
+        for list in lists {
+            match self
+                .preparer
+                .identities(&first.tenant.to_sql(), &list)
+                .await
+            {
+                Ok(identities) => {
+                    for identity in identities {
+                        let k = match identity.key.algorithm() {
+                            lyxal_crypto::DkimAlgorithm::RsaSha256 => "rsa",
+                            lyxal_crypto::DkimAlgorithm::Ed25519Sha256 => "ed25519",
+                        };
+                        use base64::Engine as _;
+                        let p = base64::engine::general_purpose::STANDARD
+                            .encode(identity.key.public_key_record_bytes());
+                        records.insert(
+                            format!("{}._domainkey.{}", identity.selector, identity.domain),
+                            format!("v=DKIM1; k={k}; p={p}"),
+                        );
+                    }
                 }
-            }
-            Err(error) => {
-                tracing::warn!(code = %error.code(), "route locale : clés DKIM illisibles, vérification par le DNS");
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "route locale : clés DKIM illisibles, vérification par le DNS");
+                }
             }
         }
         let addresses: Vec<String> = job.items.iter().map(|item| item.address.clone()).collect();

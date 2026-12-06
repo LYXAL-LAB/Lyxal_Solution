@@ -29,10 +29,10 @@ use super::checks::Checks;
 use super::handler::{Inbound, Mode, Shared};
 use super::metrics::RefusedReason;
 use crate::auth::{
-    author_domains, is_valid_domain, sample_roll, strip_forged_results, to_ascii_domain,
-    AuthenticationResults, DkimOutput, DkimResult, DkimVerifier, DmarcDisposition, DmarcOutput,
-    DmarcResult, DmarcVerifier, Iprev, IprevResult, MessageHeaders, SpfIdentity, SpfOutput,
-    SpfResult, SpfVerifier, MAX_AUTHOR_DOMAINS,
+    apply_arc_override, author_domains, is_valid_domain, sample_roll, strip_forged_results,
+    to_ascii_domain, ArcResult, ArcVerifier, AuthenticationResults, DkimOutput, DkimResult,
+    DkimVerifier, DmarcDisposition, DmarcOutput, DmarcResult, DmarcVerifier, Iprev, IprevResult,
+    MessageHeaders, SpfIdentity, SpfOutput, SpfResult, SpfVerifier, MAX_AUTHOR_DOMAINS,
 };
 use crate::delivery::{
     ForwardTarget, InboundMessage, ReceivedMessage, ReceptionResult, RecipientTarget, RejectPolicy,
@@ -1070,11 +1070,12 @@ impl SmtpSession {
         let Some(inbound) = self.inbound() else {
             return Flow::Continue;
         };
-        let (resolver, organizational, reception, ledger) = (
+        let (resolver, organizational, reception, ledger, arc_trust) = (
             inbound.resolver.clone(),
             inbound.organizational.clone(),
             inbound.reception.clone(),
             inbound.ledger.clone(),
+            inbound.arc_trust.clone(),
         );
         let spf = match self.checks.mail_spf.result().await {
             Some(output) => output.clone(),
@@ -1089,10 +1090,24 @@ impl SmtpSession {
         let dkim = DkimVerifier::new(resolver.as_ref())
             .verify_headers(&headers)
             .await;
-        let dmarc = DmarcVerifier::new(resolver.as_ref(), organizational.as_ref())
+        let mut dmarc = DmarcVerifier::new(resolver.as_ref(), organizational.as_ref())
             .verify(&domains, &spf, &dkim)
             .await;
+        // ARC (sous-lot 7d) après DKIM ; dérogation DMARC (Q12) seulement pour un échec DMARC sur
+        // une chaîne valide : la liste des scelleurs de confiance n'est lue qu'alors
+        let arc = ArcVerifier::new(resolver.as_ref())
+            .verify_headers(&headers)
+            .await;
         drop(headers);
+        let overrides = if arc.result == ArcResult::Pass
+            && dmarc
+                .iter()
+                .any(|output| output.result == DmarcResult::Fail)
+        {
+            apply_arc_override(&mut dmarc, &arc, &arc_trust.sealers().await)
+        } else {
+            0
+        };
         let dkim_word = dkim_summary(&dkim);
         let dmarc_word = dmarc_summary(&dmarc);
         let iprev_word = iprev
@@ -1103,6 +1118,7 @@ impl SmtpSession {
             &dkim.iter().map(|o| o.result.as_str()).collect::<Vec<_>>(),
             &dmarc.iter().map(|o| o.result.as_str()).collect::<Vec<_>>(),
         );
+        self.shared.metrics.arc(arc.result.as_str(), overrides);
         let (enforce, roll) = (self.shared.config.dmarc_enforce, sample_roll());
         let disposition = DmarcOutput::combined_disposition(&dmarc, enforce, roll);
         // Rapports DMARC à émettre (sous-lot 7c) : compté à la décision, port 25 seulement
@@ -1120,6 +1136,7 @@ impl SmtpSession {
             spf: spf.result.as_str(),
             dkim: dkim_word.clone(),
             dmarc: dmarc_word.clone(),
+            arc: arc.result.as_str(),
             iprev: iprev_word.as_str(),
             recipients: transaction.recipients.len()
                 + transaction.returns.len()
@@ -1147,12 +1164,12 @@ impl SmtpSession {
         let hostname = &self.shared.config.hostname;
         self.messages = self.messages.saturating_add(1);
         let id = format!("{}.{}", self.session_label(), self.messages);
-        let mut results = AuthenticationResults::new(hostname);
+        let mut results = AuthenticationResults::new(&self.shared.config.authserv_id);
         results.spf(&spf);
         if let Some(helo) = &helo_spf {
             results.spf(helo);
         }
-        results.dkim(&dkim).dmarc(&dmarc);
+        results.dkim(&dkim).dmarc(&dmarc).arc(&arc, Some(self.ip));
         if let Some(iprev) = &iprev {
             results.iprev(iprev);
         }
@@ -1185,7 +1202,11 @@ impl SmtpSession {
             log.emit("memory", 452);
             return Flow::Continue;
         }
-        let Ok(stored) = strip_forged_results(&received, hostname, header.as_bytes()) else {
+        let Ok(stored) = strip_forged_results(
+            &received,
+            &self.shared.config.authserv_id,
+            header.as_bytes(),
+        ) else {
             self.io.reply(554, "5.6.0", "Malformed message header");
             self.refuse(RefusedReason::Malformed, size, 554);
             return Flow::Continue;
@@ -1299,6 +1320,7 @@ struct TransactionLog {
     spf: &'static str,
     dkim: String,
     dmarc: String,
+    arc: &'static str,
     iprev: &'static str,
     recipients: usize,
     size: u64,
@@ -1312,6 +1334,7 @@ impl TransactionLog {
             spf = self.spf,
             dkim = %self.dkim,
             dmarc = %self.dmarc,
+            arc = self.arc,
             iprev = self.iprev,
             recipients = self.recipients,
             size = self.size,
@@ -1502,6 +1525,7 @@ mod tests {
             spf_aligned: false,
             dkim_aligned: false,
             record: None,
+            local_override: None,
         };
         assert_eq!(dmarc_summary(&[]), "none");
         assert_eq!(

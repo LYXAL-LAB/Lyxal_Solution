@@ -30,7 +30,8 @@
 - [ ] écoutes de courrier déclarées une à une ; pare-feu ouvert pour les seuls ports déclarés ;
       port du protocole pas encore écrit (ManageSieve, 4190) fermé sur Internet ;
 - [ ] réception SMTP (port 25) : `smtp.hostname` renseigné (nom du MX du domaine, égal au DNS
-      inverse de l'adresse publique) ; enregistrement MX publié ; hébergeur qui laisse passer le
+      inverse de l'adresse publique) ; `smtp.authserv_id` renseigné, **le même sur tous les
+      nœuds** (nom de l'installation, par exemple le domaine principal) ; enregistrement MX publié ; hébergeur qui laisse passer le
       port 25 entrant ; écoute `smtp` en `starttls` avec un certificat couvrant `hostname` ;
       envoi d'essai vers une adresse inconnue (`550 5.1.1`) et vers un domaine extérieur
       (`550 5.7.1`, aucun relais) ;

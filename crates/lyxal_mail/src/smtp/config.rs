@@ -40,9 +40,12 @@ pub struct SmtpConfigError(pub String);
 /// Réglages de la réception SMTP.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SmtpConfig {
-    /// Nom de l'hôte : bannière, `Received`, `authserv-id` d'`Authentication-Results` (nom de
-    /// domaine en forme ASCII, obligatoire).
+    /// Nom de l'hôte : bannière, `Received` (nom de domaine en forme ASCII, obligatoire).
     pub hostname: String,
+    /// `authserv-id` de nos `Authentication-Results` (RFC 8601 §2.5) : nom de l'installation, le
+    /// même sur tous ses nœuds, jamais celui d'un nœud ; toute copie reçue qui le porte est
+    /// retirée (nom de domaine en forme ASCII, obligatoire).
+    pub authserv_id: String,
     /// Taille maximale d'un message, annoncée par `SIZE` (1 Mio à 1 Gio).
     pub max_message_bytes: u64,
     /// Destinataires au plus par transaction (1 à 1 000).
@@ -69,10 +72,11 @@ pub struct SmtpConfig {
 }
 
 impl SmtpConfig {
-    /// Réglages par défaut pour le nom d'hôte `hostname`.
-    pub fn new(hostname: impl Into<String>) -> Self {
+    /// Réglages par défaut pour le nom d'hôte `hostname` et l'`authserv-id` de l'installation.
+    pub fn new(hostname: impl Into<String>, authserv_id: impl Into<String>) -> Self {
         Self {
             hostname: hostname.into(),
+            authserv_id: authserv_id.into(),
             max_message_bytes: DEFAULT_MAX_MESSAGE_BYTES,
             max_recipients: DEFAULT_MAX_RECIPIENTS,
             max_messages_per_session: DEFAULT_MAX_MESSAGES_PER_SESSION,
@@ -92,6 +96,9 @@ impl SmtpConfig {
         let invalid = |message: &str| Err(SmtpConfigError(message.to_string()));
         if !self.hostname.is_ascii() || !is_valid_domain(&self.hostname, false) {
             return invalid("smtp.hostname : nom de domaine en forme ASCII (ex. mx.exemple.fr)");
+        }
+        if !self.authserv_id.is_ascii() || !is_valid_domain(&self.authserv_id, false) {
+            return invalid("smtp.authserv_id : nom de domaine en forme ASCII (ex. exemple.fr)");
         }
         if !(MIN_MESSAGE_BYTES..=MAX_MESSAGE_BYTES).contains(&self.max_message_bytes) {
             return invalid("smtp.max_message_bytes doit être compris entre 1 Mio et 1 Gio");
@@ -143,17 +150,19 @@ mod tests {
 
     #[test]
     fn defaults_are_valid_and_bounds_are_checked() {
-        let config = SmtpConfig::new("mx.alpha.test");
+        let config = SmtpConfig::new("mx.alpha.test", "alpha.test");
         assert_eq!(config.validate(), Ok(()));
         assert_eq!(config.syntax_limits().max_message_bytes(), 52_428_800);
         let refused = |change: fn(&mut SmtpConfig)| {
-            let mut config = SmtpConfig::new("mx.alpha.test");
+            let mut config = SmtpConfig::new("mx.alpha.test", "alpha.test");
             change(&mut config);
             config.validate().is_err()
         };
         assert!(refused(|c| c.hostname = String::new()));
         assert!(refused(|c| c.hostname = "mx.exemple.fr\r\nX: y".into()));
         assert!(refused(|c| c.hostname = "mx.éxemple.fr".into()));
+        assert!(refused(|c| c.authserv_id = String::new()));
+        assert!(refused(|c| c.authserv_id = "alpha.test; dmarc=pass".into()));
         assert!(refused(|c| c.max_message_bytes = 1_000));
         assert!(refused(|c| c.max_recipients = 0));
         assert!(refused(|c| c.max_recipients = 1_001));

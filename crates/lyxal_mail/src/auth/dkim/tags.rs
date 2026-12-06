@@ -45,14 +45,14 @@ fn is_fws(character: char) -> bool {
     matches!(character, ' ' | '\t' | '\r' | '\n')
 }
 
-fn tag<'t>(tags: &'t [(String, String)], name: &str) -> Option<&'t str> {
+pub(crate) fn tag<'t>(tags: &'t [(String, String)], name: &str) -> Option<&'t str> {
     tags.iter()
         .find(|(tag_name, _)| tag_name == name)
         .map(|(_, value)| value.as_str())
 }
 
 /// Valeur Base64 dont les espaces de repliement sont retirés.
-fn decode_base64(value: &str) -> Option<(Vec<u8>, String)> {
+pub(crate) fn decode_base64(value: &str) -> Option<(Vec<u8>, String)> {
     let compact: String = value
         .chars()
         .filter(|character| !is_fws(*character))
@@ -70,7 +70,7 @@ fn colon_list(value: &str) -> Vec<String> {
         .collect()
 }
 
-fn number(value: &str) -> Option<u64> {
+pub(crate) fn number(value: &str) -> Option<u64> {
     if value.is_empty() || value.len() > 20 || !value.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
@@ -78,7 +78,7 @@ fn number(value: &str) -> Option<u64> {
 }
 
 /// Sélecteur : étiquettes de lettres, chiffres, `-` et `_`.
-fn valid_selector(selector: &str) -> bool {
+pub(crate) fn valid_selector(selector: &str) -> bool {
     selector.len() <= 200
         && selector.split('.').all(|label| {
             !label.is_empty()
@@ -105,7 +105,28 @@ pub(crate) struct Signature {
     pub(crate) length: Option<u64>,
     pub(crate) timestamp: Option<u64>,
     pub(crate) expiration: Option<u64>,
+    /// Instance ARC (`i=` d'un `ARC-Message-Signature`, RFC 8617 §4.2.1) ; `None` pour DKIM.
+    pub(crate) instance: Option<u8>,
 }
+
+/// Sorte d'en-tête de signature lu par [`Signature::parse_as`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SignatureKind {
+    /// `DKIM-Signature` (RFC 6376 §3.5) : `v=1` exigé, `i=` identité.
+    Dkim,
+    /// `ARC-Message-Signature` (RFC 8617 §4.1.2) : `v=` ignoré, `i=` instance de 1 à 50.
+    ArcMessage,
+}
+
+/// Instance ARC lue (`1` à [`MAX_ARC_INSTANCE`]).
+pub(crate) fn arc_instance(value: &str) -> Option<u8> {
+    number(value)
+        .and_then(|instance| u8::try_from(instance).ok())
+        .filter(|instance| (1..=MAX_ARC_INSTANCE).contains(instance))
+}
+
+/// Instance ARC la plus haute (RFC 8617 §4.2.1).
+pub(crate) const MAX_ARC_INSTANCE: u8 = 50;
 
 /// Signature illisible : domaine et sélecteur s'ils ont pu être lus.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -117,6 +138,14 @@ pub(crate) struct PartialSignature {
 impl Signature {
     /// Lit la valeur brute d'un champ `DKIM-Signature` (§3.5).
     pub(crate) fn parse(raw_value: &[u8]) -> Result<Self, PartialSignature> {
+        Self::parse_as(raw_value, SignatureKind::Dkim)
+    }
+
+    /// Lit la valeur brute d'un champ `DKIM-Signature` ou `ARC-Message-Signature`.
+    pub(crate) fn parse_as(
+        raw_value: &[u8],
+        kind: SignatureKind,
+    ) -> Result<Self, PartialSignature> {
         let mut partial = PartialSignature::default();
         let Ok(text) = std::str::from_utf8(raw_value) else {
             return Err(partial);
@@ -129,7 +158,7 @@ impl Signature {
             .filter(|selector| valid_selector(selector))
             .map(str::to_ascii_lowercase);
         let parsed = (|| {
-            if tag(&tags, "v")? != "1" {
+            if kind == SignatureKind::Dkim && tag(&tags, "v")? != "1" {
                 return None;
             }
             let algorithm = DkimAlgorithm::from_tag(tag(&tags, "a")?)?;
@@ -157,12 +186,13 @@ impl Signature {
             if signature.is_empty() {
                 return None;
             }
-            let identity_domain = match tag(&tags, "i") {
-                Some(identity) => {
+            let (identity_domain, instance) = match (kind, tag(&tags, "i")) {
+                (SignatureKind::Dkim, Some(identity)) => {
                     let (_, domain) = identity.rsplit_once('@')?;
-                    Some(to_ascii(domain)?)
+                    (Some(to_ascii(domain)?), None)
                 }
-                None => None,
+                (SignatureKind::Dkim, None) => (None, None),
+                (SignatureKind::ArcMessage, value) => (None, Some(arc_instance(value?)?)),
             };
             let length = match tag(&tags, "l") {
                 Some(value) => Some(number(value)?),
@@ -190,6 +220,7 @@ impl Signature {
                 length,
                 timestamp,
                 expiration,
+                instance,
             })
         })();
         parsed.ok_or(partial)
@@ -329,6 +360,35 @@ mod tests {
             let error = Signature::parse(value.as_bytes()).unwrap_err();
             assert_eq!(error.domain.as_deref(), Some("example.com"), "{value}");
         }
+    }
+
+    #[test]
+    fn signature_arc_du_message() {
+        // ARC-Message-Signature (RFC 8617 §4.1.2) : sans v=, i= instance de 1 à 50
+        let base = "a=rsa-sha256; d=example.com; s=s; h=from; bh=AAAA; b=AAAA";
+        let signature =
+            Signature::parse_as(format!("i=3; {base}").as_bytes(), SignatureKind::ArcMessage)
+                .unwrap();
+        assert_eq!(
+            (signature.instance, signature.identity_domain),
+            (Some(3), None)
+        );
+        for value in [
+            base.to_string(),
+            format!("i=0; {base}"),
+            format!("i=51; {base}"),
+        ] {
+            assert!(
+                Signature::parse_as(value.as_bytes(), SignatureKind::ArcMessage).is_err(),
+                "{value}"
+            );
+        }
+        assert_eq!(
+            Signature::parse(format!("v=1; {base}").as_bytes())
+                .unwrap()
+                .instance,
+            None
+        );
     }
 
     #[test]

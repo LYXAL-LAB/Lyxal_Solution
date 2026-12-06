@@ -15,7 +15,7 @@
 //! `pass`) ; clé révoquée (`p=` vide), absente ou illisible : `permerror` ; panne du DNS :
 //! `temperror`.
 
-mod tags;
+pub(crate) mod tags;
 
 use super::domain::{is_multi_label, is_same_or_subdomain, to_ascii_domain};
 use super::headers::{HeaderField, MessageHeaders};
@@ -26,7 +26,7 @@ use lyxal_crypto::{
 };
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
-use tags::{KeyRecord, Signature};
+use tags::{KeyRecord, Signature, SignatureKind};
 
 /// Nombre maximal de signatures vérifiées par message.
 pub const MAX_VERIFIED_SIGNATURES: usize = 5;
@@ -202,6 +202,23 @@ impl<'a> DkimVerifier<'a> {
         output
     }
 
+    /// Vérifie un `ARC-Message-Signature` lu (RFC 8617 §5.2, étape 4) comme une signature DKIM :
+    /// contrôles de la signature, clé, empreinte du corps, en-têtes de `h=` et signature.
+    pub(crate) async fn verify_arc_message(
+        &self,
+        headers: &MessageHeaders<'_>,
+        index: &HeaderIndex,
+        position: usize,
+        field: &HeaderField<'_>,
+    ) -> DkimResult {
+        let Ok(signature) = Signature::parse_as(field.value, SignatureKind::ArcMessage) else {
+            return DkimResult::PermError;
+        };
+        let mut testing = false;
+        self.evaluate(headers, index, position, field, &signature, &mut testing)
+            .await
+    }
+
     async fn evaluate(
         &self,
         headers: &MessageHeaders<'_>,
@@ -245,7 +262,10 @@ impl<'a> DkimVerifier<'a> {
         }
 
         // Clé (§6.1.2).
-        let key = match self.lookup_key(signature).await {
+        let key = match self
+            .lookup_key(&signature.selector, &signature.domain)
+            .await
+        {
             Ok(key) => key,
             Err(result) => return result,
         };
@@ -321,8 +341,12 @@ impl<'a> DkimVerifier<'a> {
     }
 
     /// Enregistrement de clé `<s>._domainkey.<d>` : un seul enregistrement lisible attendu.
-    async fn lookup_key(&self, signature: &Signature) -> Result<KeyRecord, DkimResult> {
-        let name = format!("{}._domainkey.{}", signature.selector, signature.domain);
+    pub(crate) async fn lookup_key(
+        &self,
+        selector: &str,
+        domain: &str,
+    ) -> Result<KeyRecord, DkimResult> {
+        let name = format!("{selector}._domainkey.{domain}");
         let answer = match self.resolver.txt(&name).await {
             Ok(answer) => answer,
             Err(error) if error.is_temporary() => return Err(DkimResult::TempError),
@@ -340,12 +364,12 @@ impl<'a> DkimVerifier<'a> {
 }
 
 /// Positions des champs par nom (minuscules), du bas vers le haut.
-struct HeaderIndex {
+pub(crate) struct HeaderIndex {
     positions: HashMap<String, Vec<usize>>,
 }
 
 impl HeaderIndex {
-    fn new(headers: &MessageHeaders<'_>) -> Self {
+    pub(crate) fn new(headers: &MessageHeaders<'_>) -> Self {
         let mut positions: HashMap<String, Vec<usize>> = HashMap::new();
         for (position, field) in headers.fields.iter().enumerate().rev() {
             positions

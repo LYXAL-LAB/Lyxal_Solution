@@ -78,6 +78,8 @@ pub struct StoredSettings {
     pub reports_per_domain_per_day: Option<i64>,
     /// Installation seulement : messages de rapport émis par jour UTC (1 à 1 000 000).
     pub report_messages_per_day: Option<i64>,
+    /// Installation seulement : scelleurs ARC de confiance (sous-lot 7d, 0 à 50 domaines).
+    pub arc_trusted_sealers: Option<Vec<String>>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -143,6 +145,8 @@ pub struct EffectiveSettings {
     pub reports_per_domain_per_day: i64,
     /// Messages de rapport DMARC et TLS émis par jour UTC (installation, 5 000 par défaut).
     pub report_messages_per_day: i64,
+    /// Scelleurs ARC de confiance (installation, aucun par défaut : aucune dérogation DMARC).
+    pub arc_trusted_sealers: Vec<String>,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -217,6 +221,8 @@ pub struct SettingsSetParams {
     pub reports_per_domain_per_day: Option<i64>,
     /// Installation seulement : messages de rapport émis par jour UTC (1 à 1 000 000).
     pub report_messages_per_day: Option<i64>,
+    /// Installation seulement : scelleurs ARC de confiance (0 à 50 domaines).
+    pub arc_trusted_sealers: Option<Vec<String>>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

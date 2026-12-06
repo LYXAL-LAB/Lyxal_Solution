@@ -107,11 +107,12 @@ RETURN fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", 
         AND record::exists(type::record("mail_report_job", "tls_" + time::format(fn::essai_day(), "%Y%m%d") + "_exemple.test"));
 };
 
--- test: comptes DMARC (sous-lot 7c) : clé de la réception, politique notée sur le travail (la dernière vue), rien sur le compte
+-- test: comptes DMARC (sous-lot 7c) : clé de la réception (commentaire de dérogation ARC compris, sous-lot 7d), politique notée sur le travail (la dernière vue), rien sur le compte
 -- en tant que: worker
 {
     LET $key = { source_ip: "192.0.2.7", header_from: "expediteur.test", envelope_from: "expediteur.test", disposition: "none", dkim: "pass", spf: "fail",
-        auth: { dkim: [{ domain: "expediteur.test", selector: "s1", result: "pass" }], spf: { domain: "expediteur.test", scope: "mfrom", result: "softfail" } } };
+        auth: { dkim: [{ domain: "expediteur.test", selector: "s1", result: "pass" }], spf: { domain: "expediteur.test", scope: "mfrom", result: "softfail" } },
+        reason: "arc=pass as[1].d=liste.test as[1].s=arc" };
     LET $policy = { p: "quarantine", sp: "none", pct: 100, adkim: "r", aspf: "s", rua: ["mailto:dmarc@expediteur.test"] };
     LET $first = fn::mail_report_tally_flush({ batch: "d0000000000000000000000000000001", kind: "dmarc",
         items: [{ day: fn::essai_day(), domain: "Expediteur.test", key: $key, count: 2, policy: $policy },
@@ -122,11 +123,12 @@ RETURN fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", 
     LET $rows = (SELECT key, count, policy FROM mail_report_tally WHERE kind = "dmarc" ORDER BY count DESC);
     RETURN $first.data == { applied: 2, duplicate: false, jobs: 1 } AND $second.data == { applied: 1, duplicate: false, jobs: 1 }
         AND array::len($rows) == 2 AND $rows[0].count == 5 AND $rows[0].key.auth.spf.result == "softfail" AND $rows[1].key.disposition == "reject"
+        AND $rows[0].key.reason == "arc=pass as[1].d=liste.test as[1].s=arc"
         AND $rows.all(|$r| $r.policy IS NONE)
         AND $job.kind == "dmarc" AND $job.policy.p == "reject" AND $job.policy.rua == ["mailto:dmarc@expediteur.test"] AND $job.state == "pending";
 };
 
--- test: comptes DMARC refusés par lyxal_core : adresse IP, disposition, résultat DKIM, plus de 5 signatures, politique absente ou rua vide
+-- test: comptes DMARC refusés par lyxal_core : adresse IP, disposition, résultat DKIM, plus de 5 signatures, raison de dérogation vide ou trop longue (sous-lot 7d), politique absente ou rua vide
 -- en tant que: worker
 {
     LET $item = { day: fn::essai_day(), domain: "expediteur.test", count: 1,
@@ -138,6 +140,8 @@ RETURN fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", 
         AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { disposition: "pass" }) })]).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { auth: { dkim: [{ domain: "a.test", result: "bon" }] } }) })]).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { auth: { dkim: $six } }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { reason: "" }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { reason: string::repeat("a", 513) }) })]).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { policy: NONE })]).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { policy: object::extend($item.policy, { rua: [] }) })]).error.code == "MAIL_INVALID_PARAMETERS"
         AND !record::exists(mail_report_batch:⟨d0000000000000000000000000000004⟩);

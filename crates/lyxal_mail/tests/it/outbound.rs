@@ -417,7 +417,7 @@ impl Outbound {
         sts_fetcher: Option<Arc<dyn PolicyFetcher>>,
         ledger: Option<ReportLedger>,
     ) -> OutboundDispatcher {
-        let mut config = OutboundConfig::new("mx.lyxal.test", "n1");
+        let mut config = OutboundConfig::new("mx.lyxal.test", "lyxal.test", "n1");
         config.smtp_port = mx.port;
         config.allow_private_networks = true;
         config.timeouts.data_end = Duration::from_secs(5);

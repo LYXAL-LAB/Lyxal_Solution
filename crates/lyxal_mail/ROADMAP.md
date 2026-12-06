@@ -3,7 +3,7 @@
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
-au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,24 +13,37 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c, réalisé), ARC (7d), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c, réalisé), ARC (7d, réalisé), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
+## Sous-lot 7d (réalisé) : points ouverts
+
+ARC (README, « État actuel : ARC »). Restent :
+
+* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
+  7d » (transferts préparés par le worker, scellement RSA seul, aucune section d'hôte, condition
+  de dérogation, aucune dérogation sur la route locale, etc.) ; décisions 5 et 13 révisées après
+  relecture (`authserv-id` de l'installation, `smtp.authserv_id`), à valider.
+* **Texte de la RFC 8617** : non relu en entier (pas d'accès au réseau) ; règles de `cv=` et
+  données signées tirées du résumé du plan et vérifiées sur les chaînes publiées de `mail-auth` ;
+  suite d'essai ARC de ValiMail non reprise (licence non vérifiée).
+* **Oracle différentiel** (`tools/dkim_oracle/`) : pas encore étendu à ARC.
+* **Essais réels** (lot 22) : transfert scellé reçu par Gmail et Outlook.com (`arc=pass` attendu
+  dans leurs résultats) ; message d'une liste de diffusion de confiance sous `p=reject` accepté.
+
 ## Sous-lot 7c (réalisé) : points ouverts
 
-Rapports DMARC et TLS émis (README, « État actuel : rapports émis »). Les sous-lots 7d à 7f
+Rapports DMARC et TLS émis (README, « État actuel : rapports émis »). Les sous-lots 7e et 7f
 suivent `implementation_plan.md`. Restent :
 
 * **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
   7c » (deux destinations au plus, autorisation extérieure par le TXT `_report._dmarc`, rapport
   tronqué à 10 000 lignes, `sent` dès une destination servie, échec temporaire non compté, purge
   de sûreté à 30 et 36 jours, etc.).
-* **Raison de dérogation `local_policy` / ARC** : les rapports DMARC ne portent encore aucune
-  raison de dérogation (`policy_evaluated.reason`) ; elle vient avec ARC (7d).
 * **Conflit d'écriture à la préparation des envois** (préexistant, relevé au 7c) : plusieurs
   envois préparés en même temps avec une clé DKIM pas encore en cache du nœud peuvent échouer en
   `SURREAL_DATABASE_ERROR` (lectures journalisées des secrets en concurrence) ; les destinataires
@@ -320,9 +333,9 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   en ASCII ; domaines convertis en forme ASCII en Rust par la session SMTP (`idna`) ; aucune
   extension de `lyxal_core` au lot 5 ; saisie d'un domaine ou d'une adresse en Unicode par un
   administrateur : question rouverte au lot 13.
-* **Alias vers l'extérieur, listes** : transfert vers l'extérieur fait au lot 6 (sans ARC : un
+* **Alias vers l'extérieur, listes** : transfert vers l'extérieur fait au lot 6, scellé par ARC au sous-lot 7d (un
   message modifié en chemin ou non signé par son auteur échoue à DMARC chez le destinataire
-  final ; scellement ARC au lot 7) ; listes de diffusion plus tard.
+  final sauf s'il fait confiance à notre sceau) ; listes de diffusion plus tard.
 * **Coût de la réservation de la file (sous-lots 6c, 6d).** Échéancier par seconde et lots de
   50 (`README.md`, « Mesure de la réservation ») : 500 destinataires parmi 100 000 en 241 ms
   (908 ms avant), 50 en 58 ms par HTTP (120 ms avant ; environ 36 ms hors authentification).

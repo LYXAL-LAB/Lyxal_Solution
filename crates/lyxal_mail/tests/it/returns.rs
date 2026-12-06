@@ -439,7 +439,7 @@ async fn an_alias_forwards_outside_with_a_return_address_and_no_srs() {
         text.starts_with("Received: from client.ailleurs.test"),
         "{text}"
     );
-    assert!(text.contains("Authentication-Results: mx.alpha.test"));
+    assert!(text.contains("Authentication-Results: lyxal.test"));
     assert!(
         !text.contains("Return-Path"),
         "Return-Path posé par la remise finale"

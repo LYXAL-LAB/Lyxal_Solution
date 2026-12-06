@@ -38,6 +38,8 @@ use tokio::net::{TcpListener, TcpStream};
 use crate::support::{bench, Bench, Person};
 
 pub(crate) const HOSTNAME: &str = "mx.alpha.test";
+/// `authserv-id` de l'installation, commun à tous les nœuds (celui du worker d'envoi compris).
+pub(crate) const AUTHSERV_ID: &str = "lyxal.test";
 const LOCALHOST: &str = "127.0.0.1";
 
 /// Résolveur des essais : `ailleurs.test` autorise 127.0.0.1 (SPF) et publie DMARC `reject`,
@@ -146,7 +148,7 @@ impl Options {
     pub(crate) fn new() -> Self {
         Self {
             resolver: resolver(),
-            config: SmtpConfig::new(HOSTNAME),
+            config: SmtpConfig::new(HOSTNAME, AUTHSERV_ID),
             scanner: None,
             sieve: None,
             starttls: false,
@@ -415,14 +417,15 @@ async fn a_message_is_received_checked_and_delivered() {
             "CHUNKING"
         ]
     );
-    // Un `Authentication-Results` forgé avec notre `authserv-id` est retiré, un autre gardé
+    // Un `Authentication-Results` forgé avec l'`authserv-id` de l'installation est retiré, un
+    // autre gardé
     let body = message(
         "Paul <paul@ailleurs.test>",
         "devis",
         "Bonjour,\r\n.ligne qui commence par un point\r\nCordialement.",
     );
     let forged = format!(
-        "Authentication-Results: mx.alpha.test; spf=pass smtp.mailfrom=alpha.test\r\nAuthentication-Results: relais.ailleurs.test; spf=pass\r\n{}",
+        "Authentication-Results: LYXAL.test; spf=pass smtp.mailfrom=alpha.test\r\nAuthentication-Results: relais.ailleurs.test; spf=pass\r\n{}",
         sign(&body, &key, "ailleurs.test")
     );
     let reply = client
@@ -436,11 +439,12 @@ async fn a_message_is_received_checked_and_delivered() {
     assert_eq!(ids.len(), 1);
     let text = stored(&bench, &jean, &ids[0]).await;
     assert!(text.starts_with("Return-Path: <paul@ailleurs.test>\r\nReceived: from client.ailleurs.test (client.ailleurs.test [127.0.0.1])\r\n\tby mx.alpha.test with ESMTP id "), "{text}");
-    assert!(text.contains("Authentication-Results: mx.alpha.test;\r\n\tspf=pass smtp.mailfrom=ailleurs.test;\r\n\tspf=pass smtp.helo=client.ailleurs.test;\r\n\tdkim=pass header.d=ailleurs.test header.s=s1"), "{text}");
+    assert!(text.contains("Authentication-Results: lyxal.test;\r\n\tspf=pass smtp.mailfrom=ailleurs.test;\r\n\tspf=pass smtp.helo=client.ailleurs.test;\r\n\tdkim=pass header.d=ailleurs.test header.s=s1"), "{text}");
     assert!(text.contains("dmarc=pass header.from=ailleurs.test policy.dmarc=reject"));
     assert!(text.contains("iprev=pass policy.iprev=127.0.0.1"));
     assert_eq!(
-        text.matches("Authentication-Results: mx.alpha.test")
+        text.to_ascii_lowercase()
+            .matches("authentication-results: lyxal.test")
             .count(),
         1
     );

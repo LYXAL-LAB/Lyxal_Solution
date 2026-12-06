@@ -106,6 +106,7 @@ const DKIM: [&str; 7] = [
     "permerror",
 ];
 const DMARC: [&str; 5] = ["none", "pass", "fail", "temperror", "permerror"];
+const ARC: [&str; 3] = ["none", "pass", "fail"];
 
 /// Compteurs de la réception SMTP d'un nœud.
 #[derive(Debug, Default)]
@@ -118,6 +119,8 @@ pub struct SmtpMetrics {
     spf: [AtomicU64; 7],
     dkim: [AtomicU64; 7],
     dmarc: [AtomicU64; 5],
+    arc: [AtomicU64; 3],
+    arc_overrides: AtomicU64,
     duplicates: AtomicU64,
     deliveries: AtomicU64,
     delivery_millis: AtomicU64,
@@ -176,6 +179,13 @@ impl SmtpMetrics {
         for word in dmarc {
             bump_word(&self.dmarc, &DMARC, word);
         }
+    }
+
+    /// Chaîne ARC du message (sous-lot 7d) et dérogations DMARC posées.
+    pub(crate) fn arc(&self, result: &str, overrides: usize) {
+        bump_word(&self.arc, &ARC, result);
+        self.arc_overrides
+            .fetch_add(overrides as u64, Ordering::Relaxed);
     }
 
     pub(crate) fn duplicate(&self) {
@@ -254,6 +264,7 @@ impl SmtpMetrics {
             ("spf", &SPF[..], &self.spf[..]),
             ("dkim", &DKIM[..], &self.dkim[..]),
             ("dmarc", &DMARC[..], &self.dmarc[..]),
+            ("arc", &ARC[..], &self.arc[..]),
         ] {
             for (word, counter) in words.iter().zip(counters) {
                 values.insert(format!("{prefix}.{word}"), load(counter));
@@ -281,6 +292,7 @@ impl SmtpMetrics {
             ("forwards_queued", &self.forwards_queued),
             ("forwards_limited", &self.forwards_limited),
             ("forwards_refused", &self.forwards_refused),
+            ("arc_overrides", &self.arc_overrides),
         ] {
             values.insert(name.to_string(), load(counter));
         }
@@ -299,6 +311,7 @@ mod tests {
         metrics.refused(RefusedReason::Dmarc);
         metrics.recipient_refused(RefusedReason::Relay);
         metrics.authentication("pass", &["pass", "fail"], &["pass"]);
+        metrics.arc("pass", 1);
         metrics.delivery_time(12);
         metrics.delivery_time(30);
         metrics.dns(true);
@@ -320,6 +333,7 @@ mod tests {
         assert_eq!(values["recipients_refused.relay"], 1);
         assert_eq!(values["spf.pass"], 1);
         assert_eq!(values["dkim.fail"], 1);
+        assert_eq!((values["arc.pass"], values["arc_overrides"]), (1, 1));
         assert_eq!(values["delivery_millis_total"], 42);
         assert_eq!(values["delivery_millis_max"], 30);
         assert_eq!(values["dns_failures"], 1);

@@ -99,12 +99,12 @@ DEFINE FIELD OVERWRITE prefix ON TABLE mail_submission
     TYPE option<string>
     PERMISSIONS FOR select, update WHERE fn::mail_can({ action: "worker" })
     ASSERT $value IS NONE OR string::len($value) <= 16384
-    COMMENT "En-têtes ajoutés devant le fichier à l'envoi (DKIM-Signature ; 16 Kio au plus, modèle Mox MsgPrefix), posés par le worker ; lisibles du compte de service seulement";
+    COMMENT "En-têtes ajoutés devant le fichier à l'envoi (DKIM-Signature, ensemble ARC d'un transfert ou d'une redirection ; 16 Kio au plus, modèle Mox MsgPrefix), posés par le worker ; lisibles du compte de service seulement";
 
 DEFINE FIELD OVERWRITE prepared_at ON TABLE mail_submission
     TYPE option<datetime>
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
-    COMMENT "Préparation faite (jeton de retour, signature, préfixe) : au dépôt pour un transfert ou un avis, à la première réservation par le worker sinon (fn::mail_queue_prepare)";
+    COMMENT "Préparation faite (jeton de retour, signature, sceau ARC, préfixe) : au dépôt pour un avis, une réponse d'absence, à la première réservation par le worker sinon (fn::mail_queue_prepare ; transfert et redirection : sceau ARC seul, sous-lot 7d)";
 
 DEFINE FIELD OVERWRITE smtputf8 ON TABLE mail_submission TYPE bool DEFAULT false READONLY COMMENT "L'envoi exige SMTPUTF8 (adresses ou en-têtes UTF-8)";
 DEFINE FIELD OVERWRITE eight_bit ON TABLE mail_submission TYPE bool DEFAULT false READONLY COMMENT "Le contenu a des octets 8 bits (8BITMIME exigé)";

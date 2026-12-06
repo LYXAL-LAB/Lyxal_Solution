@@ -60,7 +60,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_tally_item_check($kind: string, $item:
                     scope: { checks: [|$x: any| fn::validation_enum($x, ["mfrom", "helo"], true)], required: true },
                     result: { checks: [|$x: any| fn::validation_enum($x, ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"], true)], required: true }
                 }, "reject")] }
-            }, "reject")], required: true }
+            }, "reject")], required: true },
+            reason: { checks: [|$k: any| fn::validation_required_string($k, 1, 512)] }
         }, "reject")], required: true },
         count: { checks: [|$w: any| fn::validation_integer($w, 1, 1000000000)], required: true },
         policy: { checks: [|$w: any| fn::validation_fields_execute($w, {
@@ -72,7 +73,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_tally_item_check($kind: string, $item:
             rua: { checks: [|$x: any| fn::validation_array_length($x, 1, 8), |$x: any| fn::validation_array_of_strings($x, false, 1, 512)], required: true }
         }, "reject")], required: true }
     }, "reject");
-} COMMENT "Interne : contrôle par lyxal_core d'un compte d'un lot ($kind : tls ou dmarc ; $item). TLS : { day, domain, key : { policy_type, policy_id, result, receiving_mx, receiving_ip, sending_ip }, count, policy (lignes de la politique, 40 au plus) } ; DMARC : { day, domain (domaine de la politique), key : { source_ip, header_from, envelope_from, disposition (none, quarantine, reject), dkim et spf (résultats DMARC alignés : pass, fail), auth : { dkim : 5 au plus × { domain, selector, result }, spf : { domain, scope (mfrom, helo), result } } }, count, policy : { p, sp, pct, adkim, aspf, rua (1 à 8 adresses) } } ; clés inconnues refusées ; rapport de fn::validation_fields_execute";
+} COMMENT "Interne : contrôle par lyxal_core d'un compte d'un lot ($kind : tls ou dmarc ; $item). TLS : { day, domain, key : { policy_type, policy_id, result, receiving_mx, receiving_ip, sending_ip }, count, policy (lignes de la politique, 40 au plus) } ; DMARC : { day, domain (domaine de la politique), key : { source_ip, header_from, envelope_from, disposition (none, quarantine, reject), dkim et spf (résultats DMARC alignés : pass, fail), auth : { dkim : 5 au plus × { domain, selector, result }, spf : { domain, scope (mfrom, helo), result } }, reason (commentaire de la dérogation ARC local_policy, sous-lot 7d : 512 caractères au plus) }, count, policy : { p, sp, pct, adkim, aspf, rua (1 à 8 adresses) } } ; clés inconnues refusées ; rapport de fn::validation_fields_execute";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_report_job_key (interne)

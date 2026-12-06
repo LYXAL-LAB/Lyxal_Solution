@@ -13,7 +13,8 @@
 -- message reçu au port 25. key est la clé du compte : TLS, type de politique, identifiant de la
 -- politique, résultat, MX, adresses IP du MX et de notre nœud pour un échec (champs de la RFC
 -- 8460) ; DMARC, adresse IP source, domaines From et d'enveloppe, disposition appliquée, résultats
--- DMARC alignés, résultats DKIM et SPF bruts (champs de la RFC 7489 annexe C). Jamais d'adresse de
+-- DMARC alignés, résultats DKIM et SPF bruts (champs de la RFC 7489 annexe C), commentaire d'une
+-- dérogation ARC (raison local_policy, sous-lot 7d). Jamais d'adresse de
 -- courrier. Retiré sept jours après l'envoi de son rapport par la maintenance (fn::mail_report_purge ;
 -- trente jours après son jour au plus). Session système et compte de service seulement.
 
@@ -45,7 +46,7 @@ DEFINE FIELD OVERWRITE domain ON TABLE mail_report_tally
 DEFINE FIELD OVERWRITE key ON TABLE mail_report_tally
     TYPE object
     READONLY
-    COMMENT "Clé du compte (TLS : policy_type, policy_id, result, receiving_mx, receiving_ip, sending_ip ; DMARC : source_ip, header_from, envelope_from, disposition, dkim, spf, auth), contrôlée selon la sorte par fn::mail_report_tally_flush";
+    COMMENT "Clé du compte (TLS : policy_type, policy_id, result, receiving_mx, receiving_ip, sending_ip ; DMARC : source_ip, header_from, envelope_from, disposition, dkim, spf, auth, reason), contrôlée selon la sorte par fn::mail_report_tally_flush";
 -- Clé d'un compte TLS (sous-lot 7b)
 DEFINE FIELD OVERWRITE key.policy_type ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR $value IN ["sts", "no-policy-found"];
 DEFINE FIELD OVERWRITE key.policy_id ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 32);
@@ -69,6 +70,8 @@ DEFINE FIELD OVERWRITE key.auth.spf ON TABLE mail_report_tally TYPE option<objec
 DEFINE FIELD OVERWRITE key.auth.spf.domain ON TABLE mail_report_tally TYPE string ASSERT string::len($value) <= 253;
 DEFINE FIELD OVERWRITE key.auth.spf.scope ON TABLE mail_report_tally TYPE string ASSERT $value IN ["mfrom", "helo"];
 DEFINE FIELD OVERWRITE key.auth.spf.result ON TABLE mail_report_tally TYPE string ASSERT $value IN ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"];
+-- Dérogation de la politique locale (sous-lot 7d) : commentaire de la raison local_policy
+DEFINE FIELD OVERWRITE key.reason ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 512);
 
 DEFINE FIELD OVERWRITE count ON TABLE mail_report_tally
     TYPE int

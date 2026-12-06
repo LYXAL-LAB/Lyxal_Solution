@@ -13,9 +13,14 @@
 //! 4. signatures DKIM des domaines d'auteur qui ont des clés actives (2 au plus ; sans clé, le
 //!    message part non signé, compté) ;
 //! 5. jeton de l'adresse de retour tiré par `OsRng` (sauf expéditeur vide).
+//!
+//! Transfert d'alias et redirection Sieve (sous-lot 7d, RFC 8617 §5.1) : message de l'auteur
+//! jamais modifié ni signé, adresse de retour posée au dépôt ; seul un ensemble ARC est placé
+//! devant, scellé par la clé RSA active du domaine de l'alias ou du compte qui transfère (sans
+//! clé, chaîne close ou en-tête illisible : le message part non scellé, compté).
 
 use futures::StreamExt;
-use lyxal_crypto::{DkimBodyHasher, DkimCanonicalization};
+use lyxal_crypto::{DkimAlgorithm, DkimBodyHasher, DkimCanonicalization};
 use lyxal_mail_proto::mime::{parse as parse_mime, AddressEntry, MimeLimits};
 use lyxal_secrets::SecretsClient;
 use lyxal_storage::StorageService;
@@ -24,10 +29,12 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::auth::{author_domains, MessageHeaders};
+use crate::auth::{arc_seal, author_domains, ArcSealOutcome, MessageHeaders};
 use crate::dkim::{sign_headers, DkimKeyCache, ReturnToken, SigningIdentity};
 use crate::error::{MailError, MailResult};
-use crate::models::{ClaimedRecipient, DkimSignersParams, DsnDue, QueuePrepareParams};
+use crate::models::{
+    ClaimedRecipient, DkimSignersParams, DsnDue, QueuePrepareParams, SubmissionOrigin,
+};
 use crate::outbound::content;
 use crate::smtp::rfc5322_date;
 use crate::store::MailStore;
@@ -48,8 +55,40 @@ pub struct Preparation {
     pub malformed: bool,
     /// Signatures DKIM posées.
     pub signatures: usize,
+    /// Scellement ARC (sous-lot 7d).
+    pub arc: ArcSealing,
     /// Avis dus (message illisible).
     pub dsn: Vec<DsnDue>,
+}
+
+/// Scellement ARC d'un envoi (sous-lot 7d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArcSealing {
+    /// Envoi qui n'est ni un transfert d'alias ni une redirection : aucun scellement.
+    NotForwarded,
+    /// Instance ARC ajoutée.
+    Sealed,
+    /// Aucune clé RSA active du domaine qui transfère : non scellé.
+    NoKey,
+    /// Chaîne reçue à 50 instances ou close (`cv=fail`) : non prolongée.
+    ChainEnded,
+    /// En-tête du message transféré illisible ou de plus de 256 Kio : non scellé.
+    Unreadable,
+}
+
+/// Domaine qui scelle un envoi : celui de l'alias (transfert) ou du compte (redirection Sieve)
+/// sous l'adresse duquel il part ; `None` pour les autres envois.
+pub(crate) fn arc_sealer_domain(item: &ClaimedRecipient) -> Option<String> {
+    if !matches!(
+        item.origin,
+        SubmissionOrigin::Forward | SubmissionOrigin::Redirect
+    ) {
+        return None;
+    }
+    item.sender
+        .as_deref()
+        .and_then(|sender| sender.rsplit_once('@'))
+        .map(|(_, domain)| domain.to_ascii_lowercase())
 }
 
 /// Préparation des envois.
@@ -60,6 +99,7 @@ pub struct Preparer {
     secrets: Option<SecretsClient>,
     keys: Arc<DkimKeyCache>,
     hostname: String,
+    authserv_id: String,
 }
 
 fn addresses(entries: &[AddressEntry]) -> BTreeSet<String> {
@@ -74,15 +114,25 @@ fn addresses(entries: &[AddressEntry]) -> BTreeSet<String> {
         .collect()
 }
 
+/// Secondes écoulées depuis l'époque Unix (balise `t=`).
+fn unix_now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or_default()
+}
+
 impl Preparer {
     /// Préparation sur la session système (`store`, `storage`), clés DKIM du coffre-fort
-    /// `secrets` (absent : aucune clé lisible), cache `keys`, nom `hostname` (`Message-ID`).
+    /// `secrets` (absent : aucune clé lisible), cache `keys`, nom `hostname` (`Message-ID`),
+    /// `authserv-id` de l'installation `authserv_id` (résultats recopiés au scellement ARC).
     pub fn new(
         store: MailStore,
         storage: StorageService,
         secrets: Option<SecretsClient>,
         keys: Arc<DkimKeyCache>,
         hostname: impl Into<String>,
+        authserv_id: impl Into<String>,
     ) -> Self {
         Self {
             store,
@@ -90,6 +140,7 @@ impl Preparer {
             secrets,
             keys,
             hostname: hostname.into(),
+            authserv_id: authserv_id.into(),
         }
     }
 
@@ -142,6 +193,14 @@ impl Preparer {
             hasher.update(&chunk?);
         }
         let body_hash = hasher.finish().digest;
+        if matches!(
+            item.origin,
+            SubmissionOrigin::Forward | SubmissionOrigin::Redirect
+        ) {
+            return self
+                .prepare_forward(claim, item, &head.header, head.complete, &body_hash)
+                .await;
+        }
 
         let mut malformed = !head.complete;
         let mut extra = String::new();
@@ -190,15 +249,11 @@ impl Preparer {
                 combined.extend_from_slice(&head.header);
                 let headers = MessageHeaders::parse(&combined)
                     .map_err(|_| MailError::Unavailable("en-tête illisible".into()))?;
-                let now = SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .map(|elapsed| elapsed.as_secs())
-                    .unwrap_or_default();
                 prefix.push_str(&sign_headers(
                     &identities,
                     &headers.fields,
                     &body_hash,
-                    now,
+                    unix_now(),
                 )?);
                 signatures = identities.len();
             }
@@ -224,7 +279,77 @@ impl Preparer {
             envelope_from: prepared.envelope_from,
             malformed,
             signatures,
+            arc: ArcSealing::NotForwarded,
             dsn: prepared.dsn,
         })
+    }
+
+    /// Prépare un transfert d'alias ou une redirection : ensemble ARC seul (`header` : en-tête
+    /// du message rangé, `complete` : ligne vide trouvée).
+    async fn prepare_forward(
+        &self,
+        claim: &str,
+        item: &ClaimedRecipient,
+        header: &[u8],
+        complete: bool,
+        body_hash: &[u8; 32],
+    ) -> MailResult<Preparation> {
+        let mut prefix = String::new();
+        let identity = match arc_sealer_domain(item) {
+            Some(domain) => self.arc_identity(&item.tenant.to_sql(), domain).await?,
+            None => None,
+        };
+        let arc = match (identity, MessageHeaders::parse(header)) {
+            (None, _) => ArcSealing::NoKey,
+            (Some(_), Err(_)) => ArcSealing::Unreadable,
+            (Some(_), Ok(_)) if !complete => ArcSealing::Unreadable,
+            (Some(identity), Ok(headers)) => {
+                match arc_seal(
+                    &identity,
+                    &headers.fields,
+                    body_hash,
+                    &self.authserv_id,
+                    unix_now(),
+                )? {
+                    ArcSealOutcome::Sealed { headers, .. } => {
+                        prefix = headers;
+                        ArcSealing::Sealed
+                    }
+                    ArcSealOutcome::Limit | ArcSealOutcome::Closed => ArcSealing::ChainEnded,
+                }
+            }
+        };
+        let prepared = self
+            .store
+            .queue_prepare(QueuePrepareParams {
+                claim: claim.to_string(),
+                submission: item.submission.to_sql(),
+                return_token: None,
+                prefix: (!prefix.is_empty()).then(|| prefix.clone()),
+                malformed: Some(false),
+            })
+            .await?;
+        Ok(Preparation {
+            prefix,
+            envelope_from: prepared.envelope_from,
+            malformed: false,
+            signatures: 0,
+            arc,
+            dsn: prepared.dsn,
+        })
+    }
+
+    /// Identité RSA active du domaine `domain` qui scelle un transfert (ARC n'est scellé qu'en
+    /// `rsa-sha256`, seul algorithme de la RFC 8617 §4.1.3) ; `None` sans clé RSA active.
+    async fn arc_identity(
+        &self,
+        tenant: &str,
+        domain: String,
+    ) -> MailResult<Option<SigningIdentity>> {
+        Ok(self
+            .identities(tenant, &[domain])
+            .await?
+            .into_iter()
+            .find(|identity| identity.key.algorithm() == DkimAlgorithm::RsaSha256))
     }
 }

@@ -51,12 +51,14 @@ log_client_ip = "network"
 # certificate = "/etc/letsencrypt/live/mail.exemple.fr/fullchain.pem"
 # private_key = "/etc/letsencrypt/live/mail.exemple.fr/privkey.pem"
 
-# Réception SMTP (lot 5) : nom de l'hôte (bannière, Received, Authentication-Results ; nom du MX
-# et du DNS inverse de l'adresse publique), limites (valeurs par défaut du plan, décision S19),
+# Réception SMTP (lot 5) : nom du nœud (bannière, Received, EHLO ; nom du MX et du DNS inverse
+# de l'adresse publique), authserv-id des Authentication-Results (nom de l'installation, le même
+# sur tous les nœuds), limites (valeurs par défaut du plan, décision S19),
 # politique DMARC appliquée (dmarc_enforce = false : résultat seulement, pour la mise en service).
 # Résolveur : celui du système par défaut ; un résolveur récursif local (Unbound) est recommandé.
 # [smtp]
 # hostname = "mx.exemple.fr"
+# authserv_id = "exemple.fr"
 # dmarc_enforce = true
 # max_message_bytes = 52428800
 # max_recipients = 100

@@ -290,12 +290,21 @@ RETURN fn::mail_submission_begin({ origin: "forward", from: "equipe@alpha.test",
         AND (SELECT VALUE aborted_at FROM ONLY $second.data.submission) IS NONE;
 };
 
--- test: transfert en échec définitif, expéditeur d'origine authentifié : avis dû, repris par fn::mail_queue_dsn_pending (transferts compris) jusqu'à sa production
+-- test: transfert préparé par le worker (sous-lot 7d) : sceau ARC seul en préfixe, adresse de retour du dépôt gardée, ni jeton ni message illisible ; puis en échec définitif, expéditeur d'origine authentifié : avis dû, repris par fn::mail_queue_dsn_pending (transferts compris) jusqu'à sa production
 -- en tant que: worker
 {
     LET $s = type::record(fn::essai_id("transfert"));
     LET $r0 = fn::mail_queue_recipient_key($s, 0);
     LET $claimed = fn::mail_queue_claim({ node: "n2" });
+    LET $with_token = fn::mail_queue_prepare({ claim: $claimed.data.claim, submission: <string> $s, return_token: "e123456789abcdefghjkmnpqrs" });
+    LET $broken = fn::mail_queue_prepare({ claim: $claimed.data.claim, submission: <string> $s, malformed: true });
+    LET $sealed = fn::mail_queue_prepare({ claim: $claimed.data.claim, submission: <string> $s, prefix: "ARC-Seal: i=1; cv=none\r\n" });
+    LET $again = fn::mail_queue_prepare({ claim: $claimed.data.claim, submission: <string> $s });
+    IF !(($claimed.data.items[0]).prepared == false AND $with_token.error.details.fields.return_token == ["not_allowed"]
+        AND $broken.error.details.fields.malformed == ["forward_or_redirect"]
+        AND $sealed.data.envelope_from == "rp=6123456789abcdefghjkmnpqrs@alpha.test" AND $sealed.data.failed == 0
+        AND (SELECT VALUE [prefix, return_token] FROM ONLY $s) == ["ARC-Seal: i=1; cv=none\r\n", "6123456789abcdefghjkmnpqrs"]
+        AND $again.error.code == "MAIL_SUBMISSION_STATE_INVALID") { RETURN false; };
     LET $failed = fn::mail_queue_fail({ claim: $claimed.data.claim, items: [{ recipient: <string> $r0, permanent: true, stage: "rcpt", code: 550, enhanced: "5.1.1" }] });
     LET $pending = fn::mail_queue_dsn_pending({ grace_seconds: 0 });
     LET $read = fn::mail_submission_get({ submission: <string> $s });

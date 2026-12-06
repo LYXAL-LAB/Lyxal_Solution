@@ -245,7 +245,7 @@ mod tests {
     use crate::dns::{StaticRecordType, StaticResolver};
 
     fn config() -> OutboundConfig {
-        OutboundConfig::new("mx.lyxal.test", "n1")
+        OutboundConfig::new("mx.lyxal.test", "lyxal.test", "n1")
     }
 
     #[test]

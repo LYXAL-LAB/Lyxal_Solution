@@ -313,6 +313,8 @@ const MAX_DOMAIN: usize = 253;
 const MAX_RUA: usize = 8;
 /// Longueur maximale d'une adresse `rua=` notée.
 const MAX_RUA_LENGTH: usize = 512;
+/// Longueur maximale du commentaire d'une dérogation (raison `local_policy`, sous-lot 7d).
+const MAX_REASON_LENGTH: usize = 512;
 
 fn bounded_domain(domain: &str) -> Option<String> {
     (!domain.is_empty() && domain.len() <= MAX_DOMAIN).then(|| domain.to_ascii_lowercase())
@@ -400,6 +402,10 @@ pub(crate) fn dmarc_tally(
         dkim: pass(output.dkim_aligned),
         spf: pass(output.spf_aligned),
         auth,
+        reason: output
+            .local_override
+            .clone()
+            .filter(|comment| comment.len() <= MAX_REASON_LENGTH),
     };
     Some((policy_domain, key, published))
 }
@@ -712,6 +718,7 @@ mod tests {
             dkim: "pass".to_string(),
             spf: "fail".to_string(),
             auth: crate::models::DmarcTallyAuth::default(),
+            reason: None,
         }
     }
 
@@ -752,6 +759,7 @@ mod tests {
                 "https://refusee.test/",
                 "mailto:dmarc@expediteur.test",
             ]),
+            local_override: None,
         };
         let spf = SpfOutput {
             result: SpfResult::SoftFail,
@@ -796,6 +804,19 @@ mod tests {
         );
         // Décision temporaire, sans rua= mailto:, sans enregistrement : rien n'est compté
         assert!(dmarc_tally(&output, DmarcDisposition::TempFail, ip, None, &spf, &dkim).is_none());
+        // Dérogation ARC (sous-lot 7d) : disposition none, raison local_policy commentée
+        let overridden = DmarcOutput {
+            local_override: Some("arc=pass as[1].d=liste.test as[1].s=arc".to_string()),
+            ..output.clone()
+        };
+        let disposition = overridden.disposition(true, 0);
+        let (_, key, _) =
+            dmarc_tally(&overridden, disposition, ip, None, &spf, &dkim).expect("compte");
+        assert_eq!(key.disposition, "none");
+        assert_eq!(
+            key.reason.as_deref(),
+            Some("arc=pass as[1].d=liste.test as[1].s=arc")
+        );
         let without = DmarcOutput {
             record: record(vec!["https://refusee.test/"]),
             ..output.clone()
