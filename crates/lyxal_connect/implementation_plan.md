@@ -1474,7 +1474,7 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   `tests/declarees.test.surql` (style `github`) ; un cas enregistré par opération.
 * **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto` ; manque signalé : règle du Core
   pour un UUID en texte sans tirets (identifiants de Notion, contrôlés par `regex`).
-* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR B1 » (licences, routes
+* **Écarts au plan, validés par le CTO le 2026-12-06** : README, « Décisions prises en PR B1 » (licences, routes
   exclues, webhook d'application GitHub non routé, téléversements de Notion et de Dropbox bornés
   à 4 Mio, webhooks de Notion et de Dropbox saisis par connexion sans routage vers plusieurs
   connexions ni réveil de l'interrogation, en-têtes d'équipe de Dropbox non offerts, première

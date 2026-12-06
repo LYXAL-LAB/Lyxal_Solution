@@ -1038,7 +1038,7 @@ Générateur (`scripts/connect/generate.py`), changements de la PR B1, tous essa
 Libellés `lyxal_i18n` (`seeds/connect_i18n.surql`) : nom, description et déclencheurs des trois
 connecteurs, catégorie `productivity`.
 
-## Décisions prises en PR B1, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR B1, absentes du plan (validées par le CTO le 2026-12-06)
 
 | Point | Décision |
 | :--- | :--- |
