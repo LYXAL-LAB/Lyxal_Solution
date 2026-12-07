@@ -2545,7 +2545,9 @@ délégation à partir de 7c). Celles qui expliquent le comportement actuel :
   vide en TLS vérifié sans exiger l'annonce ; avis en `RET=HDRS` forcé ; `TLS-Required: No` hors
   des rapports TLS émis.
 
-**Clôture du lot (conformité, mesures, documents)** :
+**Clôture du lot (conformité, mesures, documents)** — décisions hors plan (corrections, écarts
+déclarés, compteurs `mail.reports_sent`, W5 non écrite) validées par le CTO le 2026-12-07
+(délégation) :
 
 * **Cas de Mox transposés** (commit figé `b32f0de`, MIT) : syntaxes MTA-STS, TLS-RPT et
   rapports DMARC dans `lyxal_mail_proto` (`tests/mox_conformance.rs`, README de ce crate,
@@ -2608,10 +2610,9 @@ la seule voie permise, primitives appelées directement et rapport par
 `fn::validation_checks_report` pour les éléments d'un lot du worker (`.agents/AGENTS.md` §5.7.8),
 exige une décision du CTO ; mesurée sur une ligne DMARC sans le détail des résultats, elle coûte
 1,9 ms par ligne (5 fois moins), soit encore environ 19 s pour 10 000 lignes : l'objectif de 3 s
-ne serait pas tenu non plus sur cette machine. À trancher par le CTO (`ROADMAP.md`) : passage à
-`fn::validation_checks_report` pour les lignes et les comptes, contrôle allégé des lignes
-(champs bornés par le schéma de `mail_report_row`, la lecture Rust les ayant déjà bornés), ou
-objectif revu après remesure sur la machine de référence. Effet en service : un rapport reçu de
+ne serait pas tenu non plus sur cette machine. Décision du CTO du 2026-12-07 (délégation) :
+passage à `fn::validation_checks_report` pour les lignes et les comptes, puis profil du coût
+restant et remesure (`ROADMAP.md`). Effet en service : un rapport reçu de
 10 000 lignes tient la session SMTP environ 2 minutes 30 (les gros fournisseurs envoient des
 rapports bien plus petits) ; une écriture du registre par minute de plus de quelques lots
 déborde sur la minute suivante sans perte (lots rejoués sans double compte).

@@ -37,11 +37,12 @@ du CTO et bilan »). Restent, pour les lots suivants ou pour le CTO :
 * **Deux objectifs de durée non tenus** (README, « Mesures du lot 7 ») : écriture d'un lot de
   500 comptes du registre (9,2 s pour DMARC, objectif 250 ms) et lecture avec inscription d'un
   rapport DMARC reçu de 10 000 lignes (environ 140 s, objectif 3 s). Cause : contrôle par
-  `lyxal_core` de chaque ligne et de chaque compte (8,5 à 10 ms par ligne DMARC). **À trancher
-  par le CTO** : primitives appelées directement et `fn::validation_checks_report` pour ces
-  éléments de lot (§5.7.8 des règles ; environ 5 fois moins, insuffisant seul ici), contrôle
-  allégé des lignes déjà bornées par la lecture Rust et le schéma, ou objectifs revus après
-  remesure sur la machine de référence.
+  `lyxal_core` de chaque ligne et de chaque compte (8,5 à 10 ms par ligne DMARC). **Décision du
+  CTO du 2026-12-07 (délégation)** : lignes de `mail_report_row` et comptes du registre contrôlés
+  par les primitives appelées directement et `fn::validation_checks_report` (éléments d'un lot du
+  worker, §5.7.8 des règles) ; le coût restant par ligne est ensuite profilé et réduit dans les
+  règles, puis les deux objectifs remesurés ; s'ils restent hors d'atteinte, lecture d'un gros
+  rapport reçu détachée de la session SMTP (réponse 250 avant l'inscription) à proposer.
 * **Mesures sur la machine de référence** : objectifs du lot 7 mesurés sur une machine virtuelle
   partagée de 4 cœurs ; à remesurer avec les autres objectifs.
 * **Oracle différentiel d'ARC** : `tools/dkim_oracle/` (hors du workspace, `mail-auth`) n'est pas
