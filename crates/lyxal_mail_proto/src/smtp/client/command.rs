@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Écriture des commandes du client SMTP (RFC 5321 §4.1 ; paramètres RFC 1870, 3461, 6152,
-//! 6531 ; `AUTH PLAIN` RFC 4954, 4616).
+//! 6531, 8689 ; `AUTH PLAIN` RFC 4954, 4616).
 //!
 //! Écrit pour Lyxal OS sur le modèle de Mox (`smtpclient/client.go`, `DeliverMultiple` :
 //! paramètres de `MAIL FROM` et `RCPT TO`) et de Stalwart `smtp-proto` (`request/mod.rs`,
@@ -68,6 +68,9 @@ pub struct MailCommand {
     pub ret: Option<DsnRet>,
     /// `ENVID=`, **décodé** (ASCII imprimable) ; écrit en xtext.
     pub envid: Option<String>,
+    /// `REQUIRETLS` (RFC 8689 : seulement sur une session qui en remplit les exigences, décidé
+    /// par l'appelant).
+    pub requiretls: bool,
 }
 
 /// `RCPT TO` à écrire.
@@ -227,6 +230,9 @@ fn mail_line(mail: &MailCommand) -> Result<String, ClientCommandError> {
         }
         line.push_str(" ENVID=");
         line.push_str(&encoded);
+    }
+    if mail.requiretls {
+        line.push_str(" REQUIRETLS");
     }
     Ok(line)
 }

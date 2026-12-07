@@ -63,6 +63,8 @@ pub(crate) struct MxScript {
     pub(crate) rules: HashMap<String, RcptRule>,
     /// Ne répond jamais à la fin des données (arrêt brutal pendant l'envoi).
     pub(crate) hang_on_data: bool,
+    /// Annonce `REQUIRETLS` après `STARTTLS` (sous-lot 7f).
+    pub(crate) requiretls: bool,
 }
 
 impl Default for MxScript {
@@ -73,6 +75,7 @@ impl Default for MxScript {
             dsn: false,
             rules: HashMap::new(),
             hang_on_data: false,
+            requiretls: false,
         }
     }
 }
@@ -86,6 +89,8 @@ pub(crate) struct MxLog {
     pipelined_batches: usize,
     pub(crate) starttls: usize,
     pub(crate) connections: usize,
+    /// Commandes `MAIL FROM` reçues, entières.
+    pub(crate) mail_commands: Vec<String>,
     temp_counts: HashMap<String, u32>,
 }
 
@@ -137,6 +142,7 @@ async fn session(
     let mut from = String::new();
     let mut recipients: Vec<String> = Vec::new();
     let mut data = false;
+    let mut secured = false;
     let mut message: Vec<u8> = Vec::new();
     loop {
         let mut chunk = [0u8; 16 * 1024];
@@ -193,12 +199,17 @@ async fn session(
                 if s.dsn {
                     replies.push_str("250-DSN\r\n");
                 }
+                if s.requiretls && secured {
+                    replies.push_str("250-REQUIRETLS\r\n");
+                }
                 replies
                     .push_str("250-8BITMIME\r\n250-SIZE 10000000\r\n250 ENHANCEDSTATUSCODES\r\n");
             } else if upper.starts_with("STARTTLS") {
                 log.lock().unwrap().starttls += 1;
+                secured = true;
                 replies.push_str("220 2.0.0 go ahead\r\n");
             } else if upper.starts_with("MAIL FROM:") {
+                log.lock().unwrap().mail_commands.push(line.clone());
                 from = line[10..].split(' ').next().unwrap_or_default().to_string();
                 recipients.clear();
                 replies.push_str("250 2.1.0 ok\r\n");
@@ -462,34 +473,53 @@ impl Outbound {
         recipients: &[&str],
         raw: &str,
     ) -> String {
-        let reserved = caller
-            .submission_begin(SubmissionBeginParams {
-                origin: Some(origin),
-                from: from.to_string(),
-                header_from: vec![from.to_string()],
-                recipients: recipients
-                    .iter()
-                    .map(|address| SubmissionRecipient {
-                        address: address.to_string(),
-                        notify: None,
-                        orcpt: None,
-                    })
-                    .collect(),
-                size: raw.len() as i64,
-                smtputf8: None,
-                eight_bit: None,
-                dsn: None,
-                client_reference: (origin == SubmissionOrigin::Module)
-                    .then(|| "job_42".to_string()),
-                return_token: None,
-                prefix: None,
-                forward: None,
-                tenant: None,
-                account: None,
-                idempotency_key: None,
-            })
+        self.send_params(caller, Self::params(origin, from, recipients, raw), raw)
             .await
-            .expect("dépôt ouvert");
+    }
+
+    /// Paramètres d'un envoi ordinaire de `from` (sans avis ni exigence TLS).
+    pub(crate) fn params(
+        origin: SubmissionOrigin,
+        from: &str,
+        recipients: &[&str],
+        raw: &str,
+    ) -> SubmissionBeginParams {
+        SubmissionBeginParams {
+            origin: Some(origin),
+            from: from.to_string(),
+            header_from: vec![from.to_string()],
+            recipients: recipients
+                .iter()
+                .map(|address| SubmissionRecipient {
+                    address: address.to_string(),
+                    notify: None,
+                    orcpt: None,
+                })
+                .collect(),
+            size: raw.len() as i64,
+            smtputf8: None,
+            eight_bit: None,
+            dsn: None,
+            client_reference: (origin == SubmissionOrigin::Module).then(|| "job_42".to_string()),
+            return_token: None,
+            prefix: None,
+            forward: None,
+            tenant: None,
+            account: None,
+            idempotency_key: None,
+            require_tls: None,
+            tls_required_no: None,
+        }
+    }
+
+    /// Envoi ouvert par `caller` avec `params`, fichier écrit, clos : identifiant.
+    pub(crate) async fn send_params(
+        &self,
+        caller: &MailStore,
+        params: SubmissionBeginParams,
+        raw: &str,
+    ) -> String {
+        let reserved = caller.submission_begin(params).await.expect("dépôt ouvert");
         let content = futures::stream::iter([Ok::<Bytes, Infallible>(Bytes::copy_from_slice(
             raw.as_bytes(),
         ))]);
@@ -988,6 +1018,8 @@ async fn notify_success_to_a_server_without_dsn_is_relayed() {
             tenant: None,
             account: None,
             idempotency_key: None,
+            require_tls: None,
+            tls_required_no: None,
         })
         .await
         .unwrap();

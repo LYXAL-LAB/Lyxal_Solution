@@ -117,9 +117,15 @@ DEFINE FIELD OVERWRITE dsn.ret ON TABLE mail_submission TYPE string DEFAULT "hdr
 DEFINE FIELD OVERWRITE dsn.envid ON TABLE mail_submission TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 100 COMMENT "Identifiant de l'envoi donné par l'expéditeur (ENVID, xtext décodé)";
 
 DEFINE FIELD OVERWRITE require_tls ON TABLE mail_submission
-    TYPE option<bool>
+    TYPE bool
+    DEFAULT false
     READONLY
-    COMMENT "Réservé au lot 7 (REQUIRETLS, RFC 8689) ; toujours NONE au lot 6";
+    COMMENT "REQUIRETLS (RFC 8689, sous-lot 7f) : envoi seulement vers un serveur dont le nom est validé (DNSSEC ou MTA-STS), en TLS vérifié (DANE ou autorités de webpki-roots) et qui annonce REQUIRETLS, sinon échec et avis ; posé par MAIL FROM REQUIRETLS (dépôt authentifié), par un module, ou recopié du message reçu (transfert, redirection, réponse d'absence, avis)";
+DEFINE FIELD OVERWRITE tls_required_no ON TABLE mail_submission
+    TYPE bool
+    DEFAULT false
+    READONLY
+    COMMENT "En-tête TLS-Required: No (RFC 8689 §3, sous-lot 7f, décision W13) : politiques TLS du destinataire (MTA-STS, DANE) ramenées au TLS opportuniste ; dépôt authentifié seulement (origine submission), jamais avec require_tls";
 
 DEFINE FIELD OVERWRITE forward ON TABLE mail_submission
     TYPE option<object>

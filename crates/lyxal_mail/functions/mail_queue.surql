@@ -217,7 +217,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
     LET $taken = array::filter(array::map($picked, |$d| (UPDATE ONLY $d.id SET state = "running", claim = $claim, claimed_by = $p.node, locked_until = $until
         WHERE (state = "scheduled" AND next_attempt_at <= $now) OR (state = "running" AND locked_until <= $now))), |$row| $row IS NOT NONE);
     IF array::len($taken) = 0 { RETURN fn::result_ok({ claim: NONE, items: [] }); };
-    LET $submissions = (SELECT id, tenant, origin, sender, header_from, envelope_from, content, prefix, prepared_at, smtputf8, eight_bit, dsn, created_at, expires_at
+    LET $submissions = (SELECT id, tenant, origin, sender, header_from, envelope_from, content, prefix, prepared_at, smtputf8, eight_bit, dsn, require_tls, tls_required_no, created_at, expires_at
         FROM array::distinct($taken.submission));
     RETURN fn::result_ok({
         claim: $claim,
@@ -229,11 +229,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
                 local: $r.local, notify: $r.notify, orcpt: $r.orcpt, attempts: $r.attempts,
                 sender: $s.sender, header_from: $s.header_from, envelope_from: $s.envelope_from, prepared: $s.prepared_at IS NOT NONE,
                 content: { key: $s.content.key, object: $s.content.object, size: $s.content.size }, prefix: $s.prefix,
-                smtputf8: $s.smtputf8, eight_bit: $s.eight_bit, dsn: $s.dsn, size: $s.content.size, created_at: $s.created_at, expires_at: $s.expires_at
+                smtputf8: $s.smtputf8, eight_bit: $s.eight_bit, dsn: $s.dsn, require_tls: $s.require_tls, tls_required_no: $s.tls_required_no,
+                size: $s.content.size, created_at: $s.created_at, expires_at: $s.expires_at
             };
         })
     });
-} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, size, created_at, expires_at }] }. Droit : compte de service, session système";
+} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_renew
@@ -384,6 +385,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_destination_record($destination: any, $
     RETURN $until;
 } COMMENT "Interne : résultat d'une destination dans fn::mail_queue_fail ($destination : { domain, unreachable, stage } ou NONE) : injoignable → échecs consécutifs + 1 et suspension (5 min doublé à chaque échec, 2 h au plus), rendue ; joignable → compteur à zéro ; NONE sans suspension";
 
+DEFINE FUNCTION OVERWRITE fn::mail_queue_expired_status($expired: bool, $enhanced: option<string>) -> option<string> {
+    IF !$expired { RETURN $enhanced; };
+    -- REQUIRETLS (RFC 8689 §4.2.1) : l'avis final porte le code de la RFC (5.7.10 : TLS vérifié
+    -- impossible, 5.7.30 : REQUIRETLS non annoncé)
+    RETURN IF $enhanced IN ["4.7.10", "4.7.30"] { string::concat("5", string::slice($enhanced, 1)) } ELSE { "4.4.7" };
+} COMMENT "Interne : code étendu d'un échec temporaire ($enhanced) écrit par fn::mail_queue_fail_item ; à l'expiration ($expired) : 4.4.7, ou 5.7.10 et 5.7.30 pour un échec de REQUIRETLS (4.7.10, 4.7.30 ; RFC 8689 §4.2.1, sous-lot 7f)";
+
 DEFINE FUNCTION OVERWRITE fn::mail_queue_fail_item($item: object, $claim: string, $now: datetime, $settings: object, $suspended_until: option<datetime>) -> option<object> {
     LET $row = fn::mail_queue_held($item.recipient, $claim, $now);
     IF $row IS NONE { RETURN NONE; };
@@ -400,7 +408,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_fail_item($item: object, $claim: string
         next_attempt_at = IF $state = "scheduled" { $next } ELSE { next_attempt_at },
         final_at = IF $state = "scheduled" { NONE } ELSE { $now },
         delayed_at = IF $delayed { $now } ELSE { delayed_at },
-        last_result = { stage: IF $expired { "expired" } ELSE { $item.stage }, code: $item.code, enhanced: IF $expired { "4.4.7" } ELSE { $item.enhanced }, text: $item.text, host: $item.host, at: $now }
+        last_result = { stage: IF $expired { "expired" } ELSE { $item.stage }, code: $item.code, enhanced: fn::mail_queue_expired_status($expired, $item.enhanced), text: $item.text, host: $item.host, at: $now }
         WHERE state = "running" AND claim = $claim);
     IF $updated == NONE { RETURN NONE; };
     LET $action = IF $state = "scheduled" { IF $delayed { "delayed" } ELSE { NONE } } ELSE { "failed" };

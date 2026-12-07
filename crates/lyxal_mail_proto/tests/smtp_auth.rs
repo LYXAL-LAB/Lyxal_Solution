@@ -244,15 +244,25 @@ fn mail_auth_parameter() {
         command("MAIL FROM:<a@example.org> AUTH=<> AUTH=<>\r\n"),
         Err(SmtpError::DuplicateParameter("AUTH"))
     );
-    // REQUIRETLS (RFC 8689) : lu et refusé (décision E26).
-    let refused = command("MAIL FROM:<a@example.org> REQUIRETLS\r\n");
-    assert_eq!(refused, Err(SmtpError::UnsupportedParameter));
-    let response = SmtpError::UnsupportedParameter.response();
-    assert_eq!(response.code(), 555);
+    // REQUIRETLS (RFC 8689 §2, sous-lot 7f) : sans valeur, une seule fois.
+    let required = match command("MAIL FROM:<a@example.org> requiretls\r\n") {
+        Ok(Request::Mail(mail)) => mail,
+        other => panic!("{other:?}"),
+    };
+    assert!(required.requiretls);
     assert_eq!(
-        response.status().map(|s| s.to_string()).as_deref(),
-        Some("5.5.4")
+        command("MAIL FROM:<a@example.org> REQUIRETLS=YES\r\n"),
+        Err(SmtpError::InvalidParameter("REQUIRETLS"))
     );
+    assert_eq!(
+        command("MAIL FROM:<a@example.org> REQUIRETLS REQUIRETLS\r\n"),
+        Err(SmtpError::DuplicateParameter("REQUIRETLS"))
+    );
+    let plain = match command("MAIL FROM:<a@example.org>\r\n") {
+        Ok(Request::Mail(mail)) => mail,
+        other => panic!("{other:?}"),
+    };
+    assert!(!plain.requiretls);
 }
 
 #[test]

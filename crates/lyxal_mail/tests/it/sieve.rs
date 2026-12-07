@@ -529,6 +529,7 @@ fn received(
             envelope_dkim: false,
         }),
         smtputf8: false,
+        require_tls: false,
     }
 }
 

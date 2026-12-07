@@ -141,6 +141,7 @@ async fn receive(reception: &Reception, target: &ReportTarget, bytes: Bytes) -> 
             envelope_dkim: false,
         }),
         smtputf8: false,
+        require_tls: false,
     };
     let parsed = parse(&bytes, &MimeLimits::default()).expect("message lisible");
     let result = reception

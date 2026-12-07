@@ -471,6 +471,8 @@ impl ReportSender {
             tenant: None,
             account: None,
             idempotency_key: Some(idempotency_key(&job.job, address)),
+            require_tls: None,
+            tls_required_no: None,
         };
         let queued = self
             .ingest

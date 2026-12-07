@@ -218,6 +218,9 @@ pub struct Envelope {
     pub ret: Option<DsnRet>,
     /// `ENVID` décodé (si `DSN`).
     pub envid: Option<String>,
+    /// `REQUIRETLS` (RFC 8689, sous-lot 7f) : paramètre de `MAIL FROM` envoyé si le serveur
+    /// l'annonce (le répartiteur n'ouvre qu'une connexion vérifiée pour un tel envoi).
+    pub requiretls: bool,
 }
 
 /// Issue d'un destinataire d'une transaction.
@@ -641,6 +644,7 @@ impl SmtpConnection {
             smtputf8: envelope.smtputf8,
             ret: if dsn { envelope.ret } else { None },
             envid: if dsn { envelope.envid.clone() } else { None },
+            requiretls: envelope.requiretls && self.extensions.requiretls,
         };
         let rcpts: Vec<RcptCommand> = envelope
             .recipients

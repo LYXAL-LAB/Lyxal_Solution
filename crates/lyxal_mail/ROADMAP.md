@@ -3,7 +3,7 @@
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
-au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d, DANE à l'envoi au sous-lot 7e). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d, DANE à l'envoi au sous-lot 7e, `REQUIRETLS` au sous-lot 7f). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,12 +13,25 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c, réalisé), ARC (7d, réalisé), DANE à l'envoi (7e, réalisé), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
+| 7 — Transport sûr et rapports | Sous-lots 7a à 7f réalisés ; restent la conformité, les mesures de bout en bout et la suppression de `implementation_plan.md` après examen des décisions 7e et 7f (points ouverts ci-dessous) | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Sous-lot 7f (réalisé) : points ouverts
+
+`REQUIRETLS` et `TLS-Required: No` (README, « État actuel : REQUIRETLS »). Restent :
+
+* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Décisions
+  prises en 7f, absentes du plan » (`530 5.7.10` hors TLS, nom validé par DNSSEC ou MTA-STS
+  `testing` compris, TLSA inutilisables refusés, `4.7.30` / `4.7.10` puis `5.7.30` / `5.7.10`,
+  expéditeur vide sans annonce exigée mais en TLS vérifié, `TLS-Required: No` hors rapports TLS).
+* **Conformité et mesures de bout en bout** du lot 7 (plan §15.3, §15.4), puis suppression du
+  plan.
+* **Essais réels** (lot 22) : envoi `REQUIRETLS` vers un serveur qui l'annonce (Mox, Postfix
+  récent) et vers un serveur qui ne l'annonce pas ; avis rendu sous `REQUIRETLS`.
 
 ## Sous-lot 7e (réalisé) : points ouverts
 

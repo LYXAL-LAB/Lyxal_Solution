@@ -146,6 +146,12 @@ pub struct SubmissionBeginParams {
     /// l'alias ou du destinataire, de l'expéditeur et des octets ; un envoi déjà mis en file sous
     /// cette clé est rendu tel quel (`queued`).
     pub idempotency_key: Option<String>,
+    /// `REQUIRETLS` (RFC 8689, sous-lot 7f ; faux par défaut) : envoi seulement en TLS vérifié
+    /// vers un serveur au nom validé qui annonce `REQUIRETLS`. Refusé pour un rapport émis.
+    pub require_tls: Option<bool>,
+    /// En-tête `TLS-Required: No` (RFC 8689 §3, décision W13) : dépôt authentifié seulement,
+    /// jamais avec `require_tls`.
+    pub tls_required_no: Option<bool>,
 }
 
 /// Résultat de `fn::mail_submission_begin` : où écrire le fichier du message.
@@ -359,6 +365,10 @@ pub struct Submission {
     /// Transfert, et redirection d'un script Sieve : réception d'origine (avis à son expéditeur,
     /// §10.2).
     pub forward: Option<ForwardReception>,
+    /// `REQUIRETLS` (sous-lot 7f) : l'avis de cet envoi le porte aussi, en `RET=HDRS`.
+    pub require_tls: bool,
+    /// `TLS-Required: No` (sous-lot 7f).
+    pub tls_required_no: bool,
     /// État.
     pub state: SubmissionState,
     /// Destinataires.

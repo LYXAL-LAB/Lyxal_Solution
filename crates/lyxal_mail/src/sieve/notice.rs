@@ -41,6 +41,8 @@ pub(crate) struct RejectNotice<'a> {
     pub received: &'a [u8],
     /// Le message exigeait `SMTPUTF8`.
     pub smtputf8: bool,
+    /// Le message était reçu avec `REQUIRETLS` : l'avis le porte aussi (RFC 8689 §5).
+    pub require_tls: bool,
 }
 
 /// Vrai si l'expéditeur de l'enveloppe est authentifié : avis permis.
@@ -90,6 +92,8 @@ pub(crate) async fn notify(
         idempotency_key: Some(lyxal_crypto::blake3_hex(
             format!("{}|sieve-reject", notice.delivery_key).as_bytes(),
         )),
+        require_tls: Some(notice.require_tls),
+        tls_required_no: None,
     };
     let bytes = Bytes::from(bytes);
     let queued = crate::sieve::SEND_REPLAY
@@ -195,6 +199,7 @@ mod tests {
             delivery_key: "abc",
             received: b"From: a@b.test\r\nSubject: Offre\r\n\r\nCorps secret\r\n",
             smtputf8: false,
+            require_tls: false,
         };
         let bytes = compose("mx.alpha.test", "a@b.test", &notice).unwrap();
         let text = String::from_utf8_lossy(&bytes);

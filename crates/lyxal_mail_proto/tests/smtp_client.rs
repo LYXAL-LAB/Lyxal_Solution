@@ -312,6 +312,7 @@ fn mail_from() {
         smtputf8: false,
         ret: Some(DsnRet::Headers),
         envid: Some("QQ314159+1 =x".to_owned()),
+        requiretls: false,
     };
     assert_eq!(
         write(ClientCommand::Mail(&mail)),
@@ -329,6 +330,12 @@ fn mail_from() {
         write(ClientCommand::Mail(&mail)),
         Ok("MAIL FROM:<rp=abc@lyxal.example> BODY=7BIT RET=FULL\r\n".to_owned())
     );
+    // REQUIRETLS (RFC 8689) en dernier paramètre
+    mail.requiretls = true;
+    assert_eq!(
+        write(ClientCommand::Mail(&mail)),
+        Ok("MAIL FROM:<rp=abc@lyxal.example> BODY=7BIT RET=FULL REQUIRETLS\r\n".to_owned())
+    );
     let null = MailCommand {
         reverse_path: ReversePath::Null,
         size: None,
@@ -336,6 +343,7 @@ fn mail_from() {
         smtputf8: false,
         ret: None,
         envid: None,
+        requiretls: false,
     };
     assert_eq!(
         write(ClientCommand::Mail(&null)),

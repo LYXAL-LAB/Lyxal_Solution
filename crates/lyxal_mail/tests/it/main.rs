@@ -29,6 +29,7 @@ mod pop3;
 mod queue;
 mod reception;
 mod reports;
+mod requiretls;
 mod returns;
 mod sieve;
 mod smtp;

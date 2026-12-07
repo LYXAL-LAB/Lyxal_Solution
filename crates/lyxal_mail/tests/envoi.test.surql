@@ -432,3 +432,33 @@ RETURN fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.{ kind,
     fn::mail_account_delete({ account: fn::essai_id("marie") });
     RETURN (SELECT VALUE senders FROM ONLY type::record(fn::essai_id("equipe"))) == [type::record(fn::essai_id("jean"))];
 };
+
+-- test: REQUIRETLS et TLS-Required: No (sous-lot 7f) : rangés et lus ; exclusifs (RFC 8689 §4.1) ; booléens contrôlés par lyxal_core
+-- en tant que: jean
+{
+    LET $base = { from: "jean@alpha.test", header_from: ["jean@alpha.test"], recipients: [{ address: "x@ailleurs.test" }], size: 10 };
+    LET $required = fn::mail_submission_begin(object::extend($base, { require_tls: true }));
+    LET $optional = fn::mail_submission_begin(object::extend($base, { tls_required_no: true }));
+    LET $plain = fn::mail_submission_begin($base);
+    LET $rows = [$required, $optional, $plain].map(|$b| (SELECT VALUE [require_tls, tls_required_no] FROM ONLY $b.data.submission));
+    LET $read = fn::mail_submission_get({ submission: <string> $required.data.submission }).data;
+    RETURN $required.ok AND $optional.ok AND $plain.ok
+        AND $rows == [[true, false], [false, true], [false, false]]
+        AND $read.{ require_tls, tls_required_no } == { require_tls: true, tls_required_no: false }
+        AND fn::mail_submission_begin(object::extend($base, { require_tls: true, tls_required_no: true })).error.{ code, details } == { code: "MAIL_INVALID_PARAMETERS", details: { fields: { tls_required_no: ["require_tls_exclusive"] } } }
+        AND fn::mail_submission_begin(object::extend($base, { require_tls: "oui" })).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_submission_begin(object::extend($base, { tls_required_no: 1 })).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: TLS-Required: No réservé au dépôt authentifié (décision W13) ; REQUIRETLS permis à un module
+-- en tant que: relais
+{
+    LET $module = { origin: "module", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50, client_reference: "tls_7f" };
+    LET $required = fn::mail_submission_begin(object::extend($module, { require_tls: true }));
+    RETURN $required.ok AND (SELECT VALUE require_tls FROM ONLY $required.data.submission) == true
+        AND fn::mail_submission_begin(object::extend($module, { tls_required_no: true, client_reference: "tls_7f_b" })).error.details == { fields: { tls_required_no: ["submission_only"] } };
+};
+
+-- test: REQUIRETLS refusé à un rapport émis
+-- en tant que: worker
+RETURN fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "dmarc@ailleurs.test" }], size: 800, idempotency_key: string::repeat("6", 64), require_tls: true }).error.details == { fields: { require_tls: ["not_allowed"] } };

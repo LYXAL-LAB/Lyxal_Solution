@@ -103,6 +103,10 @@ pub struct ReceivedMessage {
     pub origin: Option<ForwardReception>,
     /// Le message exige `SMTPUTF8`.
     pub smtputf8: bool,
+    /// Reçu avec `REQUIRETLS` (RFC 8689, sous-lot 7f) : recopié sur ce qu'il fait repartir
+    /// (transferts, redirections et réponses d'absence Sieve, avis de refus) ; rien n'en est
+    /// gardé avec un message remis en boîte.
+    pub require_tls: bool,
 }
 
 /// Décision de la chaîne avant le dépôt ([`DeliveryPipeline::screen`]).
@@ -464,6 +468,7 @@ impl DeliveryPipeline {
                 junk,
                 scanned,
                 hops: filters::own_hops(&message.stored, engine.hostname()),
+                require_tls: message.require_tls,
             }),
             _ => None,
         };

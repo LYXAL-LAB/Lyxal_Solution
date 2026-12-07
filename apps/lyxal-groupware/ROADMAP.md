@@ -11,6 +11,14 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au sous-lot 7f (REQUIRETLS)
+
+* **Nom validé exigé** : sans `[outbound] dane` (et un résolveur local qui valide) ni MTA-STS
+  chez le destinataire, un message `REQUIRETLS` ne part pas ; l'exploitant qui veut l'offrir
+  active DANE. Essai réel vers un serveur qui annonce `REQUIRETLS` : lot 22.
+* **Relais** : un relais sans `REQUIRETLS` retient ces messages (`4.7.30`) ; rien ne le signale
+  hors des mesures `requiretls_recipients_held.unsupported`.
+
 ## Points relevés au sous-lot 7c (rapports émis)
 
 * **`[reports]` identique sur tous les nœuds** : la tâche `mail.report_send` est réservée par

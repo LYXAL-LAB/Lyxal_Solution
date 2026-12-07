@@ -139,7 +139,7 @@ pub(crate) struct Options {
     pub(crate) scanner: Option<Arc<dyn ContentScanner>>,
     /// Filtres Sieve de la chaîne de remise.
     pub(crate) sieve: Option<lyxal_mail::SieveEngine>,
-    starttls: bool,
+    pub(crate) starttls: bool,
     /// Registre des rapports à émettre (comptes DMARC, 7c).
     pub(crate) ledger: Option<lyxal_mail::ReportLedger>,
 }

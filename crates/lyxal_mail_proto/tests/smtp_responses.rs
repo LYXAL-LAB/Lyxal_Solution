@@ -139,12 +139,16 @@ fn greeting_and_hello() {
     }
 }
 
-/// Décision S5 : extensions annoncées, dans l'ordre, sans `DSN`, `AUTH`, `BINARYMIME`,
-/// `REQUIRETLS` ; aucun code étendu dans la réponse à `EHLO` (RFC 2034 §3).
+/// Décision S5 : extensions annoncées, dans l'ordre, sans `DSN`, `AUTH`, `BINARYMIME` ;
+/// `REQUIRETLS` seulement sur une session chiffrée (RFC 8689, sous-lot 7f) ; aucun code étendu
+/// dans la réponse à `EHLO` (RFC 2034 §3).
 #[test]
 fn ehlo_extensions_s5() {
-    let response =
-        ehlo_response("mx.example.org", &Extensions::inbound(52_428_800, true)).expect("ehlo");
+    let response = ehlo_response(
+        "mx.example.org",
+        &Extensions::inbound(52_428_800, true, false),
+    )
+    .expect("ehlo");
     assert_eq!(
         String::from_utf8(response.to_bytes()).expect("ascii"),
         "250-mx.example.org\r\n250-PIPELINING\r\n250-SIZE 52428800\r\n250-8BITMIME\r\n\
@@ -152,20 +156,29 @@ fn ehlo_extensions_s5() {
     );
     assert_eq!(response.status(), None);
 
-    let plain =
-        ehlo_response("mx.example.org", &Extensions::inbound(1 << 20, false)).expect("ehlo");
+    let plain = ehlo_response(
+        "mx.example.org",
+        &Extensions::inbound(1 << 20, false, false),
+    )
+    .expect("ehlo");
     let text = String::from_utf8(plain.to_bytes()).expect("ascii");
     assert!(!text.contains("STARTTLS"));
     for absent in ["DSN", "AUTH", "BINARYMIME", "REQUIRETLS", "VRFY", "ETRN"] {
         assert!(!text.contains(absent), "{absent}");
     }
 
+    let encrypted =
+        ehlo_response("mx.example.org", &Extensions::inbound(1 << 20, false, true)).expect("ehlo");
+    let text = String::from_utf8(encrypted.to_bytes()).expect("ascii");
+    assert!(text.ends_with("250-CHUNKING\r\n250 REQUIRETLS\r\n"));
+    assert!(!text.contains("AUTH"));
+
     let bare = ehlo_response("mx.example.org", &Extensions::default()).expect("ehlo");
     assert_eq!(bare.to_bytes(), b"250 mx.example.org\r\n");
 }
 
-/// Décisions E14 et E22 : le dépôt authentifié annonce `DSN`, et `AUTH PLAIN LOGIN` seulement
-/// sur une session chiffrée ; jamais `REQUIRETLS` (décision E26).
+/// Décisions E14 et E22 : le dépôt authentifié annonce `DSN`, et `AUTH PLAIN LOGIN` et
+/// `REQUIRETLS` (sous-lot 7f) seulement sur une session chiffrée.
 #[test]
 fn ehlo_extensions_submission() {
     let before_tls = ehlo_response(
@@ -177,6 +190,7 @@ fn ehlo_extensions_submission() {
     assert!(text.contains("250-STARTTLS\r\n"));
     assert!(text.contains("250 DSN\r\n"));
     assert!(!text.contains("AUTH"));
+    assert!(!text.contains("REQUIRETLS"));
 
     let after_tls = ehlo_response(
         "smtp.example.org",
@@ -185,11 +199,10 @@ fn ehlo_extensions_submission() {
     .expect("ehlo");
     let text = String::from_utf8(after_tls.to_bytes()).expect("ascii");
     assert!(!text.contains("STARTTLS"));
-    assert!(text.contains("250-DSN\r\n250 AUTH PLAIN LOGIN\r\n"));
-    assert!(!text.contains("REQUIRETLS"));
+    assert!(text.contains("250-DSN\r\n250-AUTH PLAIN LOGIN\r\n250 REQUIRETLS\r\n"));
 
-    assert!(!Extensions::inbound(1 << 20, true).dsn);
-    assert!(!Extensions::inbound(1 << 20, true).auth);
+    assert!(!Extensions::inbound(1 << 20, true, true).dsn);
+    assert!(!Extensions::inbound(1 << 20, true, true).auth);
 }
 
 /// La réponse sur une ligne de texte, pour `Diagnostic-Code`.

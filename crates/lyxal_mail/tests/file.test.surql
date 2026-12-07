@@ -130,6 +130,7 @@ RETURN fn::mail_queue_claim({ node: "n1" }).data == { claim: NONE, items: [] }
     LET $item = $first.data.items[0];
     RETURN $first.ok AND array::len($first.data.items) == 1 AND $item.rank == 0 AND $item.address == "a@un.test" AND $item.domain == "un.test"
         AND $item.origin == "module" AND $item.prepared == false AND $item.sender == "noreply@alpha.test" AND $item.envelope_from IS NONE AND $item.attempts == 0
+        AND $item.require_tls == false AND $item.tls_required_no == false
         AND $item.content.key == (SELECT VALUE content.key FROM ONLY type::record(fn::essai_id("a"))) AND $item.content.object IS NOT NONE
         AND $second.data.items.rank == [1] AND $second.data.claim != $first.data.claim
         AND $third.data == { claim: NONE, items: [] };
@@ -300,6 +301,11 @@ RETURN fn::essai_echeancier()
         AND $submission.state == "done" AND $submission.open_count == 0 AND $submission.return_expires_at > time::now() + 13d
         AND fn::essai_echeancier() AND count(SELECT VALUE id FROM mail_queue_recipient WHERE due_second IS NOT NONE) == 0;
 };
+
+-- test: expiration d'un échec REQUIRETLS (sous-lot 7f, RFC 8689 §4.2.1) : 4.7.10 et 4.7.30 deviennent 5.7.10 et 5.7.30, tout autre 4.4.7 ; avant l'expiration, code gardé
+RETURN fn::mail_queue_expired_status(true, "4.7.10") == "5.7.10" AND fn::mail_queue_expired_status(true, "4.7.30") == "5.7.30"
+    AND fn::mail_queue_expired_status(true, "4.7.5") == "4.4.7" AND fn::mail_queue_expired_status(true, NONE) == "4.4.7"
+    AND fn::mail_queue_expired_status(false, "4.7.30") == "4.7.30" AND fn::mail_queue_expired_status(false, NONE) IS NONE;
 
 -- test: expiration : mail.submission.failed (outcome expired, 4.4.7)
 {

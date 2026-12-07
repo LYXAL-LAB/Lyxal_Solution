@@ -365,7 +365,7 @@ async fn backscatter_is_refused_unless_the_domain_allows_it() {
 }
 
 /// Alias `equipe@alpha.test` remis à jean et transféré vers `externe@ailleurs.test`.
-async fn forwarding_alias(out: &Outbound) -> crate::support::Person {
+pub(crate) async fn forwarding_alias(out: &Outbound) -> crate::support::Person {
     let jean = out.bench.person("jean", "alpha", &out.domain).await;
     out.bench
         .system
@@ -383,7 +383,7 @@ async fn forwarding_alias(out: &Outbound) -> crate::support::Person {
     jean
 }
 
-async fn forward_submissions(out: &Outbound, origin: &str) -> Vec<String> {
+pub(crate) async fn forward_submissions(out: &Outbound, origin: &str) -> Vec<String> {
     let rows: Vec<Value> = out
         .bench
         .values(&format!(

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Commandes SMTP et leurs paramètres (RFC 5321 §4.1, RFC 1870, 3030, 3207, 3461, 6152, 6531).
+//! Commandes SMTP et leurs paramètres (RFC 5321 §4.1, RFC 1870, 3030, 3207, 3461, 6152, 6531,
+//! 8689).
 //!
 //! Écrit pour Lyxal OS sur le modèle de Stalwart `smtp-proto` (`request/parser.rs` : jeu de
 //! commandes, paramètres connus) et de Mox (`smtpserver/parse.go` : tolérances observées chez
@@ -257,6 +258,9 @@ pub struct MailFrom {
     pub dsn_envid: Option<String>,
     /// `AUTH=` (RFC 4954 §5) : identité d'origine, xtext tel que reçu (`<>` : inconnue).
     pub auth: Option<String>,
+    /// `REQUIRETLS` (RFC 8689 §2) : le message ne doit voyager que sous TLS vérifié. Accepté
+    /// par la session seulement sur une session chiffrée, où l'extension est annoncée.
+    pub requiretls: bool,
 }
 
 impl MailFrom {
@@ -406,6 +410,7 @@ fn parse_mail(args: Option<&str>) -> Result<MailFrom, SmtpError> {
         dsn_ret: None,
         dsn_envid: None,
         auth: None,
+        requiretls: false,
     };
     for param in parameters(parsed.rest, "MAIL") {
         let (keyword, value) = param?;
@@ -456,6 +461,16 @@ fn parse_mail(args: Option<&str>) -> Result<MailFrom, SmtpError> {
                     })
                     .ok_or(SmtpError::InvalidParameter("AUTH"))?;
                 set_once(&mut mail.auth, auth.to_owned(), "AUTH")?;
+            }
+            "REQUIRETLS" => {
+                // RFC 8689 §2 : aucune valeur
+                if value.is_some() {
+                    return Err(SmtpError::InvalidParameter("REQUIRETLS"));
+                }
+                if mail.requiretls {
+                    return Err(SmtpError::DuplicateParameter("REQUIRETLS"));
+                }
+                mail.requiretls = true;
             }
             _ => return Err(SmtpError::UnsupportedParameter),
         }
