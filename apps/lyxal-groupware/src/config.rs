@@ -21,7 +21,7 @@ use lyxal_host::services::{
 use lyxal_mail::net::{MailProtocol, TlsMode};
 use serde::{Deserialize, Deserializer};
 use std::collections::BTreeSet;
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -710,6 +710,9 @@ pub struct OutboundSection {
     pub relay: Option<OutboundRelay>,
     /// Politiques MTA-STS des domaines destinataires appliquées (vrai par défaut ; sous-lot 7b).
     pub mta_sts: bool,
+    /// DANE appliqué aux domaines destinataires (sous-lot 7e) ; absent : suit `[dns] dnssec`
+    /// (actif avec `trust_ad`) ; `true` avec `dnssec = "off"` est refusé.
+    pub dane: Option<bool>,
     /// Délai de lecture d'une politique MTA-STS (30 s, 1 à 120).
     pub sts_fetch_timeout_seconds: u64,
 }
@@ -767,6 +770,7 @@ impl Default for OutboundSection {
             destinations: Vec::new(),
             relay: None,
             mta_sts: d.mta_sts,
+            dane: None,
             sts_fetch_timeout_seconds: d.sts_fetch_timeout.as_secs(),
         }
     }
@@ -859,6 +863,7 @@ impl OutboundSection {
         };
         config.log_domains = log_domains;
         config.mta_sts = self.mta_sts;
+        config.dane = self.dane.unwrap_or(true);
         config.sts_fetch_timeout = Duration::from_secs(self.sts_fetch_timeout_seconds);
         if !(1..=300).contains(&self.drain_seconds) {
             return Err(invalid(
@@ -948,7 +953,10 @@ impl SmtpSection {
 
 /// Résolveur DNS (décision S3) : serveurs (`ip:port`, ou `ip` pour le port 53 ; vide : ceux du
 /// système), délai par requête (5 s, 1 à 30), essais (2, 1 à 5), réponses en cache (16 384,
-/// 0 à 1 000 000).
+/// 0 à 1 000 000). DNSSEC (sous-lot 7e, décision W2) : `dnssec = "off"` (défaut) ou
+/// `"trust_ad"` (bit `AD` d'un résolveur qui valide cru ; serveurs explicites, tous en boucle
+/// locale ou nommés dans `trusted_ad_servers`, 8 au plus) ; sonde au démarrage puis toutes les
+/// 10 minutes, DANE suspendu tant qu'elle échoue.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct DnsSection {
@@ -956,6 +964,10 @@ pub struct DnsSection {
     pub timeout_seconds: u64,
     pub attempts: usize,
     pub cache_size: u64,
+    /// `off` ou `trust_ad`.
+    pub dnssec: String,
+    /// Serveurs hors de la boucle locale dont le bit `AD` est cru.
+    pub trusted_ad_servers: Vec<IpAddr>,
     /// Publication DNS des domaines de courrier par `lyxal_infra` (`[dns.publish]`).
     pub publish: DnsPublishSection,
 }
@@ -1015,6 +1027,8 @@ impl Default for DnsSection {
             timeout_seconds: defaults.timeout.as_secs(),
             attempts: defaults.attempts,
             cache_size: defaults.cache_size,
+            dnssec: "off".into(),
+            trusted_ad_servers: Vec::new(),
             publish: DnsPublishSection::default(),
         }
     }
@@ -1046,6 +1060,8 @@ impl DnsSection {
             timeout: Duration::from_secs(self.timeout_seconds),
             attempts: self.attempts,
             cache_size: self.cache_size,
+            dnssec: self.dnssec_mode()?,
+            trusted_ad_servers: self.trusted_ad_servers.clone(),
         };
         config
             .validate()
@@ -1053,6 +1069,17 @@ impl DnsSection {
                 message: format!("dns : {error}"),
             })?;
         Ok(config)
+    }
+
+    /// Mode DNSSEC du résolveur (`dns.dnssec`).
+    pub fn dnssec_mode(&self) -> Result<lyxal_mail::dns::DnssecMode, GroupwareError> {
+        match self.dnssec.as_str() {
+            "off" => Ok(lyxal_mail::dns::DnssecMode::Off),
+            "trust_ad" => Ok(lyxal_mail::dns::DnssecMode::TrustAd),
+            other => Err(GroupwareError::Configuration {
+                message: format!("dns.dnssec : mode inconnu « {other} » (off, trust_ad)"),
+            }),
+        }
     }
 }
 
@@ -1610,8 +1637,16 @@ impl GroupwareConfig {
         }
     }
 
-    /// `[outbound]` : contrôlé dès qu'il est donné ; `smtp.hostname` obligatoire s'il est actif.
+    /// `[outbound]` : contrôlé dès qu'il est donné ; `smtp.hostname` obligatoire s'il est actif ;
+    /// `dane = true` exige `[dns] dnssec = "trust_ad"`.
     fn validate_outbound(&self) -> Result<(), GroupwareError> {
+        if self.outbound.dane == Some(true)
+            && self.dns.dnssec_mode()? == lyxal_mail::dns::DnssecMode::Off
+        {
+            return Err(GroupwareError::Configuration {
+                message: "outbound.dane = true exige dns.dnssec = \"trust_ad\" (résolveur local qui valide DNSSEC)".into(),
+            });
+        }
         match self.smtp.identity() {
             Some((hostname, authserv_id)) => self
                 .outbound

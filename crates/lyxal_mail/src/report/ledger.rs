@@ -76,6 +76,15 @@ pub enum TallyPolicy<'a> {
         /// Lignes de la politique.
         lines: Option<&'a [String]>,
     },
+    /// Politique DANE d'un MX (sous-lot 7e) : identifiant (empreinte des TLSA) et
+    /// enregistrements TLSA en forme de présentation, s'ils sont connus (lecture validée en
+    /// échec : aucun).
+    Tlsa {
+        /// Identifiant de la politique.
+        id: Option<&'a str>,
+        /// Enregistrements TLSA.
+        lines: Option<&'a [String]>,
+    },
 }
 
 /// Extrémités d'une connexion (détail d'un échec seulement).
@@ -432,8 +441,12 @@ impl ReportLedger {
     ) {
         let (policy_type, policy_id, lines) = match policy {
             TallyPolicy::NoPolicyFound => ("no-policy-found", None, Seen::None),
-            TallyPolicy::Sts { id, lines } => (
-                "sts",
+            TallyPolicy::Sts { id, lines } | TallyPolicy::Tlsa { id, lines } => (
+                if matches!(policy, TallyPolicy::Tlsa { .. }) {
+                    "tlsa"
+                } else {
+                    "sts"
+                },
                 id.map(str::to_string),
                 lines.map_or(Seen::None, |lines| {
                     Seen::Tls(lines.iter().take(MAX_POLICY_LINES).cloned().collect())
@@ -915,6 +928,37 @@ mod tests {
         );
         assert_eq!(tls(failure).sending_ip.as_deref(), Some("2001:db8::1"));
         assert_eq!(inner.stats.recorded, 4);
+    }
+
+    #[test]
+    fn politiques_dane() {
+        let ledger = ReportLedger::new();
+        let lines = vec![format!("3 1 1 {}", "ab".repeat(32))];
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Tlsa {
+                id: Some("0123456789abcdef0123456789abcdef"),
+                lines: Some(&lines),
+            },
+            None,
+            endpoints(),
+        );
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Tlsa {
+                id: None,
+                lines: None,
+            },
+            Some(TlsFailure::DnssecInvalid),
+            endpoints(),
+        );
+        let inner = ledger.lock();
+        let keys: Vec<&TlsTallyKey> = inner.entries.keys().map(tls).collect();
+        assert_eq!(keys.len(), 2);
+        assert!(keys.iter().all(|key| key.policy_type == "tlsa"));
+        assert!(keys.iter().any(|key| key.result == "dnssec-invalid"
+            && key.policy_id.is_none()
+            && key.receiving_mx.as_deref() == Some("mx.exemple.test")));
     }
 
     #[test]

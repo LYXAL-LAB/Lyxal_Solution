@@ -12,7 +12,7 @@ use lyxal_storage::{ContentScanner, StorageService};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use crate::dns::MailResolver;
+use crate::dns::{DnssecState, MailResolver};
 use crate::models::{DkimPendingParams, MailDatetime, QueueStatsParams, SettingsGetParams};
 use crate::outbound::OutboundMetrics;
 use crate::report::ReportLedger;
@@ -153,6 +153,7 @@ pub struct MailHealthCheck {
     imap_changes: Option<crate::imap::ChangeHub>,
     ledger: Option<ReportLedger>,
     sts_coverage: Option<StsCoverage>,
+    dnssec: Option<Arc<dyn MailResolver>>,
 }
 
 /// Retard de la plus ancienne échéance de la file d'envoi au-delà duquel la sonde passe à
@@ -260,6 +261,7 @@ impl MailHealthCheck {
             imap_changes: None,
             ledger: None,
             sts_coverage: None,
+            dnssec: None,
         }
     }
 
@@ -276,6 +278,14 @@ impl MailHealthCheck {
     /// pour lui), d'après le dernier passage complet de la publication DNS.
     pub fn with_sts_coverage(mut self, coverage: StsCoverage) -> Self {
         self.sts_coverage = Some(coverage);
+        self
+    }
+
+    /// Résolveur du nœud qui valide DNSSEC (`[dns] dnssec = "trust_ad"`, sous-lot 7e) :
+    /// « dégradé » quand la dernière sonde n'a pas vu de réponse validée (DANE suspendu jusqu'au
+    /// retour d'une réponse validée).
+    pub fn with_dnssec(mut self, resolver: Arc<dyn MailResolver>) -> Self {
+        self.dnssec = Some(resolver);
         self
     }
 
@@ -523,6 +533,18 @@ impl ModuleHealthCheck for MailHealthCheck {
                     "{uncovered} domaine(s) en MTA-STS testing ou enforce sans certificat de l'hôte pour mta-sts.<domaine> : politique non publiée ([tls] certificates, [mta_sts])"
                 )),
             ));
+        }
+        if let Some(resolver) = &self.dnssec {
+            if resolver.dnssec_state() == DnssecState::NotValidating {
+                return Ok(HealthCheckResult::degraded(
+                    self.module_id.clone(),
+                    elapsed(),
+                    Some(
+                        "DNSSEC : le résolveur du nœud ne rend pas de réponse validée (bit AD) : DANE suspendu, envoi en MTA-STS ou TLS opportuniste ([dns] servers, dnssec)"
+                            .to_string(),
+                    ),
+                ));
+            }
         }
         Ok(HealthCheckResult::healthy(
             self.module_id.clone(),

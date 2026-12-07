@@ -48,9 +48,9 @@ DEFINE FIELD OVERWRITE key ON TABLE mail_report_tally
     READONLY
     COMMENT "Clé du compte (TLS : policy_type, policy_id, result, receiving_mx, receiving_ip, sending_ip ; DMARC : source_ip, header_from, envelope_from, disposition, dkim, spf, auth, reason), contrôlée selon la sorte par fn::mail_report_tally_flush";
 -- Clé d'un compte TLS (sous-lot 7b)
-DEFINE FIELD OVERWRITE key.policy_type ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR $value IN ["sts", "no-policy-found"];
+DEFINE FIELD OVERWRITE key.policy_type ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR $value IN ["tlsa", "sts", "no-policy-found"];
 DEFINE FIELD OVERWRITE key.policy_id ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 32);
-DEFINE FIELD OVERWRITE key.result ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR $value IN ["success", "starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid"];
+DEFINE FIELD OVERWRITE key.result ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR $value IN ["success", "starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "tlsa-invalid", "dnssec-invalid", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid"];
 DEFINE FIELD OVERWRITE key.receiving_mx ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 253;
 DEFINE FIELD OVERWRITE key.receiving_ip ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 45;
 DEFINE FIELD OVERWRITE key.sending_ip ON TABLE mail_report_tally TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 45;

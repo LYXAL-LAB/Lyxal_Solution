@@ -24,6 +24,16 @@
 //! clair, décision E9), l'échec étant compté. Chaque connexion neuve vers un MX est comptée
 //! (mesures, registre des rapports TLS à émettre [`ReportLedger`]) ; une connexion gardée ne
 //! l'est pas.
+//!
+//! DANE (sous-lot 7e, plan §9.3 ; RFC 7672) : vers les MX, quand le résolveur du nœud valide
+//! DNSSEC ([`DaneResolver::ready`], sinon DANE suspendu et compté), MX lus en réponse validée ;
+//! domaine signé : adresses et TLSA de chaque MX ([`DaneHost`]). TLSA utilisables → `STARTTLS`
+//! exigé et certificat vérifié par `lyxal_crypto` (`TargetTls::Dane`), MX suivant en cas
+//! d'échec, **jamais de repli** ; TLSA tous inutilisables → `STARTTLS` exigé sans
+//! authentification (`TargetTls::Encrypted`, `tlsa-invalid`) ; lecture validée en échec → MX
+//! écarté (`dnssec-invalid`), domaine en échec → échec temporaire. **DANE prime sur MTA-STS**
+//! (RFC 8461 §2) : un MX protégé par DANE est retenu même hors des motifs d'une politique
+//! `enforce`, et vérifié par ses TLSA seuls. Comptes TLS-RPT de type `tlsa`.
 
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -49,7 +59,7 @@ use tokio::task::JoinSet;
 use crate::auth::OrganizationalDomain;
 use crate::delivery::DeliveryPipeline;
 use crate::dkim::DkimKeyCache;
-use crate::dns::MailResolver;
+use crate::dns::{DnssecState, MailResolver};
 use crate::dsn::{DsnComposer, DsnOutcome};
 use crate::error::{MailError, MailResult};
 use crate::models::{
@@ -71,7 +81,10 @@ use crate::outbound::pool::{ConnectionPool, DestinationLimiter, PoolKey};
 use crate::outbound::prepare::{arc_sealer_domain, ArcSealing, Preparer};
 use crate::report::{Endpoints, ReportLedger, TallyPolicy};
 use crate::store::MailStore;
-use crate::tls_policy::{AppliedPolicy, PolicyFetcher, StsLookup, StsResolver, TlsFailure};
+use crate::tls_policy::{
+    AppliedPolicy, DaneDomain, DaneHost, DaneResolver, PolicyFetcher, StsLookup, StsResolver,
+    TlsFailure,
+};
 use crate::MODULE_ID;
 
 /// Renouvellement des baux pendant les envois, au plus ; un bail plus court est renouvelé au
@@ -181,6 +194,8 @@ struct Inner {
     /// Politiques MTA-STS (sous-lot 7b) : sans relais, avec `mta_sts`, un lecteur et le TLS de
     /// l'hôte.
     sts: Option<Arc<StsResolver>>,
+    /// DANE (sous-lot 7e) : sans relais, avec `dane`, TLS opportuniste et le TLS de l'hôte.
+    dane: Option<DaneResolver>,
 }
 
 /// Worker d'envoi du nœud.
@@ -230,6 +245,11 @@ impl OutboundDispatcher {
             }
             _ => None,
         };
+        let dane = (config.dane
+            && config.relay.is_none()
+            && config.tls == OutboundTls::Opportunistic
+            && services.tls.is_some())
+        .then(|| DaneResolver::new(services.resolver.clone(), &config.ip_families));
         let local = LocalRoute::new(
             services.store.clone(),
             services.pipeline.clone(),
@@ -258,6 +278,7 @@ impl OutboundDispatcher {
                 content_failures: Mutex::new(HashMap::new()),
                 wake: Arc::new(Notify::new()),
                 sts,
+                dane,
                 config,
                 services,
             }),
@@ -278,6 +299,12 @@ impl OutboundDispatcher {
     /// appliqué.
     pub fn sts(&self) -> Option<Arc<StsResolver>> {
         self.inner.sts.clone()
+    }
+
+    /// DANE à l'envoi (sous-lot 7e) : présent sans relais, avec `dane`, TLS opportuniste et le
+    /// TLS de l'hôte ; appliqué seulement quand le résolveur du nœud valide DNSSEC.
+    pub fn dane(&self) -> Option<DaneResolver> {
+        self.inner.dane.clone()
     }
 }
 
@@ -826,10 +853,77 @@ impl Inner {
         plan
     }
 
+    /// DANE des MX `hosts` de `domain` (un par MX, dans l'ordre) ; `Err` : lecture validée des
+    /// MX en échec (domaine peut-être signé : envoi repoussé). Aucun DANE (résolveur sans
+    /// validation, domaine non signé) : `Insecure` partout.
+    async fn dane_hosts(&self, domain: &str, hosts: &[MxHost]) -> Result<Vec<DaneHost>, ()> {
+        let insecure = || vec![DaneHost::Insecure; hosts.len()];
+        let Some(dane) = self.dane.as_ref() else {
+            return Ok(insecure());
+        };
+        match self.services.resolver.dnssec_state() {
+            DnssecState::Off => return Ok(insecure()),
+            state if !state.ready() => {
+                // DANE demandé, résolveur qui ne valide pas (sonde) : suspendu
+                self.metrics.dane_suspended();
+                return Ok(insecure());
+            }
+            _ => {}
+        }
+        match dane.domain(domain).await {
+            DaneDomain::Insecure => {
+                self.metrics.dnssec_lookup(Some(false));
+                Ok(insecure())
+            }
+            DaneDomain::Failed => {
+                self.metrics.dnssec_lookup(None);
+                Err(())
+            }
+            DaneDomain::Secure(next_hop) => {
+                self.metrics.dnssec_lookup(Some(true));
+                let mut found = Vec::with_capacity(hosts.len());
+                for host in hosts {
+                    let state = dane.host(&next_hop, &host.name).await;
+                    self.metrics.dnssec_lookup(match state {
+                        DaneHost::Insecure => Some(false),
+                        DaneHost::Failed => None,
+                        _ => Some(true),
+                    });
+                    found.push(state);
+                }
+                Ok(found)
+            }
+        }
+    }
+
     /// Compte une connexion neuve vers un MX : mesures, et registre des rapports TLS à émettre
     /// (une politique annoncée mais illisible est comptée comme telle, quelle que soit l'issue
-    /// de la connexion).
-    fn tally(&self, plan: &TlsPlan, endpoints: Endpoints<'_>, failure: Option<TlsFailure>) {
+    /// de la connexion). Un MX protégé par DANE, ou dont la lecture validée a échoué, est compté
+    /// sous sa politique `tlsa`.
+    fn tally(
+        &self,
+        plan: &TlsPlan,
+        dane: &DaneHost,
+        endpoints: Endpoints<'_>,
+        failure: Option<TlsFailure>,
+    ) {
+        if dane.protected() || matches!(dane, DaneHost::Failed) {
+            self.metrics
+                .policy_connection(ConnectionPolicy::Dane, failure);
+            if let Some(ledger) = &self.services.ledger {
+                let policy = dane.policy();
+                ledger.record_tls(
+                    &plan.domain,
+                    TallyPolicy::Tlsa {
+                        id: policy.map(|p| p.id.as_str()),
+                        lines: policy.map(|p| p.lines.as_slice()),
+                    },
+                    failure,
+                    endpoints,
+                );
+            }
+            return;
+        }
         self.metrics.policy_connection(plan.policy, failure);
         let Some(ledger) = &self.services.ledger else {
             return;
@@ -881,22 +975,55 @@ impl Inner {
         }
     }
 
-    /// Connexion vers un serveur : gardée, sinon ouverte. Sous une politique MTA-STS, TLS
-    /// vérifié avec le nom du MX ; en `testing`, repli opportuniste (puis en clair) après un
-    /// échec ; en `enforce`, jamais. `Err(répondu)` si aucune connexion.
+    /// Connexion vers un serveur : gardée, sinon ouverte. Sous DANE, `STARTTLS` exigé et
+    /// certificat vérifié par les TLSA (ou non authentifié si aucun n'est utilisable), jamais
+    /// de repli ; sinon, sous une politique MTA-STS, TLS vérifié avec le nom du MX ; en
+    /// `testing`, repli opportuniste (puis en clair) après un échec ; en `enforce`, jamais.
+    /// `Err(répondu)` si aucune connexion (un MX écarté par DANE compte comme répondu : ses
+    /// destinataires sont retenus).
     async fn connect(
         &self,
         host: &MxHost,
         ehlo: &Domain,
         plan: &TlsPlan,
+        dane: &DaneHost,
     ) -> Result<(SmtpConnection, PoolKey), bool> {
         let base = self.target_tls();
-        let sts = plan.sts.is_some() && base == TargetTls::Opportunistic;
-        let first = if sts { TargetTls::Verified } else { base };
+        if matches!(dane, DaneHost::Failed) {
+            // Lecture validée des adresses ou des TLSA en échec : MX inutilisable
+            if let Some(ip) = host.addresses.first() {
+                self.tally(
+                    plan,
+                    dane,
+                    Endpoints {
+                        mx: &host.name,
+                        mx_ip: *ip,
+                        local_ip: None,
+                    },
+                    Some(TlsFailure::DnssecInvalid),
+                );
+            }
+            return Err(true);
+        }
+        let dane_tls = match dane {
+            DaneHost::Usable { .. } => Some(TargetTls::Dane),
+            DaneHost::Unusable { .. } => Some(TargetTls::Encrypted),
+            _ => None,
+        };
+        let sts = dane_tls.is_none() && plan.sts.is_some() && base == TargetTls::Opportunistic;
+        let first = match dane_tls {
+            Some(tls) => tls,
+            None if sts => TargetTls::Verified,
+            None => base,
+        };
         let pooled: &[TargetTls] = match (sts, plan.enforced()) {
             (true, true) => &[TargetTls::Verified],
             (true, false) => &[TargetTls::Verified, TargetTls::Opportunistic],
             (false, _) => std::slice::from_ref(&first),
+        };
+        let tlsa = match dane {
+            DaneHost::Usable { tlsa, .. } => Some(tlsa.clone()),
+            _ => None,
         };
         let mx_route = self.config.relay.is_none();
         let port = self
@@ -930,6 +1057,7 @@ impl Inner {
                 port,
                 tls: first,
                 source: self.source(*ip),
+                dane: tlsa.clone(),
             };
             let endpoints = |local_ip| Endpoints {
                 mx: &host.name,
@@ -945,7 +1073,7 @@ impl Inner {
                     if let Some(tls_failure) = failure.tls_failure {
                         // Échec du TLS vérifié exigé par la politique : compté
                         verified_failed = true;
-                        self.tally(plan, endpoints(failure.local_ip), Some(tls_failure));
+                        self.tally(plan, dane, endpoints(failure.local_ip), Some(tls_failure));
                         if !plan.enforced() {
                             // testing : opportuniste, puis en clair (décision E9)
                             target.tls = TargetTls::Opportunistic;
@@ -965,10 +1093,14 @@ impl Inner {
                     if mx_route && !verified_failed {
                         let failure = match (connection.tls.is_some(), first_failure) {
                             (_, Some(failure)) => Some(failure),
+                            // TLSA signés mais aucun utilisable (RFC 8460 §4.3.2)
+                            (true, None) if first == TargetTls::Encrypted => {
+                                Some(TlsFailure::TlsaInvalid)
+                            }
                             (true, None) => None,
                             (false, None) => Some(TlsFailure::StarttlsNotSupported),
                         };
-                        self.tally(plan, endpoints(connection.local_ip), failure);
+                        self.tally(plan, dane, endpoints(connection.local_ip), failure);
                     }
                     let key = PoolKey {
                         host: host.name.clone(),
@@ -984,10 +1116,14 @@ impl Inner {
                 Err(failure) => {
                     answered |= failure.answered() || verified_failed;
                     // Échec du TLS opportuniste suivi d'un échec du repli en clair : l'échec
-                    // TLS est compté (celui du TLS vérifié l'a déjà été plus haut)
+                    // TLS est compté (celui du TLS vérifié l'a déjà été plus haut) ; sous DANE,
+                    // l'échec du TLS exigé est compté, jamais suivi d'un repli
                     if mx_route && !verified_failed {
-                        if let Some(tls_failure) = first_failure {
-                            self.tally(plan, endpoints(failure.local_ip), Some(tls_failure));
+                        let dane_failure =
+                            dane_tls.is_some().then_some(failure.tls_failure).flatten();
+                        if let Some(tls_failure) = first_failure.or(dane_failure) {
+                            answered |= dane_failure.is_some();
+                            self.tally(plan, dane, endpoints(failure.local_ip), Some(tls_failure));
                         }
                     }
                     tracing::debug!(
@@ -1044,18 +1180,60 @@ impl Inner {
         } else {
             TlsPlan::none(&job.domain)
         };
+        // DANE (MX seulement) : politique de chaque MX d'un domaine signé
+        let dane = match self.dane_hosts(&job.domain, &hosts).await {
+            Ok(dane) => dane,
+            Err(()) => {
+                if let Some((host, ip)) = hosts
+                    .first()
+                    .and_then(|host| host.addresses.first().map(|ip| (host, *ip)))
+                {
+                    self.tally(
+                        &plan,
+                        &DaneHost::Failed,
+                        Endpoints {
+                            mx: &host.name,
+                            mx_ip: ip,
+                            local_ip: None,
+                        },
+                        Some(TlsFailure::DnssecInvalid),
+                    );
+                }
+                self.metrics.dane_held(job.items.len());
+                tracing::info!(
+                    destination = %domain_label(&self.config, &job.domain),
+                    outcome = "dnssec_failed",
+                    "politique TLS de l'envoi : lecture validée des MX en échec, destinataires retenus"
+                );
+                return Self::failed_all(
+                    job,
+                    AttemptStage::Dns,
+                    false,
+                    None,
+                    Some("4.4.3"),
+                    Some("DANE: DNSSEC lookup failed".to_string()),
+                    None,
+                );
+            }
+        };
+        let dane_involved = dane
+            .iter()
+            .any(|host| host.protected() || matches!(host, DaneHost::Failed));
+        let hosts: Vec<(MxHost, DaneHost)> = hosts.into_iter().zip(dane).collect();
         let hosts = match plan.sts.as_ref().filter(|_| plan.enforced()) {
             Some(policy) => {
-                let (allowed, refused): (Vec<MxHost>, Vec<MxHost>) = hosts
+                // DANE prime sur MTA-STS : un MX protégé par ses TLSA est retenu
+                let (allowed, refused): (Vec<_>, Vec<_>) = hosts
                     .into_iter()
-                    .partition(|host| policy.policy.allows(&host.name));
+                    .partition(|(host, dane)| dane.protected() || policy.policy.allows(&host.name));
                 if allowed.is_empty() {
                     if let Some((host, ip)) = refused
                         .first()
-                        .and_then(|host| host.addresses.first().map(|ip| (host, *ip)))
+                        .and_then(|(host, _)| host.addresses.first().map(|ip| (host, *ip)))
                     {
                         self.tally(
                             &plan,
+                            &DaneHost::Insecure,
                             Endpoints {
                                 mx: &host.name,
                                 mx_ip: ip,
@@ -1085,11 +1263,12 @@ impl Inner {
             }
             None => hosts,
         };
-        if plan.policy != ConnectionPolicy::None || plan.fetch_failure.is_some() {
+        if plan.policy != ConnectionPolicy::None || plan.fetch_failure.is_some() || dane_involved {
             tracing::info!(
                 destination = %domain_label(&self.config, &job.domain),
                 policy = plan.label(),
                 mx = hosts.len(),
+                dane = hosts.iter().filter(|(_, dane)| dane.protected()).count(),
                 "politique TLS de l'envoi"
             );
         }
@@ -1155,8 +1334,8 @@ impl Inner {
         };
         let mut connected = None;
         let mut answered = false;
-        for host in &hosts {
-            match self.connect(host, &ehlo, &plan).await {
+        for (host, dane) in &hosts {
+            match self.connect(host, &ehlo, &plan, dane).await {
                 Ok(connection) => {
                     connected = Some(connection);
                     break;
@@ -1168,7 +1347,19 @@ impl Inner {
             if !answered {
                 self.metrics.unreachable();
             }
-            let mut failed = if plan.enforced() && answered {
+            let mut failed = if dane_involved && answered {
+                // Aucun MX joint en TLS conforme à ses TLSA : retenus, jamais envoyés en clair
+                self.metrics.dane_held(job.items.len());
+                Self::failed_all(
+                    job,
+                    AttemptStage::Tls,
+                    false,
+                    Some(451),
+                    Some("4.7.5"),
+                    Some("DANE: no MX with valid TLS".to_string()),
+                    None,
+                )
+            } else if plan.enforced() && answered {
                 // Aucun MX joint en TLS vérifié : retenus, jamais envoyés en clair
                 self.metrics.sts_held(job.items.len());
                 Self::failed_all(
@@ -1201,14 +1392,15 @@ impl Inner {
                 return self.content_failed(job, &first.submission.to_sql(), &error);
             }
         };
+        let policy = match key.tls {
+            TargetTls::Dane | TargetTls::Encrypted => "tlsa",
+            _ if plan.sts.is_some() => "sts",
+            _ => "none",
+        };
         let tls = connection.tls.map(|info| TlsInfo {
             version: Some(info.version.to_string()),
             verified: info.verified,
-            policy: self
-                .config
-                .relay
-                .is_none()
-                .then(|| if plan.sts.is_some() { "sts" } else { "none" }.to_string()),
+            policy: self.config.relay.is_none().then(|| policy.to_string()),
         });
         let dsn_offered = connection.extensions.dsn;
         let host = connection.host.clone();

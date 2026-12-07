@@ -68,7 +68,7 @@ DEFINE FIELD OVERWRITE last_result.host ON TABLE mail_queue_recipient TYPE optio
 DEFINE FIELD OVERWRITE last_result.tls ON TABLE mail_queue_recipient TYPE option<object> COMMENT "TLS de la connexion";
 DEFINE FIELD OVERWRITE last_result.tls.version ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 32 COMMENT "Version de TLS";
 DEFINE FIELD OVERWRITE last_result.tls.verified ON TABLE mail_queue_recipient TYPE option<bool> COMMENT "Certificat vérifié";
-DEFINE FIELD OVERWRITE last_result.tls.policy ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "sts"] COMMENT "Politique TLS appliquée à la connexion (sous-lot 7b) : none (opportuniste) ou sts (MTA-STS testing ou enforce) ; tlsa au sous-lot 7e";
+DEFINE FIELD OVERWRITE last_result.tls.policy ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "sts", "tlsa"] COMMENT "Politique TLS appliquée à la connexion : none (opportuniste), sts (MTA-STS testing ou enforce, sous-lot 7b) ou tlsa (DANE, sous-lot 7e)";
 DEFINE FIELD OVERWRITE last_result.at ON TABLE mail_queue_recipient TYPE option<datetime> COMMENT "Date du résultat";
 
 DEFINE FIELD OVERWRITE delayed_at ON TABLE mail_queue_recipient TYPE option<datetime> COMMENT "Premier passage du délai d'avis de retard (publie mail.submission.delayed, une fois)";

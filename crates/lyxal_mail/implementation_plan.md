@@ -1381,6 +1381,80 @@ modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des r
     chaînes d'essai `dane_pathlen0.pem`, `dane_pathlen1.pem`, `dane_nobc.pem` (OpenSSL,
     `tests/fixtures/README.md`).
 
+**Décisions prises en 7e, absentes du plan (validées par le CTO le 2026-12-06, délégation).** Sous-lot 7e (DANE à l'envoi) ;
+aucune ne touche `lyxal_crypto` (vérificateur de la demande W3 utilisé tel quel), le Core ni un
+autre module ; aucune crate nouvelle.
+
+*Résolveur (W2)*
+
+1. **Lectures validées par la couche basse** : `hickory_resolver::NameServerPool` sur les
+   serveurs de `[dns] servers`, sans le cache de `hickory-resolver` (le résolveur local a le
+   sien) ; question avec `DO` (EDNS) et `AD`, bit `AD` de la réponse cru ; une suite de `CNAME`
+   est rendue par le résolveur dans la même réponse, que son bit `AD` couvre en entier (dernier
+   nom gardé comme nom de base des TLSA ; sécurité du premier maillon lue à part, point 13) ;
+   réponse tronquée, `SERVFAIL` (réponse `Bogus` du résolveur) ou panne → échec temporaire. Les
+   dénégations (`NXDOMAIN`, aucune donnée) sont rendues sans leur bit `AD` : leur sécurité n'est
+   pas lue, ce sont les adresses du MX qui décident (MX implicite, TLSA absents).
+2. **`trust_ad` exige des serveurs explicites** : `[dns] servers` vide (configuration du système)
+   refusé avec `dnssec = "trust_ad"` ; chaque serveur en boucle locale (`127.0.0.0/8`, `::1`,
+   adresses IPv4 dans IPv6 comprises) ou nommé dans `trusted_ad_servers` (8 au plus).
+3. **Sonde** : enregistrement `SOA` de la racine (zone signée par construction, aucun nom
+   extérieur choisi par Lyxal) au démarrage puis toutes les 10 minutes, par le worker supervisé
+   `lyxal_mail:mail.dnssec_probe` (criticité `Optional`) ; états `off`, `unknown` (avant la
+   première sonde), `validating`, `not_validating` ; DANE appliqué seulement en `validating`
+   (`unknown` compris dans « suspendu ») ; sonde de santé « dégradé » en `not_validating`.
+
+*Envoi*
+
+4. **TLSA tous inutilisables** (usages 0 et 1, valeurs inconnues, données mal formées) : le
+   §9.3 disait « opportuniste » ; appliqué : `STARTTLS` **exigé** sans authentification du
+   certificat (`TargetTls::Encrypted`), jamais de repli en clair, compté `tlsa-invalid` (RFC 7672
+   §2.2 : un ensemble TLSA signé mais inutilisable impose TLS sans authentification ; choix le
+   plus prudent).
+5. **Lecture validée des MX en échec** : échec temporaire de tous les destinataires (`4.4.3`,
+   « DANE: DNSSEC lookup failed »), compté `dnssec-invalid` sur le premier MX ; **adresses ou
+   TLSA d'un MX en échec**, ou adresses lues hors validation mais absentes de la réponse validée :
+   MX écarté (`dnssec-invalid`), MX suivant ; aucun MX joint → `451 4.7.5` « DANE: no MX with
+   valid TLS » (destinataires retenus, `dane_recipients_held`).
+6. **MX implicite** (aucun MX) : domaine traité comme signé, décision par les adresses du domaine.
+7. **Plus de 32 TLSA utilisables** : les 32 premiers gardés (borne de `DaneTlsa`) ; refus de
+   certificat sous DANE classé comme au 7b (`certificate-expired`, `certificate-host-mismatch`,
+   sinon `validation-failure` ou `certificate-not-trusted`).
+8. **DANE prime sur MTA-STS par MX** : un MX dont les TLSA sont signés (utilisables ou non) est
+   retenu même hors des motifs d'une politique `enforce` et vérifié par ses seuls TLSA ; les
+   autres MX suivent la politique MTA-STS.
+9. **Comptes TLS-RPT `tlsa`** : identifiant de politique = 32 caractères hexadécimaux de
+   l'empreinte BLAKE3 de `tlsa|<MX>|<lignes>` (`lyxal_crypto::blake3_hex`) ; lignes de politique
+   en forme de présentation (`3 1 1 <hex>`), 40 au plus, ligne de plus de 260 caractères
+   (certificat entier) omise ; `policy-domain` = domaine destinataire, `mx-host` = nom du MX dont
+   les TLSA forment la politique ; lecture validée en échec comptée sans identifiant ni lignes.
+10. **`[outbound] dane`** : facultatif, suit `[dns] dnssec` (actif avec `trust_ad`) ;
+    `dane = true` avec `dnssec = "off"` refusé au démarrage. `last_result.tls.policy` vaut
+    `tlsa` pour une connexion en `Dane` ou `Encrypted`.
+11. **Mesures** : `policy_connections.dane.*`, `dnssec_lookups.secure|insecure|failed`,
+    `dane_suspended` (envois servis sans DANE faute de validation), `dane_recipients_held`,
+    `tls_failures.tlsa-invalid|dnssec-invalid` ; journal : nombre de MX protégés, jamais de nom.
+12. **Non fait au 7e, reporté** : autorité d'essai `test-trust-anchors` (W5) — les essais
+    passent par un faux TLS qui reçoit la vérification `Dane` et par les poignées de main réelles
+    de `lyxal_crypto` ; coût de construction d'une configuration DANE (objectif 100 µs) non
+    mesuré ; essai `hickory` contre un faux serveur qui pose `AD` non écrit (lectures validées
+    essayées sur le résolveur statique).
+13. **`CNAME` signé vers une zone non signée** (RFC 7672 §2.2.2 ; validée par le CTO le
+    2026-12-07 (délégation)) : quand la réponse d'adresses d'un MX n'est pas validée et porte une
+    suite de `CNAME`, le premier maillon est lu seul au résolveur qui valide (question `CNAME` au
+    nom du MX, `MailResolver::cname_secure` : le bit `AD` ne couvre alors que ce maillon, seul
+    moyen sûr avec le bit `AD` d'une réponse entière). Signé → TLSA cherchés au **seul** nom du
+    MX, le nom final non signé n'étant ni base TLSA ni nom de référence ; non signé → aucun DANE ;
+    absent (réponse changée entre deux lectures) ou panne → MX écarté (`dnssec-invalid`). Suite
+    entièrement signée : inchangé (nom final, puis nom du MX). Réponse non signée sans `CNAME` :
+    aucun DANE.
+14. **Noms de référence DANE-TA** (RFC 7672 §3.2.2 ; validée par le CTO le 2026-12-07
+    (délégation)) : le domaine de l'étape suivante (domaine destinataire) et sa forme après la
+    suite de `CNAME` signée de la lecture des MX sont gardés pendant la résolution
+    (`DaneNextHop`, rendu par `DaneDomain::Secure`) et ajoutés aux noms remis à
+    `DaneTlsa::new` : base TLSA, nom du MX, domaine, domaine développé, sans doublon (4 au plus,
+    borne de `DaneTlsa`). MX implicite : un seul nom.
+
 ---
 
 ## 18. Checklist (§13 des standards)

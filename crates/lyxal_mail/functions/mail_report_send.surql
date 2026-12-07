@@ -25,9 +25,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_tally_item_check($kind: string, $item:
             day: { checks: [|$w: any| fn::validation_datetime($w, NONE, NONE)], required: true },
             domain: { checks: [|$w: any| fn::validation_domain($w, true)], required: true },
             key: { checks: [|$w: any| fn::validation_fields_execute($w, {
-                policy_type: { checks: [|$k: any| fn::validation_enum($k, ["sts", "no-policy-found"], true)], required: true },
+                policy_type: { checks: [|$k: any| fn::validation_enum($k, ["tlsa", "sts", "no-policy-found"], true)], required: true },
                 policy_id: { checks: [|$k: any| fn::validation_alphanumeric($k, false), |$k: any| fn::validation_required_string($k, 1, 32)] },
-                result: { checks: [|$k: any| fn::validation_enum($k, ["success", "starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid"], true)], required: true },
+                result: { checks: [|$k: any| fn::validation_enum($k, ["success", "starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "tlsa-invalid", "dnssec-invalid", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid"], true)], required: true },
                 receiving_mx: { checks: [|$k: any| fn::validation_dns_name($k, true, false, NONE)] },
                 receiving_ip: { checks: [|$k: any| fn::validation_ip($k, NONE)] },
                 sending_ip: { checks: [|$k: any| fn::validation_ip($k, NONE)] }

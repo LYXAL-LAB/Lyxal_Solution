@@ -3,7 +3,7 @@
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
-au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d, DANE à l'envoi au sous-lot 7e). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,12 +13,33 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c, réalisé), ARC (7d, réalisé), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS et collecte TLS (7b, réalisé), rapports DMARC et TLS-RPT émis (7c, réalisé), ARC (7d, réalisé), DANE à l'envoi (7e, réalisé), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Sous-lot 7e (réalisé) : points ouverts
+
+DANE à l'envoi (README, « État actuel : DANE à l'envoi »). Restent :
+
+* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Décisions
+  prises en 7e, absentes du plan » (TLSA inutilisables en TLS exigé non authentifié au lieu de
+  l'opportuniste du §9.3, `trust_ad` sans serveurs du système, sonde sur le `SOA` de la racine,
+  identifiant BLAKE3 des politiques `tlsa`, priorité de DANE par MX, etc.).
+* **Autorité d'essai `test-trust-anchors`** (W5) : non faite ; elle servira aux essais de succès
+  MTA-STS (`WebPki`) et aux poignées de main DANE-TA de bout en bout dans `lyxal_mail`.
+* **Mesure** du coût de construction d'une configuration TLS DANE par connexion (objectif
+  100 µs, plan §15.4).
+* **Essai du résolveur `hickory`** contre un faux serveur DNS qui pose `AD` (lectures validées
+  essayées aujourd'hui sur le résolveur statique et par les réglages).
+* **Texte des RFC 7672, 7671, 8461 et 8460** : non relu en ligne ; règles tirées du plan, de Mox
+  et du vérificateur de `lyxal_crypto`.
+* **Essais réels** (lot 22) : envoi vers un domaine DANE (DANE-EE et DANE-TA), refus d'un TLSA
+  faux, résolveur Unbound en boucle locale.
+* **DANE de nos propres serveurs** (TLSA publiés, zones signées) : reporté (W14, lot 13 et
+  `lyxal_infra`).
 
 ## Sous-lot 7d (réalisé) : points ouverts
 
@@ -37,8 +58,8 @@ ARC (README, « État actuel : ARC »). Restent :
 
 ## Sous-lot 7c (réalisé) : points ouverts
 
-Rapports DMARC et TLS émis (README, « État actuel : rapports émis »). Les sous-lots 7e et 7f
-suivent `implementation_plan.md`. Restent :
+Rapports DMARC et TLS émis (README, « État actuel : rapports émis »). Le sous-lot 7f suit
+`implementation_plan.md`. Restent :
 
 * **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
   7c » (deux destinations au plus, autorisation extérieure par le TXT `_report._dmarc`, rapport

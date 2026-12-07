@@ -799,6 +799,7 @@ pub(crate) fn tls_document(
             .or_insert_with(|| PolicyResult {
                 policy: PolicyDetails {
                     policy_type: match policy_type.as_str() {
+                        "tlsa" => PolicyType::Tlsa,
                         "sts" => PolicyType::Sts,
                         "no-policy-found" => PolicyType::NoPolicyFound,
                         _ => PolicyType::Other,
@@ -817,6 +818,12 @@ pub(crate) fn tls_document(
                 .map(|pattern| pattern.trim().to_string())
                 .collect();
             entry.policy.policy_string = lines.clone();
+        }
+        // DANE : MX dont les TLSA forment la politique (un par identifiant)
+        if let (Some("tlsa"), Some(mx)) = (key.policy_type.as_deref(), &key.receiving_mx) {
+            if !entry.policy.mx_host.contains(mx) {
+                entry.policy.mx_host.push(mx.clone());
+            }
         }
         let sessions = count(row.count);
         match key.result.as_deref() {
@@ -1069,6 +1076,74 @@ mod tests {
         let text = String::from_utf8(json).expect("UTF-8");
         assert!(text.contains("\"report-id\":\"id1\""));
         assert!(text.contains("certificate-expired"));
+    }
+
+    #[test]
+    fn rapport_tls_dane() {
+        let line = format!("3 1 1 {}", "ab".repeat(32));
+        let key = |result: &str| StoredTallyKey {
+            policy_type: Some("tlsa".to_string()),
+            policy_id: Some("0123456789abcdef0123456789abcdef".to_string()),
+            result: Some(result.to_string()),
+            receiving_mx: Some("mx.dane.test".to_string()),
+            receiving_ip: Some("192.0.2.30".to_string()),
+            ..StoredTallyKey::default()
+        };
+        let rows = vec![
+            EmittedRow {
+                key: key("success"),
+                count: 4,
+                policy: Some(vec![line.clone()]),
+            },
+            EmittedRow {
+                key: key("tlsa-invalid"),
+                count: 1,
+                policy: None,
+            },
+            EmittedRow {
+                key: StoredTallyKey {
+                    policy_type: Some("tlsa".to_string()),
+                    result: Some("dnssec-invalid".to_string()),
+                    receiving_mx: Some("mx2.dane.test".to_string()),
+                    ..StoredTallyKey::default()
+                },
+                count: 2,
+                policy: None,
+            },
+        ];
+        let document = tls_document(&identity(), "dane.test", &rows, "id2", 0, DAY - 1);
+        assert_eq!(document.policies.len(), 2);
+        let signed = document
+            .policies
+            .iter()
+            .find(|policy| !policy.policy.policy_string.is_empty())
+            .expect("politique tlsa");
+        assert_eq!(signed.policy.policy_type, PolicyType::Tlsa);
+        assert_eq!(signed.policy.policy_string, vec![line]);
+        assert_eq!(signed.policy.mx_host, vec!["mx.dane.test".to_string()]);
+        assert_eq!(signed.policy.policy_domain, "dane.test");
+        assert_eq!(
+            (
+                signed.summary.successful_sessions,
+                signed.summary.failed_sessions
+            ),
+            (4, 1)
+        );
+        assert_eq!(
+            signed.failure_details[0].result_type,
+            FailureType::TlsaInvalid
+        );
+        let failed = document
+            .policies
+            .iter()
+            .find(|policy| policy.policy.policy_string.is_empty())
+            .expect("lecture validée en échec");
+        assert_eq!(
+            failed.failure_details[0].result_type,
+            FailureType::DnssecInvalid
+        );
+        let text = String::from_utf8(document.to_json()).expect("UTF-8");
+        assert!(text.contains("\"policy-type\":\"tlsa\""));
     }
 
     #[test]

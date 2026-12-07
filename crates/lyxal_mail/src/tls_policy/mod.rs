@@ -10,9 +10,16 @@
 //! La syntaxe (TXT, fichier de politique, motifs `mx`) est celle de
 //! `lyxal_mail_proto::tls_policy` ; l'application de la politique (MX retenus, TLS exigé ou
 //! tenté) est dans le worker d'envoi (`outbound`).
+//!
+//! DANE (sous-lot 7e, RFC 7672) : [`DaneResolver`] lit, au résolveur local qui valide, les MX,
+//! les adresses et les enregistrements TLSA d'un MX et rend sa politique ([`DaneHost`]) ; la
+//! vérification du certificat est celle de `lyxal_crypto` (`TlsServerVerification::Dane`).
+//! DANE prime sur MTA-STS pour un MX qui a des TLSA (RFC 8461 §2).
 
+mod dane;
 mod sts;
 
+pub use dane::{DaneDomain, DaneHost, DaneNextHop, DanePolicy, DaneResolver, MAX_POLICY_LINE};
 pub use sts::{
     AppliedPolicy, OutboundPolicyFetcher, PolicyFetcher, StsLookup, StsRefreshReport, StsRefresher,
     StsResolver, MEMORY_CACHE_ENTRIES, MEMORY_CACHE_TTL,
@@ -23,7 +30,7 @@ use std::sync::Arc;
 
 use crate::net::CertificateFailure;
 
-/// Type d'échec d'une session TLS (RFC 8460 §4.3), hors DANE (sous-lot 7e).
+/// Type d'échec d'une session TLS (RFC 8460 §4.3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum TlsFailure {
     /// `STARTTLS` non annoncé ou refusé.
@@ -44,11 +51,16 @@ pub enum TlsFailure {
     /// Certificat du serveur de politique refusé (non distingué par `lyxal_outbound` : compté
     /// en `sts-policy-fetch-error`, décision du sous-lot 7b).
     StsWebpkiInvalid,
+    /// DANE : enregistrements TLSA signés présents mais tous inutilisables ou mal formés.
+    TlsaInvalid,
+    /// DANE : aucune réponse validée pour les TLSA d'un MX dont les adresses sont signées
+    /// (réponse `Bogus` du résolveur, panne).
+    DnssecInvalid,
 }
 
 impl TlsFailure {
     /// Tous les types, dans l'ordre des mesures.
-    pub const ALL: [TlsFailure; 8] = [
+    pub const ALL: [TlsFailure; 10] = [
         Self::StarttlsNotSupported,
         Self::CertificateHostMismatch,
         Self::CertificateExpired,
@@ -57,6 +69,8 @@ impl TlsFailure {
         Self::StsPolicyFetchError,
         Self::StsPolicyInvalid,
         Self::StsWebpkiInvalid,
+        Self::TlsaInvalid,
+        Self::DnssecInvalid,
     ];
 
     /// Nom de la RFC 8460 (`result-type`).
@@ -70,6 +84,8 @@ impl TlsFailure {
             Self::StsPolicyFetchError => "sts-policy-fetch-error",
             Self::StsPolicyInvalid => "sts-policy-invalid",
             Self::StsWebpkiInvalid => "sts-webpki-invalid",
+            Self::TlsaInvalid => "tlsa-invalid",
+            Self::DnssecInvalid => "dnssec-invalid",
         }
     }
 
@@ -93,7 +109,7 @@ impl TlsFailure {
 
 /// Compteurs par type d'échec (mesures).
 #[derive(Debug, Default)]
-pub(crate) struct FailureCounters([std::sync::atomic::AtomicU64; 8]);
+pub(crate) struct FailureCounters([std::sync::atomic::AtomicU64; 10]);
 
 impl FailureCounters {
     pub(crate) fn add(&self, failure: TlsFailure) {
@@ -162,7 +178,9 @@ mod tests {
         let mut out = std::collections::BTreeMap::new();
         counters.snapshot("tls_failures", &mut out);
         assert_eq!(out["tls_failures.sts-policy-invalid"], 1);
-        assert_eq!(out.len(), 8);
+        assert_eq!(out.len(), 10);
+        assert_eq!(TlsFailure::TlsaInvalid.as_str(), "tlsa-invalid");
+        assert_eq!(TlsFailure::DnssecInvalid.as_str(), "dnssec-invalid");
         let coverage = StsCoverage::new();
         assert_eq!(coverage.uncovered(), None);
         coverage.clone().set(2);

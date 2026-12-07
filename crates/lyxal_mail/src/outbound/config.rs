@@ -152,6 +152,10 @@ pub struct OutboundConfig {
     /// MTA-STS appliqué aux domaines destinataires (sous-lot 7b ; vrai par défaut) : politique
     /// lue, MX retenus et TLS vérifié selon son mode. Sans effet avec un relais sortant.
     pub mta_sts: bool,
+    /// DANE appliqué aux domaines destinataires (sous-lot 7e ; vrai par défaut) : sans effet
+    /// tant que le résolveur du nœud ne valide pas DNSSEC (`[dns] dnssec`, sonde), avec un relais
+    /// sortant ou sans TLS opportuniste.
+    pub dane: bool,
     /// Délai de lecture d'une politique MTA-STS en HTTPS (30 s ; 1 à 120).
     pub sts_fetch_timeout: Duration,
 }
@@ -188,6 +192,7 @@ impl OutboundConfig {
             drain_timeout: Duration::from_secs(30),
             log_domains: false,
             mta_sts: true,
+            dane: true,
             sts_fetch_timeout: Duration::from_secs(30),
         }
     }

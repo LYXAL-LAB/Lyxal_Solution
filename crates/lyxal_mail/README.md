@@ -24,7 +24,7 @@ consultation et purge, § « État actuel : rapports reçus ») ; MTA-STS et col
 politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'envoi comptés pour les
 rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
 émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
-quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ;
+quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ;
 la suite du lot 7 suit son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
@@ -570,6 +570,58 @@ vérification sur trois instances, limite de 50, dérogation), `tests/reglages.t
 `tests/retours.test.surql` (préparation d'un transfert) et `tests/it/arc.rs` (transfert scellé
 remis au faux MX, chaîne vérifiée ; reçu de nouveau au port 25 sous `p=reject` : refusé, puis
 accepté avec le domaine de l'alias en scelleur de confiance, raison au rapport DMARC).
+
+## État actuel : DANE à l'envoi (sous-lot 7e du lot 7)
+
+DANE pour SMTP (RFC 7672) : un domaine destinataire dont la zone est signée (DNSSEC) publie les
+certificats de ses MX en enregistrements TLSA (`_25._tcp.<MX>`) ; l'envoi exige alors TLS et
+vérifie le certificat présenté par ces enregistrements. Aucune cryptographie dans ce module : les
+enregistrements sont contrôlés et le certificat vérifié par `lyxal_crypto`
+(`TlsaRecord::from_parts`, `DaneTlsa`, `TlsServerVerification::Dane`).
+
+**Réponses validées** (`src/dns/`, décision W2) : `lyxal_mail` ne valide pas DNSSEC lui-même ; il
+croit le bit `AD` d'un résolveur qui valide sur la même machine (Unbound, Knot Resolver).
+`[dns] dnssec = "trust_ad"` (défaut `off`) exige des serveurs explicites, tous en boucle locale
+ou nommés dans `[dns] trusted_ad_servers` (8 au plus). Lectures `mx_secure`,
+`addresses_secure`, `tlsa`, `cname_secure` (premier maillon d'une suite) du `MailResolver` : question avec `DO` et `AD`, sans cache propre,
+réponse `{ records, secure, target }` (dernier nom d'une suite de `CNAME`). Sonde
+(`DnssecProbeWorker`, worker `lyxal_mail:mail.dnssec_probe`) : `SOA` de la racine au démarrage
+puis toutes les 10 minutes ; tant qu'elle ne voit pas de réponse validée, DANE est suspendu
+(envoi en MTA-STS ou opportuniste) et la sonde de santé du module passe à « dégradé ».
+
+**Envoi** (`src/tls_policy/dane.rs`, worker d'envoi ; vers les MX seulement, jamais le relais ni
+la route locale ; `OutboundConfig::dane`, `[outbound] dane` de l'hôte) :
+
+* MX du domaine lus en réponse validée : non signés → aucun DANE ; panne → échec temporaire
+  (`4.4.3`) ; aucun MX → adresses du domaine.
+* Pour chaque MX : adresses validées (non signées → aucun DANE pour ce MX), puis TLSA au nom
+  final d'une suite de `CNAME` entièrement signée, puis au nom du MX. Suite de `CNAME` non
+  signée (zone d'un hébergeur) : premier maillon lu seul (`cname_secure`) ; signé → TLSA au
+  seul nom du MX, sinon aucun DANE (RFC 7672 §2.2.2). TLSA utilisables (DANE-TA, DANE-EE) →
+  `STARTTLS` exigé et vérification `Dane`, MX suivant en cas d'échec, **jamais de repli** ; TLSA
+  signés mais tous inutilisables → `STARTTLS` exigé sans authentification (`tlsa-invalid`) ;
+  lecture validée en échec → MX écarté (`dnssec-invalid`). Aucun MX joint : `451 4.7.5`
+  « DANE: no MX with valid TLS », destinataires retenus.
+* Noms de référence d'un certificat DANE-TA (RFC 7672 §3.2.2) : base TLSA, nom du MX, domaine
+  destinataire et sa forme après `CNAME` (gardés pendant la lecture des MX, `DaneNextHop`).
+* **DANE prime sur MTA-STS** (RFC 8461 §2) : un MX protégé par ses TLSA est retenu même hors des
+  motifs d'une politique `enforce` et n'est vérifié que par eux.
+* Résultat noté `last_result.tls.policy = "tlsa"` ; connexions neuves comptées pour TLS-RPT sous
+  le type de politique `tlsa` (identifiant : empreinte BLAKE3 du MX et des enregistrements ;
+  lignes `3 1 1 <hex>` de 260 caractères au plus ; `mx-host` : le MX).
+
+**Mesures** : `policy_connections.dane.success|failure`, `dnssec_lookups.secure|insecure|failed`,
+`dane_suspended`, `dane_recipients_held`, `tls_failures.tlsa-invalid|dnssec-invalid`. Aucun nom
+ni adresse.
+
+**Essais.** `src/tls_policy/dane.rs`, `src/dns/` (résolveur statique : zones signées, `CNAME`,
+état DNSSEC ; réglages du résolveur), `src/report/` (comptes et document `tlsa`),
+`tests/comptes_rapports.test.surql` et `tests/file.test.surql` (type `tlsa`, résultats
+`tlsa-invalid` et `dnssec-invalid`), `tests/it/dane.rs` (faux résolveur qui pose `AD`, faux TLS
+qui reçoit la vérification `Dane` : DANE-EE remis, refus sans repli, zone non signée, réponse
+`Bogus` des TLSA ou des MX, TLSA inutilisables, priorité sur MTA-STS `enforce`, résolveur qui ne
+valide pas). Vérification réelle des certificats par les TLSA : essais de `lyxal_crypto` et de
+l'hôte.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -2803,7 +2855,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 4 — Socle courrier (réalisé) | Modèle de données SurrealQL : domaines, adresses, alias, boîtes, messages, quotas, droits, erreurs, événements ; service Rust de dépôt et de lecture, chiffrement au repos (niveau A) par `lyxal_storage`, maintenance par `lyxal_scheduler` |
 | 5 — Réception SMTP (réalisé) | Serveur SMTP entrant, SPF / DKIM / DMARC, antivirus, remise en boîte |
 | 6 — Envoi (réalisé) | File par destination, envoi vers les MX, relais facultatif, route locale, dépôt authentifié, signature DKIM, avis de non-remise produits et reçus, adresses de retour, rétrodiffusion, transfert d'alias |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS reçus (7a, réalisé) ; MTA-STS, DANE, rapports émis, ARC, `REQUIRETLS` |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS reçus (7a), MTA-STS (7b), rapports émis (7c), ARC (7d), DANE à l'envoi (7e), réalisés ; `REQUIRETLS` |
 | 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 (réalisé) | Index plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3, conformité et mesures |
 | 10 — Sieve (réalisé) | Interprète Sieve (`lyxal_mail_proto`), filtres à la réception, réponse d'absence, ManageSieve, conformité Pigeonhole et clients ManageSieve, mesures |

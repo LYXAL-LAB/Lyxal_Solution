@@ -7,8 +7,10 @@
 //! suspendues, messages non signés, réservations ; MTA-STS (sous-lot 7b) : politiques lues,
 //! servies depuis un cache, en échec par type, connexions par politique et par issue, échecs TLS
 //! par type de la RFC 8460, destinataires retenus faute de MX conforme, et le registre des
-//! rapports à émettre. **Aucune adresse ni aucun domaine** (décision E28) : seuls des compteurs
-//! nommés.
+//! rapports à émettre ; DANE (sous-lot 7e) : lectures validées sécurisées, non sécurisées et en
+//! échec, domaines servis sans DANE faute de résolveur qui valide, connexions sous DANE,
+//! destinataires retenus faute de MX joint en TLS conforme aux TLSA. **Aucune adresse ni aucun
+//! domaine** (décision E28) : seuls des compteurs nommés.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -29,10 +31,12 @@ pub enum ConnectionPolicy {
     StsTesting,
     /// MTA-STS `enforce`.
     StsEnforce,
+    /// DANE (TLSA signés du MX, sous-lot 7e).
+    Dane,
 }
 
 impl ConnectionPolicy {
-    const ALL: [ConnectionPolicy; 3] = [Self::None, Self::StsTesting, Self::StsEnforce];
+    const ALL: [ConnectionPolicy; 4] = [Self::None, Self::StsTesting, Self::StsEnforce, Self::Dane];
 
     /// Nom court.
     pub fn as_str(self) -> &'static str {
@@ -40,6 +44,7 @@ impl ConnectionPolicy {
             Self::None => "none",
             Self::StsTesting => "sts_testing",
             Self::StsEnforce => "sts_enforce",
+            Self::Dane => "dane",
         }
     }
 
@@ -48,6 +53,7 @@ impl ConnectionPolicy {
             Self::None => 0,
             Self::StsTesting => 1,
             Self::StsEnforce => 2,
+            Self::Dane => 3,
         }
     }
 }
@@ -130,8 +136,13 @@ pub struct OutboundMetrics {
     sts_fetch_errors: AtomicU64,
     sts_invalid: AtomicU64,
     sts_recipients_held: AtomicU64,
-    policy_success: [AtomicU64; 3],
-    policy_failure: [AtomicU64; 3],
+    dnssec_secure: AtomicU64,
+    dnssec_insecure: AtomicU64,
+    dnssec_failed: AtomicU64,
+    dane_suspended: AtomicU64,
+    dane_recipients_held: AtomicU64,
+    policy_success: [AtomicU64; 4],
+    policy_failure: [AtomicU64; 4],
     tls_failures: FailureCounters,
     ledger: OnceLock<ReportLedger>,
 }
@@ -252,6 +263,30 @@ impl OutboundMetrics {
     /// ou aucune connexion TLS vérifiée possible.
     pub fn sts_held(&self, count: usize) {
         add(&self.sts_recipients_held, count as u64);
+    }
+
+    /// Lecture validée de DANE (MX d'un domaine, adresses et TLSA d'un MX) : réponse signée
+    /// (`Some(true)`), non signée (`Some(false)`) ou en échec (`None`).
+    pub fn dnssec_lookup(&self, secure: Option<bool>) {
+        add(
+            match secure {
+                Some(true) => &self.dnssec_secure,
+                Some(false) => &self.dnssec_insecure,
+                None => &self.dnssec_failed,
+            },
+            1,
+        );
+    }
+
+    /// Domaine servi sans DANE : DANE demandé mais résolveur qui ne valide pas (sonde).
+    pub fn dane_suspended(&self) {
+        add(&self.dane_suspended, 1);
+    }
+
+    /// Destinataires retenus (échec temporaire) : aucun MX joint en TLS conforme aux TLSA, ou
+    /// lecture validée en échec.
+    pub fn dane_held(&self, count: usize) {
+        add(&self.dane_recipients_held, count as u64);
     }
 
     /// Registre des rapports à émettre, dont les mesures sont ajoutées à [`Self::snapshot`].
@@ -393,6 +428,11 @@ impl OutboundMetrics {
             ("sts_fetch_errors", &self.sts_fetch_errors),
             ("sts_policies_invalid", &self.sts_invalid),
             ("sts_recipients_held", &self.sts_recipients_held),
+            ("dnssec_lookups.secure", &self.dnssec_secure),
+            ("dnssec_lookups.insecure", &self.dnssec_insecure),
+            ("dnssec_lookups.failed", &self.dnssec_failed),
+            ("dane_suspended", &self.dane_suspended),
+            ("dane_recipients_held", &self.dane_recipients_held),
         ] {
             values.insert(name.to_string(), load(counter));
         }
@@ -465,7 +505,22 @@ mod tests {
         metrics.policy_connection(ConnectionPolicy::None, None);
         metrics.sts_fetch_failed(TlsFailure::StsPolicyInvalid);
         metrics.attach_ledger(ReportLedger::new());
+        metrics.policy_connection(ConnectionPolicy::Dane, Some(TlsFailure::TlsaInvalid));
+        metrics.dnssec_lookup(Some(true));
+        metrics.dnssec_lookup(None);
+        metrics.dane_held(2);
         let values = metrics.snapshot();
+        assert_eq!(values["policy_connections.dane.failure"], 1);
+        assert_eq!(values["tls_failures.tlsa-invalid"], 1);
+        assert_eq!(
+            (
+                values["dnssec_lookups.secure"],
+                values["dnssec_lookups.insecure"],
+                values["dnssec_lookups.failed"]
+            ),
+            (1, 0, 1)
+        );
+        assert_eq!(values["dane_recipients_held"], 2);
         assert_eq!(values["policy_connections.sts_enforce.failure"], 1);
         assert_eq!(values["policy_connections.none.success"], 1);
         assert_eq!(values["tls_failures.certificate-not-trusted"], 1);

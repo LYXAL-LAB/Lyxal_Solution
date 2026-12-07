@@ -430,9 +430,9 @@ pub struct ReportsPurged {
 /// d'adresse de courrier).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
 pub struct TlsTallyKey {
-    /// Type de politique : `sts` ou `no-policy-found`.
+    /// Type de politique : `tlsa` (DANE), `sts` ou `no-policy-found`.
     pub policy_type: String,
-    /// Identifiant `id=` de la politique MTA-STS appliquée.
+    /// Identifiant de la politique : `id=` de la politique MTA-STS, empreinte des TLSA (DANE).
     pub policy_id: Option<String>,
     /// `success`, ou type d'échec de la RFC 8460.
     pub result: String,
