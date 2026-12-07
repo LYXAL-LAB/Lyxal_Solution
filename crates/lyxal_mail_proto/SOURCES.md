@@ -140,6 +140,9 @@ relevés par `imaptest` (§7) : aucun code repris.
 | `src/sieve/engine/` (compilateur, code compilé et sa vérification, exécution, 87 fichiers) | Stalwart `sieve` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/sieve/src/` (`lib.rs` devenu `engine/mod.rs`) | porté (§10 : sans `unsafe`, profil, bornes, échéance) | 10a |
 | `src/sieve/mod.rs` (façade : `Profile`, `Compiler`, `CompiledScript`, `ScriptSummary`, `Runtime`, `Execution`, `Request`, `Action`, `Outcome`), `src/sieve/engine/runtime/arena.rs` (chaînes de l'arène) | — | — | — | plan du lot 10, §4 à §6 | écrit pour Lyxal (`arena.rs` garde la mention de Stalwart : l'interface de l'arène d'origine est reprise) | 10a |
 | `src/sieve/testsuite.rs` (banc de la suite Pigeonhole, extension `vnd.dovecot.testsuite`), `tests/sieve.rs`, `tests/sieve_measures.rs`, cibles `fuzz/fuzz_targets/sieve_compile.rs` et `sieve_run.rs` | — | — | — | commandes d'essai décrites par Pigeonhole (`doc/`, `tests/`), exemples des RFC 5228, 5229, 5230, 5232, 5233, 5235, 5293, 5429, 5490, 6609, 7352 | écrit pour Lyxal ; aucun fichier de Pigeonhole copié | 10a |
+| `tests/corpus/mox/dmarc/{google,mailru,outlook,xs4all,yahoo}.eml` (5 rapports DMARC réels) | Mox | `b32f0de` | MIT (avis : `LICENSES/MIT-Mox.txt`) | `testdata/dmarc-reports/*.eml` | copié (données d'essai, sans modification) | 7 |
+| `tests/corpus/mox/tls/{example,microsoft}.eml` (2 rapports TLS SMTP) | Mox | `b32f0de` | idem | `testdata/tlsreports/*.eml` | copié (données d'essai, sans modification) | 7 |
+| `tests/mox_conformance.rs` (cas transposés, §15) | Mox | `b32f0de` | MIT | `mtasts/{parse,mtasts}_test.go`, `tlsrpt/parse_test.go`, `dmarcrpt/parse_test.go` | modèle (cas d'essai transposés) | 7 |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -552,3 +555,16 @@ de `src/report/gzip.rs` et `tls_policy::discover_tlsrpt` sont écrits pour Lyxal
 RFC 7489 (annexe C, §7.2), 8460 (§3, §4, §5) et 1952 : aucune ligne de Stalwart `smtp-report`
 (dont l'écriture dépend de `flate2` et du reste de son serveur) n'est recopiée. Le DEFLATE est
 celui de `miniz_oxide`, déjà utilisé par `extract` (sous-lot 9c). Aucune dépendance nouvelle.
+
+## 15. Conformité du lot 7 : cas de Mox
+
+`tests/mox_conformance.rs` transpose les cas des essais de Mox (commit figé `b32f0de`, MIT,
+« Copyright 2021 Mechiel Lukkien », avis `LICENSES/MIT-Mox.txt`) qui portent sur une syntaxe de
+ce crate : TXT `_mta-sts` et politiques MTA-STS (`mtasts/parse_test.go`, `mtasts_test.go`), TXT
+`_smtp._tls` et rapports TLS SMTP (`tlsrpt/parse_test.go`), rapports DMARC agrégés
+(`dmarcrpt/parse_test.go`). Les valeurs d'essai sont reprises, le code d'essai est écrit pour
+Lyxal (Rust) ; le fichier porte l'origine et la licence. Les rapports réels de Mox lus par ces
+cas sont copiés sans changement (§3). Les corrections de `src/tls_policy.rs` qui en découlent
+sont écrites pour Lyxal depuis les RFC 8461 §3.1 et 8460 §3 (grammaires des enregistrements) et
+la RFC 3986 (URI) : aucune ligne de Mox. Cas sans équivalent dans ce crate (lecture HTTPS des
+politiques, DNS de DANE) : `lyxal_mail/tests/it/mox.rs` (`lyxal_mail/SOURCES.md` §3.12).

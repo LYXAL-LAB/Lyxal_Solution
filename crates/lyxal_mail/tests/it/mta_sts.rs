@@ -52,6 +52,16 @@ impl Reply {
             location: None,
         }
     }
+
+    /// Réponse de statut `status` et de corps `body` en `text/plain` (conformité Mox).
+    pub(crate) fn text(status: u16, body: &str) -> Self {
+        Self {
+            status,
+            content_type: "text/plain",
+            body: body.to_string(),
+            location: None,
+        }
+    }
 }
 
 pub(crate) struct PolicyServer {
@@ -108,7 +118,7 @@ impl PolicyServer {
         }
     }
 
-    fn set(&self, reply: Reply) {
+    pub(crate) fn set(&self, reply: Reply) {
         *self.reply.lock().unwrap() = reply;
     }
 
