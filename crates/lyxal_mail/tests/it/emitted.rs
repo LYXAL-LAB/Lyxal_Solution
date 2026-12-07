@@ -299,6 +299,20 @@ async fn dmarc_and_tls_reports_are_written_queued_delivered_and_never_sent_twice
         .await;
     let replay = sender.run(&cancel).await.expect("passage");
     assert_eq!((replay.jobs, replay.sent), (1, 1));
+    // Cumuls des trois passages du nœud (`/metrics` de l'hôte)
+    let totals = sender.snapshot();
+    assert_eq!(
+        (
+            totals["passes"],
+            totals["pass_errors"],
+            totals["jobs"],
+            totals["sent"]
+        ),
+        (3, 0, 3, 3)
+    );
+    // Trois dépôts au premier passage, deux au rejeu (dédoublonnés par la clé
+    // d'idempotence : « mêmes envois » ci-dessous)
+    assert_eq!((totals["messages"], totals["posts"]), (5, 1));
     let replayed = out
         .bench
         .values::<Job>(

@@ -182,6 +182,8 @@ pub struct MailNet {
     /// ManageSieve du nœud, pour ses mesures.
     managesieve: Option<ManageSieveHandler>,
     outbound: Option<Arc<lyxal_mail::outbound::OutboundMetrics>>,
+    /// Envoi des rapports émis du nœud, pour ses mesures.
+    reports_sent: Option<lyxal_mail::report::ReportSender>,
 }
 
 impl MailNet {
@@ -284,6 +286,7 @@ impl MailNet {
             pop3: None,
             managesieve: None,
             outbound: None,
+            reports_sent: None,
         })
     }
 
@@ -324,6 +327,13 @@ impl MailNet {
         outbound: Option<Arc<lyxal_mail::outbound::OutboundMetrics>>,
     ) -> Self {
         self.outbound = outbound;
+        self
+    }
+
+    /// Mesures des rapports émis (passages de `mail.report_send` sur ce nœud) ajoutées à celles
+    /// des écoutes (`/metrics`), si `[reports] enabled` et que le nœud a le DNS.
+    pub fn with_report_metrics(mut self, sender: Option<lyxal_mail::report::ReportSender>) -> Self {
+        self.reports_sent = sender;
         self
     }
 
@@ -399,6 +409,7 @@ impl MailNet {
             pop3: self.pop3.as_ref().map(Pop3Handler::snapshot),
             managesieve: self.managesieve.as_ref().map(ManageSieveHandler::snapshot),
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
+            reports_sent: self.reports_sent.as_ref().map(|sender| sender.snapshot()),
         }
     }
 
@@ -440,6 +451,10 @@ pub struct MailSnapshot {
     /// Envoi (destinataires remis, retentés, en échec par étape, connexions, TLS, avis, clés
     /// DKIM, réservations), sans adresse ni domaine ; absent si l'envoi n'est pas actif.
     pub outbound: Option<BTreeMap<String, u64>>,
+    /// Rapports émis (passages de `mail.report_send`, passages arrêtés par une erreur, travaux,
+    /// rapports remis, sans destination, en échec, tronqués, messages déposés, envois HTTPS),
+    /// sans domaine ni adresse ; absent si les rapports émis ne sont pas actifs sur ce nœud.
+    pub reports_sent: Option<BTreeMap<String, u64>>,
 }
 
 /// Budget mémoire des connexions.

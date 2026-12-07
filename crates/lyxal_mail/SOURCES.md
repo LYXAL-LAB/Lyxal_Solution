@@ -353,6 +353,20 @@ le `README.md` (« Mesure de la réservation »).
 | `src/auth/arc/tests.rs` | écrit pour Lyxal | chaînes publiées `resources/arc/001.txt` et `002.txt` de `mail-auth` 0.16.0 (`c862df2`, `Apache-2.0 OR MIT`), non copiées ici : lues depuis `crates/lyxal_crypto/tests/fixtures/arc/mail_auth/` (licences à côté, empreintes dans `crates/lyxal_crypto/SOURCES.md`) |
 | `tests/it/arc.rs` | écrit pour Lyxal | sur le modèle de `tests/it/emitted.rs` (7c) |
 
+### 3.12. Lot 7 : conformité et mesures
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `tests/it/mox.rs` | modèle (cas d'essai transposés, valeurs reprises, code écrit pour Lyxal) | Mox `b32f0de` (MIT, avis `LICENSES/MIT-Mox.txt`) : `mtasts/mtasts_test.go` (`TestFetch` : statuts et corps du serveur de politique), `dane/dane_test.go` (`TestDial`, partie DNS) |
+| `tests/fixtures/arc_test_suite/validation.json` | copié (données d'essai converties de YAML en JSON, sans autre changement) | suite de validation ARC de ValiMail, <https://github.com/ValiMail/arc_test_suite>, commit `f137dcb9d6d5baeef1310024ce9ccca94a9a92c8`, `tests/arc-draft-validation-tests.yml`, licence MIT (« Copyright <2017> ValiMail Inc. », avis copié dans `tests/fixtures/arc_test_suite/LICENSE.txt`) ; source non inscrite dans `fetch_sources.sh` (lue une fois pour la conversion) |
+| `tests/fixtures/arc_test_suite/convert.py`, `tests/it/arc_suite.rs` | écrit pour Lyxal | format de la suite (`README.md` de ValiMail) |
+| `tests/it/measures_reports.rs` | écrit pour Lyxal | objectifs du plan du lot 7 §15.4, sur le modèle de `tests/it/measures.rs` |
+| `src/auth/dkim/tags.rs` (sceau refusé dans le `h=` d'une ARC-Message-Signature) | écrit pour Lyxal | RFC 8617 §4.1.2, écart relevé par la suite de ValiMail |
+
+`mail-auth` n'est pas pris comme oracle d'ARC dans les essais : `check_crypto_dependencies.py`
+l'interdit en dépendance de tout paquet du workspace, essais compris (§1) ; l'oracle hors du
+workspace `tools/dkim_oracle/` n'est pas étendu à ARC (`ROADMAP.md`).
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

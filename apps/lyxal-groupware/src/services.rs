@@ -117,6 +117,9 @@ pub struct MailHost {
     /// Registre des rapports à émettre (résultats TLS de l'envoi, résultats DMARC de la
     /// réception), si `[reports] enabled` et que ce nœud envoie ou reçoit au port 25.
     pub report_ledger: Option<ReportLedger>,
+    /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
+    /// enabled` et que ce nœud a le DNS.
+    pub report_sender: Option<ReportSender>,
 }
 
 /// Services des modules hébergés à compléter après leur installation.
@@ -480,6 +483,7 @@ pub fn register_services(
         blocks,
         outbound,
         report_ledger: report_ledger.clone(),
+        report_sender: report_sender.clone(),
     };
     if let Some(ledger) = report_ledger {
         runtime.register_worker(Arc::new(ReportLedgerWorker::new(

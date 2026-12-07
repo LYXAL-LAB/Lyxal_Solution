@@ -74,33 +74,42 @@ fn starts_with_version(record: &str) -> bool {
 
 fn parse_record(record: &str) -> Option<StsRecord> {
     let mut id = None;
-    for (index, field) in record.split(';').enumerate() {
+    for (name, value) in record_fields(record)? {
+        if name == "id" && id.is_none() {
+            if value.len() > MAX_ID_LEN || !value.bytes().all(|b| b.is_ascii_alphanumeric()) {
+                return None;
+            }
+            id = Some(value.to_string());
+        } else if !value.bytes().all(is_record_value_byte) {
+            return None;
+        }
+    }
+    id.map(|id| StsRecord { id })
+}
+
+/// Champs `nom=valeur` d'un enregistrement TXT après sa version (RFC 8461 §3.1, RFC 8460 §3) :
+/// séparés par `*WSP ";" *WSP`, un seul `;` final permis, nom de 1 à 32 caractères
+/// (`ALPHA / DIGIT` puis `ALPHA / DIGIT / "_" / "-" / "."`), valeur non vide. `None` si la
+/// syntaxe est fautive ; la forme de chaque valeur est contrôlée par l'appelant.
+fn record_fields(record: &str) -> Option<Vec<(&str, &str)>> {
+    let mut parts = record.split(';').skip(1).peekable();
+    let mut fields = Vec::new();
+    while let Some(field) = parts.next() {
         let field = field.trim_matches([' ', '\t']);
         if field.is_empty() {
-            // `;` final permis ; champ vide ailleurs illisible
-            if index > 0 {
-                continue;
+            // `;` final seulement (cas de Mox : `id=a;;` refusé)
+            if parts.peek().is_none() {
+                break;
             }
             return None;
         }
         let (name, value) = field.split_once('=')?;
-        if index == 0 {
-            continue;
-        }
-        if !is_field_name(name) || !value.bytes().all(is_record_value_byte) {
+        if !is_field_name(name) || value.is_empty() {
             return None;
         }
-        if name == "id" && id.is_none() {
-            if value.is_empty()
-                || value.len() > MAX_ID_LEN
-                || !value.bytes().all(|b| b.is_ascii_alphanumeric())
-            {
-                return None;
-            }
-            id = Some(value.to_string());
-        }
+        fields.push((name, value));
     }
-    id.map(|id| StsRecord { id })
+    Some(fields)
 }
 
 fn is_field_name(name: &str) -> bool {
@@ -344,39 +353,81 @@ pub fn is_policy_content_type(value: &str) -> bool {
 pub const MAX_TLSRPT_URIS: usize = 8;
 
 /// Lit les enregistrements TXT de `_smtp._tls.<domaine>` (RFC 8460 §3 ; sous-lot 7c) : un seul
-/// enregistrement qui commence par `v=TLSRPTv1` ; rend ses adresses `rua` (séparées par `,`,
-/// [`MAX_TLSRPT_URIS`] au plus, sans contrôle de leur forme). Aucun enregistrement, plusieurs,
-/// ou `rua` absent ou vide : `None` (aucun rapport à envoyer).
+/// enregistrement qui commence par `v=TLSRPTv1;` ; rend ses adresses `rua` (séparées par `,`,
+/// champs `rua` répétés réunis, [`MAX_TLSRPT_URIS`] au plus). Chaque adresse doit être une URI
+/// avec un schéma (RFC 3986) ; un enregistrement mal formé (champ vide, extension invalide,
+/// adresse invalide) ne compte pas comme absent mais comme fautif. Aucun enregistrement,
+/// plusieurs, un enregistrement fautif, ou `rua` absent : `None` (aucun rapport à envoyer).
 pub fn discover_tlsrpt<'a>(records: impl IntoIterator<Item = &'a str>) -> Option<Vec<String>> {
     let mut found: Option<Option<Vec<String>>> = None;
     for record in records {
-        let version = record
-            .split(';')
-            .next()
-            .map(|first| first.trim_matches([' ', '\t']));
-        if version != Some("v=TLSRPTv1") {
+        let Some((version, _)) = record.split_once(';') else {
+            continue;
+        };
+        if version.trim_end_matches([' ', '\t']) != "v=TLSRPTv1" {
             continue;
         }
         if found.is_some() {
             return None;
         }
-        let rua = record
-            .split(';')
-            .skip(1)
-            .filter_map(|field| field.trim_matches([' ', '\t']).split_once('='))
-            .find(|(name, _)| name.trim_matches([' ', '\t']) == "rua")
-            .map(|(_, value)| {
-                value
-                    .split(',')
-                    .map(|uri| uri.trim_matches([' ', '\t']).to_string())
-                    .filter(|uri| !uri.is_empty())
-                    .take(MAX_TLSRPT_URIS)
-                    .collect::<Vec<_>>()
-            })
-            .filter(|uris| !uris.is_empty());
-        found = Some(rua);
+        found = Some(parse_tlsrpt(record));
     }
     found.flatten()
+}
+
+fn parse_tlsrpt(record: &str) -> Option<Vec<String>> {
+    let mut rua = Vec::new();
+    for (name, value) in record_fields(record)? {
+        if name == "rua" {
+            for uri in value.split(',') {
+                let uri = uri.trim_matches([' ', '\t']);
+                if !is_uri(uri) {
+                    return None;
+                }
+                if rua.len() < MAX_TLSRPT_URIS {
+                    rua.push(uri.to_string());
+                }
+            }
+        } else if !value.bytes().all(is_record_value_byte) {
+            return None;
+        }
+    }
+    (!rua.is_empty()).then_some(rua)
+}
+
+/// URI de la RFC 3986 avec schéma : `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." ) ":"` puis
+/// des caractères permis, `%` suivi de deux chiffres hexadécimaux.
+fn is_uri(uri: &str) -> bool {
+    let Some((scheme, rest)) = uri.split_once(':') else {
+        return false;
+    };
+    let mut scheme_bytes = scheme.bytes();
+    if !scheme_bytes.next().is_some_and(|b| b.is_ascii_alphabetic())
+        || !scheme_bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+        || rest.is_empty()
+    {
+        return false;
+    }
+    let bytes = rest.as_bytes();
+    let mut index = 0;
+    while index < bytes.len() {
+        let byte = bytes[index];
+        if byte == b'%' {
+            if !bytes
+                .get(index + 1..index + 3)
+                .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit))
+            {
+                return false;
+            }
+            index += 3;
+            continue;
+        }
+        if !(byte.is_ascii_alphanumeric() || b"-._~:/?#[]@!$&'()*+,;=".contains(&byte)) {
+            return false;
+        }
+        index += 1;
+    }
+    true
 }
 
 #[cfg(test)]

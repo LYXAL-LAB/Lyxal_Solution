@@ -181,6 +181,17 @@ impl Signature {
             if signed_headers.is_empty() || signed_headers.len() > MAX_SIGNED_HEADERS {
                 return None;
             }
+            // RFC 8617 §4.1.2 : un sceau (ARC-Seal) n'est jamais couvert par une
+            // ARC-Message-Signature (cas `ams_fields_h_includes_as` de la suite de ValiMail).
+            // ARC-Authentication-Results reste admis : les signataires écrits sur le brouillon
+            // le couvraient (toute la suite de ValiMail), le refuser casserait leurs chaînes
+            if kind == SignatureKind::ArcMessage
+                && signed_headers
+                    .iter()
+                    .any(|name| name.eq_ignore_ascii_case("arc-seal"))
+            {
+                return None;
+            }
             let (body_hash, _) = decode_base64(tag(&tags, "bh")?)?;
             let (signature, b_text) = decode_base64(tag(&tags, "b")?)?;
             if signature.is_empty() {
@@ -377,6 +388,8 @@ mod tests {
             base.to_string(),
             format!("i=0; {base}"),
             format!("i=51; {base}"),
+            // Sceau couvert par `h=` (RFC 8617 §4.1.2), quelle que soit la casse
+            "i=2; a=rsa-sha256; d=example.com; s=s; h=from:ARC-Seal; bh=AAAA; b=AAAA".to_string(),
         ] {
             assert!(
                 Signature::parse_as(value.as_bytes(), SignatureKind::ArcMessage).is_err(),

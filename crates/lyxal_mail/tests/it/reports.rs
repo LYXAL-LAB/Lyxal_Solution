@@ -22,7 +22,7 @@ use lyxal_surreal::ToSql;
 use crate::support::{bench, code, token, Bench};
 
 /// Début du jour UTC d'avant-hier, en secondes.
-fn day_start() -> u64 {
+pub(crate) fn day_start() -> u64 {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("horloge")
@@ -125,7 +125,11 @@ fn report_message(to: &str, content_type: &str, name: &str, document: &str) -> B
 }
 
 /// Reçoit `bytes` sur l'adresse de rapport `target` ; rend l'issue du rapport.
-async fn receive(reception: &Reception, target: &ReportTarget, bytes: Bytes) -> ReportOutcome {
+pub(crate) async fn receive(
+    reception: &Reception,
+    target: &ReportTarget,
+    bytes: Bytes,
+) -> ReportOutcome {
     let message = ReceivedMessage {
         received: bytes.clone(),
         stored: bytes.clone(),
@@ -166,7 +170,7 @@ async fn receive(reception: &Reception, target: &ReportTarget, bytes: Bytes) -> 
     }
 }
 
-async fn target(bench: &Bench, address: &str) -> ReportTarget {
+pub(crate) async fn target(bench: &Bench, address: &str) -> ReportTarget {
     let resolved = bench
         .system
         .recipient_resolve(RecipientResolveParams {

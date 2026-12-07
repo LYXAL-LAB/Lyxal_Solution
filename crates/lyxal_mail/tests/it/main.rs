@@ -6,6 +6,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod arc;
+mod arc_suite;
 mod dane;
 mod delivery;
 mod dns;
@@ -23,6 +24,8 @@ mod index_load;
 mod keys_load;
 mod managesieve;
 mod measures;
+mod measures_reports;
+mod mox;
 mod mta_sts;
 mod outbound;
 mod pop3;
