@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "DELETE",
+    "path": "/v2/oauth2/consents",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

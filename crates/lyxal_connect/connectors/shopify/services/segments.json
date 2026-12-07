@@ -1,0 +1,1035 @@
+{
+  "operations": [
+    {
+      "id": "customer_segment_members_query_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une requête de membres d'un segment de clients",
+        "en": "Creates a customer segment members query"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "segmentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "query": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reverse": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerSegmentMembersQueryCreate($input: CustomerSegmentMembersQueryInput!) {\n  customerSegmentMembersQueryCreate(input: $input) {\n    customerSegmentMembersQuery { currentCount done id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CustomerSegmentMembersQueryCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerSegmentMembersQueryCreate/customerSegmentMembersQuery",
+        "key": "customer_segment_members_query"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerSegmentMembersQueryCreate/userErrors"
+      }
+    },
+    {
+      "id": "segment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un segment",
+        "en": "Creates a segment"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SegmentCreate($name: String!, $query: String!) {\n  segmentCreate(name: $name, query: $query) {\n    segment { createdAt creationDate id lastEditDate name query }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "name": "input.name",
+              "query": "input.query"
+            },
+            "operation_name": "SegmentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/segmentCreate/segment",
+        "key": "segment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/segmentCreate/userErrors"
+      }
+    },
+    {
+      "id": "segment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un segment",
+        "en": "Deletes a segment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SegmentDelete($id: ID!) {\n  segmentDelete(id: $id) {\n    deletedSegmentId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "SegmentDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/segmentDelete",
+        "key": "segment_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/segmentDelete/userErrors"
+      }
+    },
+    {
+      "id": "segment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un segment",
+        "en": "Updates a segment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SegmentUpdate($id: ID!, $name: String, $query: String) {\n  segmentUpdate(id: $id, name: $name, query: $query) {\n    segment { createdAt creationDate id lastEditDate name query }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "name": "input.name",
+              "query": "input.query"
+            },
+            "operation_name": "SegmentUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/segmentUpdate/segment",
+        "key": "segment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/segmentUpdate/userErrors"
+      }
+    },
+    {
+      "id": "customer_segment_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'un segment de clients",
+        "en": "A paginated list of customers that belong to an individual [`Segment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Segment)"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomerSegmentMembers($segmentId: ID, $query: String, $queryId: ID, $timezone: String, $reverse: Boolean, $sortKey: String, $first: Int, $after: String, $last: Int, $before: String) {\n  customerSegmentMembers(segmentId: $segmentId, query: $query, queryId: $queryId, timezone: $timezone, reverse: $reverse, sortKey: $sortKey, first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor node { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "segmentId": "input.segment_id",
+              "query": "input.query",
+              "queryId": "input.query_id",
+              "timezone": "input.timezone",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before"
+            },
+            "operation_name": "CustomerSegmentMembers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/customerSegmentMembers/pageInfo/endCursor",
+        "has_more": "/data/customerSegmentMembers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/customerSegmentMembers/edges",
+        "key": "customer_segment_members"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_segment_members_query_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une requête de membres d'un segment de clients",
+        "en": "Returns a `CustomerSegmentMembersQuery` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomerSegmentMembersQuery($id: ID!) {\n  customerSegmentMembersQuery(id: $id) {\n    currentCount\n    done\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CustomerSegmentMembersQuery"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerSegmentMembersQuery",
+        "key": "customer_segment_members_query"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_segment_membership_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'appartenance d'un client à des segments",
+        "en": "Whether a member, which is a customer, belongs to a segment"
+      },
+      "input": {
+        "fields": {
+          "segment_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomerSegmentMembership($segmentIds: [ID!]!, $customerId: ID!) {\n  customerSegmentMembership(segmentIds: $segmentIds, customerId: $customerId) {\n    memberships { isMember segmentId }\n  }\n}",
+            "variables": {
+              "segmentIds": "input.segment_ids",
+              "customerId": "input.customer_id"
+            },
+            "operation_name": "CustomerSegmentMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerSegmentMembership",
+        "key": "customer_segment_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un segment",
+        "en": "Retrieves a customer [`Segment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Segment) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Segment($id: ID!) {\n  segment(id: $id) {\n    createdAt\n    creationDate\n    id\n    lastEditDate\n    name\n    query\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Segment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/segment",
+        "key": "segment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segment_filter_suggestion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres de segment suggérés",
+        "en": "A list of filter suggestions associated with a segment"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SegmentFilterSuggestions($search: String!, $first: Int!, $after: String) {\n  segmentFilterSuggestions(search: $search, first: $first, after: $after) {\n    edges { cursor }\n    nodes { localizedName multiValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "search": "input.search",
+              "first": "input.first"
+            },
+            "operation_name": "SegmentFilterSuggestions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/segmentFilterSuggestions/pageInfo/endCursor",
+        "has_more": "/data/segmentFilterSuggestions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/segmentFilterSuggestions/nodes",
+        "key": "segment_filter_suggestions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segment_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres de segment",
+        "en": "A list of filters"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SegmentFilters($first: Int, $after: String, $last: Int, $before: String) {\n  segmentFilters(first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor }\n    nodes { localizedName multiValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before"
+            },
+            "operation_name": "SegmentFilters"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/segmentFilters/pageInfo/endCursor",
+        "has_more": "/data/segmentFilters/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/segmentFilters/nodes",
+        "key": "segment_filters"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segment_value_suggestion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs de segment suggérées",
+        "en": "The list of suggested values corresponding to a particular filter for a segment"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_query_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "function_parameter_query_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SegmentValueSuggestions($search: String!, $filterQueryName: String, $functionParameterQueryName: String, $first: Int, $after: String, $last: Int, $before: String) {\n  segmentValueSuggestions(search: $search, filterQueryName: $filterQueryName, functionParameterQueryName: $functionParameterQueryName, first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor }\n    nodes { localizedValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "search": "input.search",
+              "filterQueryName": "input.filter_query_name",
+              "functionParameterQueryName": "input.function_parameter_query_name",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before"
+            },
+            "operation_name": "SegmentValueSuggestions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/segmentValueSuggestions/pageInfo/endCursor",
+        "has_more": "/data/segmentValueSuggestions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/segmentValueSuggestions/nodes",
+        "key": "segment_value_suggestions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments",
+        "en": "Returns a paginated list of [`Segment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Segment) objects for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATION_DATE",
+                    "ID",
+                    "LAST_EDIT_DATE",
+                    "RELEVANCE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Segments($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: SegmentSortKeys, $query: String) {\n  segments(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt creationDate id lastEditDate name query }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "Segments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/segments/pageInfo/endCursor",
+        "has_more": "/data/segments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/segments/nodes",
+        "key": "segments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "segments_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les segments",
+        "en": "The number of segments for a shop"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SegmentsCount($limit: Int) {\n  segmentsCount(limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "limit": "input.limit"
+            },
+            "operation_name": "SegmentsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/segmentsCount",
+        "key": "segments_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

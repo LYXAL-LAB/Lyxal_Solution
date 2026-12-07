@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "payment_schedule_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PaymentScheduleCapture($paymentScheduleId: ID!) {\n  paymentScheduleCapture(paymentScheduleId: $paymentScheduleId) {\n    job { done id }\n    jobResult { done id order { id } status }\n    paymentReferenceId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "paymentScheduleId": "exemple"
+      },
+      "operationName": "PaymentScheduleCapture"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentScheduleCapture": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "jobResult": {
+            "done": false,
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "status": "STARTED"
+          },
+          "paymentReferenceId": "exemple",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_schedule_capture": {
+      "job": {
+        "done": false,
+        "id": "id-1"
+      },
+      "jobResult": {
+        "done": false,
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "status": "STARTED"
+      },
+      "paymentReferenceId": "exemple",
+      "userErrors": []
+    }
+  }
+}

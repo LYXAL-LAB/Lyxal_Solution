@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ledger_entry_id": 2,
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/ledger_entries/2/dms_files",
+    "query": {
+      "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 42,
+          "name": "Invoice_2024.pdf",
+          "url": "jeton-exemple",
+          "created_at": "2023-08-30T10:08:08.146343Z",
+          "updated_at": "2023-08-30T10:08:08.146343Z"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    }
+  },
+  "output": {
+    "dms_files": [
+      {
+        "id": 42,
+        "name": "Invoice_2024.pdf",
+        "url": "jeton-exemple",
+        "created_at": "2023-08-30T10:08:08.146343Z",
+        "updated_at": "2023-08-30T10:08:08.146343Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "cash_flow_category.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/cash_flow_scenarios",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cash_flow_scenarios": [
+        {
+          "id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+          "name": "Main",
+          "color": "SCENARIO_COLOR_GREY",
+          "is_main": true
+        },
+        {
+          "id": "6c1e9a72-4d3b-4f8e-8a1c-2b6d7e9f0a3b",
+          "name": "Optimistic growth",
+          "color": "SCENARIO_COLOR_ORANGE",
+          "parent_id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+          "is_main": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "cash_flow_scenarios": [
+      {
+        "id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+        "name": "Main",
+        "color": "SCENARIO_COLOR_GREY",
+        "is_main": true
+      },
+      {
+        "id": "6c1e9a72-4d3b-4f8e-8a1c-2b6d7e9f0a3b",
+        "name": "Optimistic growth",
+        "color": "SCENARIO_COLOR_ORANGE",
+        "parent_id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+        "is_main": false
+      }
+    ]
+  }
+}

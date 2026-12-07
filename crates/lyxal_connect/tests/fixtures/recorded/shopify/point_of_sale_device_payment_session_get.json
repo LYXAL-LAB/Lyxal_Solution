@@ -1,0 +1,328 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query PointOfSaleDevicePaymentSession($id: ID!) {\n  pointOfSaleDevicePaymentSession(id: $id) {\n    cashCountedAtClose { amount currencyCode }\n    cashCountedAtOpen { amount currencyCode }\n    cashDrawer { createdAt id location { id } name }\n    closingAdjustment { amount currencyCode }\n    closingBalance { amount currencyCode }\n    closingNote\n    closingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    closingTime\n    createdAt\n    currency\n    expectedCashAtClose { amount currencyCode }\n    expectedCashAtOpen { amount currencyCode }\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    netCashSales { amount currencyCode }\n    netSales { amount currencyCode }\n    openingNote\n    openingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    openingTime\n    pointOfSaleDevice { activePaymentSession { id } cashDrawer { id } createdAt fiscalDeviceIdentifier id }\n    status\n    totalAdjustments { amount currencyCode }\n    totalCashRefunds { amount currencyCode }\n    totalCashSales { amount currencyCode }\n    totalDiscrepancy { amount currencyCode }\n    totalRefunds { amount currencyCode }\n    totalSales { amount currencyCode }\n    totalsReady\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "PointOfSaleDevicePaymentSession"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "pointOfSaleDevicePaymentSession": {
+          "cashCountedAtClose": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "cashCountedAtOpen": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "cashDrawer": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "location": {
+              "id": "id-1"
+            },
+            "name": "exemple"
+          },
+          "closingAdjustment": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "closingBalance": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "closingNote": "exemple",
+          "closingStaffMember": {
+            "accountType": "REGULAR",
+            "active": false,
+            "avatar": {
+              "id": "id-1"
+            },
+            "email": "exemple",
+            "exists": false,
+            "firstName": "exemple",
+            "id": "id-1",
+            "initials": [
+              "exemple"
+            ],
+            "isShopOwner": false,
+            "lastName": "exemple",
+            "locale": "exemple",
+            "name": "exemple",
+            "phone": "exemple"
+          },
+          "closingTime": "2026-01-15T10:00:00Z",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currency": "exemple",
+          "expectedCashAtClose": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "expectedCashAtOpen": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "id": "id-1",
+          "location": {
+            "activatable": false,
+            "addressVerified": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deactivatable": false,
+            "deactivatedAt": "exemple",
+            "deletable": false,
+            "fulfillmentService": {
+              "id": "id-1"
+            },
+            "fulfillsOnlineOrders": false,
+            "hasActiveInventory": false,
+            "hasUnfulfilledOrders": false,
+            "id": "id-1",
+            "isActive": false,
+            "isFulfillmentService": false,
+            "legacyResourceId": "exemple",
+            "name": "exemple",
+            "shipsInventory": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "netCashSales": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "netSales": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "openingNote": "exemple",
+          "openingStaffMember": {
+            "accountType": "REGULAR",
+            "active": false,
+            "avatar": {
+              "id": "id-1"
+            },
+            "email": "exemple",
+            "exists": false,
+            "firstName": "exemple",
+            "id": "id-1",
+            "initials": [
+              "exemple"
+            ],
+            "isShopOwner": false,
+            "lastName": "exemple",
+            "locale": "exemple",
+            "name": "exemple",
+            "phone": "exemple"
+          },
+          "openingTime": "2026-01-15T10:00:00Z",
+          "pointOfSaleDevice": {
+            "activePaymentSession": {
+              "id": "id-1"
+            },
+            "cashDrawer": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "fiscalDeviceIdentifier": "exemple",
+            "id": "id-1"
+          },
+          "status": "OPEN",
+          "totalAdjustments": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalCashRefunds": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalCashSales": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalDiscrepancy": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalRefunds": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalSales": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "totalsReady": false
+        }
+      }
+    }
+  },
+  "output": {
+    "point_of_sale_device_payment_session": {
+      "cashCountedAtClose": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "cashCountedAtOpen": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "cashDrawer": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "location": {
+          "id": "id-1"
+        },
+        "name": "exemple"
+      },
+      "closingAdjustment": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "closingBalance": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "closingNote": "exemple",
+      "closingStaffMember": {
+        "accountType": "REGULAR",
+        "active": false,
+        "avatar": {
+          "id": "id-1"
+        },
+        "email": "exemple",
+        "exists": false,
+        "firstName": "exemple",
+        "id": "id-1",
+        "initials": [
+          "exemple"
+        ],
+        "isShopOwner": false,
+        "lastName": "exemple",
+        "locale": "exemple",
+        "name": "exemple",
+        "phone": "exemple"
+      },
+      "closingTime": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currency": "exemple",
+      "expectedCashAtClose": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "expectedCashAtOpen": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "id": "id-1",
+      "location": {
+        "activatable": false,
+        "addressVerified": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deactivatable": false,
+        "deactivatedAt": "exemple",
+        "deletable": false,
+        "fulfillmentService": {
+          "id": "id-1"
+        },
+        "fulfillsOnlineOrders": false,
+        "hasActiveInventory": false,
+        "hasUnfulfilledOrders": false,
+        "id": "id-1",
+        "isActive": false,
+        "isFulfillmentService": false,
+        "legacyResourceId": "exemple",
+        "name": "exemple",
+        "shipsInventory": false,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "netCashSales": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "netSales": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "openingNote": "exemple",
+      "openingStaffMember": {
+        "accountType": "REGULAR",
+        "active": false,
+        "avatar": {
+          "id": "id-1"
+        },
+        "email": "exemple",
+        "exists": false,
+        "firstName": "exemple",
+        "id": "id-1",
+        "initials": [
+          "exemple"
+        ],
+        "isShopOwner": false,
+        "lastName": "exemple",
+        "locale": "exemple",
+        "name": "exemple",
+        "phone": "exemple"
+      },
+      "openingTime": "2026-01-15T10:00:00Z",
+      "pointOfSaleDevice": {
+        "activePaymentSession": {
+          "id": "id-1"
+        },
+        "cashDrawer": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "fiscalDeviceIdentifier": "exemple",
+        "id": "id-1"
+      },
+      "status": "OPEN",
+      "totalAdjustments": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalCashRefunds": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalCashSales": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalDiscrepancy": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalRefunds": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalSales": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "totalsReady": false
+    }
+  }
+}

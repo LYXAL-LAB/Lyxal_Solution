@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query InventoryProperties {\n  inventoryProperties {\n    quantityNames { belongsTo comprises displayName isInUse name }\n  }\n}",
+      "variables": {},
+      "operationName": "InventoryProperties"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryProperties": {
+          "quantityNames": [
+            {
+              "belongsTo": [
+                "exemple"
+              ],
+              "comprises": [
+                "exemple"
+              ],
+              "displayName": "exemple",
+              "isInUse": false,
+              "name": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_properties": {
+      "quantityNames": [
+        {
+          "belongsTo": [
+            "exemple"
+          ],
+          "comprises": [
+            "exemple"
+          ],
+          "displayName": "exemple",
+          "isInUse": false,
+          "name": "exemple"
+        }
+      ]
+    }
+  }
+}

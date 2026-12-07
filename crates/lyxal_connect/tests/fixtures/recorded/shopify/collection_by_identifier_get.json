@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "identifier": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CollectionByIdentifier($identifier: CollectionIdentifierInput!) {\n  collectionByIdentifier(identifier: $identifier) {\n    availablePublicationsCount { count precision }\n    createdAt\n    description\n    descriptionHtml\n    feedback { summary }\n    handle\n    id\n    image { altText createdAt height id thumbhash url width }\n    legacyResourceId\n    productsCount { count precision }\n    resourcePublicationsCount { count precision }\n    seo { description title }\n    sortOrder\n    sources { app { id } createdAt description id title }\n    templateSuffix\n    title\n    updatedAt\n  }\n}",
+      "variables": {
+        "identifier": {}
+      },
+      "operationName": "CollectionByIdentifier"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionByIdentifier": {
+          "availablePublicationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "descriptionHtml": "exemple",
+          "feedback": {
+            "summary": "exemple"
+          },
+          "handle": "exemple",
+          "id": "id-1",
+          "image": {
+            "altText": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "height": 1,
+            "id": "id-1",
+            "thumbhash": "exemple",
+            "url": "https://exemple.test/a",
+            "width": 1
+          },
+          "legacyResourceId": "exemple",
+          "productsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "resourcePublicationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "seo": {
+            "description": "exemple",
+            "title": "exemple"
+          },
+          "sortOrder": "ALPHA_ASC",
+          "sources": [
+            {
+              "app": {
+                "id": "id-1"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "id": "id-1",
+              "title": "exemple"
+            }
+          ],
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "collection_by_identifier": {
+      "availablePublicationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "descriptionHtml": "exemple",
+      "feedback": {
+        "summary": "exemple"
+      },
+      "handle": "exemple",
+      "id": "id-1",
+      "image": {
+        "altText": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "height": 1,
+        "id": "id-1",
+        "thumbhash": "exemple",
+        "url": "https://exemple.test/a",
+        "width": 1
+      },
+      "legacyResourceId": "exemple",
+      "productsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "resourcePublicationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "seo": {
+        "description": "exemple",
+        "title": "exemple"
+      },
+      "sortOrder": "ALPHA_ASC",
+      "sources": [
+        {
+          "app": {
+            "id": "id-1"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "id": "id-1",
+          "title": "exemple"
+        }
+      ],
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

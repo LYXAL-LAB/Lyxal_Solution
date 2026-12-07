@@ -1,0 +1,333 @@
+{
+  "operations": [
+    {
+      "id": "cash_flow_target_list",
+      "effect": "read",
+      "scopes": [
+        "cash_flow_category.read"
+      ],
+      "labels": {
+        "fr": "Lister les objectifs de trésorerie",
+        "en": "List cash flow targets"
+      },
+      "input": {
+        "fields": {
+          "scenario_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "from_month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "to_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "to_month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "cash_flow_targets"
+        ],
+        "query": {
+          "scenario_id": "input.scenario_id",
+          "category_id": "input.category_id",
+          "from_year": "input.from_year",
+          "from_month": "input.from_month",
+          "to_year": "input.to_year",
+          "to_month": "input.to_month",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/cash_flow_targets",
+        "key": "cash_flow_targets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_target_update",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Créer ou modifier des objectifs de trésorerie",
+        "en": "Create or update cash flow targets"
+      },
+      "input": {
+        "fields": {
+          "targets": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "scenario_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "category_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "year": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "month": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "currency": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "currency_code"
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "cash_flow_targets"
+        ],
+        "body": {
+          "json": {
+            "targets": "input.targets"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "cash_flow_target_delete",
+      "effect": "write",
+      "scopes": [
+        "cash_flow_category.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un objectif de trésorerie",
+        "en": "Delete a cash flow target"
+      },
+      "input": {
+        "fields": {
+          "scenario_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "cash_flow_targets"
+        ],
+        "query": {
+          "scenario_id": "input.scenario_id",
+          "category_id": "input.category_id",
+          "year": "input.year",
+          "month": "input.month"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "credit_input": {
+      "creditAmount": {
+        "amount": {},
+        "currencyCode": "USD"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation GiftCardCredit($id: ID!, $creditInput: GiftCardCreditInput!) {\n  giftCardCredit(id: $id, creditInput: $creditInput) {\n    giftCardCreditTransaction { createdAt giftCard { id } id note processedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "creditInput": {
+          "creditAmount": {
+            "amount": {},
+            "currencyCode": "USD"
+          }
+        }
+      },
+      "operationName": "GiftCardCredit"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "giftCardCredit": {
+          "giftCardCreditTransaction": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "giftCard": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "note": "exemple",
+            "processedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "gift_card_credit_transaction": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "giftCard": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "note": "exemple",
+      "processedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

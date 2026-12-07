@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/bank_accounts",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "topic": "TAX_SUMMARIES_CREATE",
+    "webhook_subscription": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation WebhookSubscriptionCreate($topic: WebhookSubscriptionTopic!, $webhookSubscription: WebhookSubscriptionInput!) {\n  webhookSubscriptionCreate(topic: $topic, webhookSubscription: $webhookSubscription) {\n    userErrors { field message }\n    webhookSubscription { createdAt filter format id includeFields legacyResourceId metafieldNamespaces name topic updatedAt uri }\n  }\n}",
+      "variables": {
+        "topic": "TAX_SUMMARIES_CREATE",
+        "webhookSubscription": {}
+      },
+      "operationName": "WebhookSubscriptionCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhookSubscriptionCreate": {
+          "userErrors": [],
+          "webhookSubscription": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "filter": "exemple",
+            "format": "JSON",
+            "id": "id-1",
+            "includeFields": [
+              "exemple"
+            ],
+            "legacyResourceId": "exemple",
+            "metafieldNamespaces": [
+              "exemple"
+            ],
+            "name": "exemple",
+            "topic": "TAX_SUMMARIES_CREATE",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "uri": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_subscription": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "filter": "exemple",
+      "format": "JSON",
+      "id": "id-1",
+      "includeFields": [
+        "exemple"
+      ],
+      "legacyResourceId": "exemple",
+      "metafieldNamespaces": [
+        "exemple"
+      ],
+      "name": "exemple",
+      "topic": "TAX_SUMMARIES_CREATE",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "uri": "exemple"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+    "cursor": "2026-12-01T10:15:30Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/transactions",
+    "query": {
+      "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+      "updated_at_from": "2026-12-01T10:15:30Z",
+      "sort_by": "updated_at:asc",
+      "per_page": "100",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transactions": [
+        {
+          "id": "df346899-3595-421a-8b26-f9d9616ce496",
+          "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+          "amount_cents": 4300,
+          "currency": "EUR",
+          "side": "debit",
+          "status": "completed",
+          "operation_type": "card",
+          "label": "Fournitures",
+          "note": "Note interne",
+          "updated_at": "2026-12-01T10:15:30.123Z",
+          "settled_at": "2026-12-01T10:15:29.000Z"
+        },
+        {
+          "id": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9",
+          "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+          "amount_cents": 125000,
+          "currency": "EUR",
+          "side": "credit",
+          "status": "pending",
+          "operation_type": "transfer",
+          "label": "Client",
+          "updated_at": "2026-12-01T11:02:00.500Z",
+          "settled_at": null
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "next_page": null,
+        "prev_page": null,
+        "total_pages": 1,
+        "total_count": 2,
+        "per_page": 100
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "df346899-3595-421a-8b26-f9d9616ce496|2026-12-01T10:15:30.123Z",
+        "at": "2026-12-01T10:15:30.123Z",
+        "type": "transaction",
+        "data": {
+          "id": "df346899-3595-421a-8b26-f9d9616ce496",
+          "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+          "status": "completed",
+          "side": "debit",
+          "operation_type": "card",
+          "amount_cents": 4300,
+          "currency": "EUR",
+          "updated_at": "2026-12-01T10:15:30.123Z",
+          "settled_at": "2026-12-01T10:15:29.000Z"
+        }
+      },
+      {
+        "key": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9|2026-12-01T11:02:00.500Z",
+        "at": "2026-12-01T11:02:00.500Z",
+        "type": "transaction",
+        "data": {
+          "id": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9",
+          "bank_account_id": "018f71db-c635-78b5-b90a-ea05de98c2bf",
+          "status": "pending",
+          "side": "credit",
+          "operation_type": "transfer",
+          "amount_cents": 125000,
+          "currency": "EUR",
+          "updated_at": "2026-12-01T11:02:00.500Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T11:02:00Z"
+  }
+}

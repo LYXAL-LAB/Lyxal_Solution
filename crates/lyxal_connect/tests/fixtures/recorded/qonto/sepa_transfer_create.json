@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment.write"
+  ],
+  "input": {
+    "vop_proof_token": "proof_1234567890abcdef",
+    "transfer": {
+      "beneficiary_id": "66b7e300-0126-4905-9688-27b445a48c4e",
+      "bank_account_id": "420e13ac-9d3e-4c11-93a1-0c3c8304f2df",
+      "reference": "Lease payment",
+      "amount": "1100.50",
+      "note": "Lease payment for offices in Paris",
+      "attachment_ids": [
+        "394f77f1-0d2c-46fb-8a7e-a959dbdeee63"
+      ],
+      "scheduled_date": "2027-01-11"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sepa/transfers",
+    "query": {},
+    "body_json": {
+      "vop_proof_token": "proof_1234567890abcdef",
+      "transfer": {
+        "beneficiary_id": "66b7e300-0126-4905-9688-27b445a48c4e",
+        "bank_account_id": "420e13ac-9d3e-4c11-93a1-0c3c8304f2df",
+        "reference": "Lease payment",
+        "amount": "1100.50",
+        "note": "Lease payment for offices in Paris",
+        "attachment_ids": [
+          "394f77f1-0d2c-46fb-8a7e-a959dbdeee63"
+        ],
+        "scheduled_date": "2027-01-11"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transfer": {
+        "id": "08c9b6a2-9281-4aa9-93ab-d424d146e66a",
+        "initiator_id": "0348cfd2-9ce1-4260-88c3-66bf8f840e67",
+        "amount": 1100.5,
+        "amount_cents": 110050,
+        "amount_currency": "EUR",
+        "beneficiary_id": "66b7e300-0126-4905-9688-27b445a48c4e",
+        "reference": "Lease payment",
+        "note": "Lease payment for offices in Paris",
+        "status": "pending",
+        "declined_reason": null,
+        "scheduled_date": "2027-01-11",
+        "created_at": "2026-07-14T10:00:00.000Z",
+        "updated_at": "2026-07-14T10:00:00.000Z",
+        "processed_at": null,
+        "completed_at": null,
+        "transaction_id": null,
+        "bank_account_id": "420e13ac-9d3e-4c11-93a1-0c3c8304f2df",
+        "recurring_transfer_id": null
+      }
+    }
+  },
+  "output": {
+    "transfer": {
+      "id": "08c9b6a2-9281-4aa9-93ab-d424d146e66a",
+      "initiator_id": "0348cfd2-9ce1-4260-88c3-66bf8f840e67",
+      "amount": 1100.5,
+      "amount_cents": 110050,
+      "amount_currency": "EUR",
+      "beneficiary_id": "66b7e300-0126-4905-9688-27b445a48c4e",
+      "reference": "Lease payment",
+      "note": "Lease payment for offices in Paris",
+      "status": "pending",
+      "declined_reason": null,
+      "scheduled_date": "2027-01-11",
+      "created_at": "2026-07-14T10:00:00.000Z",
+      "updated_at": "2026-07-14T10:00:00.000Z",
+      "processed_at": null,
+      "completed_at": null,
+      "transaction_id": null,
+      "bank_account_id": "420e13ac-9d3e-4c11-93a1-0c3c8304f2df",
+      "recurring_transfer_id": null
+    }
+  }
+}

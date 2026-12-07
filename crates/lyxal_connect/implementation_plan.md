@@ -1535,6 +1535,67 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   Ajoutés après relecture, **validés par le CTO le 2026-12-06 (délégation)** : lectures par `POST` (`[effects]`),
   portées offertes à l'autorisation (`offered_scopes`), plafond de la recherche de HubSpot.
 
+### 7.13. Exécution de la PR B3 (faite)
+
+* **Connecteurs** (`connectors/qonto`, `pennylane`, `shopify`, enregistrés par la release) :
+  * `qonto` : 215 blocs OpenAPI 3.1.1 des pages de la référence Business API, réunis par
+    `merge_openapi` (aucune description complète publiée ; aucune licence : non recopiés, aucune
+    adresse unique, empreinte du répertoire notée) ; 186 opérations générées, 2 écrites à la main
+    (`organization_whoami`, `transaction_changes`), 12 exclues avec leur raison (sessions
+    d'authentification forte et du bac à sable, `multipart/form-data`, lecture par `slug`) ;
+    36 services ; OAuth 2.0 (`client_secret_post`, sans PKCE) et clé composée
+    `identifiant:clé secrète` ; virements, cartes et suppressions marqués sensibles, sous les
+    portées distinctes de Qonto ; lectures par `POST` en `[effects]` ; abonnement
+    `qonto_webhook_subscription` et interrogation des transactions d'un compte.
+  * `pennylane` : OpenAPI 3.0.1 « Company V2 » (aucune licence : non recopiée,
+    `[source] download` et empreinte notée) ; 180 opérations générées, 2 écrites à la main
+    (`me_whoami`, `changelog_changes`), 7 exclues (`multipart/form-data`) ; 30 services ; OAuth 2.0
+    (adresse de jeton corrigée d'après le guide, révocation) et jeton d'entreprise ; portées
+    `x:readonly` ou `x:all` en alternatives (`scopes_any`) ; abonnement
+    `pennylane_webhook_subscription` et interrogation du journal des changements (11 ressources).
+  * `shopify` : schéma d'introspection de l'API GraphQL d'administration `2026-10` lu par la
+    chaîne G2 (aucune licence : non recopié, empreinte notée) ; 756 opérations générées (sous les
+    3 000 d'un paquet), 1 écrite à la main (`shop_whoami`), 79 exclues (74 dépréciées, 5 qui
+    rendent un secret) ; 42 services choisis par motif du nom (64 au plus) ; jeton d'application
+    personnalisée et OAuth 2.0 par boutique (étiquette d'adresse `shop`), jeton posé dans
+    `X-Shopify-Access-Token` ; style d'erreur `graphql_errors` (`ACCESS_DENIED` en
+    `CONNECT_SCOPE_MISSING`) ; abonnement `shopify_webhook_subscription` par sujet (234 sujets).
+* **Générateur** : `[graphql] skip_connections` et `page_size`, `[[services.pattern]]`,
+  `[inputs] headers_omitted` et `integers`, `scopes_any`, `[cases] config`, exemple contraire à
+  son schéma écarté du cas, format `uuid`, `date` ou `date-time` contredit par l'exemple écarté, `oneOf` de `const` lu comme une énumération, motifs de jetons de Qonto (`ory_at_`, `ory_rt_`), de Shopify
+  (`shpat_`, `shpca_`, `shppa_`, `shpss_`), des secrets de signature (`whsec_`) et des clés d'accès AWS
+  d'une adresse présignée (`AKIA`) ; essais dans
+  `scripts/connect/tests/test_generate.py` et `test_graphql.py`.
+* **Abonnements chez le fournisseur** (`src/subscriptions.rs`), forme vérifiée sur les
+  spécifications : `qonto_webhook_subscription` corrigé (chemin `v2/webhook_subscriptions`),
+  `pennylane_webhook_subscription` confirmé, `shopify_webhook_subscription` corrigé (adresse dans
+  `uri`, `callbackUrl` étant déprécié).
+* **SurrealQL** : fonctions propres des trois connecteurs (`functions/<id>.surql`) ;
+  `ACCESS_DENIED` du style `graphql_errors` lu comme portée manquante
+  (`fn::connect_declared_failure`, essayé par `tests/declarees.test.surql`) ; libellés
+  `lyxal_i18n` des trois connecteurs et catégories `banking`, `accounting` et `ecommerce`
+  (`seeds/connect_i18n.surql`) ; aucune table ni fonction publique nouvelle ; la table
+  « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Rust** : `QONTO`, `PENNYLANE`, `SHOPIFY` (`src/module.rs`, `RELEASE_CONNECTORS`) ; essais :
+  cas rejoués par `tests/it/execute.rs` (hôtes de Qonto, Pennylane et de la boutique d'essai
+  résolus vers le faux fournisseur, motifs de jetons refusés dans les cas),
+  `tests/it/webhook_secret.rs` (chemin de Qonto) ; catalogue attendu de `lyxal-server`
+  (`tests/connect_http.rs`).
+* **Essais** : `tests/connectors/qonto.test.surql`, `pennylane.test.surql`,
+  `shopify.test.surql` ; un cas enregistré par opération.
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`. Règle manquante du Core signalée :
+  UUID en texte (la règle `uuid` n'accepte qu'un UUID natif).
+* **Non fait** (README, « Décisions prises en PR B3 ») : portées distinctes des écritures
+  sensibles de Shopify (le schéma n'en déclare aucune) ; désactivation par organisation des
+  écritures sensibles ; webhooks RGPD obligatoires d'une application Shopify publique ;
+  téléchargement du résultat JSONL des opérations en masse ; téléversements `multipart/form-data`
+  de Qonto et de Pennylane.
+* **Écarts au plan, validés par le CTO le 2026-12-06 (délégation)** : README, « Décisions prises en PR B3, absentes du plan »
+  (licences, modifications des exemples, spécification et adresses de Qonto, authentification
+  forte, écritures sensibles, lectures par `POST`, OAuth et interrogation de Pennylane, périmètre,
+  documents GraphQL, portées, jeton OAuth et webhooks de Shopify, opérations en masse, services,
+  versions).
+
 ## 8. Vagues suivantes
 
 ### 8.1. Complétion des connecteurs de la V1 (4 PR, avant les lots C)
@@ -1724,7 +1785,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | G3 | Suivi des spécifications, documentation — **faite** (§6.4 bis) | petite |
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |
 | | B2 | HubSpot, Brevo, WhatsApp Business | grande (≈ 1 860) |
-| | B3 | Qonto, Pennylane, Shopify | grande (≈ 1 210) |
+| | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
 | V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |

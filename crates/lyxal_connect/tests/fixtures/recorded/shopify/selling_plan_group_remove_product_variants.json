@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "product_variant_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SellingPlanGroupRemoveProductVariants($id: ID!, $productVariantIds: [ID!]!) {\n  sellingPlanGroupRemoveProductVariants(id: $id, productVariantIds: $productVariantIds) {\n    removedProductVariantIds\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "productVariantIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "SellingPlanGroupRemoveProductVariants"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "sellingPlanGroupRemoveProductVariants": {
+          "removedProductVariantIds": [
+            "id-1"
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "selling_plan_group_remove_product_variants": {
+      "removedProductVariantIds": [
+        "id-1"
+      ],
+      "userErrors": []
+    }
+  }
+}

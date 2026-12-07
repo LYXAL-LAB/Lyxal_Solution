@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "owner_type": "API_PERMISSION"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MetafieldDefinitions($key: String, $namespace: String, $ownerType: MetafieldOwnerType!, $pinnedStatus: MetafieldDefinitionPinnedStatus, $constraintSubtype: MetafieldDefinitionConstraintSubtypeIdentifier, $constraintStatus: MetafieldDefinitionConstraintStatus, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MetafieldDefinitionSortKeys, $query: String) {\n  metafieldDefinitions(key: $key, namespace: $namespace, ownerType: $ownerType, pinnedStatus: $pinnedStatus, constraintSubtype: $constraintSubtype, constraintStatus: $constraintStatus, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "ownerType": "API_PERMISSION",
+        "first": 50
+      },
+      "operationName": "MetafieldDefinitions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldDefinitions": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "description": "exemple",
+              "id": "id-1",
+              "key": "exemple",
+              "metafieldsCount": 1,
+              "name": "exemple",
+              "namespace": "exemple",
+              "ownerType": "API_PERMISSION",
+              "pinnedPosition": 1,
+              "standardTemplate": {
+                "id": "id-1"
+              },
+              "useAsCollectionCondition": false,
+              "validationStatus": "ALL_VALID"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "metafield_definitions": [
+      {
+        "description": "exemple",
+        "id": "id-1",
+        "key": "exemple",
+        "metafieldsCount": 1,
+        "name": "exemple",
+        "namespace": "exemple",
+        "ownerType": "API_PERMISSION",
+        "pinnedPosition": 1,
+        "standardTemplate": {
+          "id": "id-1"
+        },
+        "useAsCollectionCondition": false,
+        "validationStatus": "ALL_VALID"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "label": "Loyers",
+    "category_group_id": 23,
+    "analytical_code": "CODE123",
+    "ledger_account_id": 124
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/categories",
+    "query": {},
+    "body_json": {
+      "label": "Loyers",
+      "category_group_id": 23,
+      "analytical_code": "CODE123",
+      "ledger_account_id": 124
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "label": "Alimentaire",
+      "direction": "cash_in",
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z",
+      "category_group": {
+        "id": 348
+      },
+      "analytical_code": "CODE123",
+      "ledger_account": {
+        "id": 124,
+        "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/124"
+      }
+    }
+  },
+  "output": {
+    "id": 42,
+    "label": "Alimentaire",
+    "direction": "cash_in",
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z",
+    "category_group": {
+      "id": 348
+    },
+    "analytical_code": "CODE123",
+    "ledger_account": {
+      "id": 124,
+      "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/124"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_location_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyLocationsDelete($companyLocationIds: [ID!]!) {\n  companyLocationsDelete(companyLocationIds: $companyLocationIds) {\n    deletedCompanyLocationIds\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyLocationIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "CompanyLocationsDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyLocationsDelete": {
+          "deletedCompanyLocationIds": [
+            "id-1"
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "company_locations_delete": {
+      "deletedCompanyLocationIds": [
+        "id-1"
+      ],
+      "userErrors": []
+    }
+  }
+}

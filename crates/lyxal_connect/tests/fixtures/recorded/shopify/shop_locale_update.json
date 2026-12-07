@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "locale": "exemple",
+    "shop_locale": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShopLocaleUpdate($locale: String!, $shopLocale: ShopLocaleInput!) {\n  shopLocaleUpdate(locale: $locale, shopLocale: $shopLocale) {\n    shopLocale { locale marketWebPresences { id } name primary published }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "locale": "exemple",
+        "shopLocale": {}
+      },
+      "operationName": "ShopLocaleUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopLocaleUpdate": {
+          "shopLocale": {
+            "locale": "exemple",
+            "marketWebPresences": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "name": "exemple",
+            "primary": false,
+            "published": false
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "shop_locale": {
+      "locale": "exemple",
+      "marketWebPresences": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "name": "exemple",
+      "primary": false,
+      "published": false
+    }
+  }
+}

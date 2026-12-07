@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "price_list_id": "exemple",
+    "prices_to_add": [
+      {
+        "variantId": "exemple",
+        "price": {
+          "amount": {},
+          "currencyCode": "USD"
+        }
+      }
+    ],
+    "variant_ids_to_delete": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PriceListFixedPricesUpdate($priceListId: ID!, $pricesToAdd: [PriceListPriceInput!]!, $variantIdsToDelete: [ID!]!) {\n  priceListFixedPricesUpdate(priceListId: $priceListId, pricesToAdd: $pricesToAdd, variantIdsToDelete: $variantIdsToDelete) {\n    deletedFixedPriceVariantIds\n    priceList { catalog { id } createdAt currency fixedPricesCount id name }\n    pricesAdded { originType variant { id } }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "priceListId": "exemple",
+        "pricesToAdd": [
+          {
+            "variantId": "exemple",
+            "price": {
+              "amount": {},
+              "currencyCode": "USD"
+            }
+          }
+        ],
+        "variantIdsToDelete": [
+          "exemple"
+        ]
+      },
+      "operationName": "PriceListFixedPricesUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "priceListFixedPricesUpdate": {
+          "deletedFixedPriceVariantIds": [
+            "id-1"
+          ],
+          "priceList": {
+            "catalog": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "USD",
+            "fixedPricesCount": 1,
+            "id": "id-1",
+            "name": "exemple"
+          },
+          "pricesAdded": [
+            {
+              "originType": "FIXED",
+              "variant": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "price_list_fixed_prices_update": {
+      "deletedFixedPriceVariantIds": [
+        "id-1"
+      ],
+      "priceList": {
+        "catalog": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currency": "USD",
+        "fixedPricesCount": 1,
+        "id": "id-1",
+        "name": "exemple"
+      },
+      "pricesAdded": [
+        {
+          "originType": "FIXED",
+          "variant": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

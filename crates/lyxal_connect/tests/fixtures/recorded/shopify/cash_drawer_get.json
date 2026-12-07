@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CashDrawer($id: ID!) {\n  cashDrawer(id: $id) {\n    balance { amount currencyCode }\n    createdAt\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    name\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "CashDrawer"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cashDrawer": {
+          "balance": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "location": {
+            "activatable": false,
+            "addressVerified": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deactivatable": false,
+            "deactivatedAt": "exemple",
+            "deletable": false,
+            "fulfillmentService": {
+              "id": "id-1"
+            },
+            "fulfillsOnlineOrders": false,
+            "hasActiveInventory": false,
+            "hasUnfulfilledOrders": false,
+            "id": "id-1",
+            "isActive": false,
+            "isFulfillmentService": false,
+            "legacyResourceId": "exemple",
+            "name": "exemple",
+            "shipsInventory": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "name": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "cash_drawer": {
+      "balance": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "location": {
+        "activatable": false,
+        "addressVerified": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deactivatable": false,
+        "deactivatedAt": "exemple",
+        "deletable": false,
+        "fulfillmentService": {
+          "id": "id-1"
+        },
+        "fulfillsOnlineOrders": false,
+        "hasActiveInventory": false,
+        "hasUnfulfilledOrders": false,
+        "id": "id-1",
+        "isActive": false,
+        "isFulfillmentService": false,
+        "legacyResourceId": "exemple",
+        "name": "exemple",
+        "shipsInventory": false,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "name": "exemple"
+    }
+  }
+}

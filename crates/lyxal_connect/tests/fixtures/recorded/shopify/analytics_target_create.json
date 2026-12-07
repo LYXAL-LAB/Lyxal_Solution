@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "metric": "exemple",
+      "startDate": "2026-01-15",
+      "endDate": "2026-01-15",
+      "expectedValue": {},
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation AnalyticsTargetCreate($input: AnalyticsTargetCreateInput!) {\n  analyticsTargetCreate(input: $input) {\n    analyticsTarget { createdAt currencyCode endDate expectedValue filters id metric name shopifyqlQuery startDate updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "metric": "exemple",
+          "startDate": "2026-01-15",
+          "endDate": "2026-01-15",
+          "expectedValue": {},
+          "name": "exemple"
+        }
+      },
+      "operationName": "AnalyticsTargetCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "analyticsTargetCreate": {
+          "analyticsTarget": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currencyCode": "USD",
+            "endDate": "2026-01-15",
+            "expectedValue": "exemple",
+            "filters": "exemple",
+            "id": "id-1",
+            "metric": "exemple",
+            "name": "exemple",
+            "shopifyqlQuery": "exemple",
+            "startDate": "2026-01-15",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "analytics_target": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currencyCode": "USD",
+      "endDate": "2026-01-15",
+      "expectedValue": "exemple",
+      "filters": "exemple",
+      "id": "id-1",
+      "metric": "exemple",
+      "name": "exemple",
+      "shopifyqlQuery": "exemple",
+      "startDate": "2026-01-15",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MarketingActivityUpdateExternal($input: MarketingActivityUpdateExternalInput!, $marketingActivityId: ID, $remoteId: String, $utm: UTMInput) {\n  marketingActivityUpdateExternal(input: $input, marketingActivityId: $marketingActivityId, remoteId: $remoteId, utm: $utm) {\n    marketingActivity { activityListUrl app { id } createdAt formData hierarchyLevel id inMainWorkflowVersion isExternal marketingChannelType marketingEvent { id } parentActivityId parentRemoteId sourceAndMedium status statusBadgeTypeV2 statusLabel statusTransitionedAt tactic targetStatus title updatedAt urlParameterValue }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "MarketingActivityUpdateExternal"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingActivityUpdateExternal": {
+          "marketingActivity": {
+            "activityListUrl": "https://exemple.test/a",
+            "app": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "formData": "exemple",
+            "hierarchyLevel": "AD",
+            "id": "id-1",
+            "inMainWorkflowVersion": false,
+            "isExternal": false,
+            "marketingChannelType": "SEARCH",
+            "marketingEvent": {
+              "id": "id-1"
+            },
+            "parentActivityId": "id-1",
+            "parentRemoteId": "exemple",
+            "sourceAndMedium": "exemple",
+            "status": "ACTIVE",
+            "statusBadgeTypeV2": "DEFAULT",
+            "statusLabel": "exemple",
+            "statusTransitionedAt": "2026-01-15T10:00:00Z",
+            "tactic": "ABANDONED_CART",
+            "targetStatus": "ACTIVE",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "urlParameterValue": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_activity": {
+      "activityListUrl": "https://exemple.test/a",
+      "app": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "formData": "exemple",
+      "hierarchyLevel": "AD",
+      "id": "id-1",
+      "inMainWorkflowVersion": false,
+      "isExternal": false,
+      "marketingChannelType": "SEARCH",
+      "marketingEvent": {
+        "id": "id-1"
+      },
+      "parentActivityId": "id-1",
+      "parentRemoteId": "exemple",
+      "sourceAndMedium": "exemple",
+      "status": "ACTIVE",
+      "statusBadgeTypeV2": "DEFAULT",
+      "statusLabel": "exemple",
+      "statusTransitionedAt": "2026-01-15T10:00:00Z",
+      "tactic": "ABANDONED_CART",
+      "targetStatus": "ACTIVE",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "urlParameterValue": "exemple"
+    }
+  }
+}

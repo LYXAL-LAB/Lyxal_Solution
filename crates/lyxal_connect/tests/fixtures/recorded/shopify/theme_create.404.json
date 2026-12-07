@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "source": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ThemeCreate($source: URL!, $name: String, $role: ThemeRole) {\n  themeCreate(source: $source, name: $name, role: $role) {\n    theme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "source": "https://exemple.test/a"
+      },
+      "operationName": "ThemeCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

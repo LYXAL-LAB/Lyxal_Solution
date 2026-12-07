@@ -1,0 +1,650 @@
+{
+  "operations": [
+    {
+      "id": "supplier_invoice_list",
+      "effect": "read",
+      "scopes": [
+        "supplier_invoice.read"
+      ],
+      "labels": {
+        "fr": "Lister les factures fournisseurs",
+        "en": "List supplier invoices"
+      },
+      "input": {
+        "fields": {
+          "filter_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "to_review",
+                    "to_pay",
+                    "to_approve",
+                    "awaiting_payment",
+                    "pending",
+                    "scheduled",
+                    "paid",
+                    "archived",
+                    "rejected",
+                    "discarded"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_due_date": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "past_and_today",
+                    "future",
+                    "missing_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query_filter_attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_at_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_at_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_at_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_at_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_payment_date": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "this_week",
+                    "past_week",
+                    "this_month",
+                    "past_month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_issue_date": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "this_week",
+                    "past_week",
+                    "this_month",
+                    "past_month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_missing_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_matched_transactions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_marked_as_read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicates",
+                    "non_financial_documents"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query_filter_document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicates",
+                    "non_financial_documents"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_approver_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "filter_exclude_credit_notes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_payable_amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_ids": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "filter_supplier_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "filter_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email_forward",
+                    "e_invoicing",
+                    "supplier_invoices",
+                    "pay_by_invoice",
+                    "integration",
+                    "regate",
+                    "attachments_hub",
+                    "generic_upload",
+                    "pay_later"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_attachment_category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "INVOICE",
+                    "EXPENSE_RECEIPT",
+                    "CARD_RECEIPT",
+                    "CREDIT_CARD_RECEIPT",
+                    "CREDIT_NOTE",
+                    "OTHER_FINANCIAL_DOCUMENT",
+                    "OTHER_NON_FINANCIAL_DOCUMENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "supplier_invoices"
+        ],
+        "query": {
+          "filter[status]": "input.filter_status",
+          "filter[due_date]": "input.filter_due_date",
+          "filter[attachment_id]": "input.filter_attachment_id",
+          "filter[attachment_id][]": "input.query_filter_attachment_id",
+          "filter[created_at_from]": "input.filter_created_at_from",
+          "filter[created_at_to]": "input.filter_created_at_to",
+          "filter[updated_at_from]": "input.filter_updated_at_from",
+          "filter[updated_at_to]": "input.filter_updated_at_to",
+          "filter[payment_date]": "input.filter_payment_date",
+          "filter[issue_date]": "input.filter_issue_date",
+          "filter[missing_data]": "input.filter_missing_data",
+          "filter[matched_transactions]": "input.filter_matched_transactions",
+          "filter[marked_as_read]": "input.filter_marked_as_read",
+          "filter[document_type]": "input.filter_document_type",
+          "filter[document_type][]": "input.query_filter_document_type",
+          "filter[approver_id][]": "input.filter_approver_id",
+          "filter[exclude_credit_notes]": "input.filter_exclude_credit_notes",
+          "filter[payable_amount]": "input.filter_payable_amount",
+          "filter[ids][]": "input.filter_ids",
+          "filter[supplier_id][]": "input.filter_supplier_id",
+          "filter[source][]": "input.filter_source",
+          "filter[attachment_category][]": "input.filter_attachment_category",
+          "filter[currency][]": "input.filter_currency",
+          "query": "input.query",
+          "query_fields": "input.query_fields",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "sort_by": "input.sort_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/supplier_invoices",
+        "key": "supplier_invoices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "supplier_invoice_get",
+      "effect": "read",
+      "scopes": [
+        "supplier_invoice.read"
+      ],
+      "labels": {
+        "fr": "Lire une facture fournisseur",
+        "en": "Retrieve a supplier invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "supplier_invoices",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "supplier_invoice_mark_as_paid",
+      "effect": "write",
+      "scopes": [
+        "supplier_invoice.write"
+      ],
+      "labels": {
+        "fr": "Marquer une facture fournisseur comme payée",
+        "en": "Mark a supplier invoice as paid"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "supplier_invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "payment_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "supplier_invoices",
+          "input.id",
+          "mark_as_paid"
+        ],
+        "body": {
+          "json": {
+            "supplier_invoice": "input.supplier_invoice"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "supplier_invoice_reject",
+      "effect": "write",
+      "scopes": [
+        "supplier_invoice.write"
+      ],
+      "labels": {
+        "fr": "Rejeter une facture fournisseur",
+        "en": "Reject a supplier invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "supplier_invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "declined_note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "declined_reason_code": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TX_TVA_ERR",
+                                "MONTANTTOTAL_ERR",
+                                "CALCUL_ERR",
+                                "NON_CONFORME",
+                                "DOUBLON",
+                                "DEST_ERR",
+                                "TRANSAC_INC",
+                                "EMMET_INC",
+                                "CONTRAT_TERM",
+                                "DOUBLE_FACT",
+                                "CMD_ERR",
+                                "ADR_ERR",
+                                "REF_CT_ABSENT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "supplier_invoices",
+          "input.id",
+          "reject"
+        ],
+        "body": {
+          "json": {
+            "supplier_invoice": "input.supplier_invoice"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "supplier_invoice_unmark_as_paid",
+      "effect": "write",
+      "scopes": [
+        "supplier_invoice.write"
+      ],
+      "labels": {
+        "fr": "Retirer la marque « payée » d'une facture fournisseur",
+        "en": "Unmark a supplier invoice as paid"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "supplier_invoices",
+          "input.id",
+          "unmark_as_paid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "operations": [
+    {
+      "id": "trial_balance_get",
+      "effect": "read",
+      "scopes": [
+        "trial_balance:readonly"
+      ],
+      "labels": {
+        "fr": "Lire la balance générale",
+        "en": "Get the trial balance"
+      },
+      "input": {
+        "fields": {
+          "period_start": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "period_end": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "is_auxiliary": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "trial_balance"
+        ],
+        "query": {
+          "period_start": "input.period_start",
+          "period_end": "input.period_end",
+          "is_auxiliary": "input.is_auxiliary",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "trial_balance"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

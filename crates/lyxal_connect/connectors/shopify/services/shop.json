@@ -1,0 +1,3188 @@
+{
+  "operations": [
+    {
+      "id": "checkout_and_accounts_configuration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une configuration du paiement et des comptes",
+        "en": "Updates a checkout and accounts configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "overrides": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "branding": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "designTokens": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "components": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "surfaces": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "branding": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "designTokens": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "colors": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "palette": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "typography": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "size": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "primary": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "secondary": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "cornerRadius": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "small": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "base": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "large": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "components": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "checkbox": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "SMALL",
+                                                                    "BASE",
+                                                                    "LARGE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "choiceList": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "group": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "control": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "SMALL",
+                                                                    "BASE",
+                                                                    "LARGE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "labelPosition": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "INSIDE",
+                                                                    "OUTSIDE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "divider": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "borderStyle": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "BASE",
+                                                                    "DASHED",
+                                                                    "DOTTED"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "borderWidth": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "BASE",
+                                                                    "LARGE",
+                                                                    "LARGE_100",
+                                                                    "LARGE_200"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "favicon": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "mediaImageId": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "shared": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "colors": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "headingLevel1": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "headingLevel2": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "headingLevel3": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "merchandiseThumbnail": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "SMALL",
+                                                                    "BASE",
+                                                                    "LARGE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "aspectRatio": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "number"
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "fit": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "CONTAIN",
+                                                                    "COVER"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "badge": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "primaryButton": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "SMALL",
+                                                                    "BASE",
+                                                                    "LARGE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "blockPadding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "EXTRA_TIGHT",
+                                                                    "TIGHT",
+                                                                    "BASE",
+                                                                    "LOOSE",
+                                                                    "EXTRA_LOOSE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "inlinePadding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "EXTRA_TIGHT",
+                                                                    "TIGHT",
+                                                                    "BASE",
+                                                                    "LOOSE",
+                                                                    "EXTRA_LOOSE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "secondaryButton": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "cornerRadius": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "SMALL",
+                                                                    "BASE",
+                                                                    "LARGE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "blockPadding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "EXTRA_TIGHT",
+                                                                    "TIGHT",
+                                                                    "BASE",
+                                                                    "LOOSE",
+                                                                    "EXTRA_LOOSE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "inlinePadding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "EXTRA_TIGHT",
+                                                                    "TIGHT",
+                                                                    "BASE",
+                                                                    "LOOSE",
+                                                                    "EXTRA_LOOSE"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "select": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "BLOCK_END",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "textField": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "border": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "BLOCK_END",
+                                                                    "FULL"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "typography": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "main": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "colors": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "divider": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "section": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "footer": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "divided": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "boolean"
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "alignment": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "START",
+                                                                    "CENTER",
+                                                                    "END"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "content": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "colors": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "background": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "BASE",
+                                                                    "SUBDUED"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "padding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "BASE",
+                                                                    "SMALL",
+                                                                    "SMALL_100",
+                                                                    "SMALL_200",
+                                                                    "SMALL_300",
+                                                                    "SMALL_400",
+                                                                    "SMALL_500",
+                                                                    "LARGE",
+                                                                    "LARGE_100",
+                                                                    "LARGE_200",
+                                                                    "LARGE_300",
+                                                                    "LARGE_400",
+                                                                    "LARGE_500"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "header": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "alignment": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "START",
+                                                                    "CENTER",
+                                                                    "END"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "logo": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "divided": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "boolean"
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "colors": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "background": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "BASE",
+                                                                    "SUBDUED"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "padding": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "enum",
+                                                                "options": {
+                                                                  "allowed": [
+                                                                    "NONE",
+                                                                    "BASE",
+                                                                    "SMALL",
+                                                                    "SMALL_100",
+                                                                    "SMALL_200",
+                                                                    "SMALL_300",
+                                                                    "SMALL_400",
+                                                                    "SMALL_500",
+                                                                    "LARGE",
+                                                                    "LARGE_100",
+                                                                    "LARGE_200",
+                                                                    "LARGE_300",
+                                                                    "LARGE_400",
+                                                                    "LARGE_500"
+                                                                  ],
+                                                                  "case_sensitive": true
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "surfaces": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "checkout": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "components": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "customerAccounts": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "components": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "signIn": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "components": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CheckoutAndAccountsConfigurationUpdate($id: ID!, $configuration: CheckoutAndAccountsConfigurationInput!) {\n  checkoutAndAccountsConfigurationUpdate(id: $id, configuration: $configuration) {\n    configuration { createdAt editedAt id isPublished name overrides { id } updatedAt }\n    userErrors { code field message reason }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "configuration": "input.configuration"
+            },
+            "operation_name": "CheckoutAndAccountsConfigurationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/checkoutAndAccountsConfigurationUpdate/configuration",
+        "key": "configuration"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/checkoutAndAccountsConfigurationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "consent_policy_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des politiques de consentement",
+        "en": "Update or create consent policies in bulk"
+      },
+      "input": {
+        "fields": {
+          "consent_policies": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "countryCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AN",
+                                      "AC",
+                                      "AD",
+                                      "AE",
+                                      "AF",
+                                      "AG",
+                                      "AI",
+                                      "AL",
+                                      "AM",
+                                      "AO",
+                                      "AQ",
+                                      "AR",
+                                      "AS",
+                                      "AT",
+                                      "AU",
+                                      "AW",
+                                      "AX",
+                                      "AZ",
+                                      "BA",
+                                      "BB",
+                                      "BD",
+                                      "BE",
+                                      "BF",
+                                      "BG",
+                                      "BH",
+                                      "BI",
+                                      "BJ",
+                                      "BL",
+                                      "BM",
+                                      "BN",
+                                      "BO",
+                                      "BQ",
+                                      "BR",
+                                      "BS",
+                                      "BT",
+                                      "BV",
+                                      "BW",
+                                      "BY",
+                                      "BZ",
+                                      "CA",
+                                      "CC",
+                                      "CD",
+                                      "CF",
+                                      "CG",
+                                      "CH",
+                                      "CI",
+                                      "CK",
+                                      "CL",
+                                      "CM",
+                                      "CN",
+                                      "CO",
+                                      "CR",
+                                      "CU",
+                                      "CV",
+                                      "CW",
+                                      "CX",
+                                      "CY",
+                                      "CZ",
+                                      "DE",
+                                      "DJ",
+                                      "DK",
+                                      "DM",
+                                      "DO",
+                                      "DZ",
+                                      "EC",
+                                      "EE",
+                                      "EG",
+                                      "EH",
+                                      "ER",
+                                      "ES",
+                                      "ET",
+                                      "FI",
+                                      "FJ",
+                                      "FK",
+                                      "FM",
+                                      "FO",
+                                      "FR",
+                                      "GA",
+                                      "GB",
+                                      "GD",
+                                      "GE",
+                                      "GF",
+                                      "GG",
+                                      "GH",
+                                      "GI",
+                                      "GL",
+                                      "GM",
+                                      "GN",
+                                      "GP",
+                                      "GQ",
+                                      "GR",
+                                      "GS",
+                                      "GT",
+                                      "GU",
+                                      "GW",
+                                      "GY",
+                                      "HK",
+                                      "HM",
+                                      "HN",
+                                      "HR",
+                                      "HT",
+                                      "HU",
+                                      "ID",
+                                      "IE",
+                                      "IL",
+                                      "IM",
+                                      "IN",
+                                      "IO",
+                                      "IQ",
+                                      "IR",
+                                      "IS",
+                                      "IT",
+                                      "JE",
+                                      "JM",
+                                      "JO",
+                                      "JP",
+                                      "KE",
+                                      "KG",
+                                      "KH",
+                                      "KI",
+                                      "KM",
+                                      "KN",
+                                      "KP",
+                                      "KR",
+                                      "KW",
+                                      "KY",
+                                      "KZ",
+                                      "LA",
+                                      "LB",
+                                      "LC",
+                                      "LI",
+                                      "LK",
+                                      "LR",
+                                      "LS",
+                                      "LT",
+                                      "LU",
+                                      "LV",
+                                      "LY",
+                                      "MA",
+                                      "MC",
+                                      "MD",
+                                      "ME",
+                                      "MF",
+                                      "MG",
+                                      "MH",
+                                      "MK",
+                                      "ML",
+                                      "MM",
+                                      "MN",
+                                      "MO",
+                                      "MP",
+                                      "MQ",
+                                      "MR",
+                                      "MS",
+                                      "MT",
+                                      "MU",
+                                      "MV",
+                                      "MW",
+                                      "MX",
+                                      "MY",
+                                      "MZ",
+                                      "NA",
+                                      "NC",
+                                      "NE",
+                                      "NF",
+                                      "NG",
+                                      "NI",
+                                      "NL",
+                                      "NO",
+                                      "NP",
+                                      "NR",
+                                      "NS",
+                                      "NU",
+                                      "NZ",
+                                      "OM",
+                                      "PA",
+                                      "PE",
+                                      "PF",
+                                      "PG",
+                                      "PH",
+                                      "PK",
+                                      "PL",
+                                      "PM",
+                                      "PN",
+                                      "PR",
+                                      "PS",
+                                      "PT",
+                                      "PW",
+                                      "PY",
+                                      "QA",
+                                      "RE",
+                                      "RO",
+                                      "RS",
+                                      "RU",
+                                      "RW",
+                                      "SA",
+                                      "SB",
+                                      "SC",
+                                      "SD",
+                                      "SE",
+                                      "SG",
+                                      "SH",
+                                      "SI",
+                                      "SJ",
+                                      "SK",
+                                      "SL",
+                                      "SM",
+                                      "SN",
+                                      "SO",
+                                      "SR",
+                                      "SS",
+                                      "ST",
+                                      "SV",
+                                      "SX",
+                                      "SY",
+                                      "SZ",
+                                      "TA",
+                                      "TC",
+                                      "TD",
+                                      "TF",
+                                      "TG",
+                                      "TH",
+                                      "TJ",
+                                      "TK",
+                                      "TL",
+                                      "TM",
+                                      "TN",
+                                      "TO",
+                                      "TR",
+                                      "TT",
+                                      "TV",
+                                      "TW",
+                                      "TZ",
+                                      "UA",
+                                      "UG",
+                                      "UM",
+                                      "US",
+                                      "UY",
+                                      "UZ",
+                                      "VA",
+                                      "VC",
+                                      "VE",
+                                      "VG",
+                                      "VI",
+                                      "VN",
+                                      "VU",
+                                      "WF",
+                                      "WS",
+                                      "XK",
+                                      "YE",
+                                      "YT",
+                                      "ZA",
+                                      "ZM",
+                                      "ZW",
+                                      "XX"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "regionCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "consentRequired": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "dataSaleOptOutRequired": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ConsentPolicyUpdate($consentPolicies: [ConsentPolicyInput!]!) {\n  consentPolicyUpdate(consentPolicies: $consentPolicies) {\n    updatedPolicies { consentRequired countryCode dataSaleOptOutRequired id regionCode shopId }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "consentPolicies": "input.consent_policies"
+            },
+            "operation_name": "ConsentPolicyUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/consentPolicyUpdate/updatedPolicies",
+        "key": "updated_policies"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/consentPolicyUpdate/userErrors"
+      }
+    },
+    {
+      "id": "privacy_features_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver des fonctions de confidentialité",
+        "en": "Disable a shop's privacy features"
+      },
+      "input": {
+        "fields": {
+          "features_to_disable": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "COOKIE_BANNER",
+                          "DATA_SALE_OPT_OUT_PAGE",
+                          "PRIVACY_POLICY"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PrivacyFeaturesDisable($featuresToDisable: [PrivacyFeaturesEnum!]!) {\n  privacyFeaturesDisable(featuresToDisable: $featuresToDisable) {\n    featuresDisabled\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "featuresToDisable": "input.features_to_disable"
+            },
+            "operation_name": "PrivacyFeaturesDisable"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/privacyFeaturesDisable",
+        "key": "privacy_features_disable"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/privacyFeaturesDisable/userErrors"
+      }
+    },
+    {
+      "id": "shop_policy_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une politique de la boutique",
+        "en": "Updates a shop policy"
+      },
+      "input": {
+        "fields": {
+          "shop_policy": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "REFUND_POLICY",
+                                "SHIPPING_POLICY",
+                                "PRIVACY_POLICY",
+                                "TERMS_OF_SERVICE",
+                                "TERMS_OF_SALE",
+                                "LEGAL_NOTICE",
+                                "SUBSCRIPTION_POLICY",
+                                "CONTACT_INFORMATION"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopPolicyUpdate($shopPolicy: ShopPolicyInput!) {\n  shopPolicyUpdate(shopPolicy: $shopPolicy) {\n    shopPolicy { body createdAt id title type updatedAt url }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "shopPolicy": "input.shop_policy"
+            },
+            "operation_name": "ShopPolicyUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopPolicyUpdate/shopPolicy",
+        "key": "shop_policy"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopPolicyUpdate/userErrors"
+      }
+    },
+    {
+      "id": "tax_app_configure",
+      "effect": "write",
+      "labels": {
+        "fr": "Configurer l'application de taxes",
+        "en": "Allows tax app configurations for tax partners"
+      },
+      "input": {
+        "fields": {
+          "ready": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TaxAppConfigure($ready: Boolean!) {\n  taxAppConfigure(ready: $ready) {\n    taxAppConfiguration { state }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "ready": "input.ready"
+            },
+            "operation_name": "TaxAppConfigure"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/taxAppConfigure/taxAppConfiguration",
+        "key": "tax_app_configuration"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/taxAppConfigure/userErrors"
+      }
+    },
+    {
+      "id": "tax_summary_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un résumé des taxes",
+        "en": "Creates a tax summary for a given order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TaxSummaryCreate($orderId: ID, $startTime: DateTime, $endTime: DateTime) {\n  taxSummaryCreate(orderId: $orderId, startTime: $startTime, endTime: $endTime) {\n    enqueuedOrders { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "orderId": "input.order_id",
+              "startTime": "input.start_time",
+              "endTime": "input.end_time"
+            },
+            "operation_name": "TaxSummaryCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/taxSummaryCreate/enqueuedOrders",
+        "key": "enqueued_orders"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/taxSummaryCreate/userErrors"
+      }
+    },
+    {
+      "id": "business_entity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entités juridiques de la boutique",
+        "en": "Returns the list of [business entities](https://shopify.dev/docs/api/admin-graphql/latest/objects/BusinessEntity) associated with the shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query BusinessEntities {\n  businessEntities {\n    address { address1 address2 city countryCode province zip }\n    archived\n    companyName\n    displayName\n    id\n    legalEntityId\n    primary\n    shopifyPaymentsAccount { accountOpenerName activated country defaultCurrency id onboardable payoutStatementDescriptor }\n  }\n}",
+            "operation_name": "BusinessEntities"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/businessEntities",
+        "key": "business_entities"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "business_entity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entité juridique de la boutique",
+        "en": "Returns a Business Entity by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query BusinessEntity($id: ID) {\n  businessEntity(id: $id) {\n    address { address1 address2 city countryCode province zip }\n    archived\n    companyName\n    displayName\n    id\n    legalEntityId\n    primary\n    shopifyPaymentsAccount { accountOpenerName activated country defaultCurrency id onboardable payoutStatementDescriptor }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "BusinessEntity"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/businessEntity",
+        "key": "business_entity"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "checkout_and_accounts_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une configuration du paiement et des comptes",
+        "en": "A checkout and accounts configuration for a shop"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CheckoutAndAccountsConfiguration($id: ID!) {\n  checkoutAndAccountsConfiguration(id: $id) {\n    createdAt\n    editedAt\n    id\n    isPublished\n    name\n    overrides { createdAt editedAt id name updatedAt }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CheckoutAndAccountsConfiguration"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/checkoutAndAccountsConfiguration",
+        "key": "checkout_and_accounts_configuration"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "checkout_and_accounts_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations du paiement et des comptes",
+        "en": "List of checkout and accounts configurations on a shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "EDITED_AT",
+                    "ID",
+                    "IS_PUBLISHED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CheckoutAndAccountsConfigurations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CheckoutAndAccountsConfigurationsGraphQLSortKeys, $query: String) {\n  checkoutAndAccountsConfigurations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt editedAt id isPublished name overrides { id } updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "CheckoutAndAccountsConfigurations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/checkoutAndAccountsConfigurations/pageInfo/endCursor",
+        "has_more": "/data/checkoutAndAccountsConfigurations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/checkoutAndAccountsConfigurations/nodes",
+        "key": "checkout_and_accounts_configurations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "consent_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques de consentement",
+        "en": "Returns the customer privacy consent policies of a shop"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AN",
+                    "AC",
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KP",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    "NO",
+                    "NP",
+                    "NR",
+                    "NS",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TA",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "XK",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW",
+                    "XX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "region_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "consent_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "data_sale_opt_out_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ConsentPolicy($id: ID, $countryCode: PrivacyCountryCode, $regionCode: String, $consentRequired: Boolean, $dataSaleOptOutRequired: Boolean) {\n  consentPolicy(id: $id, countryCode: $countryCode, regionCode: $regionCode, consentRequired: $consentRequired, dataSaleOptOutRequired: $dataSaleOptOutRequired) {\n    consentRequired\n    countryCode\n    dataSaleOptOutRequired\n    id\n    regionCode\n    shopId\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "countryCode": "input.country_code",
+              "regionCode": "input.region_code",
+              "consentRequired": "input.consent_required",
+              "dataSaleOptOutRequired": "input.data_sale_opt_out_required"
+            },
+            "operation_name": "ConsentPolicy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/consentPolicy",
+        "key": "consent_policy"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "consent_policy_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions des politiques de consentement",
+        "en": "List of countries and regions for which consent policies can be created or updated"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ConsentPolicyRegions {\n  consentPolicyRegions {\n    countryCode\n    regionCode\n  }\n}",
+            "operation_name": "ConsentPolicyRegions"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/consentPolicyRegions",
+        "key": "consent_policy_regions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "current_staff_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le membre du personnel connecté",
+        "en": "The staff member making the API request"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CurrentStaffMember {\n  currentStaffMember {\n    accountType\n    active\n    avatar { altText createdAt height id thumbhash url width }\n    email\n    exists\n    firstName\n    id\n    initials\n    isShopOwner\n    lastName\n    locale\n    name\n    phone\n    privateData { accountSettingsUrl createdAt }\n  }\n}",
+            "operation_name": "CurrentStaffMember"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/currentStaffMember",
+        "key": "current_staff_member"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine",
+        "en": "Returns a `Domain` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Domain($id: ID!) {\n  domain(id: $id) {\n    createdAt\n    host\n    id\n    localization { alternateLocales country defaultLocale }\n    marketWebPresence { createdAt domain { id } id subfolderSuffix }\n    sslEnabled\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Domain"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/domain",
+        "key": "domain"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "privacy_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de confidentialité",
+        "en": "Privacy related settings for a shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PrivacySettings {\n  privacySettings {\n    banner { autoManaged enabled }\n    dataSaleOptOutPage { autoManaged }\n    privacyPolicy { autoManaged supportedLocales }\n  }\n}",
+            "operation_name": "PrivacySettings"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/privacySettings",
+        "key": "privacy_settings"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la boutique",
+        "en": "Returns the Shop resource corresponding to the access token used in the request"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Shop {\n  shop {\n    accountOwner { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    alerts { description }\n    allProductCategoriesList { ancestorIds childrenIds fullName id isArchived isLeaf isRoot level name parentId }\n    checkoutApiSupported\n    contactEmail\n    countriesInShippingZones { countryCodes includeRestOfWorld }\n    createdAt\n    currencyCode\n    currencyFormats { moneyFormat moneyInEmailsFormat moneyWithCurrencyFormat moneyWithCurrencyInEmailsFormat }\n    customerAccounts\n    customerAccountsV2 { customerAccountsVersion loginLinksVisibleOnStorefrontAndCheckout loginRequiredAtCheckout url }\n    description\n    email\n    enabledPresentmentCurrencies\n    features { avalaraAvatax branding buyerExperienceDepositEnabled captcha directConnectionCatalogAssignmentEnabled dynamicRemarketing eligibleForSubscriptionMigration eligibleForSubscriptions giftCards harmonizedSystemCode legacySubscriptionGatewayEnabled liveView marketDrivenShipping paypalExpressSubscriptionGatewayStatus reports sellsSubscriptions showMetrics storefront subCountryMarketsEnabled usingShopifyBalance }\n    fulfillmentServices { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    ianaTimezone\n    id\n    marketingSmsConsentEnabledAtCheckout\n    merchantApprovalSignals { identityVerified verifiedByShopify verifiedByShopifyTier }\n    myshopifyDomain\n    name\n    navigationSettings { id title url }\n    orderNumberFormatPrefix\n    orderNumberFormatSuffix\n    paymentSettings { supportedDigitalWallets }\n    plan { partnerDevelopment publicDisplayName shopifyPlus }\n    primaryDomain { createdAt host id marketWebPresence { id } sslEnabled url }\n    resourceLimits { locationLimit maxProductOptions maxProductVariants redirectLimitReached }\n    richTextEditorUrl\n    setupRequired\n    shipsToCountries\n    shopAddress { address1 address2 city company coordinatesValidated country countryCodeV2 formatted formattedArea id latitude longitude phone province provinceCode zip }\n    shopOwnerName\n    shopPolicies { body createdAt id title type updatedAt url }\n    taxShipping\n    taxesIncluded\n    timezoneAbbreviation\n    timezoneOffset\n    timezoneOffsetMinutes\n    transactionalSmsDisabled\n    unitSystem\n    updatedAt\n    url\n    weightUnit\n  }\n}",
+            "operation_name": "Shop"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_billing_preferences_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les préférences de facturation de la boutique",
+        "en": "The shop's billing preferences, including the currency for paying for apps and services"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopBillingPreferences {\n  shopBillingPreferences {\n    currency\n  }\n}",
+            "operation_name": "ShopBillingPreferences"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopBillingPreferences",
+        "key": "shop_billing_preferences"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "staff_member_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre du personnel",
+        "en": "Retrieves a [staff member](https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StaffMember($id: ID) {\n  staffMember(id: $id) {\n    accountType\n    active\n    avatar { altText createdAt height id thumbhash url width }\n    email\n    exists\n    firstName\n    id\n    initials\n    isShopOwner\n    lastName\n    locale\n    name\n    phone\n    privateData { accountSettingsUrl createdAt }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "StaffMember"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/staffMember",
+        "key": "staff_member"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "staff_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres du personnel",
+        "en": "Returns a paginated list of [`StaffMember`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember) objects for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "EMAIL",
+                    "FIRST_NAME",
+                    "ID",
+                    "LAST_NAME"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StaffMembers($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: StaffMembersSortKeys, $query: String) {\n  staffMembers(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "StaffMembers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/staffMembers/pageInfo/endCursor",
+        "has_more": "/data/staffMembers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/staffMembers/nodes",
+        "key": "staff_members"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "taxonomy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la taxonomie des produits",
+        "en": "Access to Shopify's [standardized product taxonomy](https://shopify.github.io/product-taxonomy/releases/unstable/?categoryId=sg-4-17-2-17) for categorizing products"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Taxonomy {\n  taxonomy {\n    __typename\n  }\n}",
+            "operation_name": "Taxonomy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/taxonomy",
+        "key": "taxonomy"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la boutique Shopify connectée (qui suis-je)",
+        "en": "Read the connected Shopify shop (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

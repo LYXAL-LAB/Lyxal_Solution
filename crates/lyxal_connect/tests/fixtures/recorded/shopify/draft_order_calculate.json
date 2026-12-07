@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DraftOrderCalculate($input: DraftOrderInput!) {\n  draftOrderCalculate(input: $input) {\n    calculatedDraftOrder { acceptAutomaticDiscounts allVariantPricesOverridden anyVariantPricesOverridden billingAddressMatchesShippingAddress currencyCode customer { id } discountCodes phone platformDiscounts { id } presentmentCurrencyCode shippingLine { id } taxesIncluded totalQuantityOfLineItems transformerFingerprint }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "DraftOrderCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "draftOrderCalculate": {
+          "calculatedDraftOrder": {
+            "acceptAutomaticDiscounts": false,
+            "allVariantPricesOverridden": false,
+            "anyVariantPricesOverridden": false,
+            "billingAddressMatchesShippingAddress": false,
+            "currencyCode": "USD",
+            "customer": {
+              "id": "id-1"
+            },
+            "discountCodes": [
+              "exemple"
+            ],
+            "phone": "exemple",
+            "platformDiscounts": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "presentmentCurrencyCode": "USD",
+            "shippingLine": {
+              "id": "id-1"
+            },
+            "taxesIncluded": false,
+            "totalQuantityOfLineItems": 1,
+            "transformerFingerprint": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "calculated_draft_order": {
+      "acceptAutomaticDiscounts": false,
+      "allVariantPricesOverridden": false,
+      "anyVariantPricesOverridden": false,
+      "billingAddressMatchesShippingAddress": false,
+      "currencyCode": "USD",
+      "customer": {
+        "id": "id-1"
+      },
+      "discountCodes": [
+        "exemple"
+      ],
+      "phone": "exemple",
+      "platformDiscounts": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "presentmentCurrencyCode": "USD",
+      "shippingLine": {
+        "id": "id-1"
+      },
+      "taxesIncluded": false,
+      "totalQuantityOfLineItems": 1,
+      "transformerFingerprint": "exemple"
+    }
+  }
+}

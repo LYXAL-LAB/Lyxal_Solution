@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "period_start": "2022-01-01",
+    "period_end": "2022-12-31",
+    "is_auxiliary": true,
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/trial_balance",
+    "query": {
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "is_auxiliary": "true",
+      "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "number": "512",
+          "formatted_number": "51200000",
+          "label": "Capital souscrit - appelé, versé",
+          "debits": "45353.95",
+          "credits": "2343.05"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "exemple"
+    }
+  },
+  "output": {
+    "trial_balance": [
+      {
+        "number": "512",
+        "formatted_number": "51200000",
+        "label": "Capital souscrit - appelé, versé",
+        "debits": "45353.95",
+        "credits": "2343.05"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

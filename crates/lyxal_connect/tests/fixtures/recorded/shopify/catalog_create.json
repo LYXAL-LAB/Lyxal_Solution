@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "title": "exemple",
+      "status": "ACTIVE",
+      "context": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CatalogCreate($input: CatalogCreateInput!) {\n  catalogCreate(input: $input) {\n    catalog { createdAt id operations { id } priceList { id } publication { id } status title }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "title": "exemple",
+          "status": "ACTIVE",
+          "context": {}
+        }
+      },
+      "operationName": "CatalogCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "catalogCreate": {
+          "catalog": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "operations": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "priceList": {
+              "id": "id-1"
+            },
+            "publication": {
+              "id": "id-1"
+            },
+            "status": "ACTIVE",
+            "title": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "catalog": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "operations": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "priceList": {
+        "id": "id-1"
+      },
+      "publication": {
+        "id": "id-1"
+      },
+      "status": "ACTIVE",
+      "title": "exemple"
+    }
+  }
+}

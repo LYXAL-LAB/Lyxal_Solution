@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "local_pickup_settings": {
+      "locationId": "exemple",
+      "pickupTime": "ONE_HOUR"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation LocationLocalPickupEnable($localPickupSettings: DeliveryLocationLocalPickupEnableInput!) {\n  locationLocalPickupEnable(localPickupSettings: $localPickupSettings) {\n    localPickupSettings { instructions pickupTime }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "localPickupSettings": {
+          "locationId": "exemple",
+          "pickupTime": "ONE_HOUR"
+        }
+      },
+      "operationName": "LocationLocalPickupEnable"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "locationLocalPickupEnable": {
+          "localPickupSettings": {
+            "instructions": "exemple",
+            "pickupTime": "ONE_HOUR"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "local_pickup_settings": {
+      "instructions": "exemple",
+      "pickupTime": "ONE_HOUR"
+    }
+  }
+}

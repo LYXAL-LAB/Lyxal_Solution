@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+      "state": "ACCEPTED"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShopResourceFeedbackCreate($input: ResourceFeedbackCreateInput!) {\n  shopResourceFeedbackCreate(input: $input) {\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+          "state": "ACCEPTED"
+        }
+      },
+      "operationName": "ShopResourceFeedbackCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopResourceFeedbackCreate": {
+          "feedback": {
+            "app": {
+              "id": "id-1"
+            },
+            "channel": {
+              "id": "id-1"
+            },
+            "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+            "state": "ACCEPTED"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "feedback": {
+      "app": {
+        "id": "id-1"
+      },
+      "channel": {
+        "id": "id-1"
+      },
+      "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+      "state": "ACCEPTED"
+    }
+  }
+}

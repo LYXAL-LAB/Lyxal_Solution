@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "moves": [
+      {
+        "id": "exemple",
+        "newPosition": {}
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProductReorderMedia($id: ID!, $moves: [MoveInput!]!) {\n  productReorderMedia(id: $id, moves: $moves) {\n    job { done id }\n    mediaUserErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "moves": [
+          {
+            "id": "exemple",
+            "newPosition": {}
+          }
+        ]
+      },
+      "operationName": "ProductReorderMedia"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productReorderMedia": {
+          "job": {
+            "done": false,
+            "id": "id-1"
+          },
+          "mediaUserErrors": [
+            {
+              "code": "INVALID",
+              "field": [
+                "exemple"
+              ],
+              "message": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "product_reorder_media": {
+      "job": {
+        "done": false,
+        "id": "id-1"
+      },
+      "mediaUserErrors": [
+        {
+          "code": "INVALID",
+          "field": [
+            "exemple"
+          ],
+          "message": "exemple"
+        }
+      ]
+    }
+  }
+}

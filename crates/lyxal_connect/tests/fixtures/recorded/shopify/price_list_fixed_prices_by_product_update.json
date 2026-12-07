@@ -1,0 +1,236 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "price_list_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PriceListFixedPricesByProductUpdate($pricesToAdd: [PriceListProductPriceInput!], $pricesToDeleteByProductIds: [ID!], $priceListId: ID!) {\n  priceListFixedPricesByProductUpdate(pricesToAdd: $pricesToAdd, pricesToDeleteByProductIds: $pricesToDeleteByProductIds, priceListId: $priceListId) {\n    priceList { catalog { id } createdAt currency fixedPricesCount id name }\n    pricesToAddProducts { category { id } combinedListingRole createdAt defaultCursor description descriptionHtml featuredMedia { id } giftCardTemplateSuffix handle hasOnlyDefaultVariant hasOutOfStockVariants hasVariantsThatRequiresComponents id isGiftCard legacyResourceId onlineStorePreviewUrl onlineStoreUrl options { id } productType publishedAt requiresSellingPlan status tags templateSuffix title totalInventory tracksInventory updatedAt vendor }\n    pricesToDeleteProducts { category { id } combinedListingRole createdAt defaultCursor description descriptionHtml featuredMedia { id } giftCardTemplateSuffix handle hasOnlyDefaultVariant hasOutOfStockVariants hasVariantsThatRequiresComponents id isGiftCard legacyResourceId onlineStorePreviewUrl onlineStoreUrl options { id } productType publishedAt requiresSellingPlan status tags templateSuffix title totalInventory tracksInventory updatedAt vendor }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "priceListId": "exemple"
+      },
+      "operationName": "PriceListFixedPricesByProductUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "priceListFixedPricesByProductUpdate": {
+          "priceList": {
+            "catalog": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "USD",
+            "fixedPricesCount": 1,
+            "id": "id-1",
+            "name": "exemple"
+          },
+          "pricesToAddProducts": [
+            {
+              "category": {
+                "id": "id-1"
+              },
+              "combinedListingRole": "PARENT",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "defaultCursor": "exemple",
+              "description": "exemple",
+              "descriptionHtml": "exemple",
+              "featuredMedia": {
+                "id": "id-1"
+              },
+              "giftCardTemplateSuffix": "exemple",
+              "handle": "exemple",
+              "hasOnlyDefaultVariant": false,
+              "hasOutOfStockVariants": false,
+              "hasVariantsThatRequiresComponents": false,
+              "id": "id-1",
+              "isGiftCard": false,
+              "legacyResourceId": "exemple",
+              "onlineStorePreviewUrl": "https://exemple.test/a",
+              "onlineStoreUrl": "https://exemple.test/a",
+              "options": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "productType": "exemple",
+              "publishedAt": "2026-01-15T10:00:00Z",
+              "requiresSellingPlan": false,
+              "status": "ACTIVE",
+              "tags": [
+                "exemple"
+              ],
+              "templateSuffix": "exemple",
+              "title": "exemple",
+              "totalInventory": 1,
+              "tracksInventory": false,
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "vendor": "exemple"
+            }
+          ],
+          "pricesToDeleteProducts": [
+            {
+              "category": {
+                "id": "id-1"
+              },
+              "combinedListingRole": "PARENT",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "defaultCursor": "exemple",
+              "description": "exemple",
+              "descriptionHtml": "exemple",
+              "featuredMedia": {
+                "id": "id-1"
+              },
+              "giftCardTemplateSuffix": "exemple",
+              "handle": "exemple",
+              "hasOnlyDefaultVariant": false,
+              "hasOutOfStockVariants": false,
+              "hasVariantsThatRequiresComponents": false,
+              "id": "id-1",
+              "isGiftCard": false,
+              "legacyResourceId": "exemple",
+              "onlineStorePreviewUrl": "https://exemple.test/a",
+              "onlineStoreUrl": "https://exemple.test/a",
+              "options": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "productType": "exemple",
+              "publishedAt": "2026-01-15T10:00:00Z",
+              "requiresSellingPlan": false,
+              "status": "ACTIVE",
+              "tags": [
+                "exemple"
+              ],
+              "templateSuffix": "exemple",
+              "title": "exemple",
+              "totalInventory": 1,
+              "tracksInventory": false,
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "vendor": "exemple"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "price_list_fixed_prices_by_product_update": {
+      "priceList": {
+        "catalog": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currency": "USD",
+        "fixedPricesCount": 1,
+        "id": "id-1",
+        "name": "exemple"
+      },
+      "pricesToAddProducts": [
+        {
+          "category": {
+            "id": "id-1"
+          },
+          "combinedListingRole": "PARENT",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "description": "exemple",
+          "descriptionHtml": "exemple",
+          "featuredMedia": {
+            "id": "id-1"
+          },
+          "giftCardTemplateSuffix": "exemple",
+          "handle": "exemple",
+          "hasOnlyDefaultVariant": false,
+          "hasOutOfStockVariants": false,
+          "hasVariantsThatRequiresComponents": false,
+          "id": "id-1",
+          "isGiftCard": false,
+          "legacyResourceId": "exemple",
+          "onlineStorePreviewUrl": "https://exemple.test/a",
+          "onlineStoreUrl": "https://exemple.test/a",
+          "options": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "productType": "exemple",
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "requiresSellingPlan": false,
+          "status": "ACTIVE",
+          "tags": [
+            "exemple"
+          ],
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "totalInventory": 1,
+          "tracksInventory": false,
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "vendor": "exemple"
+        }
+      ],
+      "pricesToDeleteProducts": [
+        {
+          "category": {
+            "id": "id-1"
+          },
+          "combinedListingRole": "PARENT",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "description": "exemple",
+          "descriptionHtml": "exemple",
+          "featuredMedia": {
+            "id": "id-1"
+          },
+          "giftCardTemplateSuffix": "exemple",
+          "handle": "exemple",
+          "hasOnlyDefaultVariant": false,
+          "hasOutOfStockVariants": false,
+          "hasVariantsThatRequiresComponents": false,
+          "id": "id-1",
+          "isGiftCard": false,
+          "legacyResourceId": "exemple",
+          "onlineStorePreviewUrl": "https://exemple.test/a",
+          "onlineStoreUrl": "https://exemple.test/a",
+          "options": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "productType": "exemple",
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "requiresSellingPlan": false,
+          "status": "ACTIVE",
+          "tags": [
+            "exemple"
+          ],
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "totalInventory": 1,
+          "tracksInventory": false,
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "vendor": "exemple"
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

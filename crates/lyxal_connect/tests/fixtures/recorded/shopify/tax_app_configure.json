@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "ready": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation TaxAppConfigure($ready: Boolean!) {\n  taxAppConfigure(ready: $ready) {\n    taxAppConfiguration { state }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "ready": false
+      },
+      "operationName": "TaxAppConfigure"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "taxAppConfigure": {
+          "taxAppConfiguration": {
+            "state": "PENDING"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "tax_app_configuration": {
+      "state": "PENDING"
+    }
+  }
+}

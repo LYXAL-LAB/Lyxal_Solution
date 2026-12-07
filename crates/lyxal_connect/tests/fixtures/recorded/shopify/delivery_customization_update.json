@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "delivery_customization": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeliveryCustomizationUpdate($id: ID!, $deliveryCustomization: DeliveryCustomizationInput!) {\n  deliveryCustomizationUpdate(id: $id, deliveryCustomization: $deliveryCustomization) {\n    deliveryCustomization { createdAt enabled functionId id shopifyFunction { id } title }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "deliveryCustomization": {}
+      },
+      "operationName": "DeliveryCustomizationUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deliveryCustomizationUpdate": {
+          "deliveryCustomization": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "enabled": false,
+            "functionId": "exemple",
+            "id": "id-1",
+            "shopifyFunction": {
+              "id": "exemple"
+            },
+            "title": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "delivery_customization": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "enabled": false,
+      "functionId": "exemple",
+      "id": "id-1",
+      "shopifyFunction": {
+        "id": "exemple"
+      },
+      "title": "exemple"
+    }
+  }
+}

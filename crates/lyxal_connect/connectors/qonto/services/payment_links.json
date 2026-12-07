@@ -1,0 +1,528 @@
+{
+  "operations": [
+    {
+      "id": "payment_link_list",
+      "effect": "read",
+      "scopes": [
+        "payment_link.read"
+      ],
+      "labels": {
+        "fr": "Lister les liens de paiement",
+        "en": "List payment links"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "expired",
+                    "canceled",
+                    "paid",
+                    "processing"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "amount:asc",
+                    "amount:desc",
+                    "expiration_date:asc",
+                    "expiration_date:desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_links"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "status": "input.status",
+          "sort_by": "input.sort_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payment_links",
+        "key": "payment_links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_create",
+      "effect": "write",
+      "scopes": [
+        "payment_link.write"
+      ],
+      "labels": {
+        "fr": "Créer un lien de paiement",
+        "en": "Create a payment link"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payment_links"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_connection_get",
+      "effect": "read",
+      "scopes": [
+        "payment_link.read"
+      ],
+      "labels": {
+        "fr": "Lire l'état de la connexion au prestataire des liens de paiement",
+        "en": "Get the connection status"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_links",
+          "connections"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_connection_create",
+      "effect": "write",
+      "scopes": [
+        "payment_link.write"
+      ],
+      "labels": {
+        "fr": "Se connecter au prestataire des liens de paiement",
+        "en": "Connect to the payment links provider"
+      },
+      "input": {
+        "fields": {
+          "partner_callback_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          },
+          "user_website_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https?[^@]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 80,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payment_links",
+          "connections"
+        ],
+        "body": {
+          "json": {
+            "partner_callback_url": "input.partner_callback_url",
+            "user_bank_account_id": "input.user_bank_account_id",
+            "user_phone_number": "input.user_phone_number",
+            "user_website_url": "input.user_website_url",
+            "business_description": "input.business_description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_payment_method_list",
+      "effect": "read",
+      "scopes": [
+        "payment_link.read"
+      ],
+      "labels": {
+        "fr": "Lister les moyens de paiement disponibles",
+        "en": "List available payment methods"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_links",
+          "payment_methods"
+        ],
+        "query": {
+          "amount": "input.amount",
+          "currency": "input.currency",
+          "locale": "input.locale"
+        }
+      },
+      "output": {
+        "pointer": "/payment_link_payment_methods",
+        "key": "payment_methods"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_get",
+      "effect": "read",
+      "scopes": [
+        "payment_link.read"
+      ],
+      "labels": {
+        "fr": "Lire un lien de paiement",
+        "en": "Get a payment link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_links",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_deactivate",
+      "effect": "write",
+      "scopes": [
+        "payment_link.write"
+      ],
+      "labels": {
+        "fr": "Désactiver un lien de paiement",
+        "en": "Deactivate a payment link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "payment_links",
+          "input.id",
+          "deactivate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_payment_list",
+      "effect": "read",
+      "scopes": [
+        "payment_link.read"
+      ],
+      "labels": {
+        "fr": "Lister les paiements d'un lien de paiement",
+        "en": "List payments for a payment link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "pending",
+                    "authorized",
+                    "paid",
+                    "canceled",
+                    "expired",
+                    "failed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "creation_date:asc",
+                    "creation_date:desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_links",
+          "input.id",
+          "payments"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "status": "input.status",
+          "sort_by": "input.sort_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

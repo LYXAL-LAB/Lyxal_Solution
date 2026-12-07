@@ -1,0 +1,2598 @@
+{
+  "operations": [
+    {
+      "id": "metafield_definition_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une définition de métachamp",
+        "en": "Creates a [`MetafieldDefinition`](https://shopify.dev/docs/api/admin-graphql/current/objects/MetafieldDefinition) that establishes structure and validation rules for metafields"
+      },
+      "input": {
+        "fields": {
+          "definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "validations": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "useAsCollectionCondition": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "pin": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "access": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "admin": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MERCHANT_READ",
+                                            "MERCHANT_READ_WRITE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "storefront": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "PUBLIC_READ",
+                                            "NONE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "customerAccount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "READ_WRITE",
+                                            "READ",
+                                            "NONE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "constraints": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "key": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "values": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "capabilities": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "smartCollectionCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "adminFilterable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "uniqueValues": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "analyticsQueryable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "cartToOrderCopyable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldDefinitionCreate($definition: MetafieldDefinitionInput!) {\n  metafieldDefinitionCreate(definition: $definition) {\n    createdDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code elementIndex elementKey field message }\n  }\n}",
+            "variables": {
+              "definition": "input.definition"
+            },
+            "operation_name": "MetafieldDefinitionCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionCreate/createdDefinition",
+        "key": "created_definition"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldDefinitionCreate/userErrors"
+      }
+    },
+    {
+      "id": "metafield_definition_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une définition de métachamp",
+        "en": "Deletes a [`MetafieldDefinition`](https://shopify.dev/docs/api/admin-graphql/current/objects/MetafieldDefinition)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delete_all_associated_metafields": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldDefinitionDelete($id: ID, $identifier: MetafieldDefinitionIdentifierInput, $deleteAllAssociatedMetafields: Boolean) {\n  metafieldDefinitionDelete(id: $id, identifier: $identifier, deleteAllAssociatedMetafields: $deleteAllAssociatedMetafields) {\n    deletedDefinition { key namespace ownerType }\n    deletedDefinitionId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "identifier": "input.identifier",
+              "deleteAllAssociatedMetafields": "input.delete_all_associated_metafields"
+            },
+            "operation_name": "MetafieldDefinitionDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionDelete/deletedDefinition",
+        "key": "deleted_definition"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldDefinitionDelete/userErrors"
+      }
+    },
+    {
+      "id": "metafield_definition_pin",
+      "effect": "write",
+      "labels": {
+        "fr": "Épingler une définition de métachamp",
+        "en": "You can organize your metafields in your Shopify admin by pinning/unpinning metafield definitions"
+      },
+      "input": {
+        "fields": {
+          "definition_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldDefinitionPin($definitionId: ID, $identifier: MetafieldDefinitionIdentifierInput) {\n  metafieldDefinitionPin(definitionId: $definitionId, identifier: $identifier) {\n    pinnedDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "definitionId": "input.definition_id",
+              "identifier": "input.identifier"
+            },
+            "operation_name": "MetafieldDefinitionPin"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionPin/pinnedDefinition",
+        "key": "pinned_definition"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldDefinitionPin/userErrors"
+      }
+    },
+    {
+      "id": "metafield_definition_unpin",
+      "effect": "write",
+      "labels": {
+        "fr": "Désépingler une définition de métachamp",
+        "en": "You can organize your metafields in your Shopify admin by pinning/unpinning metafield definitions"
+      },
+      "input": {
+        "fields": {
+          "definition_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldDefinitionUnpin($definitionId: ID, $identifier: MetafieldDefinitionIdentifierInput) {\n  metafieldDefinitionUnpin(definitionId: $definitionId, identifier: $identifier) {\n    unpinnedDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "definitionId": "input.definition_id",
+              "identifier": "input.identifier"
+            },
+            "operation_name": "MetafieldDefinitionUnpin"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionUnpin/unpinnedDefinition",
+        "key": "unpinned_definition"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldDefinitionUnpin/userErrors"
+      }
+    },
+    {
+      "id": "metafield_definition_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une définition de métachamp",
+        "en": "Updates a [`MetafieldDefinition`](https://shopify.dev/docs/api/admin-graphql/current/objects/MetafieldDefinition)'s configuration and settings"
+      },
+      "input": {
+        "fields": {
+          "definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "validations": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "pin": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "useAsCollectionCondition": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "access": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "admin": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MERCHANT_READ",
+                                            "MERCHANT_READ_WRITE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "storefront": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "PUBLIC_READ",
+                                            "NONE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "customerAccount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "READ_WRITE",
+                                            "READ",
+                                            "NONE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "constraintsUpdates": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "key": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "values": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "create": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "delete": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "capabilities": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "smartCollectionCondition": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "adminFilterable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "uniqueValues": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "analyticsQueryable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "cartToOrderCopyable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "enabled": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldDefinitionUpdate($definition: MetafieldDefinitionUpdateInput!) {\n  metafieldDefinitionUpdate(definition: $definition) {\n    updatedDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code elementIndex elementKey field message }\n    validationJob { done id }\n  }\n}",
+            "variables": {
+              "definition": "input.definition"
+            },
+            "operation_name": "MetafieldDefinitionUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionUpdate",
+        "key": "metafield_definition_update"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldDefinitionUpdate/userErrors"
+      }
+    },
+    {
+      "id": "metafields_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des métachamps",
+        "en": "Deletes [`Metafield`](https://shopify.dev/docs/api/admin-graphql/current/objects/Metafield) objects in bulk by specifying combinations of owner ID, namespace, and key"
+      },
+      "input": {
+        "fields": {
+          "metafields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "ownerId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldsDelete($metafields: [MetafieldIdentifierInput!]!) {\n  metafieldsDelete(metafields: $metafields) {\n    deletedMetafields { key namespace ownerId }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "metafields": "input.metafields"
+            },
+            "operation_name": "MetafieldsDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldsDelete/deletedMetafields",
+        "key": "deleted_metafields"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldsDelete/userErrors"
+      }
+    },
+    {
+      "id": "metafields_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer des métachamps",
+        "en": "Sets metafield values"
+      },
+      "input": {
+        "fields": {
+          "metafields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "ownerId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "compareDigest": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation MetafieldsSet($metafields: [MetafieldsSetInput!]!) {\n  metafieldsSet(metafields: $metafields) {\n    metafields { compareDigest createdAt definition { id } id jsonValue key legacyResourceId namespace ownerType sizeInBytes translatable type updatedAt value }\n    userErrors { code elementIndex field message }\n  }\n}",
+            "variables": {
+              "metafields": "input.metafields"
+            },
+            "operation_name": "MetafieldsSet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldsSet/metafields",
+        "key": "metafields"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/metafieldsSet/userErrors"
+      }
+    },
+    {
+      "id": "standard_metafield_definition_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une définition de métachamp standard",
+        "en": "Activates the specified standard metafield definition from its template"
+      },
+      "input": {
+        "fields": {
+          "owner_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "API_PERMISSION",
+                    "COMPANY",
+                    "COMPANY_LOCATION",
+                    "PAYMENT_CUSTOMIZATION",
+                    "VALIDATION",
+                    "CUSTOMER",
+                    "DELIVERY_CUSTOMIZATION",
+                    "DRAFTORDER",
+                    "GIFT_CARD_TRANSACTION",
+                    "TRANSFER",
+                    "MARKET",
+                    "CARTTRANSFORM",
+                    "COLLECTION",
+                    "PRODUCT",
+                    "PRODUCTVARIANT",
+                    "SELLING_PLAN",
+                    "ARTICLE",
+                    "BLOG",
+                    "PAGE",
+                    "FULFILLMENT_CONSTRAINT_RULE",
+                    "ORDER_ROUTING_LOCATION_RULE",
+                    "DISCOUNT",
+                    "ORDER",
+                    "LOCATION",
+                    "SHOP"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "namespace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "pin": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "visible_to_storefront_api": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "use_as_collection_condition": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "smartCollectionCondition": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adminFilterable": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uniqueValues": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "analyticsQueryable": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cartToOrderCopyable": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "access": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "admin": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MERCHANT_READ",
+                                "MERCHANT_READ_WRITE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "storefront": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PUBLIC_READ",
+                                "NONE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "READ_WRITE",
+                                "READ",
+                                "NONE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation StandardMetafieldDefinitionEnable($ownerType: MetafieldOwnerType!, $id: ID, $namespace: String, $key: String, $pin: Boolean, $visibleToStorefrontApi: Boolean, $useAsCollectionCondition: Boolean, $capabilities: MetafieldCapabilityCreateInput, $access: StandardMetafieldDefinitionAccessInput) {\n  standardMetafieldDefinitionEnable(ownerType: $ownerType, id: $id, namespace: $namespace, key: $key, pin: $pin, visibleToStorefrontApi: $visibleToStorefrontApi, useAsCollectionCondition: $useAsCollectionCondition, capabilities: $capabilities, access: $access) {\n    createdDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "ownerType": "input.owner_type",
+              "id": "input.id",
+              "namespace": "input.namespace",
+              "key": "input.key",
+              "pin": "input.pin",
+              "visibleToStorefrontApi": "input.visible_to_storefront_api",
+              "useAsCollectionCondition": "input.use_as_collection_condition",
+              "capabilities": "input.capabilities",
+              "access": "input.access"
+            },
+            "operation_name": "StandardMetafieldDefinitionEnable"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/standardMetafieldDefinitionEnable/createdDefinition",
+        "key": "created_definition"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/standardMetafieldDefinitionEnable/userErrors"
+      }
+    },
+    {
+      "id": "metafield_definition_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une définition de métachamp",
+        "en": "Retrieves a [`MetafieldDefinition`](https://shopify.dev/docs/api/admin-graphql/current/objects/MetafieldDefinition) by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "API_PERMISSION",
+                                "COMPANY",
+                                "COMPANY_LOCATION",
+                                "PAYMENT_CUSTOMIZATION",
+                                "VALIDATION",
+                                "CUSTOMER",
+                                "DELIVERY_CUSTOMIZATION",
+                                "DRAFTORDER",
+                                "GIFT_CARD_TRANSACTION",
+                                "TRANSFER",
+                                "MARKET",
+                                "CARTTRANSFORM",
+                                "COLLECTION",
+                                "PRODUCT",
+                                "PRODUCTVARIANT",
+                                "SELLING_PLAN",
+                                "ARTICLE",
+                                "BLOG",
+                                "PAGE",
+                                "FULFILLMENT_CONSTRAINT_RULE",
+                                "ORDER_ROUTING_LOCATION_RULE",
+                                "DISCOUNT",
+                                "ORDER",
+                                "LOCATION",
+                                "SHOP"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MetafieldDefinition($id: ID, $identifier: MetafieldDefinitionIdentifierInput) {\n  metafieldDefinition(id: $id, identifier: $identifier) {\n    access { admin customerAccount storefront }\n    constraints { key }\n    description\n    id\n    key\n    metafieldsCount\n    name\n    namespace\n    ownerType\n    pinnedPosition\n    standardTemplate { description id key name namespace ownerTypes visibleToStorefrontApi }\n    type { category name supportsDefinitionMigrations }\n    useAsCollectionCondition\n    validationStatus\n    validations { name type value }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "identifier": "input.identifier"
+            },
+            "operation_name": "MetafieldDefinition"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinition",
+        "key": "metafield_definition"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "metafield_definition_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de définitions de métachamps",
+        "en": "The available metafield types that you can use when creating [`MetafieldDefinition`](https://shopify.dev/docs/api/admin-graphql/current/objects/MetafieldDefinition) objects"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MetafieldDefinitionTypes {\n  metafieldDefinitionTypes {\n    category\n    name\n    supportedValidations { name type }\n    supportsDefinitionMigrations\n  }\n}",
+            "operation_name": "MetafieldDefinitionTypes"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/metafieldDefinitionTypes",
+        "key": "metafield_definition_types"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "metafield_definition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les définitions de métachamps",
+        "en": "Returns a list of metafield definitions"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "namespace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "API_PERMISSION",
+                    "COMPANY",
+                    "COMPANY_LOCATION",
+                    "PAYMENT_CUSTOMIZATION",
+                    "VALIDATION",
+                    "CUSTOMER",
+                    "DELIVERY_CUSTOMIZATION",
+                    "DRAFTORDER",
+                    "GIFT_CARD_TRANSACTION",
+                    "TRANSFER",
+                    "MARKET",
+                    "CARTTRANSFORM",
+                    "COLLECTION",
+                    "PRODUCT",
+                    "PRODUCTVARIANT",
+                    "SELLING_PLAN",
+                    "ARTICLE",
+                    "BLOG",
+                    "PAGE",
+                    "FULFILLMENT_CONSTRAINT_RULE",
+                    "ORDER_ROUTING_LOCATION_RULE",
+                    "DISCOUNT",
+                    "ORDER",
+                    "LOCATION",
+                    "SHOP"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pinned_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ANY",
+                    "PINNED",
+                    "UNPINNED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "constraint_subtype": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "constraint_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONSTRAINED_AND_UNCONSTRAINED",
+                    "CONSTRAINED_ONLY",
+                    "UNCONSTRAINED_ONLY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "NAME",
+                    "PINNED_POSITION",
+                    "RELEVANCE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MetafieldDefinitions($key: String, $namespace: String, $ownerType: MetafieldOwnerType!, $pinnedStatus: MetafieldDefinitionPinnedStatus, $constraintSubtype: MetafieldDefinitionConstraintSubtypeIdentifier, $constraintStatus: MetafieldDefinitionConstraintStatus, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MetafieldDefinitionSortKeys, $query: String) {\n  metafieldDefinitions(key: $key, namespace: $namespace, ownerType: $ownerType, pinnedStatus: $pinnedStatus, constraintSubtype: $constraintSubtype, constraintStatus: $constraintStatus, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "key": "input.key",
+              "namespace": "input.namespace",
+              "ownerType": "input.owner_type",
+              "pinnedStatus": "input.pinned_status",
+              "constraintSubtype": "input.constraint_subtype",
+              "constraintStatus": "input.constraint_status",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "MetafieldDefinitions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/metafieldDefinitions/pageInfo/endCursor",
+        "has_more": "/data/metafieldDefinitions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/metafieldDefinitions/nodes",
+        "key": "metafield_definitions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "standard_metafield_definition_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de définitions de métachamps standard",
+        "en": "Retrieves preset metafield definition templates for common use cases"
+      },
+      "input": {
+        "fields": {
+          "constraint_subtype": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "constraint_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONSTRAINED_AND_UNCONSTRAINED",
+                    "CONSTRAINED_ONLY",
+                    "UNCONSTRAINED_ONLY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "exclude_activated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StandardMetafieldDefinitionTemplates($constraintSubtype: MetafieldDefinitionConstraintSubtypeIdentifier, $constraintStatus: MetafieldDefinitionConstraintStatus, $excludeActivated: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  standardMetafieldDefinitionTemplates(constraintSubtype: $constraintSubtype, constraintStatus: $constraintStatus, excludeActivated: $excludeActivated, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { description id key name namespace ownerTypes visibleToStorefrontApi }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "constraintSubtype": "input.constraint_subtype",
+              "constraintStatus": "input.constraint_status",
+              "excludeActivated": "input.exclude_activated",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "StandardMetafieldDefinitionTemplates"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/standardMetafieldDefinitionTemplates/pageInfo/endCursor",
+        "has_more": "/data/standardMetafieldDefinitionTemplates/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/standardMetafieldDefinitionTemplates/nodes",
+        "key": "standard_metafield_definition_templates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

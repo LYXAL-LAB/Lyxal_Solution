@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "cash_drawer_id": "exemple",
+    "point_of_sale_device_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PointOfSaleDeviceAssignToCashDrawer($cashDrawerId: ID!, $pointOfSaleDeviceId: ID!) {\n  pointOfSaleDeviceAssignToCashDrawer(cashDrawerId: $cashDrawerId, pointOfSaleDeviceId: $pointOfSaleDeviceId) {\n    pointOfSaleDevice { activePaymentSession { id } cashDrawer { id } createdAt fiscalDeviceIdentifier id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "cashDrawerId": "exemple",
+        "pointOfSaleDeviceId": "exemple"
+      },
+      "operationName": "PointOfSaleDeviceAssignToCashDrawer"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "pointOfSaleDeviceAssignToCashDrawer": {
+          "pointOfSaleDevice": {
+            "activePaymentSession": {
+              "id": "id-1"
+            },
+            "cashDrawer": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "fiscalDeviceIdentifier": "exemple",
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "point_of_sale_device": {
+      "activePaymentSession": {
+        "id": "id-1"
+      },
+      "cashDrawer": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "fiscalDeviceIdentifier": "exemple",
+      "id": "id-1"
+    }
+  }
+}

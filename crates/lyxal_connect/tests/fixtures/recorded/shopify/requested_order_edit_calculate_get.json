@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "orderId": "exemple",
+      "lineItems": {
+        "removals": [
+          {
+            "lineItemId": "exemple",
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query RequestedOrderEditCalculate($input: CalculateRequestedOrderEditInput!) {\n  requestedOrderEditCalculate(input: $input) {\n    __typename\n  }\n}",
+      "variables": {
+        "input": {
+          "orderId": "exemple",
+          "lineItems": {
+            "removals": [
+              {
+                "lineItemId": "exemple",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      },
+      "operationName": "RequestedOrderEditCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "requestedOrderEditCalculate": {
+          "__typename": "CalculatedRequestedOrderEdit"
+        }
+      }
+    }
+  },
+  "output": {
+    "requested_order_edit_calculate": {
+      "__typename": "CalculatedRequestedOrderEdit"
+    }
+  }
+}

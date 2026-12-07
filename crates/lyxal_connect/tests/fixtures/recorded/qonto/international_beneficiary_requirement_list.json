@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "international_transfer.write"
+  ],
+  "input": {
+    "accept_language": "en",
+    "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+    "beneficiary_id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+    "payload": {
+      "currency": "EUR",
+      "type": "swift",
+      "details": {
+        "address": {
+          "city": "Paris",
+          "country": "FR",
+          "postCode": 75010,
+          "firstLine": "6 impasse Bonne Nouvelle"
+        },
+        "swiftCode": "AAABBB00",
+        "accountNumber": 123456789,
+        "accountHolderName": "John Doe"
+      },
+      "legal_type": "LEGAL_TYPE_COMPANY"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/international/beneficiaries/requirements",
+    "query": {},
+    "body_json": {
+      "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+      "beneficiary_id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+      "payload": {
+        "currency": "EUR",
+        "type": "swift",
+        "details": {
+          "address": {
+            "city": "Paris",
+            "country": "FR",
+            "postCode": 75010,
+            "firstLine": "6 impasse Bonne Nouvelle"
+          },
+          "swiftCode": "AAABBB00",
+          "accountNumber": 123456789,
+          "accountHolderName": "John Doe"
+        },
+        "legal_type": "LEGAL_TYPE_COMPANY"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-language": "en",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "requirements": [
+        {
+          "type": "swift",
+          "fields": [
+            {
+              "name": "Transfer purpose",
+              "group": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "requirements": [
+      {
+        "type": "swift",
+        "fields": [
+          {
+            "name": "Transfer purpose",
+            "group": []
+          }
+        ]
+      }
+    ]
+  }
+}

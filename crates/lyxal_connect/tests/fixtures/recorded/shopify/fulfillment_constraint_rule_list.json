@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query FulfillmentConstraintRules {\n  fulfillmentConstraintRules {\n    deliveryMethodTypes\n    function { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    id\n  }\n}",
+      "variables": {},
+      "operationName": "FulfillmentConstraintRules"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentConstraintRules": [
+          {
+            "deliveryMethodTypes": [
+              "SHIPPING"
+            ],
+            "function": {
+              "apiType": "exemple",
+              "apiVersion": "exemple",
+              "app": {
+                "id": "id-1"
+              },
+              "appKey": "exemple",
+              "description": "exemple",
+              "handle": "exemple",
+              "id": "exemple",
+              "inputQuery": "exemple",
+              "title": "exemple",
+              "useCreationUi": false
+            },
+            "id": "id-1"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "fulfillment_constraint_rules": [
+      {
+        "deliveryMethodTypes": [
+          "SHIPPING"
+        ],
+        "function": {
+          "apiType": "exemple",
+          "apiVersion": "exemple",
+          "app": {
+            "id": "id-1"
+          },
+          "appKey": "exemple",
+          "description": "exemple",
+          "handle": "exemple",
+          "id": "exemple",
+          "inputQuery": "exemple",
+          "title": "exemple",
+          "useCreationUi": false
+        },
+        "id": "id-1"
+      }
+    ]
+  }
+}

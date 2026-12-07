@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DisputeEvidenceUpdate($id: ID!, $input: ShopifyPaymentsDisputeEvidenceUpdateInput!) {\n  disputeEvidenceUpdate(id: $id, input: $input) {\n    disputeEvidence { accessActivityLog billingAddress { id } cancellationPolicyDisclosure cancellationPolicyFile { id } cancellationRebuttal customerCommunicationFile { id } customerEmailAddress customerFirstName customerLastName customerPurchaseIp dispute { id } disputeFileUploads { id } fulfillments { id } id productDescription refundPolicyDisclosure refundPolicyFile { id } refundRefusalExplanation serviceDocumentationFile { id } shippingAddress { id } shippingDocumentationFile { id } submitted uncategorizedFile { id } uncategorizedText }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "DisputeEvidenceUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "disputeEvidenceUpdate": {
+          "disputeEvidence": {
+            "accessActivityLog": "exemple",
+            "billingAddress": {
+              "id": "id-1"
+            },
+            "cancellationPolicyDisclosure": "exemple",
+            "cancellationPolicyFile": {
+              "id": "id-1"
+            },
+            "cancellationRebuttal": "exemple",
+            "customerCommunicationFile": {
+              "id": "id-1"
+            },
+            "customerEmailAddress": "exemple",
+            "customerFirstName": "exemple",
+            "customerLastName": "exemple",
+            "customerPurchaseIp": "exemple",
+            "dispute": {
+              "id": "id-1"
+            },
+            "disputeFileUploads": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "fulfillments": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "id": "id-1",
+            "productDescription": "exemple",
+            "refundPolicyDisclosure": "exemple",
+            "refundPolicyFile": {
+              "id": "id-1"
+            },
+            "refundRefusalExplanation": "exemple",
+            "serviceDocumentationFile": {
+              "id": "id-1"
+            },
+            "shippingAddress": {
+              "id": "id-1"
+            },
+            "shippingDocumentationFile": {
+              "id": "id-1"
+            },
+            "submitted": false,
+            "uncategorizedFile": {
+              "id": "id-1"
+            },
+            "uncategorizedText": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "dispute_evidence": {
+      "accessActivityLog": "exemple",
+      "billingAddress": {
+        "id": "id-1"
+      },
+      "cancellationPolicyDisclosure": "exemple",
+      "cancellationPolicyFile": {
+        "id": "id-1"
+      },
+      "cancellationRebuttal": "exemple",
+      "customerCommunicationFile": {
+        "id": "id-1"
+      },
+      "customerEmailAddress": "exemple",
+      "customerFirstName": "exemple",
+      "customerLastName": "exemple",
+      "customerPurchaseIp": "exemple",
+      "dispute": {
+        "id": "id-1"
+      },
+      "disputeFileUploads": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "fulfillments": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "id": "id-1",
+      "productDescription": "exemple",
+      "refundPolicyDisclosure": "exemple",
+      "refundPolicyFile": {
+        "id": "id-1"
+      },
+      "refundRefusalExplanation": "exemple",
+      "serviceDocumentationFile": {
+        "id": "id-1"
+      },
+      "shippingAddress": {
+        "id": "id-1"
+      },
+      "shippingDocumentationFile": {
+        "id": "id-1"
+      },
+      "submitted": false,
+      "uncategorizedFile": {
+        "id": "id-1"
+      },
+      "uncategorizedText": "exemple"
+    }
+  }
+}

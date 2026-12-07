@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryTransferCreateAsReadyToShip($input: InventoryTransferCreateAsReadyToShipInput!) {\n  inventoryTransferCreateAsReadyToShip(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "InventoryTransferCreateAsReadyToShip"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryTransferCreateAsReadyToShip": {
+          "inventoryTransfer": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dateCreated": "2026-01-15T10:00:00Z",
+            "hasTimelineComment": false,
+            "id": "id-1",
+            "name": "exemple",
+            "note": "exemple",
+            "receivedQuantity": 1,
+            "referenceName": "exemple",
+            "status": "DRAFT",
+            "tags": [
+              "exemple"
+            ],
+            "totalQuantity": 1
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_transfer": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "dateCreated": "2026-01-15T10:00:00Z",
+      "hasTimelineComment": false,
+      "id": "id-1",
+      "name": "exemple",
+      "note": "exemple",
+      "receivedQuantity": 1,
+      "referenceName": "exemple",
+      "status": "DRAFT",
+      "tags": [
+        "exemple"
+      ],
+      "totalQuantity": 1
+    }
+  }
+}

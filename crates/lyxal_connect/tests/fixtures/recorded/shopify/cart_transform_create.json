@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CartTransformCreate($functionId: String, $functionHandle: String, $blockOnFailure: Boolean, $metafields: [MetafieldInput!]) {\n  cartTransformCreate(functionId: $functionId, functionHandle: $functionHandle, blockOnFailure: $blockOnFailure, metafields: $metafields) {\n    cartTransform { blockOnFailure createdAt functionId id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {},
+      "operationName": "CartTransformCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cartTransformCreate": {
+          "cartTransform": {
+            "blockOnFailure": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "functionId": "exemple",
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "cart_transform": {
+      "blockOnFailure": false,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "functionId": "exemple",
+      "id": "id-1"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "locale": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShopLocaleDisable($locale: String!) {\n  shopLocaleDisable(locale: $locale) {\n    locale\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "locale": "exemple"
+      },
+      "operationName": "ShopLocaleDisable"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shopLocaleDisable": {
+          "locale": "exemple",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "shop_locale_disable": {
+      "locale": "exemple",
+      "userErrors": []
+    }
+  }
+}

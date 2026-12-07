@@ -1,0 +1,353 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoice.write"
+  ],
+  "input": {
+    "id": "e3d68a1a-b23f-496a-a9a2-815089337720"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/client_invoices/e3d68a1a-b23f-496a-a9a2-815089337720/unmark_as_paid",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "client_invoice": {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "number": "INV001",
+        "purchase_order": "exemple",
+        "status": "paid",
+        "invoice_url": "https://pay.qonto.com/invoices/00000000-0000-0000-0000-000000000000",
+        "contact_email": "contact@qonto.com",
+        "terms_and_conditions": "This is an example.",
+        "discount_conditions": "Pas d’escompte accordé pour paiement anticipé.",
+        "late_payment_penalties": "En cas de non-paiement à la date d'échéance, des pénalités calculées à trois fois le taux d’intérêt légal seront appliquées.",
+        "legal_fixed_compensation": "Tout retard de paiement entraînera une indemnité forfaitaire pour frais de recouvrement de 40€.",
+        "header": "This is an example.",
+        "footer": "This is an example.",
+        "currency": "EUR",
+        "discount": {
+          "type": "percentage",
+          "value": "0.1",
+          "amount": {
+            "value": "10.00",
+            "currency": "EUR"
+          }
+        },
+        "total_amount": {
+          "value": "12.52",
+          "currency": "EUR"
+        },
+        "total_amount_cents": 1252,
+        "vat_amount": {
+          "value": "0.51",
+          "currency": "EUR"
+        },
+        "vat_amount_cents": 51,
+        "issue_date": "2022-03-01",
+        "due_date": "2022-03-01",
+        "expected_date": {
+          "date": "2022-03-11",
+          "source": "client_average",
+          "client_average_delay_days": 10
+        },
+        "performance_date": "2022-03-01",
+        "performance_start_date": "2022-03-01",
+        "performance_end_date": "2022-03-31",
+        "created_at": "2022-03-04T17:58:30+02:00",
+        "finalized_at": "2022-03-04T17:58:30+02:00",
+        "paid_at": "2022-03-04T17:58:30+02:00",
+        "amount_paid": {
+          "value": "12.52",
+          "currency": "EUR"
+        },
+        "stamp_duty_amount": "1.00",
+        "items": [
+          {
+            "title": "Plastic tables",
+            "description": "Plastic tables for McDonald’s restaurants",
+            "quantity": "1.5",
+            "unit": "meter",
+            "unit_price": {},
+            "unit_price_cents": 1000,
+            "vat_rate": "0.1",
+            "vat_exemption_reason": "N1",
+            "discount": {},
+            "total_vat": {},
+            "total_vat_cents": 12000,
+            "total_amount": {},
+            "total_amount_cents": 30050,
+            "subtotal": {},
+            "subtotal_cents": 12000
+          }
+        ],
+        "client": {
+          "id": "33v418bb-bd0d-4df4-865c-c07afab8bb48",
+          "name": "McDonald's",
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "type": "individual",
+          "email": "client@qonto.com",
+          "vat_number": "FR32123456789",
+          "tax_identification_number": "123456789",
+          "address": "1 place de l’Opéra",
+          "city": "Paris",
+          "zip_code": "75010",
+          "province_code": "exemple",
+          "country_code": "fr",
+          "recipient_code": "exemple",
+          "locale": "fr",
+          "billing_address": {
+            "street_address": "123 Main Street",
+            "city": "Paris",
+            "zip_code": "75010",
+            "province_code": "x",
+            "country_code": "FR"
+          },
+          "delivery_address": {
+            "street_address": "123 Main Street",
+            "city": "Paris",
+            "zip_code": "75010",
+            "province_code": "x",
+            "country_code": "FR"
+          }
+        },
+        "payment_methods": [
+          {
+            "beneficiary_name": "John Doe",
+            "bic": "ABCDEFG1XXX",
+            "iban": "FR1420041010050500013M02606",
+            "type": "transfer",
+            "mandate_id": "6f1c2a52-0d4e-4b7a-9c1e-2f3a4b5c6d7e",
+            "subscription_id": null
+          }
+        ],
+        "credit_notes_ids": [
+          "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        ],
+        "organization": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "legal_name": "exemple",
+          "legal_number": "exemple",
+          "legal_country": "FR",
+          "address_line_1": "exemple",
+          "address_line_2": "exemple",
+          "address_zipcode": "exemple",
+          "address_city": "exemple",
+          "address_country": "FR",
+          "company_leadership": "Jan Mueller",
+          "district_court": "Munich",
+          "commercial_register_number": "HRB12345B",
+          "vat_number": "FR123456789",
+          "tax_number": "123/123/1234",
+          "legal_capital_share": {
+            "value": "10000.00",
+            "currency": "EUR"
+          },
+          "transaction_type": "goods",
+          "vat_payment_condition": "on_receipts"
+        },
+        "einvoicing_status": "pending",
+        "welfare_fund": {
+          "type": "TC01",
+          "rate": "0.0001"
+        },
+        "withholding_tax": {
+          "reason": "RF01",
+          "rate": "0.01",
+          "payment_reason": "L1",
+          "amount": "1.00"
+        },
+        "payment_reporting": {
+          "conditions": "TP01",
+          "method": "MP01"
+        },
+        "quote_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "invoice_type": "standard",
+        "einvoicing_lifecycle_events": [
+          {
+            "status_code": 200,
+            "reason": "DOUBLE FACTURE",
+            "reason_message": "I already received this invoice",
+            "timestamp": "2024-12-04T11:05:16.4497Z"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "client_invoice": {
+      "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "number": "INV001",
+      "purchase_order": "exemple",
+      "status": "paid",
+      "invoice_url": "https://pay.qonto.com/invoices/00000000-0000-0000-0000-000000000000",
+      "contact_email": "contact@qonto.com",
+      "terms_and_conditions": "This is an example.",
+      "discount_conditions": "Pas d’escompte accordé pour paiement anticipé.",
+      "late_payment_penalties": "En cas de non-paiement à la date d'échéance, des pénalités calculées à trois fois le taux d’intérêt légal seront appliquées.",
+      "legal_fixed_compensation": "Tout retard de paiement entraînera une indemnité forfaitaire pour frais de recouvrement de 40€.",
+      "header": "This is an example.",
+      "footer": "This is an example.",
+      "currency": "EUR",
+      "discount": {
+        "type": "percentage",
+        "value": "0.1",
+        "amount": {
+          "value": "10.00",
+          "currency": "EUR"
+        }
+      },
+      "total_amount": {
+        "value": "12.52",
+        "currency": "EUR"
+      },
+      "total_amount_cents": 1252,
+      "vat_amount": {
+        "value": "0.51",
+        "currency": "EUR"
+      },
+      "vat_amount_cents": 51,
+      "issue_date": "2022-03-01",
+      "due_date": "2022-03-01",
+      "expected_date": {
+        "date": "2022-03-11",
+        "source": "client_average",
+        "client_average_delay_days": 10
+      },
+      "performance_date": "2022-03-01",
+      "performance_start_date": "2022-03-01",
+      "performance_end_date": "2022-03-31",
+      "created_at": "2022-03-04T17:58:30+02:00",
+      "finalized_at": "2022-03-04T17:58:30+02:00",
+      "paid_at": "2022-03-04T17:58:30+02:00",
+      "amount_paid": {
+        "value": "12.52",
+        "currency": "EUR"
+      },
+      "stamp_duty_amount": "1.00",
+      "items": [
+        {
+          "title": "Plastic tables",
+          "description": "Plastic tables for McDonald’s restaurants",
+          "quantity": "1.5",
+          "unit": "meter",
+          "unit_price": {},
+          "unit_price_cents": 1000,
+          "vat_rate": "0.1",
+          "vat_exemption_reason": "N1",
+          "discount": {},
+          "total_vat": {},
+          "total_vat_cents": 12000,
+          "total_amount": {},
+          "total_amount_cents": 30050,
+          "subtotal": {},
+          "subtotal_cents": 12000
+        }
+      ],
+      "client": {
+        "id": "33v418bb-bd0d-4df4-865c-c07afab8bb48",
+        "name": "McDonald's",
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "type": "individual",
+        "email": "client@qonto.com",
+        "vat_number": "FR32123456789",
+        "tax_identification_number": "123456789",
+        "address": "1 place de l’Opéra",
+        "city": "Paris",
+        "zip_code": "75010",
+        "province_code": "exemple",
+        "country_code": "fr",
+        "recipient_code": "exemple",
+        "locale": "fr",
+        "billing_address": {
+          "street_address": "123 Main Street",
+          "city": "Paris",
+          "zip_code": "75010",
+          "province_code": "x",
+          "country_code": "FR"
+        },
+        "delivery_address": {
+          "street_address": "123 Main Street",
+          "city": "Paris",
+          "zip_code": "75010",
+          "province_code": "x",
+          "country_code": "FR"
+        }
+      },
+      "payment_methods": [
+        {
+          "beneficiary_name": "John Doe",
+          "bic": "ABCDEFG1XXX",
+          "iban": "FR1420041010050500013M02606",
+          "type": "transfer",
+          "mandate_id": "6f1c2a52-0d4e-4b7a-9c1e-2f3a4b5c6d7e",
+          "subscription_id": null
+        }
+      ],
+      "credit_notes_ids": [
+        "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      ],
+      "organization": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "legal_name": "exemple",
+        "legal_number": "exemple",
+        "legal_country": "FR",
+        "address_line_1": "exemple",
+        "address_line_2": "exemple",
+        "address_zipcode": "exemple",
+        "address_city": "exemple",
+        "address_country": "FR",
+        "company_leadership": "Jan Mueller",
+        "district_court": "Munich",
+        "commercial_register_number": "HRB12345B",
+        "vat_number": "FR123456789",
+        "tax_number": "123/123/1234",
+        "legal_capital_share": {
+          "value": "10000.00",
+          "currency": "EUR"
+        },
+        "transaction_type": "goods",
+        "vat_payment_condition": "on_receipts"
+      },
+      "einvoicing_status": "pending",
+      "welfare_fund": {
+        "type": "TC01",
+        "rate": "0.0001"
+      },
+      "withholding_tax": {
+        "reason": "RF01",
+        "rate": "0.01",
+        "payment_reason": "L1",
+        "amount": "1.00"
+      },
+      "payment_reporting": {
+        "conditions": "TP01",
+        "method": "MP01"
+      },
+      "quote_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "invoice_type": "standard",
+      "einvoicing_lifecycle_events": [
+        {
+          "status_code": 200,
+          "reason": "DOUBLE FACTURE",
+          "reason_message": "I already received this invoice",
+          "timestamp": "2024-12-04T11:05:16.4497Z"
+        }
+      ]
+    }
+  }
+}

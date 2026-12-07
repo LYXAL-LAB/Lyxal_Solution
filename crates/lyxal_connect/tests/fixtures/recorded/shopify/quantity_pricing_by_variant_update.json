@@ -1,0 +1,177 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "price_list_id": "exemple",
+    "input": {
+      "quantityPriceBreaksToAdd": [
+        {
+          "variantId": "exemple",
+          "price": {
+            "amount": {},
+            "currencyCode": "USD"
+          },
+          "minimumQuantity": 1
+        }
+      ],
+      "quantityPriceBreaksToDelete": [
+        "exemple"
+      ],
+      "quantityRulesToAdd": [
+        {
+          "increment": 1,
+          "minimum": 1,
+          "variantId": "exemple"
+        }
+      ],
+      "quantityRulesToDeleteByVariantId": [
+        "exemple"
+      ],
+      "pricesToAdd": [
+        {
+          "variantId": "exemple",
+          "price": {
+            "amount": {},
+            "currencyCode": "USD"
+          }
+        }
+      ],
+      "pricesToDeleteByVariantId": [
+        "exemple"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation QuantityPricingByVariantUpdate($priceListId: ID!, $input: QuantityPricingByVariantUpdateInput!) {\n  quantityPricingByVariantUpdate(priceListId: $priceListId, input: $input) {\n    productVariants { availableForSale compareAtPrice createdAt defaultCursor deliveryProfile { id } displayName id inventoryItem { id } inventoryPolicy inventoryQuantity legacyResourceId position price product { id } requiresComponents sellableOnlineQuantity showUnitPrice sku taxable title updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "priceListId": "exemple",
+        "input": {
+          "quantityPriceBreaksToAdd": [
+            {
+              "variantId": "exemple",
+              "price": {
+                "amount": {},
+                "currencyCode": "USD"
+              },
+              "minimumQuantity": 1
+            }
+          ],
+          "quantityPriceBreaksToDelete": [
+            "exemple"
+          ],
+          "quantityRulesToAdd": [
+            {
+              "increment": 1,
+              "minimum": 1,
+              "variantId": "exemple"
+            }
+          ],
+          "quantityRulesToDeleteByVariantId": [
+            "exemple"
+          ],
+          "pricesToAdd": [
+            {
+              "variantId": "exemple",
+              "price": {
+                "amount": {},
+                "currencyCode": "USD"
+              }
+            }
+          ],
+          "pricesToDeleteByVariantId": [
+            "exemple"
+          ]
+        }
+      },
+      "operationName": "QuantityPricingByVariantUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "quantityPricingByVariantUpdate": {
+          "productVariants": [
+            {
+              "availableForSale": false,
+              "compareAtPrice": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "defaultCursor": "exemple",
+              "deliveryProfile": {
+                "id": "id-1"
+              },
+              "displayName": "exemple",
+              "id": "id-1",
+              "inventoryItem": {
+                "id": "id-1"
+              },
+              "inventoryPolicy": "DENY",
+              "inventoryQuantity": 1,
+              "legacyResourceId": "exemple",
+              "position": 1,
+              "price": "exemple",
+              "product": {
+                "id": "id-1"
+              },
+              "requiresComponents": false,
+              "sellableOnlineQuantity": 1,
+              "showUnitPrice": false,
+              "sku": "exemple",
+              "taxable": false,
+              "title": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "product_variants": [
+      {
+        "availableForSale": false,
+        "compareAtPrice": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "defaultCursor": "exemple",
+        "deliveryProfile": {
+          "id": "id-1"
+        },
+        "displayName": "exemple",
+        "id": "id-1",
+        "inventoryItem": {
+          "id": "id-1"
+        },
+        "inventoryPolicy": "DENY",
+        "inventoryQuantity": 1,
+        "legacyResourceId": "exemple",
+        "position": 1,
+        "price": "exemple",
+        "product": {
+          "id": "id-1"
+        },
+        "requiresComponents": false,
+        "sellableOnlineQuantity": 1,
+        "showUnitPrice": false,
+        "sku": "exemple",
+        "taxable": false,
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,905 @@
+{
+  "operations": [
+    {
+      "id": "purchase_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'achat",
+        "en": "List purchase requests"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "purchase_requests"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "filter": "input.filter",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "purchase_requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "purchase_request_import",
+      "effect": "write",
+      "scopes": [
+        "purchase_requests:all"
+      ],
+      "labels": {
+        "fr": "Importer un bon de commande",
+        "en": "Import a purchase order."
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_attachment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "estimated_delivery_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "purchase_order_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EUR",
+                    "USD",
+                    "GBP",
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BYR",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "FJD",
+                    "FKP",
+                    "GEL",
+                    "GGP",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "IMP",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JEP",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LTL",
+                    "LVL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRO",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SLE",
+                    "SOS",
+                    "SRD",
+                    "STD",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VES",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPF",
+                    "YER",
+                    "ZAR",
+                    "ZMK",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency_amount_before_tax": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency_amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_tax": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country_alpha2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_request_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "currency_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "currency_tax": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tax": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unit_price": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unit": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "piece",
+                                      "hour",
+                                      "day",
+                                      "month",
+                                      "percentage",
+                                      "kilogram",
+                                      "m",
+                                      "m2",
+                                      "m3",
+                                      "ton",
+                                      "mg",
+                                      "flat_rate",
+                                      "no_unit"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "vat_rate": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "FR_1_05",
+                                      "FR_1_75",
+                                      "FR_09",
+                                      "FR_21",
+                                      "FR_40",
+                                      "FR_50",
+                                      "FR_55",
+                                      "FR_60",
+                                      "FR_65",
+                                      "FR_85",
+                                      "FR_92",
+                                      "FR_100",
+                                      "FR_130",
+                                      "FR_15_385",
+                                      "FR_160",
+                                      "FR_196",
+                                      "FR_200",
+                                      "AD_10",
+                                      "AD_45",
+                                      "AD_95",
+                                      "AT_100",
+                                      "AT_130",
+                                      "AT_190",
+                                      "AT_200",
+                                      "BE_60",
+                                      "BE_120",
+                                      "BE_210",
+                                      "BG_90",
+                                      "BG_200",
+                                      "CH_25",
+                                      "CH_37",
+                                      "CH_77",
+                                      "CH_26",
+                                      "CH_38",
+                                      "CH_81",
+                                      "CY_30",
+                                      "CY_50",
+                                      "CY_80",
+                                      "CY_90",
+                                      "CY_190",
+                                      "CZ_100",
+                                      "CZ_120",
+                                      "CZ_150",
+                                      "CZ_210",
+                                      "DE_70",
+                                      "DE_190",
+                                      "DK_250",
+                                      "EE_90",
+                                      "EE_200",
+                                      "EE_220",
+                                      "EE_240",
+                                      "ES_40",
+                                      "ES_70",
+                                      "ES_100",
+                                      "ES_210",
+                                      "FI_100",
+                                      "FI_135",
+                                      "FI_140",
+                                      "FI_240",
+                                      "FI_255",
+                                      "GB_50",
+                                      "GB_200",
+                                      "GR_60",
+                                      "GR_130",
+                                      "GR_170",
+                                      "GR_240",
+                                      "GR_40",
+                                      "HR_50",
+                                      "HR_130",
+                                      "HR_250",
+                                      "HU_50",
+                                      "HU_180",
+                                      "HU_270",
+                                      "IE_48",
+                                      "IE_90",
+                                      "IE_135",
+                                      "IE_210",
+                                      "IE_230",
+                                      "IT_40",
+                                      "IT_50",
+                                      "IT_100",
+                                      "IT_220",
+                                      "LT_50",
+                                      "LT_90",
+                                      "LT_120",
+                                      "LT_210",
+                                      "LU_30",
+                                      "LU_70",
+                                      "LU_80",
+                                      "LU_120",
+                                      "LU_130",
+                                      "LU_140",
+                                      "LU_160",
+                                      "LU_170",
+                                      "LV_50",
+                                      "LV_120",
+                                      "LV_210",
+                                      "MC_09",
+                                      "MC_21",
+                                      "MC_55",
+                                      "MC_85",
+                                      "MC_100",
+                                      "MC_200",
+                                      "MT_50",
+                                      "MT_70",
+                                      "MT_120",
+                                      "MT_180",
+                                      "MU_150",
+                                      "NL_90",
+                                      "NL_210",
+                                      "PL_50",
+                                      "PL_80",
+                                      "PL_230",
+                                      "PT_60",
+                                      "PT_130",
+                                      "PT_160",
+                                      "PT_180",
+                                      "PT_220",
+                                      "PT_230",
+                                      "RO_50",
+                                      "RO_90",
+                                      "RO_110",
+                                      "RO_190",
+                                      "RO_210",
+                                      "SE_60",
+                                      "SE_120",
+                                      "SE_250",
+                                      "SI_50",
+                                      "SI_95",
+                                      "SI_220",
+                                      "SK_50",
+                                      "SK_100",
+                                      "SK_190",
+                                      "SK_200",
+                                      "SK_230",
+                                      "NO_120",
+                                      "NO_150",
+                                      "NO_250",
+                                      "DE_70_BU0002",
+                                      "DE_190_BU0003",
+                                      "DE_70_BU0008",
+                                      "DE_190_BU0009",
+                                      "DE_intracom_70_BU0012",
+                                      "DE_intracom_190_BU0013",
+                                      "DE_190_electronic_BU0226",
+                                      "exempt",
+                                      "DE_intracom_exempt_BU0011",
+                                      "DE_intracom_exempt_BU0047",
+                                      "DE_intracom_exempt_BU0233",
+                                      "DE_exempt_BU0001",
+                                      "DE_exempt_BU0181",
+                                      "DE_exempt_BU0490",
+                                      "intracom_21",
+                                      "intracom_55",
+                                      "intracom_85",
+                                      "intracom_100",
+                                      "crossborder",
+                                      "ES_intracom_sales_goods",
+                                      "ES_intracom_sales_services",
+                                      "DE_intracom_70_BU0018",
+                                      "DE_intracom_190_BU0019",
+                                      "DE_intracom_190_BU0506",
+                                      "extracom",
+                                      "DE_extracom_BU0173",
+                                      "DE_extracom_BU0191",
+                                      "DE_extracom_190_BU0511",
+                                      "ES_isp_sales",
+                                      "ES_suplido",
+                                      "FR_21_construction",
+                                      "FR_85_construction",
+                                      "FR_100_construction",
+                                      "FR_200_construction",
+                                      "DE_exempt_construction_BU0046",
+                                      "DE_70_construction_BU0091",
+                                      "DE_190_construction_BU0094",
+                                      "DE_190_construction_BU0526",
+                                      "DE_190_construction_BU0546",
+                                      "ES_isp_purchases_210",
+                                      "ES_isp_purchases_100",
+                                      "mixed"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "purchase_requests",
+          "imports"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "file_attachment_id": "input.file_attachment_id",
+            "reason": "input.reason",
+            "estimated_delivery_date": "input.estimated_delivery_date",
+            "supplier_id": "input.supplier_id",
+            "purchase_order_number": "input.purchase_order_number",
+            "currency": "input.currency",
+            "currency_amount_before_tax": "input.currency_amount_before_tax",
+            "currency_amount": "input.currency_amount",
+            "amount": "input.amount",
+            "currency_tax": "input.currency_tax",
+            "tax": "input.tax",
+            "delivery_address": "input.delivery_address",
+            "purchase_request_lines": "input.purchase_request_lines"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "purchase_request_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande d'achat",
+        "en": "Retrieve a purchase request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "purchase_requests",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

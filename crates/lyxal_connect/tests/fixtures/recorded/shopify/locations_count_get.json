@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query LocationsCount($query: String, $limit: Int) {\n  locationsCount(query: $query, limit: $limit) {\n    count\n    precision\n  }\n}",
+      "variables": {},
+      "operationName": "LocationsCount"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "locationsCount": {
+          "count": 1,
+          "precision": "EXACT"
+        }
+      }
+    }
+  },
+  "output": {
+    "locations_count": {
+      "count": 1,
+      "precision": "EXACT"
+    }
+  }
+}

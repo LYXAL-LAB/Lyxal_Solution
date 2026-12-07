@@ -1,0 +1,137 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_invoice_id": 1234,
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/customer_invoices/1234/invoice_lines",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 444,
+          "label": "Demo label",
+          "unit": "piece",
+          "quantity": "12",
+          "amount": "50.4",
+          "currency_amount": "50.4",
+          "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
+          "product": {
+            "id": 3049,
+            "url": "https://app.pennylane.com/api/external/v2/products/42"
+          },
+          "ean_code": "4006381333931",
+          "ledger_account": {
+            "id": 1255,
+            "number": "706000",
+            "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/1255"
+          },
+          "vat_rate": "FR_200",
+          "currency_amount_before_tax": "30",
+          "currency_tax": "10",
+          "tax": "10",
+          "raw_currency_unit_price": "5",
+          "discount": {
+            "type": "absolute",
+            "value": "25"
+          },
+          "section_rank": 1,
+          "rank": 0,
+          "imputation_dates": {
+            "start_date": "2020-06-30",
+            "end_date": "2021-06-30"
+          },
+          "performance_period": {
+            "start_date": "2023-07-01",
+            "end_date": "2023-07-31",
+            "date_type": "delivery_date"
+          },
+          "created_at": "2023-08-30T10:08:08.146343Z",
+          "updated_at": "2023-08-30T10:08:08.146343Z",
+          "substance": "goods",
+          "custom_fields": [
+            {
+              "name": "delivery_terms",
+              "value": "Delivered at place"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "invoice_lines": [
+      {
+        "id": 444,
+        "label": "Demo label",
+        "unit": "piece",
+        "quantity": "12",
+        "amount": "50.4",
+        "currency_amount": "50.4",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
+        "product": {
+          "id": 3049,
+          "url": "https://app.pennylane.com/api/external/v2/products/42"
+        },
+        "ean_code": "4006381333931",
+        "ledger_account": {
+          "id": 1255,
+          "number": "706000",
+          "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/1255"
+        },
+        "vat_rate": "FR_200",
+        "currency_amount_before_tax": "30",
+        "currency_tax": "10",
+        "tax": "10",
+        "raw_currency_unit_price": "5",
+        "discount": {
+          "type": "absolute",
+          "value": "25"
+        },
+        "section_rank": 1,
+        "rank": 0,
+        "imputation_dates": {
+          "start_date": "2020-06-30",
+          "end_date": "2021-06-30"
+        },
+        "performance_period": {
+          "start_date": "2023-07-01",
+          "end_date": "2023-07-31",
+          "date_type": "delivery_date"
+        },
+        "created_at": "2023-08-30T10:08:08.146343Z",
+        "updated_at": "2023-08-30T10:08:08.146343Z",
+        "substance": "goods",
+        "custom_fields": [
+          {
+            "name": "delivery_terms",
+            "value": "Delivered at place"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

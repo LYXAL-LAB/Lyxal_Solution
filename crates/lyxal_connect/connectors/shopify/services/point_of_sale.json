@@ -1,0 +1,2487 @@
+{
+  "operations": [
+    {
+      "id": "cash_drawer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tiroir-caisse",
+        "en": "Creates a cash drawer in a provided location"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CashDrawerCreate($locationId: ID!, $name: String!) {\n  cashDrawerCreate(locationId: $locationId, name: $name) {\n    cashDrawer { createdAt id location { id } name }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "locationId": "input.location_id",
+              "name": "input.name"
+            },
+            "operation_name": "CashDrawerCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashDrawerCreate/cashDrawer",
+        "key": "cash_drawer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cashDrawerCreate/userErrors"
+      }
+    },
+    {
+      "id": "cash_drawer_find_or_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Trouver ou créer un tiroir-caisse",
+        "en": "Finds or creates a cash drawer for cash management"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "point_of_sale_device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CashDrawerFindOrCreate($locationId: ID!, $name: String!, $pointOfSaleDeviceId: ID!) {\n  cashDrawerFindOrCreate(locationId: $locationId, name: $name, pointOfSaleDeviceId: $pointOfSaleDeviceId) {\n    cashDrawer { createdAt id location { id } name }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "locationId": "input.location_id",
+              "name": "input.name",
+              "pointOfSaleDeviceId": "input.point_of_sale_device_id"
+            },
+            "operation_name": "CashDrawerFindOrCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashDrawerFindOrCreate/cashDrawer",
+        "key": "cash_drawer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cashDrawerFindOrCreate/userErrors"
+      }
+    },
+    {
+      "id": "cash_drawer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tiroir-caisse",
+        "en": "Updates a cash drawer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CashDrawerUpdate($id: ID!, $input: CashDrawerUpdateInput!) {\n  cashDrawerUpdate(id: $id, input: $input) {\n    cashDrawer { createdAt id location { id } name }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "CashDrawerUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashDrawerUpdate/cashDrawer",
+        "key": "cash_drawer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cashDrawerUpdate/userErrors"
+      }
+    },
+    {
+      "id": "cash_management_reason_code_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un motif de mouvement d'espèces",
+        "en": "Create a cash management reason code"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CashManagementReasonCodeCreate($code: String!) {\n  cashManagementReasonCodeCreate(code: $code) {\n    reasonCode { code createdAt id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "code": "input.code"
+            },
+            "operation_name": "CashManagementReasonCodeCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashManagementReasonCodeCreate/reasonCode",
+        "key": "reason_code"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cashManagementReasonCodeCreate/userErrors"
+      }
+    },
+    {
+      "id": "cash_management_reason_code_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un motif de mouvement d'espèces",
+        "en": "Deletes a cash management reason code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CashManagementReasonCodeDelete($id: ID!) {\n  cashManagementReasonCodeDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CashManagementReasonCodeDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashManagementReasonCodeDelete",
+        "key": "cash_management_reason_code_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cashManagementReasonCodeDelete/userErrors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_assign_to_cash_drawer",
+      "effect": "write",
+      "labels": {
+        "fr": "Rattacher un appareil de point de vente à un tiroir-caisse",
+        "en": "Assigns a point of sale device to a cash drawer, removing any prior assignment"
+      },
+      "input": {
+        "fields": {
+          "cash_drawer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "point_of_sale_device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PointOfSaleDeviceAssignToCashDrawer($cashDrawerId: ID!, $pointOfSaleDeviceId: ID!) {\n  pointOfSaleDeviceAssignToCashDrawer(cashDrawerId: $cashDrawerId, pointOfSaleDeviceId: $pointOfSaleDeviceId) {\n    pointOfSaleDevice { activePaymentSession { id } cashDrawer { id } createdAt fiscalDeviceIdentifier id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "cashDrawerId": "input.cash_drawer_id",
+              "pointOfSaleDeviceId": "input.point_of_sale_device_id"
+            },
+            "operation_name": "PointOfSaleDeviceAssignToCashDrawer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDeviceAssignToCashDrawer/pointOfSaleDevice",
+        "key": "point_of_sale_device"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pointOfSaleDeviceAssignToCashDrawer/userErrors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_adjust",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajuster une session de paiement d'un appareil de point de vente",
+        "en": "Adds an adjustment to a point of sale device payment session"
+      },
+      "input": {
+        "fields": {
+          "point_of_sale_device_payment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cash": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "staff_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PointOfSaleDevicePaymentSessionAdjust($pointOfSaleDevicePaymentSessionId: ID!, $cash: MoneyInput!, $staffMemberId: ID!, $reasonCodeId: ID, $note: String, $time: DateTime) {\n  pointOfSaleDevicePaymentSessionAdjust(pointOfSaleDevicePaymentSessionId: $pointOfSaleDevicePaymentSessionId, cash: $cash, staffMemberId: $staffMemberId, reasonCodeId: $reasonCodeId, note: $note, time: $time) {\n    pointOfSaleDevicePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "pointOfSaleDevicePaymentSessionId": "input.point_of_sale_device_payment_session_id",
+              "cash": "input.cash",
+              "staffMemberId": "input.staff_member_id",
+              "reasonCodeId": "input.reason_code_id",
+              "note": "input.note",
+              "time": "input.time"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSessionAdjust"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSessionAdjust/pointOfSaleDevicePaymentSession",
+        "key": "point_of_sale_device_payment_session"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pointOfSaleDevicePaymentSessionAdjust/userErrors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Clore une session de paiement d'un appareil de point de vente",
+        "en": "Closes a point of sale device payment session"
+      },
+      "input": {
+        "fields": {
+          "point_of_sale_device_payment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "staff_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reason_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PointOfSaleDevicePaymentSessionClose($pointOfSaleDevicePaymentSessionId: ID!, $balance: MoneyInput!, $staffMemberId: ID!, $time: DateTime, $reasonCodeId: ID, $note: String) {\n  pointOfSaleDevicePaymentSessionClose(pointOfSaleDevicePaymentSessionId: $pointOfSaleDevicePaymentSessionId, balance: $balance, staffMemberId: $staffMemberId, time: $time, reasonCodeId: $reasonCodeId, note: $note) {\n    pointOfSaleDevicePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "pointOfSaleDevicePaymentSessionId": "input.point_of_sale_device_payment_session_id",
+              "balance": "input.balance",
+              "staffMemberId": "input.staff_member_id",
+              "time": "input.time",
+              "reasonCodeId": "input.reason_code_id",
+              "note": "input.note"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSessionClose"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSessionClose/pointOfSaleDevicePaymentSession",
+        "key": "point_of_sale_device_payment_session"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pointOfSaleDevicePaymentSessionClose/userErrors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_count",
+      "effect": "write",
+      "labels": {
+        "fr": "Compter les espèces d'une session de paiement d'un appareil de point de vente",
+        "en": "Records a mid-session cash count for a point of sale device payment session"
+      },
+      "input": {
+        "fields": {
+          "point_of_sale_device_payment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "staff_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reason_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PointOfSaleDevicePaymentSessionCount($pointOfSaleDevicePaymentSessionId: ID!, $balance: MoneyInput!, $staffMemberId: ID!, $time: DateTime, $reasonCodeId: ID, $note: String) {\n  pointOfSaleDevicePaymentSessionCount(pointOfSaleDevicePaymentSessionId: $pointOfSaleDevicePaymentSessionId, balance: $balance, staffMemberId: $staffMemberId, time: $time, reasonCodeId: $reasonCodeId, note: $note) {\n    pointOfSaleDevicePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "pointOfSaleDevicePaymentSessionId": "input.point_of_sale_device_payment_session_id",
+              "balance": "input.balance",
+              "staffMemberId": "input.staff_member_id",
+              "time": "input.time",
+              "reasonCodeId": "input.reason_code_id",
+              "note": "input.note"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSessionCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSessionCount/pointOfSaleDevicePaymentSession",
+        "key": "point_of_sale_device_payment_session"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pointOfSaleDevicePaymentSessionCount/userErrors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_open",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir une session de paiement d'un appareil de point de vente",
+        "en": "Opens a point of sale device payment session"
+      },
+      "input": {
+        "fields": {
+          "point_of_sale_device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "staff_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reason_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PointOfSaleDevicePaymentSessionOpen($pointOfSaleDeviceId: ID!, $balance: MoneyInput, $staffMemberId: ID!, $time: DateTime, $reasonCodeId: ID, $note: String) {\n  pointOfSaleDevicePaymentSessionOpen(pointOfSaleDeviceId: $pointOfSaleDeviceId, balance: $balance, staffMemberId: $staffMemberId, time: $time, reasonCodeId: $reasonCodeId, note: $note) {\n    pointOfSaleDevicePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "pointOfSaleDeviceId": "input.point_of_sale_device_id",
+              "balance": "input.balance",
+              "staffMemberId": "input.staff_member_id",
+              "time": "input.time",
+              "reasonCodeId": "input.reason_code_id",
+              "note": "input.note"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSessionOpen"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSessionOpen/pointOfSaleDevicePaymentSession",
+        "key": "point_of_sale_device_payment_session"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/pointOfSaleDevicePaymentSessionOpen/userErrors"
+      }
+    },
+    {
+      "id": "cash_drawer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tiroir-caisse",
+        "en": "Returns a `CashDrawer` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashDrawer($id: ID!) {\n  cashDrawer(id: $id) {\n    balance { amount currencyCode }\n    createdAt\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    name\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CashDrawer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashDrawer",
+        "key": "cash_drawer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_drawer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tiroirs-caisses",
+        "en": "A list of cash drawers in the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashDrawers($first: Int, $after: String, $last: Int, $before: String, $query: String) {\n  cashDrawers(first: $first, after: $after, last: $last, before: $before, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id location { id } name }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "query": "input.query"
+            },
+            "operation_name": "CashDrawers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cashDrawers/pageInfo/endCursor",
+        "has_more": "/data/cashDrawers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cashDrawers/nodes",
+        "key": "cash_drawers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_management_location_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de la gestion des espèces d'un emplacement",
+        "en": "Summary of cash management data for a location"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashManagementLocationSummary($locationId: ID!, $startDate: Date!, $endDate: Date!) {\n  cashManagementLocationSummary(locationId: $locationId, startDate: $startDate, endDate: $endDate) {\n    cashBalanceAtEnd { amount currencyCode }\n    cashBalanceAtStart { amount currencyCode }\n    netCash { amount currencyCode }\n    sessionsClosed\n    sessionsOpened\n    totalDiscrepancies { amount currencyCode }\n  }\n}",
+            "variables": {
+              "locationId": "input.location_id",
+              "startDate": "input.start_date",
+              "endDate": "input.end_date"
+            },
+            "operation_name": "CashManagementLocationSummary"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashManagementLocationSummary",
+        "key": "cash_management_location_summary"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_management_reason_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs de mouvements d'espèces",
+        "en": "Returns the cash management reason codes for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashManagementReasonCodes($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  cashManagementReasonCodes(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "CashManagementReasonCodes"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cashManagementReasonCodes/pageInfo/endCursor",
+        "has_more": "/data/cashManagementReasonCodes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cashManagementReasonCodes/nodes",
+        "key": "cash_management_reason_codes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_management_shop_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de la gestion des espèces de la boutique",
+        "en": "Summary of cash management data across all locations with a POS Pro subscription for a shop, filtered by currency"
+      },
+      "input": {
+        "fields": {
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "CAD",
+                    "AFN",
+                    "ALL",
+                    "DZD",
+                    "AOA",
+                    "ARS",
+                    "AMD",
+                    "AWG",
+                    "AUD",
+                    "BBD",
+                    "AZN",
+                    "BDT",
+                    "BSD",
+                    "BHD",
+                    "BIF",
+                    "BYN",
+                    "BZD",
+                    "BMD",
+                    "BTN",
+                    "BAM",
+                    "BRL",
+                    "BOB",
+                    "BWP",
+                    "BND",
+                    "BGN",
+                    "MMK",
+                    "KHR",
+                    "CVE",
+                    "XCG",
+                    "KYD",
+                    "XAF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "KMF",
+                    "CDF",
+                    "CRC",
+                    "HRK",
+                    "CZK",
+                    "DKK",
+                    "DJF",
+                    "DOP",
+                    "XCD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "FKP",
+                    "XPF",
+                    "FJD",
+                    "GIP",
+                    "GMD",
+                    "GHS",
+                    "GTQ",
+                    "GYD",
+                    "GEL",
+                    "GNF",
+                    "HTG",
+                    "HNL",
+                    "HKD",
+                    "HUF",
+                    "ISK",
+                    "INR",
+                    "IDR",
+                    "ILS",
+                    "IRR",
+                    "IQD",
+                    "JMD",
+                    "JPY",
+                    "JEP",
+                    "JOD",
+                    "KZT",
+                    "KES",
+                    "KID",
+                    "KWD",
+                    "KGS",
+                    "LAK",
+                    "LVL",
+                    "LBP",
+                    "LSL",
+                    "LRD",
+                    "LYD",
+                    "LTL",
+                    "MGA",
+                    "MKD",
+                    "MOP",
+                    "MWK",
+                    "MVR",
+                    "MRU",
+                    "MXN",
+                    "MYR",
+                    "MUR",
+                    "MDL",
+                    "MAD",
+                    "MNT",
+                    "MZN",
+                    "NAD",
+                    "NPR",
+                    "NZD",
+                    "NIO",
+                    "NGN",
+                    "NOK",
+                    "OMR",
+                    "PAB",
+                    "PKR",
+                    "PGK",
+                    "PYG",
+                    "PEN",
+                    "PHP",
+                    "PLN",
+                    "QAR",
+                    "RON",
+                    "RUB",
+                    "RWF",
+                    "WST",
+                    "SHP",
+                    "SAR",
+                    "RSD",
+                    "SCR",
+                    "SLL",
+                    "SGD",
+                    "SDG",
+                    "SOS",
+                    "SYP",
+                    "ZAR",
+                    "KRW",
+                    "SSP",
+                    "SBD",
+                    "LKR",
+                    "SRD",
+                    "SZL",
+                    "SEK",
+                    "CHF",
+                    "TWD",
+                    "THB",
+                    "TJS",
+                    "TZS",
+                    "TOP",
+                    "TTD",
+                    "TND",
+                    "TRY",
+                    "TMT",
+                    "UGX",
+                    "UAH",
+                    "AED",
+                    "UYU",
+                    "UZS",
+                    "VUV",
+                    "VES",
+                    "VND",
+                    "XOF",
+                    "YER",
+                    "ZMW",
+                    "USDC",
+                    "STN",
+                    "VED",
+                    "XXX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashManagementShopSummary($currencyCode: CurrencyCode!, $startDate: Date!, $endDate: Date!) {\n  cashManagementShopSummary(currencyCode: $currencyCode, startDate: $startDate, endDate: $endDate) {\n    cashBalanceAtEnd { amount currencyCode }\n    cashBalanceAtStart { amount currencyCode }\n    netCash { amount currencyCode }\n    sessionsClosed\n    sessionsOpened\n    totalDiscrepancies { amount currencyCode }\n  }\n}",
+            "variables": {
+              "currencyCode": "input.currency_code",
+              "startDate": "input.start_date",
+              "endDate": "input.end_date"
+            },
+            "operation_name": "CashManagementShopSummary"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashManagementShopSummary",
+        "key": "cash_management_shop_summary"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_tracking_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session de suivi des espèces",
+        "en": "Returns a `CashTrackingSession` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashTrackingSession($id: ID!) {\n  cashTrackingSession(id: $id) {\n    cashTrackingEnabled\n    closingBalance { amount currencyCode }\n    closingNote\n    closingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    closingTime\n    createdAt\n    expectedBalance { amount currencyCode }\n    expectedClosingBalance { amount currencyCode }\n    expectedOpeningBalance { amount currencyCode }\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    netCashSales { amount currencyCode }\n    openingBalance { amount currencyCode }\n    openingNote\n    openingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    openingTime\n    registerName\n    totalAdjustments { amount currencyCode }\n    totalCashRefunds { amount currencyCode }\n    totalCashSales { amount currencyCode }\n    totalDiscrepancy { amount currencyCode }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CashTrackingSession"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cashTrackingSession",
+        "key": "cash_tracking_session"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cash_tracking_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions de suivi des espèces",
+        "en": "Returns a shop's cash tracking sessions for locations with a POS Pro subscription"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CLOSING_TIME_ASC",
+                    "CLOSING_TIME_DESC",
+                    "CREATED_AT",
+                    "ID",
+                    "OPENING_TIME_ASC",
+                    "OPENING_TIME_DESC",
+                    "TOTAL_DISCREPANCY_ASC",
+                    "TOTAL_DISCREPANCY_DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CashTrackingSessions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CashTrackingSessionsSortKeys, $query: String) {\n  cashTrackingSessions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashTrackingEnabled closingNote closingStaffMember { id } closingTime createdAt id location { id } openingNote openingStaffMember { id } openingTime registerName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "CashTrackingSessions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cashTrackingSessions/pageInfo/endCursor",
+        "has_more": "/data/cashTrackingSessions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cashTrackingSessions/nodes",
+        "key": "cash_tracking_sessions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appareil de point de vente",
+        "en": "Returns a `PointOfSaleDevice` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PointOfSaleDevice($id: ID!) {\n  pointOfSaleDevice(id: $id) {\n    activePaymentSession { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    cashDrawer { createdAt id location { id } name }\n    createdAt\n    fiscalDeviceIdentifier\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PointOfSaleDevice"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevice",
+        "key": "point_of_sale_device"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session de paiement d'un appareil de point de vente",
+        "en": "Lookup a point of sale device payment session by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PointOfSaleDevicePaymentSession($id: ID!) {\n  pointOfSaleDevicePaymentSession(id: $id) {\n    cashCountedAtClose { amount currencyCode }\n    cashCountedAtOpen { amount currencyCode }\n    cashDrawer { createdAt id location { id } name }\n    closingAdjustment { amount currencyCode }\n    closingBalance { amount currencyCode }\n    closingNote\n    closingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    closingTime\n    createdAt\n    currency\n    expectedCashAtClose { amount currencyCode }\n    expectedCashAtOpen { amount currencyCode }\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    netCashSales { amount currencyCode }\n    netSales { amount currencyCode }\n    openingNote\n    openingStaffMember { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    openingTime\n    pointOfSaleDevice { activePaymentSession { id } cashDrawer { id } createdAt fiscalDeviceIdentifier id }\n    status\n    totalAdjustments { amount currencyCode }\n    totalCashRefunds { amount currencyCode }\n    totalCashSales { amount currencyCode }\n    totalDiscrepancy { amount currencyCode }\n    totalRefunds { amount currencyCode }\n    totalSales { amount currencyCode }\n    totalsReady\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSession"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSession",
+        "key": "point_of_sale_device_payment_session"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "point_of_sale_device_payment_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions de paiement des appareils de point de vente",
+        "en": "A list of point of sale device payment sessions in the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CLOSING_TIME",
+                    "CREATED_AT",
+                    "ID",
+                    "OPENING_TIME"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PointOfSaleDevicePaymentSessions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: PointOfSaleDevicePaymentSessionSortKeys, $query: String) {\n  pointOfSaleDevicePaymentSessions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { cashDrawer { id } closingNote closingStaffMember { id } closingTime createdAt currency id location { id } openingNote openingStaffMember { id } openingTime pointOfSaleDevice { id } status totalsReady }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "PointOfSaleDevicePaymentSessions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/pointOfSaleDevicePaymentSessions/pageInfo/endCursor",
+        "has_more": "/data/pointOfSaleDevicePaymentSessions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/pointOfSaleDevicePaymentSessions/nodes",
+        "key": "point_of_sale_device_payment_sessions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"activated\"}]",
+    "sort": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/pa_registrations",
+    "query": {
+      "filter": "[{\"field\": \"status\", \"operator\": \"eq\", \"value\": \"activated\"}]",
+      "sort": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

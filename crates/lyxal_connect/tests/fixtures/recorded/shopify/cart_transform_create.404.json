@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CartTransformCreate($functionId: String, $functionHandle: String, $blockOnFailure: Boolean, $metafields: [MetafieldInput!]) {\n  cartTransformCreate(functionId: $functionId, functionHandle: $functionHandle, blockOnFailure: $blockOnFailure, metafields: $metafields) {\n    cartTransform { blockOnFailure createdAt functionId id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {},
+      "operationName": "CartTransformCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

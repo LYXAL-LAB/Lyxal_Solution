@@ -1,0 +1,2989 @@
+{
+  "operations": [
+    {
+      "id": "customer_payment_method_create_from_duplication_data",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un moyen de paiement client à partir de données de duplication",
+        "en": "Creates a vaulted payment method for a customer from duplication data"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "encrypted_duplication_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodCreateFromDuplicationData($customerId: ID!, $billingAddress: MailingAddressInput!, $encryptedDuplicationData: String!) {\n  customerPaymentMethodCreateFromDuplicationData(customerId: $customerId, billingAddress: $billingAddress, encryptedDuplicationData: $encryptedDuplicationData) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "customerId": "input.customer_id",
+              "billingAddress": "input.billing_address",
+              "encryptedDuplicationData": "input.encrypted_duplication_data"
+            },
+            "operation_name": "CustomerPaymentMethodCreateFromDuplicationData"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodCreateFromDuplicationData/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodCreateFromDuplicationData/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_credit_card_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une carte bancaire comme moyen de paiement d'un client",
+        "en": "Creates a credit card payment method for a customer using a session id"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodCreditCardCreate($customerId: ID!, $billingAddress: MailingAddressInput!, $sessionId: String!) {\n  customerPaymentMethodCreditCardCreate(customerId: $customerId, billingAddress: $billingAddress, sessionId: $sessionId) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    processing\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "customerId": "input.customer_id",
+              "billingAddress": "input.billing_address",
+              "sessionId": "input.session_id"
+            },
+            "operation_name": "CustomerPaymentMethodCreditCardCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodCreditCardCreate/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodCreditCardCreate/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_credit_card_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une carte bancaire d'un client",
+        "en": "Updates an existing vaulted credit card payment method for a customer, including billing address and card details"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodCreditCardUpdate($id: ID!, $billingAddress: MailingAddressInput!, $sessionId: String!) {\n  customerPaymentMethodCreditCardUpdate(id: $id, billingAddress: $billingAddress, sessionId: $sessionId) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    processing\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "billingAddress": "input.billing_address",
+              "sessionId": "input.session_id"
+            },
+            "operation_name": "CustomerPaymentMethodCreditCardUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodCreditCardUpdate/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodCreditCardUpdate/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_paypal_billing_agreement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un accord de facturation PayPal d'un client",
+        "en": "Creates a vaulted PayPal billing agreement for a customer, enabling recurring charges through PayPal"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "billing_agreement_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodPaypalBillingAgreementCreate($customerId: ID!, $billingAddress: MailingAddressInput, $billingAgreementId: String!, $inactive: Boolean) {\n  customerPaymentMethodPaypalBillingAgreementCreate(customerId: $customerId, billingAddress: $billingAddress, billingAgreementId: $billingAgreementId, inactive: $inactive) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "customerId": "input.customer_id",
+              "billingAddress": "input.billing_address",
+              "billingAgreementId": "input.billing_agreement_id",
+              "inactive": "input.inactive"
+            },
+            "operation_name": "CustomerPaymentMethodPaypalBillingAgreementCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodPaypalBillingAgreementCreate/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodPaypalBillingAgreementCreate/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_paypal_billing_agreement_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un accord de facturation PayPal d'un client",
+        "en": "Updates the billing address associated with a customer's vaulted PayPal billing agreement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "address1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "province": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "zip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodPaypalBillingAgreementUpdate($id: ID!, $billingAddress: MailingAddressInput!) {\n  customerPaymentMethodPaypalBillingAgreementUpdate(id: $id, billingAddress: $billingAddress) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "billingAddress": "input.billing_address"
+            },
+            "operation_name": "CustomerPaymentMethodPaypalBillingAgreementUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodPaypalBillingAgreementUpdate/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodPaypalBillingAgreementUpdate/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_remote_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un moyen de paiement client depuis une passerelle extérieure",
+        "en": "Creates a customer payment method using identifiers from remote payment gateways like Stripe, Authorize.Net, or Braintree"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "remote_reference": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "stripePaymentMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customerId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "paymentMethodId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "authorizeNetCustomerPaymentProfile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customerProfileId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "customerPaymentProfileId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "braintreePaymentMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customerId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "paymentMethodToken": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodRemoteCreate($customerId: ID!, $remoteReference: CustomerPaymentMethodRemoteInput!) {\n  customerPaymentMethodRemoteCreate(customerId: $customerId, remoteReference: $remoteReference) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "customerId": "input.customer_id",
+              "remoteReference": "input.remote_reference"
+            },
+            "operation_name": "CustomerPaymentMethodRemoteCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodRemoteCreate/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodRemoteCreate/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_revoke",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer un moyen de paiement d'un client",
+        "en": "Revokes a customer's vaulted payment method, preventing it from being used for future charges such as subscriptions, draft orders, or other payments"
+      },
+      "input": {
+        "fields": {
+          "customer_payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodRevoke($customerPaymentMethodId: ID!) {\n  customerPaymentMethodRevoke(customerPaymentMethodId: $customerPaymentMethodId) {\n    revokedCustomerPaymentMethodId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "customerPaymentMethodId": "input.customer_payment_method_id"
+            },
+            "operation_name": "CustomerPaymentMethodRevoke"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodRevoke",
+        "key": "customer_payment_method_revoke"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodRevoke/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_send_update_email",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer au client le courriel de mise à jour d'un moyen de paiement",
+        "en": "Sends an email to a customer containing a secure link to update a specific vaulted payment method"
+      },
+      "input": {
+        "fields": {
+          "customer_payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "bcc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customMessage": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerPaymentMethodSendUpdateEmail($customerPaymentMethodId: ID!, $email: EmailInput) {\n  customerPaymentMethodSendUpdateEmail(customerPaymentMethodId: $customerPaymentMethodId, email: $email) {\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "customerPaymentMethodId": "input.customer_payment_method_id",
+              "email": "input.email"
+            },
+            "operation_name": "CustomerPaymentMethodSendUpdateEmail"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethodSendUpdateEmail/customer",
+        "key": "customer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerPaymentMethodSendUpdateEmail/userErrors"
+      }
+    },
+    {
+      "id": "payment_instrument_send_add_email",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer au client le courriel d'ajout d'un moyen de paiement",
+        "en": "Sends an email to a customer containing a secure link to add a new payment instrument (e.g., credit card) for a specific resource such as a subscription, order, or draft order"
+      },
+      "input": {
+        "fields": {
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "resourceType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SUBSCRIPTIONS",
+                                "ORDERS",
+                                "DRAFT_ORDERS"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "resourceId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "bcc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customMessage": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentInstrumentSendAddEmail($mandate: PaymentInstrumentMandateInput!, $email: EmailInput) {\n  paymentInstrumentSendAddEmail(mandate: $mandate, email: $email) {\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "mandate": "input.mandate",
+              "email": "input.email"
+            },
+            "operation_name": "PaymentInstrumentSendAddEmail"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentInstrumentSendAddEmail/customer",
+        "key": "customer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentInstrumentSendAddEmail/userErrors"
+      }
+    },
+    {
+      "id": "customer_payment_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un moyen de paiement d'un client",
+        "en": "Returns a vaulted customer payment method by its ID, including the instrument type (credit card, PayPal, etc.), billing address, and current status"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "show_revoked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomerPaymentMethod($id: ID!, $showRevoked: Boolean) {\n  customerPaymentMethod(id: $id, showRevoked: $showRevoked) {\n    createdAt\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    id\n    revokedAt\n    revokedReason\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "showRevoked": "input.show_revoked"
+            },
+            "operation_name": "CustomerPaymentMethod"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerPaymentMethod",
+        "key": "customer_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

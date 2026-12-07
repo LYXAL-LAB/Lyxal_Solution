@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "product_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SellingPlanGroupAddProducts($id: ID!, $productIds: [ID!]!) {\n  sellingPlanGroupAddProducts(id: $id, productIds: $productIds) {\n    sellingPlanGroup { appId createdAt description id merchantCode name options position summary }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "productIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "SellingPlanGroupAddProducts"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "sellingPlanGroupAddProducts": {
+          "sellingPlanGroup": {
+            "appId": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "merchantCode": "exemple",
+            "name": "exemple",
+            "options": [
+              "exemple"
+            ],
+            "position": 1,
+            "summary": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "selling_plan_group": {
+      "appId": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "merchantCode": "exemple",
+      "name": "exemple",
+      "options": [
+        "exemple"
+      ],
+      "position": 1,
+      "summary": "exemple"
+    }
+  }
+}

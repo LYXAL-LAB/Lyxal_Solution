@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_id": 42,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/customers/42/electronic_billing_addresses",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "electronic_billing_address": "123456789_00012"
+        }
+      ],
+      "has_more": false,
+      "next_cursor": "exemple"
+    }
+  },
+  "output": {
+    "electronic_billing_addresses": [
+      {
+        "electronic_billing_address": "123456789_00012"
+      }
+    ]
+  }
+}

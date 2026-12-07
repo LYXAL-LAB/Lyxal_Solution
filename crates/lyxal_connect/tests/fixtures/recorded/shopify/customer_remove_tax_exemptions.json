@@ -1,0 +1,137 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_id": "exemple",
+    "tax_exemptions": [
+      "CA_STATUS_CARD_EXEMPTION"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerRemoveTaxExemptions($customerId: ID!, $taxExemptions: [TaxExemption!]!) {\n  customerRemoveTaxExemptions(customerId: $customerId, taxExemptions: $taxExemptions) {\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "customerId": "exemple",
+        "taxExemptions": [
+          "CA_STATUS_CARD_EXEMPTION"
+        ]
+      },
+      "operationName": "CustomerRemoveTaxExemptions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerRemoveTaxExemptions": {
+          "customer": {
+            "canDelete": false,
+            "companyContactProfiles": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dataSaleOptOut": false,
+            "defaultAddress": {
+              "id": "id-1"
+            },
+            "displayName": "exemple",
+            "firstName": "exemple",
+            "id": "id-1",
+            "identityProviderSubjects": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "image": {
+              "id": "id-1"
+            },
+            "lastName": "exemple",
+            "lastOrder": {
+              "id": "id-1"
+            },
+            "legacyResourceId": "exemple",
+            "lifetimeDuration": "exemple",
+            "locale": "exemple",
+            "multipassIdentifier": "exemple",
+            "note": "exemple",
+            "numberOfOrders": "exemple",
+            "productSubscriberStatus": "ACTIVE",
+            "state": "DECLINED",
+            "tags": [
+              "exemple"
+            ],
+            "taxExempt": false,
+            "taxExemptions": [
+              "CA_STATUS_CARD_EXEMPTION"
+            ],
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "verifiedEmail": false
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer": {
+      "canDelete": false,
+      "companyContactProfiles": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "createdAt": "2026-01-15T10:00:00Z",
+      "dataSaleOptOut": false,
+      "defaultAddress": {
+        "id": "id-1"
+      },
+      "displayName": "exemple",
+      "firstName": "exemple",
+      "id": "id-1",
+      "identityProviderSubjects": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "image": {
+        "id": "id-1"
+      },
+      "lastName": "exemple",
+      "lastOrder": {
+        "id": "id-1"
+      },
+      "legacyResourceId": "exemple",
+      "lifetimeDuration": "exemple",
+      "locale": "exemple",
+      "multipassIdentifier": "exemple",
+      "note": "exemple",
+      "numberOfOrders": "exemple",
+      "productSubscriberStatus": "ACTIVE",
+      "state": "DECLINED",
+      "tags": [
+        "exemple"
+      ],
+      "taxExempt": false,
+      "taxExemptions": [
+        "CA_STATUS_CARD_EXEMPTION"
+      ],
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "verifiedEmail": false
+    }
+  }
+}

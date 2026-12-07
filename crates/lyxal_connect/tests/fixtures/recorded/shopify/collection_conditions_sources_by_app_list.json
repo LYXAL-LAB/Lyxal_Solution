@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CollectionConditionsSourcesByApp($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  collectionConditionsSourcesByApp(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor }\n    nodes { app { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "CollectionConditionsSourcesByApp"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionConditionsSourcesByApp": {
+          "edges": [
+            {
+              "cursor": "exemple"
+            }
+          ],
+          "nodes": [
+            {
+              "app": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "collection_conditions_sources_by_app": [
+      {
+        "app": {
+          "id": "id-1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

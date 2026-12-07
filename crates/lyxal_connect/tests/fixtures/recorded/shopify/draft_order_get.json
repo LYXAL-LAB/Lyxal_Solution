@@ -1,0 +1,730 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query DraftOrder($id: ID!) {\n  draftOrder(id: $id) {\n    acceptAutomaticDiscounts\n    allVariantPricesOverridden\n    allowDiscountCodesInCheckout\n    anyVariantPricesOverridden\n    appliedDiscount { description title value valueType }\n    billingAddress { address1 address2 city company coordinatesValidated country countryCodeV2 createdAt firstName formatted formattedArea id lastName latitude longitude name phone province provinceCode timeZone validationResultSummary zip }\n    billingAddressMatchesShippingAddress\n    completedAt\n    createdAt\n    currencyCode\n    customAttributes { key value }\n    customer { canDelete companyContactProfiles { id } createdAt dataSaleOptOut defaultAddress { id } displayName firstName id identityProviderSubjects { id } image { id } lastName lastOrder { id } legacyResourceId lifetimeDuration locale multipassIdentifier note numberOfOrders productSubscriberStatus state tags taxExempt taxExemptions updatedAt verifiedEmail }\n    defaultCursor\n    discountCodes\n    email\n    hasTimelineComment\n    id\n    invoiceEmailTemplateSubject\n    invoiceSentAt\n    invoiceUrl\n    legacyResourceId\n    name\n    note2\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    paymentTerms { draftOrder { id } due dueInDays id order { id } overdue paymentTermsName paymentTermsType translatedName }\n    phone\n    platformDiscounts { allocations { id } automaticDiscount bxgyDiscount code discountClasses discountNode { id } id presentationLevel shortSummary summary title }\n    poNumber\n    presentmentCurrencyCode\n    ready\n    reserveInventoryUntil\n    shippingAddress { address1 address2 city company coordinatesValidated country countryCodeV2 createdAt firstName formatted formattedArea id lastName latitude longitude name phone province provinceCode timeZone validationResultSummary zip }\n    shippingLine { carrierIdentifier code createdAt custom deliveryCategory id isRemoved phone shippingRateHandle source title }\n    status\n    tags\n    taxExempt\n    taxLines { channelLiable rate ratePercentage source title }\n    taxesIncluded\n    totalQuantityOfLineItems\n    totalWeight\n    transformerFingerprint\n    updatedAt\n    visibleToCustomer\n    warnings { errorCode field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "DraftOrder"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "draftOrder": {
+          "acceptAutomaticDiscounts": false,
+          "allVariantPricesOverridden": false,
+          "allowDiscountCodesInCheckout": false,
+          "anyVariantPricesOverridden": false,
+          "appliedDiscount": {
+            "description": "exemple",
+            "title": "exemple",
+            "value": 1.5,
+            "valueType": "FIXED_AMOUNT"
+          },
+          "billingAddress": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "company": "exemple",
+            "coordinatesValidated": false,
+            "country": "exemple",
+            "countryCodeV2": "AF",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "firstName": "exemple",
+            "formatted": [
+              "exemple"
+            ],
+            "formattedArea": "exemple",
+            "id": "id-1",
+            "lastName": "exemple",
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "name": "exemple",
+            "phone": "exemple",
+            "province": "exemple",
+            "provinceCode": "exemple",
+            "timeZone": "exemple",
+            "validationResultSummary": "NO_ISSUES",
+            "zip": "exemple"
+          },
+          "billingAddressMatchesShippingAddress": false,
+          "completedAt": "2026-01-15T10:00:00Z",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currencyCode": "USD",
+          "customAttributes": [
+            {
+              "key": "exemple",
+              "value": "exemple"
+            }
+          ],
+          "customer": {
+            "canDelete": false,
+            "companyContactProfiles": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dataSaleOptOut": false,
+            "defaultAddress": {
+              "id": "id-1"
+            },
+            "displayName": "exemple",
+            "firstName": "exemple",
+            "id": "id-1",
+            "identityProviderSubjects": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "image": {
+              "id": "id-1"
+            },
+            "lastName": "exemple",
+            "lastOrder": {
+              "id": "id-1"
+            },
+            "legacyResourceId": "exemple",
+            "lifetimeDuration": "exemple",
+            "locale": "exemple",
+            "multipassIdentifier": "exemple",
+            "note": "exemple",
+            "numberOfOrders": "exemple",
+            "productSubscriberStatus": "ACTIVE",
+            "state": "DECLINED",
+            "tags": [
+              "exemple"
+            ],
+            "taxExempt": false,
+            "taxExemptions": [
+              "CA_STATUS_CARD_EXEMPTION"
+            ],
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "verifiedEmail": false
+          },
+          "defaultCursor": "exemple",
+          "discountCodes": [
+            "exemple"
+          ],
+          "email": "exemple",
+          "hasTimelineComment": false,
+          "id": "id-1",
+          "invoiceEmailTemplateSubject": "exemple",
+          "invoiceSentAt": "2026-01-15T10:00:00Z",
+          "invoiceUrl": "https://exemple.test/a",
+          "legacyResourceId": "exemple",
+          "name": "exemple",
+          "note2": "exemple",
+          "order": {
+            "additionalFees": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "app": {
+              "id": "id-1"
+            },
+            "billingAddress": {
+              "id": "id-1"
+            },
+            "billingAddressMatchesShippingAddress": false,
+            "canMarkAsPaid": false,
+            "canNotifyCustomer": false,
+            "cancelReason": "CUSTOMER",
+            "cancelledAt": "2026-01-15T10:00:00Z",
+            "capturable": false,
+            "cartToken": "exemple",
+            "checkoutToken": "exemple",
+            "clientIp": "exemple",
+            "closed": false,
+            "closedAt": "2026-01-15T10:00:00Z",
+            "confirmationNumber": "exemple",
+            "confirmed": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currencyCode": "USD",
+            "currentSubtotalLineItemsQuantity": 1,
+            "currentTotalWeight": "exemple",
+            "customer": {
+              "id": "id-1"
+            },
+            "customerAcceptsMarketing": false,
+            "customerLocale": "exemple",
+            "discountCode": "exemple",
+            "discountCodes": [
+              "exemple"
+            ],
+            "displayAddress": {
+              "id": "id-1"
+            },
+            "displayFinancialStatus": "PENDING",
+            "displayFulfillmentStatus": "UNFULFILLED",
+            "displayRequestedEditStatus": "NONE",
+            "disputes": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "dutiesIncluded": false,
+            "edited": false,
+            "email": "exemple",
+            "estimatedTaxes": false,
+            "fulfillable": false,
+            "fulfillments": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "fullyPaid": false,
+            "hasTimelineComment": false,
+            "id": "id-1",
+            "legacyResourceId": "exemple",
+            "merchantBusinessEntity": {
+              "id": "id-1"
+            },
+            "merchantEditable": false,
+            "merchantEditableErrors": [
+              "exemple"
+            ],
+            "merchantOfRecordApp": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "note": "exemple",
+            "number": 1,
+            "paymentGatewayNames": [
+              "exemple"
+            ],
+            "paymentTerms": {
+              "id": "id-1"
+            },
+            "phone": "exemple",
+            "poNumber": "exemple",
+            "presentmentCurrencyCode": "USD",
+            "processedAt": "2026-01-15T10:00:00Z",
+            "productNetwork": false,
+            "publication": {
+              "id": "id-1"
+            },
+            "refundable": false,
+            "refunds": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "registeredSourceUrl": "https://exemple.test/a",
+            "requiresShipping": false,
+            "restockable": false,
+            "retailLocation": {
+              "id": "id-1"
+            },
+            "returnStatus": "IN_PROGRESS",
+            "shippingAddress": {
+              "id": "id-1"
+            },
+            "shippingLine": {
+              "id": "id-1"
+            },
+            "sourceIdentifier": "exemple",
+            "sourceName": "exemple",
+            "staffMember": {
+              "id": "id-1"
+            },
+            "statusPageUrl": "https://exemple.test/a",
+            "subtotalLineItemsQuantity": 1,
+            "tags": [
+              "exemple"
+            ],
+            "taxExempt": false,
+            "taxesIncluded": false,
+            "test": false,
+            "totalWeight": "exemple",
+            "transactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "unpaid": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "paymentTerms": {
+            "draftOrder": {
+              "id": "id-1"
+            },
+            "due": false,
+            "dueInDays": 1,
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "overdue": false,
+            "paymentTermsName": "exemple",
+            "paymentTermsType": "RECEIPT",
+            "translatedName": "exemple"
+          },
+          "phone": "exemple",
+          "platformDiscounts": [
+            {
+              "allocations": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "automaticDiscount": false,
+              "bxgyDiscount": false,
+              "code": "exemple",
+              "discountClasses": [
+                "PRODUCT"
+              ],
+              "discountNode": {
+                "id": "id-1"
+              },
+              "id": "id-1",
+              "presentationLevel": "exemple",
+              "shortSummary": "exemple",
+              "summary": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "poNumber": "exemple",
+          "presentmentCurrencyCode": "USD",
+          "ready": false,
+          "reserveInventoryUntil": "2026-01-15T10:00:00Z",
+          "shippingAddress": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "company": "exemple",
+            "coordinatesValidated": false,
+            "country": "exemple",
+            "countryCodeV2": "AF",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "firstName": "exemple",
+            "formatted": [
+              "exemple"
+            ],
+            "formattedArea": "exemple",
+            "id": "id-1",
+            "lastName": "exemple",
+            "latitude": 1.5,
+            "longitude": 1.5,
+            "name": "exemple",
+            "phone": "exemple",
+            "province": "exemple",
+            "provinceCode": "exemple",
+            "timeZone": "exemple",
+            "validationResultSummary": "NO_ISSUES",
+            "zip": "exemple"
+          },
+          "shippingLine": {
+            "carrierIdentifier": "exemple",
+            "code": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "custom": false,
+            "deliveryCategory": "exemple",
+            "id": "id-1",
+            "isRemoved": false,
+            "phone": "exemple",
+            "shippingRateHandle": "exemple",
+            "source": "exemple",
+            "title": "exemple"
+          },
+          "status": "COMPLETED",
+          "tags": [
+            "exemple"
+          ],
+          "taxExempt": false,
+          "taxLines": [
+            {
+              "channelLiable": false,
+              "rate": 1.5,
+              "ratePercentage": 1.5,
+              "source": "exemple",
+              "title": "exemple"
+            }
+          ],
+          "taxesIncluded": false,
+          "totalQuantityOfLineItems": 1,
+          "totalWeight": "exemple",
+          "transformerFingerprint": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "visibleToCustomer": false,
+          "warnings": [
+            {
+              "errorCode": "exemple",
+              "field": "exemple",
+              "message": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "draft_order": {
+      "acceptAutomaticDiscounts": false,
+      "allVariantPricesOverridden": false,
+      "allowDiscountCodesInCheckout": false,
+      "anyVariantPricesOverridden": false,
+      "appliedDiscount": {
+        "description": "exemple",
+        "title": "exemple",
+        "value": 1.5,
+        "valueType": "FIXED_AMOUNT"
+      },
+      "billingAddress": {
+        "address1": "exemple",
+        "address2": "exemple",
+        "city": "exemple",
+        "company": "exemple",
+        "coordinatesValidated": false,
+        "country": "exemple",
+        "countryCodeV2": "AF",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "firstName": "exemple",
+        "formatted": [
+          "exemple"
+        ],
+        "formattedArea": "exemple",
+        "id": "id-1",
+        "lastName": "exemple",
+        "latitude": 1.5,
+        "longitude": 1.5,
+        "name": "exemple",
+        "phone": "exemple",
+        "province": "exemple",
+        "provinceCode": "exemple",
+        "timeZone": "exemple",
+        "validationResultSummary": "NO_ISSUES",
+        "zip": "exemple"
+      },
+      "billingAddressMatchesShippingAddress": false,
+      "completedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currencyCode": "USD",
+      "customAttributes": [
+        {
+          "key": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "customer": {
+        "canDelete": false,
+        "companyContactProfiles": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "dataSaleOptOut": false,
+        "defaultAddress": {
+          "id": "id-1"
+        },
+        "displayName": "exemple",
+        "firstName": "exemple",
+        "id": "id-1",
+        "identityProviderSubjects": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "image": {
+          "id": "id-1"
+        },
+        "lastName": "exemple",
+        "lastOrder": {
+          "id": "id-1"
+        },
+        "legacyResourceId": "exemple",
+        "lifetimeDuration": "exemple",
+        "locale": "exemple",
+        "multipassIdentifier": "exemple",
+        "note": "exemple",
+        "numberOfOrders": "exemple",
+        "productSubscriberStatus": "ACTIVE",
+        "state": "DECLINED",
+        "tags": [
+          "exemple"
+        ],
+        "taxExempt": false,
+        "taxExemptions": [
+          "CA_STATUS_CARD_EXEMPTION"
+        ],
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "verifiedEmail": false
+      },
+      "defaultCursor": "exemple",
+      "discountCodes": [
+        "exemple"
+      ],
+      "email": "exemple",
+      "hasTimelineComment": false,
+      "id": "id-1",
+      "invoiceEmailTemplateSubject": "exemple",
+      "invoiceSentAt": "2026-01-15T10:00:00Z",
+      "invoiceUrl": "https://exemple.test/a",
+      "legacyResourceId": "exemple",
+      "name": "exemple",
+      "note2": "exemple",
+      "order": {
+        "additionalFees": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "app": {
+          "id": "id-1"
+        },
+        "billingAddress": {
+          "id": "id-1"
+        },
+        "billingAddressMatchesShippingAddress": false,
+        "canMarkAsPaid": false,
+        "canNotifyCustomer": false,
+        "cancelReason": "CUSTOMER",
+        "cancelledAt": "2026-01-15T10:00:00Z",
+        "capturable": false,
+        "cartToken": "exemple",
+        "checkoutToken": "exemple",
+        "clientIp": "exemple",
+        "closed": false,
+        "closedAt": "2026-01-15T10:00:00Z",
+        "confirmationNumber": "exemple",
+        "confirmed": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currencyCode": "USD",
+        "currentSubtotalLineItemsQuantity": 1,
+        "currentTotalWeight": "exemple",
+        "customer": {
+          "id": "id-1"
+        },
+        "customerAcceptsMarketing": false,
+        "customerLocale": "exemple",
+        "discountCode": "exemple",
+        "discountCodes": [
+          "exemple"
+        ],
+        "displayAddress": {
+          "id": "id-1"
+        },
+        "displayFinancialStatus": "PENDING",
+        "displayFulfillmentStatus": "UNFULFILLED",
+        "displayRequestedEditStatus": "NONE",
+        "disputes": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "dutiesIncluded": false,
+        "edited": false,
+        "email": "exemple",
+        "estimatedTaxes": false,
+        "fulfillable": false,
+        "fulfillments": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "fullyPaid": false,
+        "hasTimelineComment": false,
+        "id": "id-1",
+        "legacyResourceId": "exemple",
+        "merchantBusinessEntity": {
+          "id": "id-1"
+        },
+        "merchantEditable": false,
+        "merchantEditableErrors": [
+          "exemple"
+        ],
+        "merchantOfRecordApp": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "note": "exemple",
+        "number": 1,
+        "paymentGatewayNames": [
+          "exemple"
+        ],
+        "paymentTerms": {
+          "id": "id-1"
+        },
+        "phone": "exemple",
+        "poNumber": "exemple",
+        "presentmentCurrencyCode": "USD",
+        "processedAt": "2026-01-15T10:00:00Z",
+        "productNetwork": false,
+        "publication": {
+          "id": "id-1"
+        },
+        "refundable": false,
+        "refunds": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "registeredSourceUrl": "https://exemple.test/a",
+        "requiresShipping": false,
+        "restockable": false,
+        "retailLocation": {
+          "id": "id-1"
+        },
+        "returnStatus": "IN_PROGRESS",
+        "shippingAddress": {
+          "id": "id-1"
+        },
+        "shippingLine": {
+          "id": "id-1"
+        },
+        "sourceIdentifier": "exemple",
+        "sourceName": "exemple",
+        "staffMember": {
+          "id": "id-1"
+        },
+        "statusPageUrl": "https://exemple.test/a",
+        "subtotalLineItemsQuantity": 1,
+        "tags": [
+          "exemple"
+        ],
+        "taxExempt": false,
+        "taxesIncluded": false,
+        "test": false,
+        "totalWeight": "exemple",
+        "transactions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "unpaid": false,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "paymentTerms": {
+        "draftOrder": {
+          "id": "id-1"
+        },
+        "due": false,
+        "dueInDays": 1,
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "overdue": false,
+        "paymentTermsName": "exemple",
+        "paymentTermsType": "RECEIPT",
+        "translatedName": "exemple"
+      },
+      "phone": "exemple",
+      "platformDiscounts": [
+        {
+          "allocations": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "automaticDiscount": false,
+          "bxgyDiscount": false,
+          "code": "exemple",
+          "discountClasses": [
+            "PRODUCT"
+          ],
+          "discountNode": {
+            "id": "id-1"
+          },
+          "id": "id-1",
+          "presentationLevel": "exemple",
+          "shortSummary": "exemple",
+          "summary": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "poNumber": "exemple",
+      "presentmentCurrencyCode": "USD",
+      "ready": false,
+      "reserveInventoryUntil": "2026-01-15T10:00:00Z",
+      "shippingAddress": {
+        "address1": "exemple",
+        "address2": "exemple",
+        "city": "exemple",
+        "company": "exemple",
+        "coordinatesValidated": false,
+        "country": "exemple",
+        "countryCodeV2": "AF",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "firstName": "exemple",
+        "formatted": [
+          "exemple"
+        ],
+        "formattedArea": "exemple",
+        "id": "id-1",
+        "lastName": "exemple",
+        "latitude": 1.5,
+        "longitude": 1.5,
+        "name": "exemple",
+        "phone": "exemple",
+        "province": "exemple",
+        "provinceCode": "exemple",
+        "timeZone": "exemple",
+        "validationResultSummary": "NO_ISSUES",
+        "zip": "exemple"
+      },
+      "shippingLine": {
+        "carrierIdentifier": "exemple",
+        "code": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "custom": false,
+        "deliveryCategory": "exemple",
+        "id": "id-1",
+        "isRemoved": false,
+        "phone": "exemple",
+        "shippingRateHandle": "exemple",
+        "source": "exemple",
+        "title": "exemple"
+      },
+      "status": "COMPLETED",
+      "tags": [
+        "exemple"
+      ],
+      "taxExempt": false,
+      "taxLines": [
+        {
+          "channelLiable": false,
+          "rate": 1.5,
+          "ratePercentage": 1.5,
+          "source": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "taxesIncluded": false,
+      "totalQuantityOfLineItems": 1,
+      "totalWeight": "exemple",
+      "transformerFingerprint": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "visibleToCustomer": false,
+      "warnings": [
+        {
+          "errorCode": "exemple",
+          "field": "exemple",
+          "message": "exemple"
+        }
+      ]
+    }
+  }
+}

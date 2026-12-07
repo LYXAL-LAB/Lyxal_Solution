@@ -89,6 +89,12 @@ pub const BREVO: EmbeddedPackage = embedded!("brevo");
 pub const HUBSPOT: EmbeddedPackage = embedded!("hubspot");
 /// Connecteur WhatsApp Business (API Cloud de Meta).
 pub const WHATSAPP: EmbeddedPackage = embedded!("whatsapp");
+/// Connecteur Qonto (banque : comptes, transactions, virements, cartes, facturation).
+pub const QONTO: EmbeddedPackage = embedded!("qonto");
+/// Connecteur Pennylane (comptabilité, facturation, journaux de changements).
+pub const PENNYLANE: EmbeddedPackage = embedded!("pennylane");
+/// Connecteur Shopify (API GraphQL d'administration, par boutique).
+pub const SHOPIFY: EmbeddedPackage = embedded!("shopify");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -97,7 +103,7 @@ pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 /// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE, GITHUB, NOTION, DROPBOX, BREVO, HUBSPOT,
-    WHATSAPP,
+    WHATSAPP, QONTO, PENNYLANE, SHOPIFY,
 ];
 
 /// Module `lyxal_connect`.

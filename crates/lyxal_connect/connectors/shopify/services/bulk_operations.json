@@ -1,0 +1,404 @@
+{
+  "operations": [
+    {
+      "id": "bulk_operation_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une opération en masse",
+        "en": "Starts the cancelation process of a running bulk operation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BulkOperationCancel($id: ID!) {\n  bulkOperationCancel(id: $id) {\n    bulkOperation { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "BulkOperationCancel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bulkOperationCancel/bulkOperation",
+        "key": "bulk_operation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/bulkOperationCancel/userErrors"
+      }
+    },
+    {
+      "id": "bulk_operation_run_mutation",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une mutation en masse",
+        "en": "Creates and runs a [bulk operation](https://shopify.dev/docs/api/admin-graphql/latest/objects/BulkOperation) to import data asynchronously"
+      },
+      "input": {
+        "fields": {
+          "mutation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "staged_upload_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "client_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BulkOperationRunMutation($mutation: String!, $stagedUploadPath: String!, $groupObjects: Boolean, $clientIdentifier: String) {\n  bulkOperationRunMutation(mutation: $mutation, stagedUploadPath: $stagedUploadPath, groupObjects: $groupObjects, clientIdentifier: $clientIdentifier) {\n    bulkOperation { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "mutation": "input.mutation",
+              "stagedUploadPath": "input.staged_upload_path",
+              "groupObjects": "input.group_objects",
+              "clientIdentifier": "input.client_identifier"
+            },
+            "operation_name": "BulkOperationRunMutation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bulkOperationRunMutation/bulkOperation",
+        "key": "bulk_operation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/bulkOperationRunMutation/userErrors"
+      }
+    },
+    {
+      "id": "bulk_operation_run_query",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une requête en masse",
+        "en": "Creates and runs a [bulk operation](https://shopify.dev/docs/api/admin-graphql/latest/objects/BulkOperation) to fetch data asynchronously"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_objects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BulkOperationRunQuery($query: String!, $groupObjects: Boolean) {\n  bulkOperationRunQuery(query: $query, groupObjects: $groupObjects) {\n    bulkOperation { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "query": "input.query",
+              "groupObjects": "input.group_objects"
+            },
+            "operation_name": "BulkOperationRunQuery"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bulkOperationRunQuery/bulkOperation",
+        "key": "bulk_operation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/bulkOperationRunQuery/userErrors"
+      }
+    },
+    {
+      "id": "bulk_operation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une opération en masse",
+        "en": "Returns a `BulkOperation` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query BulkOperation($id: ID!) {\n  bulkOperation(id: $id) {\n    completedAt\n    createdAt\n    errorCode\n    fileSize\n    id\n    objectCount\n    partialDataUrl\n    query\n    rootObjectCount\n    status\n    type\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "BulkOperation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bulkOperation",
+        "key": "bulk_operation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bulk_operation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les opérations en masse",
+        "en": "Returns the app's bulk operations meeting the specified filters"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "COMPLETED_AT",
+                    "CREATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query BulkOperations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: BulkOperationsSortKeys, $query: String) {\n  bulkOperations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { completedAt createdAt errorCode fileSize id objectCount partialDataUrl query rootObjectCount status type url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "BulkOperations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/bulkOperations/pageInfo/endCursor",
+        "has_more": "/data/bulkOperations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/bulkOperations/nodes",
+        "key": "bulk_operations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "job_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un travail asynchrone",
+        "en": "Returns a Job resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Job($id: ID!) {\n  job(id: $id) {\n    done\n    id\n    query { app { id } appInstallation { id } availableBackupRegions { id } backupRegion { id } businessEntities { id } businessEntity { id } catalogOperations { id } collectionConditionMetafieldDefinitions { id } consentPolicy { id } currentAppInstallation { id } currentStaffMember { id } fulfillmentConstraintRules { id } location { id } metafieldDefinition { id } paymentTermsTemplates { id } serverPixel { id } shop { id } shopifyPaymentsAccount { id } staffMember { id } webPixel { id } }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Job"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/job",
+        "key": "job"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

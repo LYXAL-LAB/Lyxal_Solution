@@ -1,0 +1,778 @@
+{
+  "operations": [
+    {
+      "id": "carrier_service_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service de transporteur",
+        "en": "Creates a carrier service that provides real-time shipping rates to Shopify"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "callbackUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "supportsServiceDiscovery": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CarrierServiceCreate($input: DeliveryCarrierServiceCreateInput!) {\n  carrierServiceCreate(input: $input) {\n    carrierService { active callbackUrl createdAt formattedName icon { id } id name supportsServiceDiscovery }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CarrierServiceCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/carrierServiceCreate/carrierService",
+        "key": "carrier_service"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/carrierServiceCreate/userErrors"
+      }
+    },
+    {
+      "id": "carrier_service_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service de transporteur",
+        "en": "Removes an existing carrier service"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CarrierServiceDelete($id: ID!) {\n  carrierServiceDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CarrierServiceDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/carrierServiceDelete",
+        "key": "carrier_service_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/carrierServiceDelete/userErrors"
+      }
+    },
+    {
+      "id": "carrier_service_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service de transporteur",
+        "en": "Updates a carrier service"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "callbackUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "supportsServiceDiscovery": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CarrierServiceUpdate($input: DeliveryCarrierServiceUpdateInput!) {\n  carrierServiceUpdate(input: $input) {\n    carrierService { active callbackUrl createdAt formattedName icon { id } id name supportsServiceDiscovery }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CarrierServiceUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/carrierServiceUpdate/carrierService",
+        "key": "carrier_service"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/carrierServiceUpdate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_service_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service de traitement",
+        "en": "Creates a fulfillment service"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_support": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "fulfillment_orders_opt_in": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "inventory_management": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "requires_shipping_method": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentServiceCreate($name: String!, $callbackUrl: URL, $trackingSupport: Boolean, $fulfillmentOrdersOptIn: Boolean, $inventoryManagement: Boolean, $requiresShippingMethod: Boolean) {\n  fulfillmentServiceCreate(name: $name, callbackUrl: $callbackUrl, trackingSupport: $trackingSupport, fulfillmentOrdersOptIn: $fulfillmentOrdersOptIn, inventoryManagement: $inventoryManagement, requiresShippingMethod: $requiresShippingMethod) {\n    fulfillmentService { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "name": "input.name",
+              "callbackUrl": "input.callback_url",
+              "trackingSupport": "input.tracking_support",
+              "fulfillmentOrdersOptIn": "input.fulfillment_orders_opt_in",
+              "inventoryManagement": "input.inventory_management",
+              "requiresShippingMethod": "input.requires_shipping_method"
+            },
+            "operation_name": "FulfillmentServiceCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentServiceCreate/fulfillmentService",
+        "key": "fulfillment_service"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentServiceCreate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_service_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service de traitement",
+        "en": "Deletes a fulfillment service"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "inventory_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DELETE",
+                    "KEEP",
+                    "TRANSFER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentServiceDelete($id: ID!, $destinationLocationId: ID, $inventoryAction: FulfillmentServiceDeleteInventoryAction) {\n  fulfillmentServiceDelete(id: $id, destinationLocationId: $destinationLocationId, inventoryAction: $inventoryAction) {\n    deletedId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "destinationLocationId": "input.destination_location_id",
+              "inventoryAction": "input.inventory_action"
+            },
+            "operation_name": "FulfillmentServiceDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentServiceDelete",
+        "key": "fulfillment_service_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentServiceDelete/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_service_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service de traitement",
+        "en": "Updates the [`FulfillmentService`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentService) configuration, including its name, callback URL, and operational settings"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_support": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "fulfillment_orders_opt_in": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "inventory_management": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "requires_shipping_method": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentServiceUpdate($id: ID!, $name: String, $callbackUrl: URL, $trackingSupport: Boolean, $fulfillmentOrdersOptIn: Boolean, $inventoryManagement: Boolean, $requiresShippingMethod: Boolean) {\n  fulfillmentServiceUpdate(id: $id, name: $name, callbackUrl: $callbackUrl, trackingSupport: $trackingSupport, fulfillmentOrdersOptIn: $fulfillmentOrdersOptIn, inventoryManagement: $inventoryManagement, requiresShippingMethod: $requiresShippingMethod) {\n    fulfillmentService { callbackUrl createdAt handle id inventoryManagement location { id } requiresShippingMethod serviceName trackingSupport type }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "name": "input.name",
+              "callbackUrl": "input.callback_url",
+              "trackingSupport": "input.tracking_support",
+              "fulfillmentOrdersOptIn": "input.fulfillment_orders_opt_in",
+              "inventoryManagement": "input.inventory_management",
+              "requiresShippingMethod": "input.requires_shipping_method"
+            },
+            "operation_name": "FulfillmentServiceUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentServiceUpdate/fulfillmentService",
+        "key": "fulfillment_service"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentServiceUpdate/userErrors"
+      }
+    },
+    {
+      "id": "available_carrier_service_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de transporteurs disponibles",
+        "en": "Returns the carrier services that are active at checkout, with the shop locations that support each one"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AvailableCarrierServices {\n  availableCarrierServices {\n    carrierService { active callbackUrl createdAt formattedName icon { id } id name supportsServiceDiscovery }\n    locations { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n  }\n}",
+            "operation_name": "AvailableCarrierServices"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/availableCarrierServices",
+        "key": "available_carrier_services"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "carrier_service_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service de transporteur",
+        "en": "Returns a `DeliveryCarrierService` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CarrierService($id: ID!) {\n  carrierService(id: $id) {\n    active\n    callbackUrl\n    createdAt\n    formattedName\n    icon { altText createdAt height id thumbhash url width }\n    id\n    name\n    supportsServiceDiscovery\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CarrierService"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/carrierService",
+        "key": "carrier_service"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "carrier_service_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de transporteurs",
+        "en": "A paginated list of the carrier services that apps registered on the shop with the [`carrierServiceCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/carrierServiceCreate) mutation,"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CarrierServices($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: CarrierServiceSortKeys, $query: String) {\n  carrierServices(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { active callbackUrl createdAt formattedName icon { id } id name supportsServiceDiscovery }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "CarrierServices"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/carrierServices/pageInfo/endCursor",
+        "has_more": "/data/carrierServices/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/carrierServices/nodes",
+        "key": "carrier_services"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fulfillment_service_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service de traitement",
+        "en": "Returns a [`FulfillmentService`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentService) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FulfillmentService($id: ID!) {\n  fulfillmentService(id: $id) {\n    callbackUrl\n    createdAt\n    handle\n    id\n    inventoryManagement\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    requiresShippingMethod\n    serviceName\n    trackingSupport\n    type\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentService"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentService",
+        "key": "fulfillment_service"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

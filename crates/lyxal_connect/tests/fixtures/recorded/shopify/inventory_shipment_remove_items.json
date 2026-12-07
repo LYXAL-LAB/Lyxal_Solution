@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "line_items": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryShipmentRemoveItems($id: ID!, $lineItems: [ID!]!) {\n  inventoryShipmentRemoveItems(id: $id, lineItems: $lineItems) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "lineItems": [
+          "exemple"
+        ]
+      },
+      "operationName": "InventoryShipmentRemoveItems"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryShipmentRemoveItems": {
+          "inventoryShipment": {
+            "barcode": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dateCreated": "2026-01-15T10:00:00Z",
+            "dateReceived": "2026-01-15T10:00:00Z",
+            "dateShipped": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "lineItemTotalQuantity": 1,
+            "name": "exemple",
+            "status": "DRAFT",
+            "totalAcceptedQuantity": 1,
+            "totalCanceledQuantity": 1,
+            "totalReceivedQuantity": 1,
+            "totalRejectedQuantity": 1
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_shipment": {
+      "barcode": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "dateCreated": "2026-01-15T10:00:00Z",
+      "dateReceived": "2026-01-15T10:00:00Z",
+      "dateShipped": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "lineItemTotalQuantity": 1,
+      "name": "exemple",
+      "status": "DRAFT",
+      "totalAcceptedQuantity": 1,
+      "totalCanceledQuantity": 1,
+      "totalReceivedQuantity": 1,
+      "totalRejectedQuantity": 1
+    }
+  }
+}

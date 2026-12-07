@@ -1,0 +1,2163 @@
+{
+  "operations": [
+    {
+      "id": "dispute_evidence_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les preuves d'un litige",
+        "en": "Updates the evidence package for a Shopify Payments dispute"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "customerEmailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerLastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerFirstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "shippingAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "company": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "country_code_iso2"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "AF",
+                                            "AX",
+                                            "AL",
+                                            "DZ",
+                                            "AD",
+                                            "AO",
+                                            "AI",
+                                            "AG",
+                                            "AR",
+                                            "AM",
+                                            "AW",
+                                            "AC",
+                                            "AU",
+                                            "AT",
+                                            "AZ",
+                                            "BS",
+                                            "BH",
+                                            "BD",
+                                            "BB",
+                                            "BY",
+                                            "BE",
+                                            "BZ",
+                                            "BJ",
+                                            "BM",
+                                            "BT",
+                                            "BO",
+                                            "BA",
+                                            "BW",
+                                            "BV",
+                                            "BR",
+                                            "IO",
+                                            "BN",
+                                            "BG",
+                                            "BF",
+                                            "BI",
+                                            "KH",
+                                            "CA",
+                                            "CV",
+                                            "BQ",
+                                            "KY",
+                                            "CF",
+                                            "TD",
+                                            "CL",
+                                            "CN",
+                                            "CX",
+                                            "CC",
+                                            "CO",
+                                            "KM",
+                                            "CG",
+                                            "CD",
+                                            "CK",
+                                            "CR",
+                                            "HR",
+                                            "CU",
+                                            "CW",
+                                            "CY",
+                                            "CZ",
+                                            "CI",
+                                            "DK",
+                                            "DJ",
+                                            "DM",
+                                            "DO",
+                                            "EC",
+                                            "EG",
+                                            "SV",
+                                            "GQ",
+                                            "ER",
+                                            "EE",
+                                            "SZ",
+                                            "ET",
+                                            "FK",
+                                            "FO",
+                                            "FJ",
+                                            "FI",
+                                            "FR",
+                                            "GF",
+                                            "PF",
+                                            "TF",
+                                            "GA",
+                                            "GM",
+                                            "GE",
+                                            "DE",
+                                            "GH",
+                                            "GI",
+                                            "GR",
+                                            "GL",
+                                            "GD",
+                                            "GP",
+                                            "GT",
+                                            "GG",
+                                            "GN",
+                                            "GW",
+                                            "GY",
+                                            "HT",
+                                            "HM",
+                                            "VA",
+                                            "HN",
+                                            "HK",
+                                            "HU",
+                                            "IS",
+                                            "IN",
+                                            "ID",
+                                            "IR",
+                                            "IQ",
+                                            "IE",
+                                            "IM",
+                                            "IL",
+                                            "IT",
+                                            "JM",
+                                            "JP",
+                                            "JE",
+                                            "JO",
+                                            "KZ",
+                                            "KE",
+                                            "KI",
+                                            "KP",
+                                            "XK",
+                                            "KW",
+                                            "KG",
+                                            "LA",
+                                            "LV",
+                                            "LB",
+                                            "LS",
+                                            "LR",
+                                            "LY",
+                                            "LI",
+                                            "LT",
+                                            "LU",
+                                            "MO",
+                                            "MG",
+                                            "MW",
+                                            "MY",
+                                            "MV",
+                                            "ML",
+                                            "MT",
+                                            "MQ",
+                                            "MR",
+                                            "MU",
+                                            "YT",
+                                            "MX",
+                                            "MD",
+                                            "MC",
+                                            "MN",
+                                            "ME",
+                                            "MS",
+                                            "MA",
+                                            "MZ",
+                                            "MM",
+                                            "NA",
+                                            "NR",
+                                            "NP",
+                                            "NL",
+                                            "AN",
+                                            "NC",
+                                            "NZ",
+                                            "NI",
+                                            "NE",
+                                            "NG",
+                                            "NU",
+                                            "NF",
+                                            "MK",
+                                            "NO",
+                                            "OM",
+                                            "PK",
+                                            "PS",
+                                            "PA",
+                                            "PG",
+                                            "PY",
+                                            "PE",
+                                            "PH",
+                                            "PN",
+                                            "PL",
+                                            "PT",
+                                            "QA",
+                                            "CM",
+                                            "RE",
+                                            "RO",
+                                            "RU",
+                                            "RW",
+                                            "BL",
+                                            "SH",
+                                            "KN",
+                                            "LC",
+                                            "MF",
+                                            "PM",
+                                            "WS",
+                                            "SM",
+                                            "ST",
+                                            "SA",
+                                            "SN",
+                                            "RS",
+                                            "SC",
+                                            "SL",
+                                            "SG",
+                                            "SX",
+                                            "SK",
+                                            "SI",
+                                            "SB",
+                                            "SO",
+                                            "ZA",
+                                            "GS",
+                                            "KR",
+                                            "SS",
+                                            "ES",
+                                            "LK",
+                                            "VC",
+                                            "SD",
+                                            "SR",
+                                            "SJ",
+                                            "SE",
+                                            "CH",
+                                            "SY",
+                                            "TW",
+                                            "TJ",
+                                            "TZ",
+                                            "TH",
+                                            "TL",
+                                            "TG",
+                                            "TK",
+                                            "TO",
+                                            "TT",
+                                            "TA",
+                                            "TN",
+                                            "TR",
+                                            "TM",
+                                            "TC",
+                                            "TV",
+                                            "UG",
+                                            "UA",
+                                            "AE",
+                                            "GB",
+                                            "US",
+                                            "UM",
+                                            "UY",
+                                            "UZ",
+                                            "VU",
+                                            "VE",
+                                            "VN",
+                                            "VG",
+                                            "WF",
+                                            "EH",
+                                            "YE",
+                                            "ZM",
+                                            "ZW",
+                                            "ZZ"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "firstName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "lastName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "phone": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "phone"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "province": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "provinceCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "zip": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uncategorizedText": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accessActivityLog": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cancellationPolicyDisclosure": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cancellationRebuttal": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "refundPolicyDisclosure": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "refundRefusalExplanation": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cancellationPolicyFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerCommunicationFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "refundPolicyFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "shippingDocumentationFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "uncategorizedFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "serviceDocumentationFile": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "destroy": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "submitEvidence": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DisputeEvidenceUpdate($id: ID!, $input: ShopifyPaymentsDisputeEvidenceUpdateInput!) {\n  disputeEvidenceUpdate(id: $id, input: $input) {\n    disputeEvidence { accessActivityLog billingAddress { id } cancellationPolicyDisclosure cancellationPolicyFile { id } cancellationRebuttal customerCommunicationFile { id } customerEmailAddress customerFirstName customerLastName customerPurchaseIp dispute { id } disputeFileUploads { id } fulfillments { id } id productDescription refundPolicyDisclosure refundPolicyFile { id } refundRefusalExplanation serviceDocumentationFile { id } shippingAddress { id } shippingDocumentationFile { id } submitted uncategorizedFile { id } uncategorizedText }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "DisputeEvidenceUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/disputeEvidenceUpdate/disputeEvidence",
+        "key": "dispute_evidence"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/disputeEvidenceUpdate/userErrors"
+      }
+    },
+    {
+      "id": "payment_reminder_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un rappel de paiement",
+        "en": "Sends an email payment reminder for a payment schedule"
+      },
+      "input": {
+        "fields": {
+          "payment_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentReminderSend($paymentScheduleId: ID!) {\n  paymentReminderSend(paymentScheduleId: $paymentScheduleId) {\n    success\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "paymentScheduleId": "input.payment_schedule_id"
+            },
+            "operation_name": "PaymentReminderSend"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentReminderSend",
+        "key": "payment_reminder_send"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentReminderSend/userErrors"
+      }
+    },
+    {
+      "id": "payment_schedule_capture",
+      "effect": "write",
+      "labels": {
+        "fr": "Encaisser une échéance de paiement",
+        "en": "Captures payment for a due [`PaymentSchedule`](https://shopify.dev/docs/api/admin-graphql/latest/objects/PaymentSchedule) using the vaulted payment method associated with the order"
+      },
+      "input": {
+        "fields": {
+          "payment_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentScheduleCapture($paymentScheduleId: ID!) {\n  paymentScheduleCapture(paymentScheduleId: $paymentScheduleId) {\n    job { done id }\n    jobResult { done id order { id } status }\n    paymentReferenceId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "paymentScheduleId": "input.payment_schedule_id"
+            },
+            "operation_name": "PaymentScheduleCapture"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentScheduleCapture",
+        "key": "payment_schedule_capture"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentScheduleCapture/userErrors"
+      }
+    },
+    {
+      "id": "payment_terms_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des conditions de paiement",
+        "en": "Create payment terms on an order"
+      },
+      "input": {
+        "fields": {
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_terms_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentTermsTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "paymentSchedules": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "issuedAt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "dueAt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentTermsCreate($referenceId: ID!, $paymentTermsAttributes: PaymentTermsCreateInput!) {\n  paymentTermsCreate(referenceId: $referenceId, paymentTermsAttributes: $paymentTermsAttributes) {\n    paymentTerms { draftOrder { id } due dueInDays id order { id } overdue paymentTermsName paymentTermsType translatedName }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "referenceId": "input.reference_id",
+              "paymentTermsAttributes": "input.payment_terms_attributes"
+            },
+            "operation_name": "PaymentTermsCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentTermsCreate/paymentTerms",
+        "key": "payment_terms"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentTermsCreate/userErrors"
+      }
+    },
+    {
+      "id": "payment_terms_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des conditions de paiement",
+        "en": "Delete payment terms for an order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentTermsId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentTermsDelete($input: PaymentTermsDeleteInput!) {\n  paymentTermsDelete(input: $input) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PaymentTermsDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentTermsDelete",
+        "key": "payment_terms_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentTermsDelete/userErrors"
+      }
+    },
+    {
+      "id": "payment_terms_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des conditions de paiement",
+        "en": "Update payment terms on an order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentTermsId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "paymentTermsAttributes": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "paymentTermsTemplateId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "paymentSchedules": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "issuedAt": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "iso8601",
+                                                          "options": {
+                                                            "allow_fractional_seconds": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "dueAt": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "iso8601",
+                                                          "options": {
+                                                            "allow_fractional_seconds": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentTermsUpdate($input: PaymentTermsUpdateInput!) {\n  paymentTermsUpdate(input: $input) {\n    paymentTerms { draftOrder { id } due dueInDays id order { id } overdue paymentTermsName paymentTermsType translatedName }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PaymentTermsUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentTermsUpdate/paymentTerms",
+        "key": "payment_terms"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentTermsUpdate/userErrors"
+      }
+    },
+    {
+      "id": "shopify_payments_payout_alternate_currency_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un versement Shopify Payments en devise secondaire",
+        "en": "Creates an alternate currency payout for a Shopify Payments account"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "CAD",
+                    "AFN",
+                    "ALL",
+                    "DZD",
+                    "AOA",
+                    "ARS",
+                    "AMD",
+                    "AWG",
+                    "AUD",
+                    "BBD",
+                    "AZN",
+                    "BDT",
+                    "BSD",
+                    "BHD",
+                    "BIF",
+                    "BYN",
+                    "BZD",
+                    "BMD",
+                    "BTN",
+                    "BAM",
+                    "BRL",
+                    "BOB",
+                    "BWP",
+                    "BND",
+                    "BGN",
+                    "MMK",
+                    "KHR",
+                    "CVE",
+                    "XCG",
+                    "KYD",
+                    "XAF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "KMF",
+                    "CDF",
+                    "CRC",
+                    "HRK",
+                    "CZK",
+                    "DKK",
+                    "DJF",
+                    "DOP",
+                    "XCD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "FKP",
+                    "XPF",
+                    "FJD",
+                    "GIP",
+                    "GMD",
+                    "GHS",
+                    "GTQ",
+                    "GYD",
+                    "GEL",
+                    "GNF",
+                    "HTG",
+                    "HNL",
+                    "HKD",
+                    "HUF",
+                    "ISK",
+                    "INR",
+                    "IDR",
+                    "ILS",
+                    "IRR",
+                    "IQD",
+                    "JMD",
+                    "JPY",
+                    "JEP",
+                    "JOD",
+                    "KZT",
+                    "KES",
+                    "KID",
+                    "KWD",
+                    "KGS",
+                    "LAK",
+                    "LVL",
+                    "LBP",
+                    "LSL",
+                    "LRD",
+                    "LYD",
+                    "LTL",
+                    "MGA",
+                    "MKD",
+                    "MOP",
+                    "MWK",
+                    "MVR",
+                    "MRU",
+                    "MXN",
+                    "MYR",
+                    "MUR",
+                    "MDL",
+                    "MAD",
+                    "MNT",
+                    "MZN",
+                    "NAD",
+                    "NPR",
+                    "NZD",
+                    "NIO",
+                    "NGN",
+                    "NOK",
+                    "OMR",
+                    "PAB",
+                    "PKR",
+                    "PGK",
+                    "PYG",
+                    "PEN",
+                    "PHP",
+                    "PLN",
+                    "QAR",
+                    "RON",
+                    "RUB",
+                    "RWF",
+                    "WST",
+                    "SHP",
+                    "SAR",
+                    "RSD",
+                    "SCR",
+                    "SLL",
+                    "SGD",
+                    "SDG",
+                    "SOS",
+                    "SYP",
+                    "ZAR",
+                    "KRW",
+                    "SSP",
+                    "SBD",
+                    "LKR",
+                    "SRD",
+                    "SZL",
+                    "SEK",
+                    "CHF",
+                    "TWD",
+                    "THB",
+                    "TJS",
+                    "TZS",
+                    "TOP",
+                    "TTD",
+                    "TND",
+                    "TRY",
+                    "TMT",
+                    "UGX",
+                    "UAH",
+                    "AED",
+                    "UYU",
+                    "UZS",
+                    "VUV",
+                    "VES",
+                    "VND",
+                    "XOF",
+                    "YER",
+                    "ZMW",
+                    "USDC",
+                    "STN",
+                    "VED",
+                    "XXX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopifyPaymentsPayoutAlternateCurrencyCreate($accountId: ID, $currency: CurrencyCode!) {\n  shopifyPaymentsPayoutAlternateCurrencyCreate(accountId: $accountId, currency: $currency) {\n    payout { arrivalDate createdAt currency remoteId }\n    success\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "accountId": "input.account_id",
+              "currency": "input.currency"
+            },
+            "operation_name": "ShopifyPaymentsPayoutAlternateCurrencyCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopifyPaymentsPayoutAlternateCurrencyCreate/payout",
+        "key": "payout"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopifyPaymentsPayoutAlternateCurrencyCreate/userErrors"
+      }
+    },
+    {
+      "id": "transaction_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une transaction autorisée",
+        "en": "Trigger the voiding of an uncaptured authorization transaction"
+      },
+      "input": {
+        "fields": {
+          "parent_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TransactionVoid($parentTransactionId: ID!) {\n  transactionVoid(parentTransactionId: $parentTransactionId) {\n    transaction { accountNumber authorizationExpiresAt createdAt currencyExchangeAdjustment { id } device { id } errorCode fees { id } formattedGateway gateway id kind location { id } manualPaymentGateway manuallyCapturable multiCapturable order { id } parentTransaction { id } paymentIcon { id } paymentId processedAt receiptJson settlementCurrency settlementCurrencyRate status test user { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "parentTransactionId": "input.parent_transaction_id"
+            },
+            "operation_name": "TransactionVoid"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/transactionVoid/transaction",
+        "key": "transaction"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/transactionVoid/userErrors"
+      }
+    },
+    {
+      "id": "dispute_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un litige",
+        "en": "Returns a `ShopifyPaymentsDispute` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Dispute($id: ID!) {\n  dispute(id: $id) {\n    amount { amount currencyCode }\n    createdAt\n    disputeEvidence { accessActivityLog billingAddress { id } cancellationPolicyDisclosure cancellationPolicyFile { id } cancellationRebuttal customerCommunicationFile { id } customerEmailAddress customerFirstName customerLastName customerPurchaseIp dispute { id } disputeFileUploads { id } fulfillments { id } id productDescription refundPolicyDisclosure refundPolicyFile { id } refundRefusalExplanation serviceDocumentationFile { id } shippingAddress { id } shippingDocumentationFile { id } submitted uncategorizedFile { id } uncategorizedText }\n    evidenceDueBy\n    evidenceSentOn\n    finalizedOn\n    id\n    initiatedAt\n    legacyResourceId\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    reasonDetails { networkReasonCode reason }\n    status\n    type\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Dispute"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/dispute",
+        "key": "dispute"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "dispute_evidence_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les preuves d'un litige",
+        "en": "Returns a `ShopifyPaymentsDisputeEvidence` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query DisputeEvidence($id: ID!) {\n  disputeEvidence(id: $id) {\n    accessActivityLog\n    billingAddress { address1 address2 city company coordinatesValidated country countryCodeV2 createdAt firstName formatted formattedArea id lastName latitude longitude name phone province provinceCode timeZone validationResultSummary zip }\n    cancellationPolicyDisclosure\n    cancellationPolicyFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    cancellationRebuttal\n    customerCommunicationFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    customerEmailAddress\n    customerFirstName\n    customerLastName\n    customerPurchaseIp\n    dispute { createdAt disputeEvidence { id } evidenceDueBy evidenceSentOn finalizedOn id initiatedAt legacyResourceId order { id } status type }\n    disputeFileUploads { disputeEvidenceType fileSize fileType id originalFileName url }\n    fulfillments { id shippingCarrier shippingDate shippingTrackingNumber }\n    id\n    productDescription\n    refundPolicyDisclosure\n    refundPolicyFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    refundRefusalExplanation\n    serviceDocumentationFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    shippingAddress { address1 address2 city company coordinatesValidated country countryCodeV2 createdAt firstName formatted formattedArea id lastName latitude longitude name phone province provinceCode timeZone validationResultSummary zip }\n    shippingDocumentationFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    submitted\n    uncategorizedFile { disputeEvidenceType fileSize fileType id originalFileName url }\n    uncategorizedText\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "DisputeEvidence"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/disputeEvidence",
+        "key": "dispute_evidence"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges",
+        "en": "Returns a paginated list of all Shopify Payments disputes for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Disputes($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  disputes(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt disputeEvidence { id } evidenceDueBy evidenceSentOn finalizedOn id initiatedAt legacyResourceId order { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "query": "input.query"
+            },
+            "operation_name": "Disputes"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/disputes/pageInfo/endCursor",
+        "has_more": "/data/disputes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/disputes/nodes",
+        "key": "disputes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "finance_app_access_policy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la politique d'accès aux applications financières",
+        "en": "Returns the access policy for a finance app"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FinanceAppAccessPolicy {\n  financeAppAccessPolicy {\n    access\n  }\n}",
+            "operation_name": "FinanceAppAccessPolicy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/financeAppAccessPolicy",
+        "key": "finance_app_access_policy"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "finance_kyc_information_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations de connaissance du client (KYC)",
+        "en": "Returns Know Your Customer (KYC) information for the shop's Shopify Payments account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FinanceKycInformation {\n  financeKycInformation {\n    businessAddress { addressLine1 addressLine2 city country postalCode zone }\n    businessType\n    industry { category categoryLabel code id subcategoryLabel }\n    legalName\n    shopOwner { email firstName id lastName phone }\n    taxIdentification { taxIdentificationType value }\n  }\n}",
+            "operation_name": "FinanceKycInformation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/financeKycInformation",
+        "key": "finance_kyc_information"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_terms_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de conditions de paiement",
+        "en": "The list of payment terms templates eligible for all shops and users"
+      },
+      "input": {
+        "fields": {
+          "payment_terms_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RECEIPT",
+                    "NET",
+                    "FIXED",
+                    "FULFILLMENT",
+                    "UNKNOWN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PaymentTermsTemplates($paymentTermsType: PaymentTermsType) {\n  paymentTermsTemplates(paymentTermsType: $paymentTermsType) {\n    description\n    dueInDays\n    id\n    name\n    paymentTermsType\n    translatedName\n  }\n}",
+            "variables": {
+              "paymentTermsType": "input.payment_terms_type"
+            },
+            "operation_name": "PaymentTermsTemplates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentTermsTemplates",
+        "key": "payment_terms_templates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_pay_payment_request_receipt_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un reçu de demande de paiement Shop Pay",
+        "en": "Returns a single Shop Pay payment request receipt by its ID"
+      },
+      "input": {
+        "fields": {
+          "token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopPayPaymentRequestReceipt($token: String!) {\n  shopPayPaymentRequestReceipt(token: $token) {\n    createdAt\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    paymentRequest { presentmentCurrency selectedDeliveryMethodType }\n    processingStatus { errorCode message state }\n    sourceIdentifier\n    token\n  }\n}",
+            "variables": {
+              "token": "input.token"
+            },
+            "operation_name": "ShopPayPaymentRequestReceipt"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopPayPaymentRequestReceipt",
+        "key": "shop_pay_payment_request_receipt"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_pay_payment_request_receipt_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les reçus de demandes de paiement Shop Pay",
+        "en": "Returns a paginated list of Shop Pay payment request receipts for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopPayPaymentRequestReceipts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ShopPayPaymentRequestReceiptsSortKeys, $query: String) {\n  shopPayPaymentRequestReceipts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor }\n    nodes { createdAt order { id } sourceIdentifier token }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "ShopPayPaymentRequestReceipts"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/shopPayPaymentRequestReceipts/pageInfo/endCursor",
+        "has_more": "/data/shopPayPaymentRequestReceipts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/shopPayPaymentRequestReceipts/nodes",
+        "key": "shop_pay_payment_request_receipts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shopify_payments_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Shopify Payments",
+        "en": "Returns the Shopify Payments account information for the shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopifyPaymentsAccount {\n  shopifyPaymentsAccount {\n    accountOpenerName\n    activated\n    balance { amount currencyCode }\n    chargeStatementDescriptors { default prefix }\n    country\n    defaultCurrency\n    id\n    onboardable\n    payoutSchedule { interval monthlyAnchor weeklyAnchor }\n    payoutStatementDescriptor\n  }\n}",
+            "operation_name": "ShopifyPaymentsAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopifyPaymentsAccount",
+        "key": "shopify_payments_account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tender_transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions de règlement",
+        "en": "Transactions representing a movement of money between customers and the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TenderTransactions($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  tenderTransactions(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt id order { id } paymentMethod processedAt remoteReference test user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "query": "input.query"
+            },
+            "operation_name": "TenderTransactions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/tenderTransactions/pageInfo/endCursor",
+        "has_more": "/data/tenderTransactions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/tenderTransactions/nodes",
+        "key": "tender_transactions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

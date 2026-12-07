@@ -22,8 +22,8 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, GITHUB, GOOGLE,
-    HTTP, HUBSPOT, MICROSOFT, NOTION, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
+    HTTP, HUBSPOT, MICROSOFT, NOTION, PENNYLANE, QONTO, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -60,6 +60,10 @@ const HOSTS: &[&str] = &[
     "api.brevo.com",
     "graph.facebook.com",
     "api.hubapi.com",
+    "thirdparty.qonto.com",
+    "oauth.qonto.com",
+    "app.pennylane.com",
+    "boutique-essai.myshopify.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1260,27 +1264,111 @@ fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Receiv
     }
 }
 
+/// Groupes du rejeu des cas enregistrés : un essai par groupe, chacun sur sa base, pour que les
+/// groupes tournent en parallèle (les gros connecteurs comptent plus de mille cas).
+const REPLAY_GROUPS: &[&[&str]] = &[
+    &["github"],
+    &["hubspot"],
+    &["shopify"],
+    &["brevo", "whatsapp"],
+    &["qonto", "pennylane"],
+    &["dropbox", "notion"],
+    &[
+        "http",
+        "google",
+        "microsoft",
+        "slack",
+        "stripe",
+        "test_shop",
+        "test_openapi",
+        "test_graphql",
+        "test_discovery",
+        "test_stone",
+    ],
+];
+
+fn package(id: &str) -> EmbeddedPackage {
+    match id {
+        "http" => HTTP,
+        "google" => GOOGLE,
+        "microsoft" => MICROSOFT,
+        "slack" => SLACK,
+        "stripe" => STRIPE,
+        "github" => GITHUB,
+        "notion" => NOTION,
+        "dropbox" => DROPBOX,
+        "brevo" => BREVO,
+        "hubspot" => HUBSPOT,
+        "whatsapp" => WHATSAPP,
+        "qonto" => QONTO,
+        "pennylane" => PENNYLANE,
+        "shopify" => SHOPIFY,
+        "test_shop" => TEST_SHOP,
+        "test_openapi" => TEST_OPENAPI,
+        "test_graphql" => TEST_GRAPHQL,
+        "test_discovery" => TEST_DISCOVERY,
+        "test_stone" => TEST_STONE,
+        other => panic!("connecteur sans groupe de rejeu : {other}"),
+    }
+}
+
+#[test]
+fn every_recorded_folder_belongs_to_one_replay_group() {
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");
+    let mut folders: Vec<String> = std::fs::read_dir(&root)
+        .expect("dossier")
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .collect();
+    folders.sort();
+    let mut grouped: Vec<String> = REPLAY_GROUPS
+        .iter()
+        .flat_map(|group| group.iter().map(|id| (*id).to_string()))
+        .collect();
+    grouped.sort();
+    assert_eq!(folders, grouped);
+}
+
 #[tokio::test]
-async fn recorded_cases_of_every_v1_operation_are_replayed() {
-    let world = world(&[
-        HTTP,
-        GOOGLE,
-        MICROSOFT,
-        SLACK,
-        STRIPE,
-        GITHUB,
-        NOTION,
-        DROPBOX,
-        BREVO,
-        HUBSPOT,
-        WHATSAPP,
-        TEST_SHOP,
-        TEST_OPENAPI,
-        TEST_GRAPHQL,
-        TEST_DISCOVERY,
-        TEST_STONE,
-    ])
-    .await;
+async fn recorded_cases_github() {
+    replay_group(0).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_hubspot() {
+    replay_group(1).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_shopify() {
+    replay_group(2).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_brevo_whatsapp() {
+    replay_group(3).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_qonto_pennylane() {
+    replay_group(4).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_dropbox_notion() {
+    replay_group(5).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(6).await;
+}
+
+/// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
+async fn replay_group(index: usize) {
+    let group = REPLAY_GROUPS[index];
+    let packages: Vec<EmbeddedPackage> = group.iter().map(|id| package(id)).collect();
+    let world = world(&packages).await;
     let user = marie(&world).await;
     run(
         &world.bench.client,
@@ -1290,12 +1378,8 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");
     let token_like = regex_free_patterns();
     let mut played = 0;
-    let mut connectors: Vec<_> = std::fs::read_dir(&root)
-        .expect("dossier")
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    connectors.sort();
+    let mut reused: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let connectors: Vec<_> = group.iter().map(|id| root.join(id)).collect();
     for folder in connectors {
         let connector = folder
             .file_name()
@@ -1323,35 +1407,61 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
             let operation = stem.split('.').next().expect("opération").to_string();
             let name = format!("{connector}/{stem}");
             let key = format!("k{played}");
-            let connection = match case["connection"].as_str() {
-                Some("oauth") => {
-                    let scopes: Vec<&str> = case["scopes"]
-                        .as_array()
-                        .expect("portées")
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .collect();
-                    world
-                        .oauth_connection(&key, &connector, &scopes, "jeton-essai")
-                        .await
+            // Connexion réutilisée d'un cas à l'autre à réglages égaux : la créer (secrets
+            // scellés, écritures en base) coûte plus que le cas lui-même.
+            let mut scopes_key: Vec<&str> = case["scopes"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect();
+            scopes_key.sort_unstable();
+            let reuse = format!(
+                "{connector}|{}|{}|{}|{}",
+                case["connection"].as_str().unwrap_or(""),
+                case["auth_mode"].as_str().unwrap_or(""),
+                scopes_key.join(" "),
+                case.get("config").cloned().unwrap_or(json!({}))
+            );
+            // Un refus d'accès peut changer l'état de la connexion (réautorisation) : connexion propre
+            let refused = matches!(case["response"]["status"].as_u64(), Some(401 | 403));
+            let connection = if let Some(known) = reused.get(&reuse).filter(|_| !refused) {
+                known.clone()
+            } else {
+                let made = match case["connection"].as_str() {
+                    Some("oauth") => {
+                        let scopes: Vec<&str> = case["scopes"]
+                            .as_array()
+                            .expect("portées")
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .collect();
+                        world
+                            .oauth_connection(&key, &connector, &scopes, "jeton-essai")
+                            .await
+                    }
+                    _ => {
+                        let credentials = match case["auth_mode"].as_str() {
+                            Some("api_key_header" | "api_key_query") => {
+                                StaticCredentials::ApiKey(secret("cle-essai"))
+                            }
+                            _ => StaticCredentials::Bearer(secret("jeton-essai")),
+                        };
+                        world
+                            .static_connection(
+                                &user,
+                                &connector,
+                                case["auth_mode"].as_str().unwrap_or("bearer"),
+                                credentials,
+                                case.get("config").cloned().unwrap_or(json!({})),
+                            )
+                            .await
+                    }
+                };
+                if !refused {
+                    reused.insert(reuse, made.clone());
                 }
-                _ => {
-                    let credentials = match case["auth_mode"].as_str() {
-                        Some("api_key_header" | "api_key_query") => {
-                            StaticCredentials::ApiKey(secret("cle-essai"))
-                        }
-                        _ => StaticCredentials::Bearer(secret("jeton-essai")),
-                    };
-                    world
-                        .static_connection(
-                            &user,
-                            &connector,
-                            case["auth_mode"].as_str().unwrap_or("bearer"),
-                            credentials,
-                            case.get("config").cloned().unwrap_or(json!({})),
-                        )
-                        .await
-                }
+                made
             };
             let path = case["request"]["path"]
                 .as_str()
@@ -1421,7 +1531,7 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
             played += 1;
         }
     }
-    assert!(played >= 28, "cas enregistrés : {played}");
+    assert!(played >= group.len(), "cas enregistrés : {played}");
 }
 
 /// Motifs de vrais jetons à ne jamais trouver dans un cas enregistré.
@@ -1448,5 +1558,14 @@ fn regex_free_patterns() -> Vec<&'static str> {
         "pat-na1-",
         "pat-eu1-",
         "\"EAA",
+        "whsec_",
+        "ory_at_",
+        "ory_rt_",
+        "shpat_",
+        "shpca_",
+        "shppa_",
+        "shpss_",
+        // identifiant de clé d'accès AWS (adresse présignée d'un exemple)
+        "AKIA",
     ]
 }

@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_invoice_id": 1234,
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "sort": "deadline",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/customer_invoices/1234/installments",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20",
+      "sort": "deadline"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 444,
+          "deadline": "2023-08-30",
+          "amount": "230.32",
+          "currency_amount": "230.32",
+          "currency": "EUR",
+          "remaining_amount_with_tax": "20.0",
+          "status": "upcoming",
+          "payment_methods": [
+            "transfer"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "installments": [
+      {
+        "id": 444,
+        "deadline": "2023-08-30",
+        "amount": "230.32",
+        "currency_amount": "230.32",
+        "currency": "EUR",
+        "remaining_amount_with_tax": "20.0",
+        "status": "upcoming",
+        "payment_methods": [
+          "transfer"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

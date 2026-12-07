@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "currency": "EUR",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/international/beneficiaries",
+    "query": {
+      "currency": "EUR",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SegmentDelete($id: ID!) {\n  segmentDelete(id: $id) {\n    deletedSegmentId\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "SegmentDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "segmentDelete": {
+          "deletedSegmentId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "segment_delete": {
+      "deletedSegmentId": "id-1",
+      "userErrors": []
+    }
+  }
+}

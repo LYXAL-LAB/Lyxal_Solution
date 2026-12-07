@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CollectionConditionMetafieldDefinitions {\n  collectionConditionMetafieldDefinitions {\n    description\n    id\n    key\n    name\n    namespace\n    ownerType\n    type { category name supportsDefinitionMigrations }\n    validations { name type value }\n  }\n}",
+      "variables": {},
+      "operationName": "CollectionConditionMetafieldDefinitions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionConditionMetafieldDefinitions": [
+          {
+            "description": "exemple",
+            "id": "id-1",
+            "key": "exemple",
+            "name": "exemple",
+            "namespace": "exemple",
+            "ownerType": "API_PERMISSION",
+            "type": {
+              "category": "exemple",
+              "name": "exemple",
+              "supportsDefinitionMigrations": false
+            },
+            "validations": [
+              {
+                "name": "exemple",
+                "type": "exemple",
+                "value": "exemple"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "collection_condition_metafield_definitions": [
+      {
+        "description": "exemple",
+        "id": "id-1",
+        "key": "exemple",
+        "name": "exemple",
+        "namespace": "exemple",
+        "ownerType": "API_PERMISSION",
+        "type": {
+          "category": "exemple",
+          "name": "exemple",
+          "supportsDefinitionMigrations": false
+        },
+        "validations": [
+          {
+            "name": "exemple",
+            "type": "exemple",
+            "value": "exemple"
+          }
+        ]
+      }
+    ]
+  }
+}

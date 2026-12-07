@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "product_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SellingPlanGroupRemoveProducts($id: ID!, $productIds: [ID!]!) {\n  sellingPlanGroupRemoveProducts(id: $id, productIds: $productIds) {\n    removedProductIds\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "productIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "SellingPlanGroupRemoveProducts"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "sellingPlanGroupRemoveProducts": {
+          "removedProductIds": [
+            "id-1"
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "selling_plan_group_remove_products": {
+      "removedProductIds": [
+        "id-1"
+      ],
+      "userErrors": []
+    }
+  }
+}

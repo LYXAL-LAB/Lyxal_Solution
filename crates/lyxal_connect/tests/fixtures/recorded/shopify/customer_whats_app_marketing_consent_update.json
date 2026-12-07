@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "customerId": "exemple",
+      "whatsAppMarketingConsent": {
+        "state": "NEVER_SUBSCRIBED"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerWhatsAppMarketingConsentUpdate($input: CustomerWhatsAppMarketingConsentUpdateInput!) {\n  customerWhatsAppMarketingConsentUpdate(input: $input) {\n    customerPhoneNumber { phoneNumber }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "customerId": "exemple",
+          "whatsAppMarketingConsent": {
+            "state": "NEVER_SUBSCRIBED"
+          }
+        }
+      },
+      "operationName": "CustomerWhatsAppMarketingConsentUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerWhatsAppMarketingConsentUpdate": {
+          "customerPhoneNumber": {
+            "phoneNumber": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_phone_number": {
+      "phoneNumber": "exemple"
+    }
+  }
+}

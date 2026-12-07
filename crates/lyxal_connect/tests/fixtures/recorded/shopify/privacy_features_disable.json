@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "features_to_disable": [
+      "COOKIE_BANNER"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PrivacyFeaturesDisable($featuresToDisable: [PrivacyFeaturesEnum!]!) {\n  privacyFeaturesDisable(featuresToDisable: $featuresToDisable) {\n    featuresDisabled\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "featuresToDisable": [
+          "COOKIE_BANNER"
+        ]
+      },
+      "operationName": "PrivacyFeaturesDisable"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "privacyFeaturesDisable": {
+          "featuresDisabled": [
+            "COOKIE_BANNER"
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "privacy_features_disable": {
+      "featuresDisabled": [
+        "COOKIE_BANNER"
+      ],
+      "userErrors": []
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoice.write"
+  ],
+  "input": {
+    "id": "0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/recurring_invoices/0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01/reactivate",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "recurring_invoice": {
+        "id": "0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01",
+        "status": "scheduled",
+        "client_id": "5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11",
+        "client_name": "ACME SAS",
+        "start_date": "2026-09-01",
+        "end_date": "2026-01-15",
+        "next_invoice_date": "2026-10-01",
+        "prev_invoice_date": "2026-01-15",
+        "frequency": {
+          "value": 1,
+          "recurrence": "monthly"
+        },
+        "payment_terms_days": 30,
+        "invoice_status": "draft",
+        "purchase_order": "PO-2026-042",
+        "terms_and_conditions": "exemple",
+        "header": "exemple",
+        "footer": "exemple",
+        "currency": "EUR",
+        "amount_due": {
+          "value": "120.00",
+          "currency": "EUR"
+        },
+        "discount": {
+          "type": "percentage",
+          "value": "0.1000"
+        },
+        "bank_account": {
+          "iban": "FR7630006000011234567890189",
+          "bic": "QNTOFRP1XXX"
+        },
+        "email_template": {
+          "send_to": [
+            "accounting@acme.com"
+          ],
+          "copy_to_self": false,
+          "email_title": "Your invoice",
+          "email_body": "exemple"
+        },
+        "payment_link": {
+          "methods": [
+            "credit_card"
+          ]
+        },
+        "payment_reporting": {
+          "method": "MP01",
+          "conditions": "TP01"
+        },
+        "direct_debit_enabled": false,
+        "direct_debit_mandate_id": "6f1c2a52-0d4e-4b7a-9c1e-2f3a4b5c6d7e",
+        "is_einvoice": false,
+        "items": [
+          {
+            "title": "Consulting",
+            "description": "exemple",
+            "quantity": "1",
+            "unit": "hour",
+            "unit_price": {
+              "value": "100.00",
+              "currency": "EUR"
+            },
+            "vat_rate": "0.2",
+            "vat_exemption_code": "exemple",
+            "discount": {
+              "type": "percentage",
+              "value": "0.1000"
+            }
+          }
+        ],
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "recurring_invoice": {
+      "id": "0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01",
+      "status": "scheduled",
+      "client_id": "5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11",
+      "client_name": "ACME SAS",
+      "start_date": "2026-09-01",
+      "end_date": "2026-01-15",
+      "next_invoice_date": "2026-10-01",
+      "prev_invoice_date": "2026-01-15",
+      "frequency": {
+        "value": 1,
+        "recurrence": "monthly"
+      },
+      "payment_terms_days": 30,
+      "invoice_status": "draft",
+      "purchase_order": "PO-2026-042",
+      "terms_and_conditions": "exemple",
+      "header": "exemple",
+      "footer": "exemple",
+      "currency": "EUR",
+      "amount_due": {
+        "value": "120.00",
+        "currency": "EUR"
+      },
+      "discount": {
+        "type": "percentage",
+        "value": "0.1000"
+      },
+      "bank_account": {
+        "iban": "FR7630006000011234567890189",
+        "bic": "QNTOFRP1XXX"
+      },
+      "email_template": {
+        "send_to": [
+          "accounting@acme.com"
+        ],
+        "copy_to_self": false,
+        "email_title": "Your invoice",
+        "email_body": "exemple"
+      },
+      "payment_link": {
+        "methods": [
+          "credit_card"
+        ]
+      },
+      "payment_reporting": {
+        "method": "MP01",
+        "conditions": "TP01"
+      },
+      "direct_debit_enabled": false,
+      "direct_debit_mandate_id": "6f1c2a52-0d4e-4b7a-9c1e-2f3a4b5c6d7e",
+      "is_einvoice": false,
+      "items": [
+        {
+          "title": "Consulting",
+          "description": "exemple",
+          "quantity": "1",
+          "unit": "hour",
+          "unit_price": {
+            "value": "100.00",
+            "currency": "EUR"
+          },
+          "vat_rate": "0.2",
+          "vat_exemption_code": "exemple",
+          "discount": {
+            "type": "percentage",
+            "value": "0.1000"
+          }
+        }
+      ],
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  }
+}

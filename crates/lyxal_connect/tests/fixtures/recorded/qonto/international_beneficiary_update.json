@@ -1,0 +1,142 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "international_transfer.write"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+    "payload": {
+      "currency": "EUR",
+      "type": "aba",
+      "details": {
+        "address": {
+          "city": "Paris",
+          "country": "FR",
+          "postCode": 75010,
+          "firstLine": "6 impasse Bonne Nouvelle"
+        },
+        "swiftCode": "AAABBB00",
+        "accountNumber": 123456789,
+        "accountHolderName": "John Doe"
+      }
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/international/beneficiaries/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+      "payload": {
+        "currency": "EUR",
+        "type": "aba",
+        "details": {
+          "address": {
+            "city": "Paris",
+            "country": "FR",
+            "postCode": 75010,
+            "firstLine": "6 impasse Bonne Nouvelle"
+          },
+          "swiftCode": "AAABBB00",
+          "accountNumber": 123456789,
+          "accountHolderName": "John Doe"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "beneficiary": {
+        "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+        "name": "John Doe",
+        "country": "US",
+        "currency": "USD",
+        "payment_type": "aba",
+        "account_identifier": "123456789",
+        "bank_identifier": "AAABBB00",
+        "branch_identifier": "123456789",
+        "legal_type": "LEGAL_TYPE_COMPANY",
+        "owned_by_customer": false
+      },
+      "quote": {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "PENDING",
+        "created_at": "2025-01-01T08:00:00.000Z",
+        "expired_at": "2025-01-01T08:00:00.000Z",
+        "source_amount": {
+          "currency": "EUR",
+          "value": "100.00"
+        },
+        "target_amount": {
+          "currency": "USD",
+          "value": "110.00"
+        },
+        "rate": 1.1,
+        "fees": {
+          "total_amount": {
+            "currency": "EUR",
+            "value": "10.10"
+          },
+          "details": [
+            {
+              "currency": "EUR",
+              "value": "10.10"
+            }
+          ]
+        }
+      },
+      "target_account_id": 123456
+    }
+  },
+  "output": {
+    "beneficiary": {
+      "id": "0d6273cf-e4d0-469a-a3c8-d2196143470c",
+      "name": "John Doe",
+      "country": "US",
+      "currency": "USD",
+      "payment_type": "aba",
+      "account_identifier": "123456789",
+      "bank_identifier": "AAABBB00",
+      "branch_identifier": "123456789",
+      "legal_type": "LEGAL_TYPE_COMPANY",
+      "owned_by_customer": false
+    },
+    "quote": {
+      "id": "123e4567-e89b-12d3-a456-426614174000",
+      "status": "PENDING",
+      "created_at": "2025-01-01T08:00:00.000Z",
+      "expired_at": "2025-01-01T08:00:00.000Z",
+      "source_amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      },
+      "target_amount": {
+        "currency": "USD",
+        "value": "110.00"
+      },
+      "rate": 1.1,
+      "fees": {
+        "total_amount": {
+          "currency": "EUR",
+          "value": "10.10"
+        },
+        "details": [
+          {
+            "currency": "EUR",
+            "value": "10.10"
+          }
+        ]
+      }
+    },
+    "target_account_id": 123456
+  }
+}

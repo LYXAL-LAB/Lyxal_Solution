@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "attachment.write"
+  ],
+  "input": {
+    "file": "foobar.png"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/attachments",
+    "query": {},
+    "body_form": {
+      "file": "foobar.png"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "attachment": {
+        "id": "71c32755-d0c3-4d82-9a78-774caa9d8556"
+      }
+    }
+  },
+  "output": {
+    "attachment": {
+      "id": "71c32755-d0c3-4d82-9a78-774caa9d8556"
+    }
+  }
+}

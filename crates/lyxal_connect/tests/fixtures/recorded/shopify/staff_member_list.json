@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query StaffMembers($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: StaffMembersSortKeys, $query: String) {\n  staffMembers(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "StaffMembers"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "staffMembers": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "accountType": "REGULAR",
+              "active": false,
+              "avatar": {
+                "id": "id-1"
+              },
+              "email": "exemple",
+              "exists": false,
+              "firstName": "exemple",
+              "id": "id-1",
+              "initials": [
+                "exemple"
+              ],
+              "isShopOwner": false,
+              "lastName": "exemple",
+              "locale": "exemple",
+              "name": "exemple",
+              "phone": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "staff_members": [
+      {
+        "accountType": "REGULAR",
+        "active": false,
+        "avatar": {
+          "id": "id-1"
+        },
+        "email": "exemple",
+        "exists": false,
+        "firstName": "exemple",
+        "id": "id-1",
+        "initials": [
+          "exemple"
+        ],
+        "isShopOwner": false,
+        "lastName": "exemple",
+        "locale": "exemple",
+        "name": "exemple",
+        "phone": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

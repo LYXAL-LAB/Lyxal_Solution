@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "billing_address": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerPaymentMethodPaypalBillingAgreementUpdate($id: ID!, $billingAddress: MailingAddressInput!) {\n  customerPaymentMethodPaypalBillingAgreementUpdate(id: $id, billingAddress: $billingAddress) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "billingAddress": {}
+      },
+      "operationName": "CustomerPaymentMethodPaypalBillingAgreementUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerPaymentMethodPaypalBillingAgreementUpdate": {
+          "customerPaymentMethod": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customer": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "revokedAt": "2026-01-15T10:00:00Z",
+            "revokedReason": "AUTHORIZE_NET_GATEWAY_NOT_ENABLED"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_payment_method": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customer": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "revokedAt": "2026-01-15T10:00:00Z",
+      "revokedReason": "AUTHORIZE_NET_GATEWAY_NOT_ENABLED"
+    }
+  }
+}

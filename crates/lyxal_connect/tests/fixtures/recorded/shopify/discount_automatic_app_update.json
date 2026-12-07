@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "automatic_app_discount": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountAutomaticAppUpdate($id: ID!, $automaticAppDiscount: DiscountAutomaticAppInput!) {\n  discountAutomaticAppUpdate(id: $id, automaticAppDiscount: $automaticAppDiscount) {\n    automaticAppDiscount { appliesOnOneTimePurchase appliesOnSubscription asyncUsageCount createdAt discountClasses discountId endsAt recurringCycleLimit startsAt status tags title updatedAt }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "automaticAppDiscount": {}
+      },
+      "operationName": "DiscountAutomaticAppUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountAutomaticAppUpdate": {
+          "automaticAppDiscount": {
+            "appliesOnOneTimePurchase": false,
+            "appliesOnSubscription": false,
+            "asyncUsageCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "discountClasses": [
+              "PRODUCT"
+            ],
+            "discountId": "id-1",
+            "endsAt": "2026-01-15T10:00:00Z",
+            "recurringCycleLimit": 1,
+            "startsAt": "2026-01-15T10:00:00Z",
+            "status": "ACTIVE",
+            "tags": [
+              "exemple"
+            ],
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "automatic_app_discount": {
+      "appliesOnOneTimePurchase": false,
+      "appliesOnSubscription": false,
+      "asyncUsageCount": 1,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "discountClasses": [
+        "PRODUCT"
+      ],
+      "discountId": "id-1",
+      "endsAt": "2026-01-15T10:00:00Z",
+      "recurringCycleLimit": 1,
+      "startsAt": "2026-01-15T10:00:00Z",
+      "status": "ACTIVE",
+      "tags": [
+        "exemple"
+      ],
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

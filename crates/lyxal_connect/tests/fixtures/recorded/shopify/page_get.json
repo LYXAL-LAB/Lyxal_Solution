@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Page($id: ID!) {\n  page(id: $id) {\n    body\n    bodySummary\n    createdAt\n    defaultCursor\n    handle\n    id\n    isPublished\n    publishedAt\n    templateSuffix\n    title\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Page"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "page": {
+          "body": "exemple",
+          "bodySummary": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "handle": "exemple",
+          "id": "id-1",
+          "isPublished": false,
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "page": {
+      "body": "exemple",
+      "bodySummary": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "handle": "exemple",
+      "id": "id-1",
+      "isPublished": false,
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

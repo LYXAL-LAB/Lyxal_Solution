@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "quote_id": 42,
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+    "limit": 20,
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/quotes/42/appendices",
+    "query": {
+      "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "has_more": true,
+      "next_cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2",
+      "items": [
+        {
+          "id": 1,
+          "url": "jeton-exemple",
+          "filename": "exemple",
+          "created_at": "2023-08-30T10:08:08.146343Z",
+          "updated_at": "2023-08-30T10:08:08.146343Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "appendices": [
+      {
+        "id": 1,
+        "url": "jeton-exemple",
+        "filename": "exemple",
+        "created_at": "2023-08-30T10:08:08.146343Z",
+        "updated_at": "2023-08-30T10:08:08.146343Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXBkYXRlZF9hdDoxNjc0MTIzNDU2"
+  }
+}

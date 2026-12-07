@@ -1,0 +1,318 @@
+{
+  "operations": [
+    {
+      "id": "webhook_subscription_list",
+      "effect": "read",
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "labels": {
+        "fr": "Lister les abonnements de webhook",
+        "en": "List webhook subscriptions"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhook_subscriptions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "webhook_subscriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_create",
+      "effect": "write",
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "labels": {
+        "fr": "Créer un abonnement de webhook",
+        "en": "Create a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "customer_invoice.e_invoicing_status_updated",
+                          "dms_file.created",
+                          "supplier_invoice.e_invoicing_received"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webhook_subscriptions"
+        ],
+        "body": {
+          "json": {
+            "callback_url": "input.callback_url",
+            "events": "input.events",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_get",
+      "effect": "read",
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "labels": {
+        "fr": "Lire un abonnement de webhook",
+        "en": "Get a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhook_subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_update",
+      "effect": "write",
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "labels": {
+        "fr": "Modifier un abonnement de webhook",
+        "en": "Update a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "customer_invoice.e_invoicing_status_updated",
+                          "dms_file.created",
+                          "supplier_invoice.e_invoicing_received"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "webhook_subscriptions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "callback_url": "input.callback_url",
+            "events": "input.events",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_delete",
+      "effect": "write",
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Delete a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webhook_subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

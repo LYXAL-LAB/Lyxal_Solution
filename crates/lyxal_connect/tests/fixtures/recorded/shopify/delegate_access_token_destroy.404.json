@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "access_token": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DelegateAccessTokenDestroy($accessToken: String!) {\n  delegateAccessTokenDestroy(accessToken: $accessToken) {\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    status\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "accessToken": "exemple"
+      },
+      "operationName": "DelegateAccessTokenDestroy"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,2762 @@
+{
+  "operations": [
+    {
+      "id": "bulk_product_resource_feedback_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des retours d'avis sur des produits par lot",
+        "en": "Creates product feedback for multiple products"
+      },
+      "input": {
+        "fields": {
+          "feedback_input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "productId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "state": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACCEPTED",
+                                      "REQUIRES_ACTION"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "feedbackGeneratedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "productUpdatedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "messages": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "channelId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BulkProductResourceFeedbackCreate($feedbackInput: [ProductResourceFeedbackInput!]!) {\n  bulkProductResourceFeedbackCreate(feedbackInput: $feedbackInput) {\n    feedback { channel { id } feedbackGeneratedAt messages productId productUpdatedAt state }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "feedbackInput": "input.feedback_input"
+            },
+            "operation_name": "BulkProductResourceFeedbackCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bulkProductResourceFeedbackCreate/feedback",
+        "key": "feedback"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/bulkProductResourceFeedbackCreate/userErrors"
+      }
+    },
+    {
+      "id": "channel_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un canal de vente",
+        "en": "Creates a [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel) representing a connection between the shop and an external selling platform account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "specificationHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "accountName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ChannelCreate($input: ChannelCreateInput!) {\n  channelCreate(input: $input) {\n    channel { accountId accountName activeRegions app { id } createdAt handle id name specificationHandle supportsFuturePublishing }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ChannelCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channelCreate/channel",
+        "key": "channel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/channelCreate/userErrors"
+      }
+    },
+    {
+      "id": "channel_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un canal de vente",
+        "en": "Deletes a [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel) from the shop"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ChannelDelete($id: ID!) {\n  channelDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ChannelDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channelDelete",
+        "key": "channel_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/channelDelete/userErrors"
+      }
+    },
+    {
+      "id": "channel_full_sync",
+      "effect": "write",
+      "labels": {
+        "fr": "Synchroniser entièrement un canal de vente",
+        "en": "Triggers a full product resync for the specified [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel)"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AF",
+                    "AK",
+                    "AM",
+                    "AR",
+                    "AS",
+                    "AZ",
+                    "BE",
+                    "BG",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BR",
+                    "BS",
+                    "CA",
+                    "CE",
+                    "CKB",
+                    "CS",
+                    "CY",
+                    "DA",
+                    "DE",
+                    "DZ",
+                    "EE",
+                    "EL",
+                    "EN",
+                    "EO",
+                    "ES",
+                    "ET",
+                    "EU",
+                    "FA",
+                    "FF",
+                    "FI",
+                    "FIL",
+                    "FO",
+                    "FR",
+                    "FY",
+                    "GA",
+                    "GD",
+                    "GL",
+                    "GU",
+                    "GV",
+                    "HA",
+                    "HE",
+                    "HI",
+                    "HR",
+                    "HU",
+                    "HY",
+                    "IA",
+                    "ID",
+                    "IG",
+                    "II",
+                    "IS",
+                    "IT",
+                    "JA",
+                    "JV",
+                    "KA",
+                    "KI",
+                    "KK",
+                    "KL",
+                    "KM",
+                    "KN",
+                    "KO",
+                    "KS",
+                    "KU",
+                    "KW",
+                    "KY",
+                    "LB",
+                    "LG",
+                    "LN",
+                    "LO",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "MG",
+                    "MI",
+                    "MK",
+                    "ML",
+                    "MN",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MY",
+                    "NB",
+                    "ND",
+                    "NE",
+                    "NL",
+                    "NN",
+                    "NO",
+                    "OM",
+                    "OR",
+                    "OS",
+                    "PA",
+                    "PL",
+                    "PS",
+                    "PT_BR",
+                    "PT_PT",
+                    "QU",
+                    "RM",
+                    "RN",
+                    "RO",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SI",
+                    "SK",
+                    "SL",
+                    "SN",
+                    "SO",
+                    "SQ",
+                    "SR",
+                    "SU",
+                    "SV",
+                    "SW",
+                    "TA",
+                    "TE",
+                    "TG",
+                    "TH",
+                    "TI",
+                    "TK",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "UG",
+                    "UK",
+                    "UR",
+                    "UZ",
+                    "VI",
+                    "WO",
+                    "XH",
+                    "YI",
+                    "YO",
+                    "ZH_CN",
+                    "ZH_TW",
+                    "ZU",
+                    "ZH",
+                    "PT",
+                    "CU",
+                    "VO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AF",
+                    "AX",
+                    "AL",
+                    "DZ",
+                    "AD",
+                    "AO",
+                    "AI",
+                    "AG",
+                    "AR",
+                    "AM",
+                    "AW",
+                    "AC",
+                    "AU",
+                    "AT",
+                    "AZ",
+                    "BS",
+                    "BH",
+                    "BD",
+                    "BB",
+                    "BY",
+                    "BE",
+                    "BZ",
+                    "BJ",
+                    "BM",
+                    "BT",
+                    "BO",
+                    "BA",
+                    "BW",
+                    "BV",
+                    "BR",
+                    "IO",
+                    "BN",
+                    "BG",
+                    "BF",
+                    "BI",
+                    "KH",
+                    "CA",
+                    "CV",
+                    "BQ",
+                    "KY",
+                    "CF",
+                    "TD",
+                    "CL",
+                    "CN",
+                    "CX",
+                    "CC",
+                    "CO",
+                    "KM",
+                    "CG",
+                    "CD",
+                    "CK",
+                    "CR",
+                    "HR",
+                    "CU",
+                    "CW",
+                    "CY",
+                    "CZ",
+                    "CI",
+                    "DK",
+                    "DJ",
+                    "DM",
+                    "DO",
+                    "EC",
+                    "EG",
+                    "SV",
+                    "GQ",
+                    "ER",
+                    "EE",
+                    "SZ",
+                    "ET",
+                    "FK",
+                    "FO",
+                    "FJ",
+                    "FI",
+                    "FR",
+                    "GF",
+                    "PF",
+                    "TF",
+                    "GA",
+                    "GM",
+                    "GE",
+                    "DE",
+                    "GH",
+                    "GI",
+                    "GR",
+                    "GL",
+                    "GD",
+                    "GP",
+                    "GT",
+                    "GG",
+                    "GN",
+                    "GW",
+                    "GY",
+                    "HT",
+                    "HM",
+                    "VA",
+                    "HN",
+                    "HK",
+                    "HU",
+                    "IS",
+                    "IN",
+                    "ID",
+                    "IR",
+                    "IQ",
+                    "IE",
+                    "IM",
+                    "IL",
+                    "IT",
+                    "JM",
+                    "JP",
+                    "JE",
+                    "JO",
+                    "KZ",
+                    "KE",
+                    "KI",
+                    "KP",
+                    "XK",
+                    "KW",
+                    "KG",
+                    "LA",
+                    "LV",
+                    "LB",
+                    "LS",
+                    "LR",
+                    "LY",
+                    "LI",
+                    "LT",
+                    "LU",
+                    "MO",
+                    "MG",
+                    "MW",
+                    "MY",
+                    "MV",
+                    "ML",
+                    "MT",
+                    "MQ",
+                    "MR",
+                    "MU",
+                    "YT",
+                    "MX",
+                    "MD",
+                    "MC",
+                    "MN",
+                    "ME",
+                    "MS",
+                    "MA",
+                    "MZ",
+                    "MM",
+                    "NA",
+                    "NR",
+                    "NP",
+                    "NL",
+                    "AN",
+                    "NC",
+                    "NZ",
+                    "NI",
+                    "NE",
+                    "NG",
+                    "NU",
+                    "NF",
+                    "MK",
+                    "NO",
+                    "OM",
+                    "PK",
+                    "PS",
+                    "PA",
+                    "PG",
+                    "PY",
+                    "PE",
+                    "PH",
+                    "PN",
+                    "PL",
+                    "PT",
+                    "QA",
+                    "CM",
+                    "RE",
+                    "RO",
+                    "RU",
+                    "RW",
+                    "BL",
+                    "SH",
+                    "KN",
+                    "LC",
+                    "MF",
+                    "PM",
+                    "WS",
+                    "SM",
+                    "ST",
+                    "SA",
+                    "SN",
+                    "RS",
+                    "SC",
+                    "SL",
+                    "SG",
+                    "SX",
+                    "SK",
+                    "SI",
+                    "SB",
+                    "SO",
+                    "ZA",
+                    "GS",
+                    "KR",
+                    "SS",
+                    "ES",
+                    "LK",
+                    "VC",
+                    "SD",
+                    "SR",
+                    "SJ",
+                    "SE",
+                    "CH",
+                    "SY",
+                    "TW",
+                    "TJ",
+                    "TZ",
+                    "TH",
+                    "TL",
+                    "TG",
+                    "TK",
+                    "TO",
+                    "TT",
+                    "TA",
+                    "TN",
+                    "TR",
+                    "TM",
+                    "TC",
+                    "TV",
+                    "UG",
+                    "UA",
+                    "AE",
+                    "GB",
+                    "US",
+                    "UM",
+                    "UY",
+                    "UZ",
+                    "VU",
+                    "VE",
+                    "VN",
+                    "VG",
+                    "WF",
+                    "EH",
+                    "YE",
+                    "ZM",
+                    "ZW",
+                    "ZZ"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before_updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_at_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ChannelFullSync($channelId: ID!, $language: LanguageCode, $country: CountryCode, $beforeUpdatedAt: DateTime, $updatedAtSince: DateTime) {\n  channelFullSync(channelId: $channelId, language: $language, country: $country, beforeUpdatedAt: $beforeUpdatedAt, updatedAtSince: $updatedAtSince) {\n    fullSyncTraceInfo { country language operationId }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "channelId": "input.channel_id",
+              "language": "input.language",
+              "country": "input.country",
+              "beforeUpdatedAt": "input.before_updated_at",
+              "updatedAtSince": "input.updated_at_since"
+            },
+            "operation_name": "ChannelFullSync"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channelFullSync/fullSyncTraceInfo",
+        "key": "full_sync_trace_info"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/channelFullSync/userErrors"
+      }
+    },
+    {
+      "id": "channel_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un canal de vente",
+        "en": "Updates the properties of an existing [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "handle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "specificationHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ChannelUpdate($id: ID!, $input: ChannelUpdateInput!) {\n  channelUpdate(id: $id, input: $input) {\n    channel { accountId accountName activeRegions app { id } createdAt handle id name specificationHandle supportsFuturePublishing }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ChannelUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channelUpdate/channel",
+        "key": "channel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/channelUpdate/userErrors"
+      }
+    },
+    {
+      "id": "product_feed_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un flux de produits",
+        "en": "Creates a product feed for a specific publication"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AK",
+                                "AM",
+                                "AR",
+                                "AS",
+                                "AZ",
+                                "BE",
+                                "BG",
+                                "BM",
+                                "BN",
+                                "BO",
+                                "BR",
+                                "BS",
+                                "CA",
+                                "CE",
+                                "CKB",
+                                "CS",
+                                "CY",
+                                "DA",
+                                "DE",
+                                "DZ",
+                                "EE",
+                                "EL",
+                                "EN",
+                                "EO",
+                                "ES",
+                                "ET",
+                                "EU",
+                                "FA",
+                                "FF",
+                                "FI",
+                                "FIL",
+                                "FO",
+                                "FR",
+                                "FY",
+                                "GA",
+                                "GD",
+                                "GL",
+                                "GU",
+                                "GV",
+                                "HA",
+                                "HE",
+                                "HI",
+                                "HR",
+                                "HU",
+                                "HY",
+                                "IA",
+                                "ID",
+                                "IG",
+                                "II",
+                                "IS",
+                                "IT",
+                                "JA",
+                                "JV",
+                                "KA",
+                                "KI",
+                                "KK",
+                                "KL",
+                                "KM",
+                                "KN",
+                                "KO",
+                                "KS",
+                                "KU",
+                                "KW",
+                                "KY",
+                                "LB",
+                                "LG",
+                                "LN",
+                                "LO",
+                                "LT",
+                                "LU",
+                                "LV",
+                                "MG",
+                                "MI",
+                                "MK",
+                                "ML",
+                                "MN",
+                                "MR",
+                                "MS",
+                                "MT",
+                                "MY",
+                                "NB",
+                                "ND",
+                                "NE",
+                                "NL",
+                                "NN",
+                                "NO",
+                                "OM",
+                                "OR",
+                                "OS",
+                                "PA",
+                                "PL",
+                                "PS",
+                                "PT_BR",
+                                "PT_PT",
+                                "QU",
+                                "RM",
+                                "RN",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "SA",
+                                "SC",
+                                "SD",
+                                "SE",
+                                "SG",
+                                "SI",
+                                "SK",
+                                "SL",
+                                "SN",
+                                "SO",
+                                "SQ",
+                                "SR",
+                                "SU",
+                                "SV",
+                                "SW",
+                                "TA",
+                                "TE",
+                                "TG",
+                                "TH",
+                                "TI",
+                                "TK",
+                                "TO",
+                                "TR",
+                                "TT",
+                                "UG",
+                                "UK",
+                                "UR",
+                                "UZ",
+                                "VI",
+                                "WO",
+                                "XH",
+                                "YI",
+                                "YO",
+                                "ZH_CN",
+                                "ZH_TW",
+                                "ZU",
+                                "ZH",
+                                "PT",
+                                "CU",
+                                "VO"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "channelId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProductFeedCreate($input: ProductFeedInput) {\n  productFeedCreate(input: $input) {\n    productFeed { channelId country createdAt id language status }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ProductFeedCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productFeedCreate/productFeed",
+        "key": "product_feed"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/productFeedCreate/userErrors"
+      }
+    },
+    {
+      "id": "product_feed_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un flux de produits",
+        "en": "Deletes a product feed for a specific publication"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProductFeedDelete($id: ID!) {\n  productFeedDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProductFeedDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productFeedDelete",
+        "key": "product_feed_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/productFeedDelete/userErrors"
+      }
+    },
+    {
+      "id": "product_full_sync",
+      "effect": "write",
+      "labels": {
+        "fr": "Synchroniser entièrement un flux de produits",
+        "en": "Runs the full product sync for a given shop"
+      },
+      "input": {
+        "fields": {
+          "before_updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "updated_at_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProductFullSync($beforeUpdatedAt: DateTime, $id: ID!, $updatedAtSince: DateTime) {\n  productFullSync(beforeUpdatedAt: $beforeUpdatedAt, id: $id, updatedAtSince: $updatedAtSince) {\n    id\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "beforeUpdatedAt": "input.before_updated_at",
+              "id": "input.id",
+              "updatedAtSince": "input.updated_at_since"
+            },
+            "operation_name": "ProductFullSync"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productFullSync",
+        "key": "product_full_sync"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/productFullSync/userErrors"
+      }
+    },
+    {
+      "id": "publication_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une publication",
+        "en": "Creates a [`Publication`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Publication) that controls which [`Product`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product) and"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "catalogId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultState": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EMPTY",
+                                "ALL_PRODUCTS"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoPublish": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PublicationCreate($input: PublicationCreateInput!) {\n  publicationCreate(input: $input) {\n    publication { autoPublish catalog { id } createdAt id supportsFuturePublishing }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PublicationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publicationCreate/publication",
+        "key": "publication"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/publicationCreate/userErrors"
+      }
+    },
+    {
+      "id": "publication_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une publication",
+        "en": "Deletes a publication"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PublicationDelete($id: ID!) {\n  publicationDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PublicationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publicationDelete",
+        "key": "publication_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/publicationDelete/userErrors"
+      }
+    },
+    {
+      "id": "publication_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une publication",
+        "en": "Updates a [`Publication`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Publication)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "publishablesToAdd": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "publishablesToRemove": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoPublish": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PublicationUpdate($id: ID!, $input: PublicationUpdateInput!) {\n  publicationUpdate(id: $id, input: $input) {\n    publication { autoPublish catalog { id } createdAt id supportsFuturePublishing }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "PublicationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publicationUpdate/publication",
+        "key": "publication"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/publicationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "publishable_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier une ressource sur des publications",
+        "en": "Publishes a resource, such as a [`Product`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product) or [`Collection`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Collection),"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "channelId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "publicationId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "publishDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PublishablePublish($id: ID!, $input: [PublicationInput!]!) {\n  publishablePublish(id: $id, input: $input) {\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "PublishablePublish"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publishablePublish/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/publishablePublish/userErrors"
+      }
+    },
+    {
+      "id": "publishable_unpublish",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une ressource de publications",
+        "en": "Unpublishes a resource, such as a [`Product`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product) or [`Collection`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Collection)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "channelId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "publicationId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "publishDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PublishableUnpublish($id: ID!, $input: [PublicationInput!]!) {\n  publishableUnpublish(id: $id, input: $input) {\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "PublishableUnpublish"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publishableUnpublish/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/publishableUnpublish/userErrors"
+      }
+    },
+    {
+      "id": "shop_resource_feedback_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un retour d'avis sur la boutique",
+        "en": "The `ResourceFeedback` object lets your app report the status of shops and their resources"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "feedbackGeneratedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "messages": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACCEPTED",
+                                "REQUIRES_ACTION"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "channelId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ShopResourceFeedbackCreate($input: ResourceFeedbackCreateInput!) {\n  shopResourceFeedbackCreate(input: $input) {\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ShopResourceFeedbackCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopResourceFeedbackCreate/feedback",
+        "key": "feedback"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/shopResourceFeedbackCreate/userErrors"
+      }
+    },
+    {
+      "id": "channel_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un canal de vente",
+        "en": "Returns a [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Channel($id: ID!) {\n  channel(id: $id) {\n    accountId\n    accountName\n    activeRegions\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    handle\n    id\n    marketsCount { count precision }\n    name\n    productsCount { count precision }\n    resourceFeedback { app { id } channel { id } feedbackGeneratedAt state }\n    specificationHandle\n    supportsFuturePublishing\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Channel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channel",
+        "key": "channel"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "channel_by_handle_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un canal de vente par son identifiant lisible",
+        "en": "Returns a [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel) by its unique string handle"
+      },
+      "input": {
+        "fields": {
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ChannelByHandle($handle: String!) {\n  channelByHandle(handle: $handle) {\n    accountId\n    accountName\n    activeRegions\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    handle\n    id\n    marketsCount { count precision }\n    name\n    productsCount { count precision }\n    resourceFeedback { app { id } channel { id } feedbackGeneratedAt state }\n    specificationHandle\n    supportsFuturePublishing\n  }\n}",
+            "variables": {
+              "handle": "input.handle"
+            },
+            "operation_name": "ChannelByHandle"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channelByHandle",
+        "key": "channel_by_handle"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux de vente",
+        "en": "The list of [`Channel`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Channel) objects on the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Channels($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  channels(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { accountId accountName activeRegions app { id } createdAt handle id name specificationHandle supportsFuturePublishing }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "Channels"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/channels/pageInfo/endCursor",
+        "has_more": "/data/channels/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/channels/nodes",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_feed_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un flux de produits",
+        "en": "Returns a ProductFeed resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProductFeed($id: ID!) {\n  productFeed(id: $id) {\n    channelId\n    country\n    createdAt\n    id\n    language\n    status\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProductFeed"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productFeed",
+        "key": "product_feed"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_feed_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les flux de produits",
+        "en": "The product feeds for the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProductFeeds($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  productFeeds(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { channelId country createdAt id language status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "ProductFeeds"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/productFeeds/pageInfo/endCursor",
+        "has_more": "/data/productFeeds/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/productFeeds/nodes",
+        "key": "product_feeds"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_resource_feedback_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un retour d'avis sur un produit",
+        "en": "Retrieves product resource feedback for the currently authenticated app, providing insights into product data quality, completeness, and optimization opportunities"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProductResourceFeedback($id: ID!, $channelId: ID) {\n  productResourceFeedback(id: $id, channelId: $channelId) {\n    channel { accountId accountName activeRegions app { id } createdAt handle id name specificationHandle supportsFuturePublishing }\n    feedbackGeneratedAt\n    messages\n    productId\n    productUpdatedAt\n    state\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "channelId": "input.channel_id"
+            },
+            "operation_name": "ProductResourceFeedback"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productResourceFeedback",
+        "key": "product_resource_feedback"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "publication_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une publication",
+        "en": "Retrieves a [`Publication`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Publication) by [`ID`](https://shopify.dev/docs/api/usage/gids)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Publication($id: ID!) {\n  publication(id: $id) {\n    autoPublish\n    catalog { createdAt id operations { id } priceList { id } publication { id } status title }\n    createdAt\n    id\n    includedProductsCount { count precision }\n    supportsFuturePublishing\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Publication"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publication",
+        "key": "publication"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "publication_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les publications",
+        "en": "Returns a paginated list of [`Publication`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Publication)"
+      },
+      "input": {
+        "fields": {
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "APP",
+                    "COMPANY_LOCATION",
+                    "MARKET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Publications($catalogType: CatalogType, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  publications(catalogType: $catalogType, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { autoPublish catalog { id } createdAt id supportsFuturePublishing }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "catalogType": "input.catalog_type",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "Publications"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/publications/pageInfo/endCursor",
+        "has_more": "/data/publications/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/publications/nodes",
+        "key": "publications"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "publications_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les publications",
+        "en": "Count of publications"
+      },
+      "input": {
+        "fields": {
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "APP",
+                    "COMPANY_LOCATION",
+                    "MARKET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PublicationsCount($catalogType: CatalogType, $limit: Int) {\n  publicationsCount(catalogType: $catalogType, limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "catalogType": "input.catalog_type",
+              "limit": "input.limit"
+            },
+            "operation_name": "PublicationsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publicationsCount",
+        "key": "publications_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "published_products_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les produits publiés sur une publication",
+        "en": "Returns a count of published products by publication ID"
+      },
+      "input": {
+        "fields": {
+          "publication_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PublishedProductsCount($publicationId: ID!, $limit: Int) {\n  publishedProductsCount(publicationId: $publicationId, limit: $limit) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "publicationId": "input.publication_id",
+              "limit": "input.limit"
+            },
+            "operation_name": "PublishedProductsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/publishedProductsCount",
+        "key": "published_products_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

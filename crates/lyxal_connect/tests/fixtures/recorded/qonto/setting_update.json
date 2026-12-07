@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoice.write"
+  ],
+  "input": {
+    "numbering_mode": "automatic",
+    "expected_date_enabled": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/settings",
+    "query": {},
+    "body_json": {
+      "numbering_mode": "automatic",
+      "expected_date_enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "settings": {
+        "numbering_mode": "automatic",
+        "expected_date_enabled": true
+      }
+    }
+  },
+  "output": {
+    "settings": {
+      "numbering_mode": "automatic",
+      "expected_date_enabled": true
+    }
+  }
+}

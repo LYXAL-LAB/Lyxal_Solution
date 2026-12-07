@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "resource_id": "exemple",
+    "market_localization_keys": [
+      "exemple"
+    ],
+    "market_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MarketLocalizationsRemove($resourceId: ID!, $marketLocalizationKeys: [String!]!, $marketIds: [ID!]!) {\n  marketLocalizationsRemove(resourceId: $resourceId, marketLocalizationKeys: $marketLocalizationKeys, marketIds: $marketIds) {\n    marketLocalizations { key market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "resourceId": "exemple",
+        "marketLocalizationKeys": [
+          "exemple"
+        ],
+        "marketIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "MarketLocalizationsRemove"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketLocalizationsRemove": {
+          "marketLocalizations": [
+            {
+              "key": "exemple",
+              "market": {
+                "id": "id-1"
+              },
+              "outdated": false,
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "value": "exemple"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "market_localizations": [
+      {
+        "key": "exemple",
+        "market": {
+          "id": "id-1"
+        },
+        "outdated": false,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "value": "exemple"
+      }
+    ]
+  }
+}

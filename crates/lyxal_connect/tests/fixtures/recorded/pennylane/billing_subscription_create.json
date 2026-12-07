@@ -1,0 +1,219 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "x_company_id": "12345",
+    "start": "2023-01-01",
+    "mode": {},
+    "payment_conditions": "upon_receipt",
+    "payment_method": "offline",
+    "recurring_rule": {},
+    "customer_id": 42,
+    "customer_invoice_data": {
+      "customer_invoice_template_id": 42,
+      "pdf_invoice_free_text": "Additional free field",
+      "pdf_invoice_subject": "Invoice title",
+      "pdf_description": "Invoice description",
+      "special_mention": "Additional details",
+      "invoice_lines": [
+        {
+          "label": "Demo label",
+          "quantity": 12,
+          "unit": "piece",
+          "raw_currency_unit_price": "33.333334",
+          "vat_rate": "FR_200",
+          "section_rank": 1,
+          "ledger_account_id": 1255,
+          "product_id": 42
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/external/v2/billing_subscriptions",
+    "query": {},
+    "body_json": {
+      "start": "2023-01-01",
+      "mode": {},
+      "payment_conditions": "upon_receipt",
+      "payment_method": "offline",
+      "recurring_rule": {},
+      "customer_id": 42,
+      "customer_invoice_data": {
+        "customer_invoice_template_id": 42,
+        "pdf_invoice_free_text": "Additional free field",
+        "pdf_invoice_subject": "Invoice title",
+        "pdf_description": "Invoice description",
+        "special_mention": "Additional details",
+        "invoice_lines": [
+          {
+            "label": "Demo label",
+            "quantity": 12,
+            "unit": "piece",
+            "raw_currency_unit_price": "33.333334",
+            "vat_rate": "FR_200",
+            "section_rank": 1,
+            "ledger_account_id": 1255,
+            "product_id": 42
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "next_occurrence": "2023-01-01",
+      "prev_occurrence": "2023-01-01",
+      "stopped_at": "2023-08-30T10:08:08.146343Z",
+      "start": "2023-01-01",
+      "finish": "2023-12-31",
+      "status": "draft",
+      "mode": "awaiting_validation",
+      "activated_at": "2023-08-30T10:08:08.146343Z",
+      "payment_conditions": "upon_receipt",
+      "payment_method": "offline",
+      "label": "exemple",
+      "email_settings": {
+        "recipients": [
+          "client@exemple.test"
+        ],
+        "billing_email_template": {
+          "id": 1,
+          "label": "exemple"
+        }
+      },
+      "recurring_rule": {
+        "day_of_month": [
+          2
+        ],
+        "month_of_year": [
+          2
+        ],
+        "week_start": 2,
+        "day": [
+          2
+        ],
+        "rule_type": "monthly",
+        "interval": 1,
+        "count": 12,
+        "until": "exemple"
+      },
+      "customer": {
+        "id": 42,
+        "url": "https://app.pennylane.com/api/external/v2/customers/42"
+      },
+      "customer_invoice_data": {
+        "label": "Demo label",
+        "currency": "EUR",
+        "amount": "230.32",
+        "currency_amount": "230.32",
+        "currency_amount_before_tax": "196.32",
+        "exchange_rate": "100.00",
+        "currency_tax": "34.0",
+        "language": "fr_FR",
+        "customer_invoice_template": {
+          "id": 1
+        },
+        "discount": {
+          "type": "absolute",
+          "value": "25"
+        },
+        "pdf_invoice_free_text": "Thanks for paying this invoice",
+        "pdf_invoice_subject": "Invoice subject",
+        "pdf_description": "Invoice description",
+        "special_mention": "Additional details",
+        "invoice_line_sections": {
+          "url": "https://app.pennylane.com/api/external/v2/billing_subscriptions/42/invoice_line_sections"
+        },
+        "invoice_lines": {
+          "url": "https://app.pennylane.com/api/external/v2/billing_subscriptions/42/invoice_lines"
+        }
+      },
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z"
+    }
+  },
+  "output": {
+    "id": 42,
+    "next_occurrence": "2023-01-01",
+    "prev_occurrence": "2023-01-01",
+    "stopped_at": "2023-08-30T10:08:08.146343Z",
+    "start": "2023-01-01",
+    "finish": "2023-12-31",
+    "status": "draft",
+    "mode": "awaiting_validation",
+    "activated_at": "2023-08-30T10:08:08.146343Z",
+    "payment_conditions": "upon_receipt",
+    "payment_method": "offline",
+    "label": "exemple",
+    "email_settings": {
+      "recipients": [
+        "client@exemple.test"
+      ],
+      "billing_email_template": {
+        "id": 1,
+        "label": "exemple"
+      }
+    },
+    "recurring_rule": {
+      "day_of_month": [
+        2
+      ],
+      "month_of_year": [
+        2
+      ],
+      "week_start": 2,
+      "day": [
+        2
+      ],
+      "rule_type": "monthly",
+      "interval": 1,
+      "count": 12,
+      "until": "exemple"
+    },
+    "customer": {
+      "id": 42,
+      "url": "https://app.pennylane.com/api/external/v2/customers/42"
+    },
+    "customer_invoice_data": {
+      "label": "Demo label",
+      "currency": "EUR",
+      "amount": "230.32",
+      "currency_amount": "230.32",
+      "currency_amount_before_tax": "196.32",
+      "exchange_rate": "100.00",
+      "currency_tax": "34.0",
+      "language": "fr_FR",
+      "customer_invoice_template": {
+        "id": 1
+      },
+      "discount": {
+        "type": "absolute",
+        "value": "25"
+      },
+      "pdf_invoice_free_text": "Thanks for paying this invoice",
+      "pdf_invoice_subject": "Invoice subject",
+      "pdf_description": "Invoice description",
+      "special_mention": "Additional details",
+      "invoice_line_sections": {
+        "url": "https://app.pennylane.com/api/external/v2/billing_subscriptions/42/invoice_line_sections"
+      },
+      "invoice_lines": {
+        "url": "https://app.pennylane.com/api/external/v2/billing_subscriptions/42/invoice_lines"
+      }
+    },
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z"
+  }
+}

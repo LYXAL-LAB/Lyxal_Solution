@@ -581,6 +581,82 @@ class SeveralFiles(unittest.TestCase):
         self.assertIsNone(generate.identifier_rule("country", {"type": "string", "example": "France"}))
 
 
+    def test_b3_tokens_and_examples_contrary_to_their_schema(self):
+        # Secrets de signature (whsec_), jetons Ory (Qonto), jetons de Shopify et adresse présignée
+        # (identifiant de clé d'accès AWS)
+        for token in ("whsec_" + "0" * 24, "ory_at_" + "a" * 20, "ory_rt_" + "a" * 20, "shpat_" + "0" * 32,
+                      "shpca_" + "0" * 32, "shppa_" + "0" * 32, "shpss_" + "0" * 32,
+                      "https://s3.exemple.test/f?X-Amz-Credential=" + "AKIA" + "0" * 16):
+            self.assertEqual(generate.without_tokens({"k": token}), {"k": generate.TOKEN_STAND_IN}, token)
+        self.assertTrue(generate.example_fits({"type": "array", "items": {"type": "string", "enum": ["a", "b"]}}, ["a"]))
+        self.assertFalse(generate.example_fits({"type": "array", "items": {"type": "string"}}, "a,b"))
+        self.assertFalse(generate.example_fits({"type": "array", "items": {"type": "string", "enum": ["a"]}}, ["c"]))
+        self.assertFalse(generate.example_fits({"type": "string", "enum": ["created_at:asc"]}, "created_at"))
+        self.assertTrue(generate.example_fits({"type": "integer"}, 3))
+        self.assertFalse(generate.example_fits({"type": "integer"}, True))
+        self.assertFalse(generate.example_fits({"type": "boolean"}, "true"))
+        self.assertTrue(generate.example_fits({}, {"libre": 1}))
+        # Format uuid contredit par l'exemple (IBAN de Qonto) : écarté, règle déduite du nom
+        ctx = generate.Context(None)
+        steps = generate.string_pipeline(ctx, {"type": "string", "format": "uuid", "example": "FR7616958000019475096658493"},
+                                         "debit_iban", "op.debit_iban")
+        self.assertEqual(steps, [{"rule": "iban"}])
+        self.assertIn("op.debit_iban : format uuid contredit par l'exemple, écarté", ctx.notes["inputs"])
+        steps = generate.string_pipeline(ctx, {"type": "string", "format": "uuid", "example": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"},
+                                         "id", "op.id")
+        self.assertEqual(steps[0]["rule"], "regex")
+        # Énumération écrite en oneOf de const : enum
+        spec = generate.Spec({"openapi": "3.1.0", "paths": {}})
+        flat, _, notes = spec.flatten({"type": "string", "oneOf": [{"const": "A"}, {"const": "B", "description": "b"}]})
+        self.assertEqual((flat.get("enum"), flat.get("type"), notes), (["A", "B"], "string", []))
+        # Période « 01-2023 » déclarée en date : format écarté
+        steps = generate.string_pipeline(ctx, {"type": "string", "format": "date", "example": "01-2023"}, "period_from", "op.period_from")
+        self.assertEqual(steps[0]["rule"], "required_string")
+        steps = generate.string_pipeline(ctx, {"type": "string", "format": "date", "example": "2023-01-31"}, "day", "op.day")
+        self.assertEqual(steps, [{"rule": "date_string"}])
+
+    def test_query_integers_omitted_headers_and_case_config(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "per_page", "in": "query", "schema": {"type": "string"}, "example": "25"},
+            {"name": "X-Sandbox-Token", "in": "header", "schema": {"type": "string"}},
+            {"name": "statuses[]", "in": "query", "schema": {"type": "array", "items": {"type": "string", "enum": ["a", "b"]}},
+             "example": "statuses[]=a&statuses[]=b"},
+        ]
+        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["per_page"]\nheaders_omitted = ["X-Sandbox-Token"]\n\n'
+                                    '[cases]\nconfig = { region = "eu" }\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["per_page"]["pipeline"][0]["rule"], "integer")
+            self.assertNotIn("x_sandbox_token", fields)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["config"], {"region": "eu"})
+            self.assertNotIn("statuses", case["input"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("widget_list.per_page : texte de la spécification lu comme un entier (réglages [inputs] integers)", coverage)
+            self.assertIn("en-tête X-Sandbox-Token non repris (réglages [inputs] headers_omitted)", coverage)
+            self.assertIn("exemple du paramètre statuses[] contraire à son schéma, écarté", coverage)
+        finally:
+            workspace.close()
+
+    def test_service_patterns_and_scopes_any(self):
+        generator = types.SimpleNamespace(settings={"services": {"default": "admin", "pattern": [
+            {"pattern": "^(query|mutation) (orderEdit)", "service": "order_edits"},
+            {"pattern": "^(query|mutation) (order)", "service": "orders"}]}})
+        for key, service in (("mutation orderEditBegin", "order_edits"), ("query orders", "orders"), ("query shop", "admin")):
+            chosen = types.SimpleNamespace(path="/graphql", key=key, raw={}, tags=[])
+            self.assertEqual(generate.Generator.service_of(generator, chosen), service, key)
+        notes = []
+        generator = types.SimpleNamespace(spec=types.SimpleNamespace(document={}), settings={"scopes_any": True},
+                                          ctx=types.SimpleNamespace(note=lambda kind, text: notes.append(text)),
+                                          required_scopes=set(), alternative_scopes=set())
+        operation = types.SimpleNamespace(key="k", security=[{"oauth": ["x:readonly", "x:all"]}])
+        self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), [])
+        self.assertEqual(generator.alternative_scopes, {"x:readonly", "x:all"})
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

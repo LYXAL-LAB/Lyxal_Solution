@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "marketingActivityExtensionId": "exemple",
+      "status": "ACTIVE"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MarketingActivityCreate($input: MarketingActivityCreateInput!) {\n  marketingActivityCreate(input: $input) {\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "marketingActivityExtensionId": "exemple",
+          "status": "ACTIVE"
+        }
+      },
+      "operationName": "MarketingActivityCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingActivityCreate": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_activity_create": {
+      "userErrors": []
+    }
+  }
+}

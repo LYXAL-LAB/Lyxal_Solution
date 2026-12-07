@@ -1,0 +1,2755 @@
+{
+  "operations": [
+    {
+      "id": "cart_transform_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une transformation de panier",
+        "en": "Creates a cart transform function that lets merchants customize how products are bundled and presented during checkout"
+      },
+      "input": {
+        "fields": {
+          "function_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "function_handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "block_on_failure": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "metafields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CartTransformCreate($functionId: String, $functionHandle: String, $blockOnFailure: Boolean, $metafields: [MetafieldInput!]) {\n  cartTransformCreate(functionId: $functionId, functionHandle: $functionHandle, blockOnFailure: $blockOnFailure, metafields: $metafields) {\n    cartTransform { blockOnFailure createdAt functionId id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "functionId": "input.function_id",
+              "functionHandle": "input.function_handle",
+              "blockOnFailure": "input.block_on_failure",
+              "metafields": "input.metafields"
+            },
+            "operation_name": "CartTransformCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cartTransformCreate/cartTransform",
+        "key": "cart_transform"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cartTransformCreate/userErrors"
+      }
+    },
+    {
+      "id": "cart_transform_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une transformation de panier",
+        "en": "Removes an existing cart transform function from the merchant's store, disabling any customized bundle or cart modification logic it provided"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CartTransformDelete($id: ID!) {\n  cartTransformDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CartTransformDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cartTransformDelete",
+        "key": "cart_transform_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/cartTransformDelete/userErrors"
+      }
+    },
+    {
+      "id": "delivery_customization_activation",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer ou désactiver des personnalisations de livraison",
+        "en": "Activates and deactivates delivery customizations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DeliveryCustomizationActivation($ids: [ID!]!, $enabled: Boolean!) {\n  deliveryCustomizationActivation(ids: $ids, enabled: $enabled) {\n    ids\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "enabled": "input.enabled"
+            },
+            "operation_name": "DeliveryCustomizationActivation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deliveryCustomizationActivation",
+        "key": "delivery_customization_activation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/deliveryCustomizationActivation/userErrors"
+      }
+    },
+    {
+      "id": "delivery_customization_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une personnalisation de livraison",
+        "en": "Creates a delivery customization"
+      },
+      "input": {
+        "fields": {
+          "delivery_customization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "functionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "functionHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DeliveryCustomizationCreate($deliveryCustomization: DeliveryCustomizationInput!) {\n  deliveryCustomizationCreate(deliveryCustomization: $deliveryCustomization) {\n    deliveryCustomization { createdAt enabled functionId id shopifyFunction { id } title }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "deliveryCustomization": "input.delivery_customization"
+            },
+            "operation_name": "DeliveryCustomizationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deliveryCustomizationCreate/deliveryCustomization",
+        "key": "delivery_customization"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/deliveryCustomizationCreate/userErrors"
+      }
+    },
+    {
+      "id": "delivery_customization_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une personnalisation de livraison",
+        "en": "Creates a delivery customization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DeliveryCustomizationDelete($id: ID!) {\n  deliveryCustomizationDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "DeliveryCustomizationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deliveryCustomizationDelete",
+        "key": "delivery_customization_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/deliveryCustomizationDelete/userErrors"
+      }
+    },
+    {
+      "id": "delivery_customization_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une personnalisation de livraison",
+        "en": "Updates a delivery customization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivery_customization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "functionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "functionHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DeliveryCustomizationUpdate($id: ID!, $deliveryCustomization: DeliveryCustomizationInput!) {\n  deliveryCustomizationUpdate(id: $id, deliveryCustomization: $deliveryCustomization) {\n    deliveryCustomization { createdAt enabled functionId id shopifyFunction { id } title }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "deliveryCustomization": "input.delivery_customization"
+            },
+            "operation_name": "DeliveryCustomizationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deliveryCustomizationUpdate/deliveryCustomization",
+        "key": "delivery_customization"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/deliveryCustomizationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_constraint_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle de contrainte de traitement",
+        "en": "Creates a fulfillment constraint rule and its metafield"
+      },
+      "input": {
+        "fields": {
+          "function_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "function_handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delivery_method_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "SHIPPING",
+                          "PICK_UP",
+                          "NONE",
+                          "RETAIL",
+                          "LOCAL",
+                          "PICKUP_POINT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "metafields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentConstraintRuleCreate($functionId: String, $functionHandle: String, $deliveryMethodTypes: [DeliveryMethodType!]!, $metafields: [MetafieldInput!]) {\n  fulfillmentConstraintRuleCreate(functionId: $functionId, functionHandle: $functionHandle, deliveryMethodTypes: $deliveryMethodTypes, metafields: $metafields) {\n    fulfillmentConstraintRule { deliveryMethodTypes function { id } id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "functionId": "input.function_id",
+              "functionHandle": "input.function_handle",
+              "deliveryMethodTypes": "input.delivery_method_types",
+              "metafields": "input.metafields"
+            },
+            "operation_name": "FulfillmentConstraintRuleCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentConstraintRuleCreate/fulfillmentConstraintRule",
+        "key": "fulfillment_constraint_rule"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentConstraintRuleCreate/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_constraint_rule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle de contrainte de traitement",
+        "en": "Deletes a fulfillment constraint rule and its metafields"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentConstraintRuleDelete($id: ID!) {\n  fulfillmentConstraintRuleDelete(id: $id) {\n    success\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FulfillmentConstraintRuleDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentConstraintRuleDelete",
+        "key": "fulfillment_constraint_rule_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentConstraintRuleDelete/userErrors"
+      }
+    },
+    {
+      "id": "fulfillment_constraint_rule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une règle de contrainte de traitement",
+        "en": "Update a fulfillment constraint rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delivery_method_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "SHIPPING",
+                          "PICK_UP",
+                          "NONE",
+                          "RETAIL",
+                          "LOCAL",
+                          "PICKUP_POINT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FulfillmentConstraintRuleUpdate($id: ID!, $deliveryMethodTypes: [DeliveryMethodType!]!) {\n  fulfillmentConstraintRuleUpdate(id: $id, deliveryMethodTypes: $deliveryMethodTypes) {\n    fulfillmentConstraintRule { deliveryMethodTypes function { id } id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "deliveryMethodTypes": "input.delivery_method_types"
+            },
+            "operation_name": "FulfillmentConstraintRuleUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentConstraintRuleUpdate/fulfillmentConstraintRule",
+        "key": "fulfillment_constraint_rule"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/fulfillmentConstraintRuleUpdate/userErrors"
+      }
+    },
+    {
+      "id": "payment_customization_activation",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer ou désactiver des personnalisations de paiement",
+        "en": "Activates or deactivates payment customizations for the shop"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentCustomizationActivation($ids: [ID!]!, $enabled: Boolean!) {\n  paymentCustomizationActivation(ids: $ids, enabled: $enabled) {\n    ids\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "enabled": "input.enabled"
+            },
+            "operation_name": "PaymentCustomizationActivation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentCustomizationActivation",
+        "key": "payment_customization_activation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentCustomizationActivation/userErrors"
+      }
+    },
+    {
+      "id": "payment_customization_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une personnalisation de paiement",
+        "en": "Creates a new payment customization for the shop"
+      },
+      "input": {
+        "fields": {
+          "payment_customization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "functionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "functionHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentCustomizationCreate($paymentCustomization: PaymentCustomizationInput!) {\n  paymentCustomizationCreate(paymentCustomization: $paymentCustomization) {\n    paymentCustomization { createdAt enabled functionId id shopifyFunction { id } title }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "paymentCustomization": "input.payment_customization"
+            },
+            "operation_name": "PaymentCustomizationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentCustomizationCreate/paymentCustomization",
+        "key": "payment_customization"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentCustomizationCreate/userErrors"
+      }
+    },
+    {
+      "id": "payment_customization_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une personnalisation de paiement",
+        "en": "Permanently deletes a payment customization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentCustomizationDelete($id: ID!) {\n  paymentCustomizationDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PaymentCustomizationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentCustomizationDelete",
+        "key": "payment_customization_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentCustomizationDelete/userErrors"
+      }
+    },
+    {
+      "id": "payment_customization_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une personnalisation de paiement",
+        "en": "Updates an existing payment customization, modifying its configuration for how payment methods are displayed at checkout"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_customization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "functionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "functionHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PaymentCustomizationUpdate($id: ID!, $paymentCustomization: PaymentCustomizationInput!) {\n  paymentCustomizationUpdate(id: $id, paymentCustomization: $paymentCustomization) {\n    paymentCustomization { createdAt enabled functionId id shopifyFunction { id } title }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "paymentCustomization": "input.payment_customization"
+            },
+            "operation_name": "PaymentCustomizationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentCustomizationUpdate/paymentCustomization",
+        "key": "payment_customization"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/paymentCustomizationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "validation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une validation du paiement",
+        "en": "Creates a cart and checkout validation: a server-side rule enforced before a customer can complete checkout"
+      },
+      "input": {
+        "fields": {
+          "validation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "functionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "functionHandle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "blockOnFailure": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ValidationCreate($validation: ValidationCreateInput!) {\n  validationCreate(validation: $validation) {\n    userErrors { code field message }\n    validation { blockOnFailure createdAt enabled id shopifyFunction { id } title }\n  }\n}",
+            "variables": {
+              "validation": "input.validation"
+            },
+            "operation_name": "ValidationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/validationCreate/validation",
+        "key": "validation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/validationCreate/userErrors"
+      }
+    },
+    {
+      "id": "validation_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une validation du paiement",
+        "en": "Deletes a cart and checkout validation, removing its rule from the shop's checkout"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ValidationDelete($id: ID!) {\n  validationDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ValidationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/validationDelete",
+        "key": "validation_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/validationDelete/userErrors"
+      }
+    },
+    {
+      "id": "validation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une validation du paiement",
+        "en": "Updates a cart and checkout validation"
+      },
+      "input": {
+        "fields": {
+          "validation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "blockOnFailure": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ValidationUpdate($validation: ValidationUpdateInput!, $id: ID!) {\n  validationUpdate(validation: $validation, id: $id) {\n    userErrors { code field message }\n    validation { blockOnFailure createdAt enabled id shopifyFunction { id } title }\n  }\n}",
+            "variables": {
+              "validation": "input.validation",
+              "id": "input.id"
+            },
+            "operation_name": "ValidationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/validationUpdate/validation",
+        "key": "validation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/validationUpdate/userErrors"
+      }
+    },
+    {
+      "id": "cart_transform_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transformations de panier",
+        "en": "Retrieves all cart transform functions currently deployed by your app within the merchant's store"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CartTransforms($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  cartTransforms(first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { blockOnFailure createdAt functionId id }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "CartTransforms"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cartTransforms/pageInfo/endCursor",
+        "has_more": "/data/cartTransforms/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cartTransforms/nodes",
+        "key": "cart_transforms"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "delivery_customization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personnalisation de livraison",
+        "en": "The delivery customization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query DeliveryCustomization($id: ID!) {\n  deliveryCustomization(id: $id) {\n    createdAt\n    enabled\n    errorHistory { errorsFirstOccurredAt firstOccurredAt hasBeenSharedSinceLastError hasSharedRecentErrors }\n    functionId\n    id\n    shopifyFunction { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    title\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "DeliveryCustomization"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deliveryCustomization",
+        "key": "delivery_customization"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "delivery_customization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnalisations de livraison",
+        "en": "The delivery customizations"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query DeliveryCustomizations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  deliveryCustomizations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt enabled functionId id shopifyFunction { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "query": "input.query"
+            },
+            "operation_name": "DeliveryCustomizations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/deliveryCustomizations/pageInfo/endCursor",
+        "has_more": "/data/deliveryCustomizations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/deliveryCustomizations/nodes",
+        "key": "delivery_customizations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fulfillment_constraint_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles de contrainte de traitement",
+        "en": "The fulfillment constraint rules that belong to a shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FulfillmentConstraintRules {\n  fulfillmentConstraintRules {\n    deliveryMethodTypes\n    function { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    id\n  }\n}",
+            "operation_name": "FulfillmentConstraintRules"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fulfillmentConstraintRules",
+        "key": "fulfillment_constraint_rules"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_customization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personnalisation de paiement",
+        "en": "The payment customization"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PaymentCustomization($id: ID!) {\n  paymentCustomization(id: $id) {\n    createdAt\n    enabled\n    errorHistory { errorsFirstOccurredAt firstOccurredAt hasBeenSharedSinceLastError hasSharedRecentErrors }\n    functionId\n    id\n    shopifyFunction { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    title\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PaymentCustomization"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentCustomization",
+        "key": "payment_customization"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_customization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnalisations de paiement",
+        "en": "The payment customizations"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PaymentCustomizations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  paymentCustomizations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt enabled functionId id shopifyFunction { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "query": "input.query"
+            },
+            "operation_name": "PaymentCustomizations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/paymentCustomizations/pageInfo/endCursor",
+        "has_more": "/data/paymentCustomizations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/paymentCustomizations/nodes",
+        "key": "payment_customizations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shopify_function_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fonction Shopify",
+        "en": "Returns a Shopify Function by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopifyFunction($id: String!) {\n  shopifyFunction(id: $id) {\n    apiType\n    apiVersion\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    appBridge { createPath detailsPath }\n    appKey\n    description\n    handle\n    id\n    inputQuery\n    title\n    useCreationUi\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ShopifyFunction"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shopifyFunction",
+        "key": "shopify_function"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shopify_function_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonctions Shopify",
+        "en": "Returns Shopify Functions owned by the querying API client installed on the shop"
+      },
+      "input": {
+        "fields": {
+          "api_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_creation_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ShopifyFunctions($apiType: String, $useCreationUi: Boolean, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  shopifyFunctions(apiType: $apiType, useCreationUi: $useCreationUi, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "apiType": "input.api_type",
+              "useCreationUi": "input.use_creation_ui",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "ShopifyFunctions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/shopifyFunctions/pageInfo/endCursor",
+        "has_more": "/data/shopifyFunctions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/shopifyFunctions/nodes",
+        "key": "shopify_functions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "validation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une validation du paiement",
+        "en": "Validation available on the shop"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Validation($id: ID!) {\n  validation(id: $id) {\n    blockOnFailure\n    createdAt\n    enabled\n    errorHistory { errorsFirstOccurredAt firstOccurredAt hasBeenSharedSinceLastError hasSharedRecentErrors }\n    id\n    shopifyFunction { apiType apiVersion app { id } appKey description handle id inputQuery title useCreationUi }\n    title\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Validation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/validation",
+        "key": "validation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "validation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les validations du paiement",
+        "en": "Validations available on the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Validations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ValidationSortKeys) {\n  validations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor node { id } }\n    nodes { blockOnFailure createdAt enabled id shopifyFunction { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key"
+            },
+            "operation_name": "Validations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/validations/pageInfo/endCursor",
+        "has_more": "/data/validations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/validations/nodes",
+        "key": "validations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment_link.read"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payment_links/0190a2b4-7c1e-7d3a-9f00-1234567890ab/payments",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payments": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "amount": {
+            "value": "13.30",
+            "currency": "EUR"
+          },
+          "status": "open",
+          "created_at": "2021-01-01T00:00:00Z",
+          "payment_method": "credit_card",
+          "paid_at": "2021-01-01T00:00:00Z",
+          "debitor_email": "john.doe@example.com"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "amount": {
+          "value": "13.30",
+          "currency": "EUR"
+        },
+        "status": "open",
+        "created_at": "2021-01-01T00:00:00Z",
+        "payment_method": "credit_card",
+        "paid_at": "2021-01-01T00:00:00Z",
+        "debitor_email": "john.doe@example.com"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

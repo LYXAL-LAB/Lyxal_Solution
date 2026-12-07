@@ -1,0 +1,183 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query DraftOrders($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: DraftOrderSortKeys, $query: String, $savedSearchId: ID) {\n  draftOrders(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { acceptAutomaticDiscounts allVariantPricesOverridden allowDiscountCodesInCheckout anyVariantPricesOverridden billingAddress { id } billingAddressMatchesShippingAddress completedAt createdAt currencyCode customer { id } defaultCursor discountCodes email hasTimelineComment id invoiceEmailTemplateSubject invoiceSentAt invoiceUrl legacyResourceId name note2 order { id } paymentTerms { id } phone platformDiscounts { id } poNumber presentmentCurrencyCode ready reserveInventoryUntil shippingAddress { id } shippingLine { id } status tags taxExempt taxesIncluded totalQuantityOfLineItems totalWeight transformerFingerprint updatedAt visibleToCustomer }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "DraftOrders"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "draftOrders": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "acceptAutomaticDiscounts": false,
+              "allVariantPricesOverridden": false,
+              "allowDiscountCodesInCheckout": false,
+              "anyVariantPricesOverridden": false,
+              "billingAddress": {
+                "id": "id-1"
+              },
+              "billingAddressMatchesShippingAddress": false,
+              "completedAt": "2026-01-15T10:00:00Z",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "currencyCode": "USD",
+              "customer": {
+                "id": "id-1"
+              },
+              "defaultCursor": "exemple",
+              "discountCodes": [
+                "exemple"
+              ],
+              "email": "exemple",
+              "hasTimelineComment": false,
+              "id": "id-1",
+              "invoiceEmailTemplateSubject": "exemple",
+              "invoiceSentAt": "2026-01-15T10:00:00Z",
+              "invoiceUrl": "https://exemple.test/a",
+              "legacyResourceId": "exemple",
+              "name": "exemple",
+              "note2": "exemple",
+              "order": {
+                "id": "id-1"
+              },
+              "paymentTerms": {
+                "id": "id-1"
+              },
+              "phone": "exemple",
+              "platformDiscounts": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "poNumber": "exemple",
+              "presentmentCurrencyCode": "USD",
+              "ready": false,
+              "reserveInventoryUntil": "2026-01-15T10:00:00Z",
+              "shippingAddress": {
+                "id": "id-1"
+              },
+              "shippingLine": {
+                "id": "id-1"
+              },
+              "status": "COMPLETED",
+              "tags": [
+                "exemple"
+              ],
+              "taxExempt": false,
+              "taxesIncluded": false,
+              "totalQuantityOfLineItems": 1,
+              "totalWeight": "exemple",
+              "transformerFingerprint": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "visibleToCustomer": false
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "draft_orders": [
+      {
+        "acceptAutomaticDiscounts": false,
+        "allVariantPricesOverridden": false,
+        "allowDiscountCodesInCheckout": false,
+        "anyVariantPricesOverridden": false,
+        "billingAddress": {
+          "id": "id-1"
+        },
+        "billingAddressMatchesShippingAddress": false,
+        "completedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currencyCode": "USD",
+        "customer": {
+          "id": "id-1"
+        },
+        "defaultCursor": "exemple",
+        "discountCodes": [
+          "exemple"
+        ],
+        "email": "exemple",
+        "hasTimelineComment": false,
+        "id": "id-1",
+        "invoiceEmailTemplateSubject": "exemple",
+        "invoiceSentAt": "2026-01-15T10:00:00Z",
+        "invoiceUrl": "https://exemple.test/a",
+        "legacyResourceId": "exemple",
+        "name": "exemple",
+        "note2": "exemple",
+        "order": {
+          "id": "id-1"
+        },
+        "paymentTerms": {
+          "id": "id-1"
+        },
+        "phone": "exemple",
+        "platformDiscounts": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "poNumber": "exemple",
+        "presentmentCurrencyCode": "USD",
+        "ready": false,
+        "reserveInventoryUntil": "2026-01-15T10:00:00Z",
+        "shippingAddress": {
+          "id": "id-1"
+        },
+        "shippingLine": {
+          "id": "id-1"
+        },
+        "status": "COMPLETED",
+        "tags": [
+          "exemple"
+        ],
+        "taxExempt": false,
+        "taxesIncluded": false,
+        "totalQuantityOfLineItems": 1,
+        "totalWeight": "exemple",
+        "transformerFingerprint": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "visibleToCustomer": false
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

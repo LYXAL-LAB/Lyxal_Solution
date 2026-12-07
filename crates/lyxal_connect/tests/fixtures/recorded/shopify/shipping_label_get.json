@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ShippingLabel($id: ID!) {\n  shippingLabel(id: $id) {\n    cancellable\n    id\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    printed\n    shippingDocuments { documentType format printedAt shippingLabelId url }\n    trackingInfo { company number url }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ShippingLabel"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shippingLabel": {
+          "cancellable": false,
+          "id": "id-1",
+          "location": {
+            "activatable": false,
+            "addressVerified": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deactivatable": false,
+            "deactivatedAt": "exemple",
+            "deletable": false,
+            "fulfillmentService": {
+              "id": "id-1"
+            },
+            "fulfillsOnlineOrders": false,
+            "hasActiveInventory": false,
+            "hasUnfulfilledOrders": false,
+            "id": "id-1",
+            "isActive": false,
+            "isFulfillmentService": false,
+            "legacyResourceId": "exemple",
+            "name": "exemple",
+            "shipsInventory": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "printed": false,
+          "shippingDocuments": [
+            {
+              "documentType": "LABEL",
+              "format": "PDF",
+              "printedAt": "2026-01-15T10:00:00Z",
+              "shippingLabelId": "id-1",
+              "url": "https://exemple.test/a"
+            }
+          ],
+          "trackingInfo": {
+            "company": "exemple",
+            "number": "exemple",
+            "url": "https://exemple.test/a"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "shipping_label": {
+      "cancellable": false,
+      "id": "id-1",
+      "location": {
+        "activatable": false,
+        "addressVerified": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deactivatable": false,
+        "deactivatedAt": "exemple",
+        "deletable": false,
+        "fulfillmentService": {
+          "id": "id-1"
+        },
+        "fulfillsOnlineOrders": false,
+        "hasActiveInventory": false,
+        "hasUnfulfilledOrders": false,
+        "id": "id-1",
+        "isActive": false,
+        "isFulfillmentService": false,
+        "legacyResourceId": "exemple",
+        "name": "exemple",
+        "shipsInventory": false,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "printed": false,
+      "shippingDocuments": [
+        {
+          "documentType": "LABEL",
+          "format": "PDF",
+          "printedAt": "2026-01-15T10:00:00Z",
+          "shippingLabelId": "id-1",
+          "url": "https://exemple.test/a"
+        }
+      ],
+      "trackingInfo": {
+        "company": "exemple",
+        "number": "exemple",
+        "url": "https://exemple.test/a"
+      }
+    }
+  }
+}

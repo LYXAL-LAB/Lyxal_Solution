@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "membership.write"
+  ],
+  "input": {
+    "membership": {
+      "email": "client@qonto.com",
+      "first_name": "Bruce Thomas Patrick",
+      "last_name": "Wayne",
+      "role": "employee"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/memberships/invite_employee_or_accountant",
+    "query": {},
+    "body_json": {
+      "membership": {
+        "email": "client@qonto.com",
+        "first_name": "Bruce Thomas Patrick",
+        "last_name": "Wayne",
+        "role": "employee"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "membership": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "first_name": "Bruce Thomas Patrick",
+        "last_name": "Wayne",
+        "email": "client@qonto.com",
+        "role": "reporting",
+        "locale": "exemple",
+        "team_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      }
+    }
+  },
+  "output": {
+    "membership": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "first_name": "Bruce Thomas Patrick",
+      "last_name": "Wayne",
+      "email": "client@qonto.com",
+      "role": "reporting",
+      "locale": "exemple",
+      "team_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "definition": {
+      "key": "exemple",
+      "name": "exemple",
+      "ownerType": "API_PERMISSION",
+      "type": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetafieldDefinitionCreate($definition: MetafieldDefinitionInput!) {\n  metafieldDefinitionCreate(definition: $definition) {\n    createdDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code elementIndex elementKey field message }\n  }\n}",
+      "variables": {
+        "definition": {
+          "key": "exemple",
+          "name": "exemple",
+          "ownerType": "API_PERMISSION",
+          "type": "exemple"
+        }
+      },
+      "operationName": "MetafieldDefinitionCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

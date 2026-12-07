@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "fulfillment_id": "exemple",
+    "tracking_info_input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentTrackingInfoUpdate($fulfillmentId: ID!, $trackingInfoInput: FulfillmentTrackingInput!, $notifyCustomer: Boolean) {\n  fulfillmentTrackingInfoUpdate(fulfillmentId: $fulfillmentId, trackingInfoInput: $trackingInfoInput, notifyCustomer: $notifyCustomer) {\n    fulfillment { createdAt deliveredAt displayStatus estimatedDeliveryAt id inTransitAt legacyResourceId location { id } name order { id } requiresShipping service { id } shippingLabel { id } status totalQuantity updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "fulfillmentId": "exemple",
+        "trackingInfoInput": {}
+      },
+      "operationName": "FulfillmentTrackingInfoUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentTrackingInfoUpdate": {
+          "fulfillment": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deliveredAt": "2026-01-15T10:00:00Z",
+            "displayStatus": "ATTEMPTED_DELIVERY",
+            "estimatedDeliveryAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "inTransitAt": "2026-01-15T10:00:00Z",
+            "legacyResourceId": "exemple",
+            "location": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "order": {
+              "id": "id-1"
+            },
+            "requiresShipping": false,
+            "service": {
+              "id": "id-1"
+            },
+            "shippingLabel": {
+              "id": "id-1"
+            },
+            "status": "SUCCESS",
+            "totalQuantity": 1,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "deliveredAt": "2026-01-15T10:00:00Z",
+      "displayStatus": "ATTEMPTED_DELIVERY",
+      "estimatedDeliveryAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "inTransitAt": "2026-01-15T10:00:00Z",
+      "legacyResourceId": "exemple",
+      "location": {
+        "id": "id-1"
+      },
+      "name": "exemple",
+      "order": {
+        "id": "id-1"
+      },
+      "requiresShipping": false,
+      "service": {
+        "id": "id-1"
+      },
+      "shippingLabel": {
+        "id": "id-1"
+      },
+      "status": "SUCCESS",
+      "totalQuantity": 1,
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

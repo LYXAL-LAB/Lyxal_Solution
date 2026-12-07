@@ -1,0 +1,176 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "fulfillment_hold": {
+      "reason": "AWAITING_PAYMENT"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FulfillmentOrderHold($id: ID!, $fulfillmentHold: FulfillmentOrderHoldInput!) {\n  fulfillmentOrderHold(id: $id, fulfillmentHold: $fulfillmentHold) {\n    fulfillmentHold { displayReason handle heldByApp { id } heldByRequestingApp id reason reasonNotes }\n    fulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    remainingFulfillmentOrder { createdAt deliveryMethod { id } destination { id } fulfillAt fulfillBy fulfillmentHolds { id } id order { id } orderId orderName orderProcessedAt requestStatus status updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "fulfillmentHold": {
+          "reason": "AWAITING_PAYMENT"
+        }
+      },
+      "operationName": "FulfillmentOrderHold"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fulfillmentOrderHold": {
+          "fulfillmentHold": {
+            "displayReason": "exemple",
+            "handle": "exemple",
+            "heldByApp": {
+              "id": "id-1"
+            },
+            "heldByRequestingApp": false,
+            "id": "id-1",
+            "reason": "AWAITING_PAYMENT",
+            "reasonNotes": "exemple"
+          },
+          "fulfillmentOrder": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deliveryMethod": {
+              "id": "id-1"
+            },
+            "destination": {
+              "id": "id-1"
+            },
+            "fulfillAt": "2026-01-15T10:00:00Z",
+            "fulfillBy": "2026-01-15T10:00:00Z",
+            "fulfillmentHolds": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "orderId": "id-1",
+            "orderName": "exemple",
+            "orderProcessedAt": "2026-01-15T10:00:00Z",
+            "requestStatus": "UNSUBMITTED",
+            "status": "OPEN",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "remainingFulfillmentOrder": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deliveryMethod": {
+              "id": "id-1"
+            },
+            "destination": {
+              "id": "id-1"
+            },
+            "fulfillAt": "2026-01-15T10:00:00Z",
+            "fulfillBy": "2026-01-15T10:00:00Z",
+            "fulfillmentHolds": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "id": "id-1",
+            "order": {
+              "id": "id-1"
+            },
+            "orderId": "id-1",
+            "orderName": "exemple",
+            "orderProcessedAt": "2026-01-15T10:00:00Z",
+            "requestStatus": "UNSUBMITTED",
+            "status": "OPEN",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "fulfillment_order_hold": {
+      "fulfillmentHold": {
+        "displayReason": "exemple",
+        "handle": "exemple",
+        "heldByApp": {
+          "id": "id-1"
+        },
+        "heldByRequestingApp": false,
+        "id": "id-1",
+        "reason": "AWAITING_PAYMENT",
+        "reasonNotes": "exemple"
+      },
+      "fulfillmentOrder": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deliveryMethod": {
+          "id": "id-1"
+        },
+        "destination": {
+          "id": "id-1"
+        },
+        "fulfillAt": "2026-01-15T10:00:00Z",
+        "fulfillBy": "2026-01-15T10:00:00Z",
+        "fulfillmentHolds": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "orderId": "id-1",
+        "orderName": "exemple",
+        "orderProcessedAt": "2026-01-15T10:00:00Z",
+        "requestStatus": "UNSUBMITTED",
+        "status": "OPEN",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "remainingFulfillmentOrder": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deliveryMethod": {
+          "id": "id-1"
+        },
+        "destination": {
+          "id": "id-1"
+        },
+        "fulfillAt": "2026-01-15T10:00:00Z",
+        "fulfillBy": "2026-01-15T10:00:00Z",
+        "fulfillmentHolds": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "id": "id-1",
+        "order": {
+          "id": "id-1"
+        },
+        "orderId": "id-1",
+        "orderName": "exemple",
+        "orderProcessedAt": "2026-01-15T10:00:00Z",
+        "requestStatus": "UNSUBMITTED",
+        "status": "OPEN",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "userErrors": []
+    }
+  }
+}

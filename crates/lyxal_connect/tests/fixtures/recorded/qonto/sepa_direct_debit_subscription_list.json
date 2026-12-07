@@ -1,0 +1,86 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sepa_direct_debit.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/sepa/direct_debit_subscriptions",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "direct_debit_subscriptions": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "direct_debit_mandate_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "initial_collection_date": "2026-01-15",
+          "amount": {
+            "value": "102.34",
+            "currency": "EUR"
+          },
+          "reference": "exemple",
+          "status": "scheduled",
+          "schedule_type": "one_off",
+          "schedule_custom_interval": 2,
+          "schedule_custom_unit": "weeks",
+          "schedule_total_collection_count": 12,
+          "schedule_next_collection_date": "2026-11-15",
+          "schedule_end_date": "2027-09-15",
+          "notify_client": false,
+          "sign_url": "https://exemple.test/a",
+          "created_at": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "direct_debit_subscriptions": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "direct_debit_mandate_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "bank_account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "initial_collection_date": "2026-01-15",
+        "amount": {
+          "value": "102.34",
+          "currency": "EUR"
+        },
+        "reference": "exemple",
+        "status": "scheduled",
+        "schedule_type": "one_off",
+        "schedule_custom_interval": 2,
+        "schedule_custom_unit": "weeks",
+        "schedule_total_collection_count": 12,
+        "schedule_next_collection_date": "2026-11-15",
+        "schedule_end_date": "2027-09-15",
+        "notify_client": false,
+        "sign_url": "https://exemple.test/a",
+        "created_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

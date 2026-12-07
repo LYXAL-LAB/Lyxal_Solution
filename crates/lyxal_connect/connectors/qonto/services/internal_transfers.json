@@ -1,0 +1,103 @@
+{
+  "operations": [
+    {
+      "id": "internal_transfer_create",
+      "effect": "write",
+      "scopes": [
+        "internal_transfer.write"
+      ],
+      "labels": {
+        "fr": "Créer un virement interne",
+        "en": "Create an internal transfer"
+      },
+      "input": {
+        "fields": {
+          "internal_transfer": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "debit_iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "credit_iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "internal_transfers"
+        ],
+        "body": {
+          "json": {
+            "internal_transfer": "input.internal_transfer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      },
+      "idempotency_header": "x-qonto-idempotency-key"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryItemUpdate($id: ID!, $input: InventoryItemInput!) {\n  inventoryItemUpdate(id: $id, input: $input) {\n    inventoryItem { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "InventoryItemUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryItemUpdate": {
+          "inventoryItem": {
+            "countryCodeOfOrigin": "AF",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "duplicateSkuCount": 1,
+            "harmonizedSystemCode": "exemple",
+            "id": "id-1",
+            "inventoryHistoryUrl": "https://exemple.test/a",
+            "legacyResourceId": "exemple",
+            "measurement": {
+              "id": "id-1"
+            },
+            "provinceCodeOfOrigin": "exemple",
+            "requiresShipping": false,
+            "sku": "exemple",
+            "tracked": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_item": {
+      "countryCodeOfOrigin": "AF",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "duplicateSkuCount": 1,
+      "harmonizedSystemCode": "exemple",
+      "id": "id-1",
+      "inventoryHistoryUrl": "https://exemple.test/a",
+      "legacyResourceId": "exemple",
+      "measurement": {
+        "id": "id-1"
+      },
+      "provinceCodeOfOrigin": "exemple",
+      "requiresShipping": false,
+      "sku": "exemple",
+      "tracked": false,
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

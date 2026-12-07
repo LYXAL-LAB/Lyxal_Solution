@@ -1,0 +1,218 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "type": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MetaobjectDefinitionByType($type: String!) {\n  metaobjectDefinitionByType(type: $type) {\n    access { admin customerAccount storefront }\n    createdAt\n    createdByApp { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdByStaff { accountType active avatar { id } email exists firstName id initials isShopOwner lastName locale name phone }\n    description\n    displayNameKey\n    fieldDefinitions { description key name required }\n    hasThumbnailField\n    id\n    metaobjectsCount\n    name\n    standardTemplate { description displayNameKey name type }\n    type\n    updatedAt\n  }\n}",
+      "variables": {
+        "type": "exemple"
+      },
+      "operationName": "MetaobjectDefinitionByType"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metaobjectDefinitionByType": {
+          "access": {
+            "admin": "MERCHANT_READ",
+            "customerAccount": "NONE",
+            "storefront": "NONE"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "createdByApp": {
+            "apiKey": "exemple",
+            "appStoreAppUrl": "https://exemple.test/a",
+            "appStoreDeveloperUrl": "https://exemple.test/a",
+            "banner": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "developerName": "exemple",
+            "developerType": "SHOPIFY",
+            "embedded": false,
+            "features": [
+              "exemple"
+            ],
+            "handle": "exemple",
+            "icon": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "installUrl": "https://exemple.test/a",
+            "installation": {
+              "id": "id-1"
+            },
+            "isPostPurchaseAppInUse": false,
+            "previouslyInstalled": false,
+            "pricingDetails": "exemple",
+            "pricingDetailsSummary": "exemple",
+            "privacyPolicyUrl": "https://exemple.test/a",
+            "publicCategory": "PRIVATE",
+            "published": false,
+            "screenshots": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shopifyDeveloped": false,
+            "title": "exemple",
+            "uninstallMessage": "exemple",
+            "webhookApiVersion": "exemple"
+          },
+          "createdByStaff": {
+            "accountType": "REGULAR",
+            "active": false,
+            "avatar": {
+              "id": "id-1"
+            },
+            "email": "exemple",
+            "exists": false,
+            "firstName": "exemple",
+            "id": "id-1",
+            "initials": [
+              "exemple"
+            ],
+            "isShopOwner": false,
+            "lastName": "exemple",
+            "locale": "exemple",
+            "name": "exemple",
+            "phone": "exemple"
+          },
+          "description": "exemple",
+          "displayNameKey": "exemple",
+          "fieldDefinitions": [
+            {
+              "description": "exemple",
+              "key": "exemple",
+              "name": "exemple",
+              "required": false
+            }
+          ],
+          "hasThumbnailField": false,
+          "id": "id-1",
+          "metaobjectsCount": 1,
+          "name": "exemple",
+          "standardTemplate": {
+            "description": "exemple",
+            "displayNameKey": "exemple",
+            "name": "exemple",
+            "type": "exemple"
+          },
+          "type": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "metaobject_definition_by_type": {
+      "access": {
+        "admin": "MERCHANT_READ",
+        "customerAccount": "NONE",
+        "storefront": "NONE"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "createdByApp": {
+        "apiKey": "exemple",
+        "appStoreAppUrl": "https://exemple.test/a",
+        "appStoreDeveloperUrl": "https://exemple.test/a",
+        "banner": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "developerName": "exemple",
+        "developerType": "SHOPIFY",
+        "embedded": false,
+        "features": [
+          "exemple"
+        ],
+        "handle": "exemple",
+        "icon": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "installUrl": "https://exemple.test/a",
+        "installation": {
+          "id": "id-1"
+        },
+        "isPostPurchaseAppInUse": false,
+        "previouslyInstalled": false,
+        "pricingDetails": "exemple",
+        "pricingDetailsSummary": "exemple",
+        "privacyPolicyUrl": "https://exemple.test/a",
+        "publicCategory": "PRIVATE",
+        "published": false,
+        "screenshots": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shopifyDeveloped": false,
+        "title": "exemple",
+        "uninstallMessage": "exemple",
+        "webhookApiVersion": "exemple"
+      },
+      "createdByStaff": {
+        "accountType": "REGULAR",
+        "active": false,
+        "avatar": {
+          "id": "id-1"
+        },
+        "email": "exemple",
+        "exists": false,
+        "firstName": "exemple",
+        "id": "id-1",
+        "initials": [
+          "exemple"
+        ],
+        "isShopOwner": false,
+        "lastName": "exemple",
+        "locale": "exemple",
+        "name": "exemple",
+        "phone": "exemple"
+      },
+      "description": "exemple",
+      "displayNameKey": "exemple",
+      "fieldDefinitions": [
+        {
+          "description": "exemple",
+          "key": "exemple",
+          "name": "exemple",
+          "required": false
+        }
+      ],
+      "hasThumbnailField": false,
+      "id": "id-1",
+      "metaobjectsCount": 1,
+      "name": "exemple",
+      "standardTemplate": {
+        "description": "exemple",
+        "displayNameKey": "exemple",
+        "name": "exemple",
+        "type": "exemple"
+      },
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

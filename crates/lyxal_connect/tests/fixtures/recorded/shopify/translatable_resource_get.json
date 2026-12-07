@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "resource_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query TranslatableResource($resourceId: ID!) {\n  translatableResource(resourceId: $resourceId) {\n    resourceId\n    translatableContent { digest key locale type value }\n  }\n}",
+      "variables": {
+        "resourceId": "exemple"
+      },
+      "operationName": "TranslatableResource"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "translatableResource": {
+          "resourceId": "id-1",
+          "translatableContent": [
+            {
+              "digest": "exemple",
+              "key": "exemple",
+              "locale": "exemple",
+              "type": "JSON_STRING",
+              "value": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "translatable_resource": {
+      "resourceId": "id-1",
+      "translatableContent": [
+        {
+          "digest": "exemple",
+          "key": "exemple",
+          "locale": "exemple",
+          "type": "JSON_STRING",
+          "value": "exemple"
+        }
+      ]
+    }
+  }
+}

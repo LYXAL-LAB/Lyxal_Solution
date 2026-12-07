@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "title": "exemple",
+    "handle": "exemple",
+    "items": [
+      {
+        "title": "exemple",
+        "type": "FRONTPAGE"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MenuCreate($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {\n  menuCreate(title: $title, handle: $handle, items: $items) {\n    menu { createdAt handle id isDefault items { id } title }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "title": "exemple",
+        "handle": "exemple",
+        "items": [
+          {
+            "title": "exemple",
+            "type": "FRONTPAGE"
+          }
+        ]
+      },
+      "operationName": "MenuCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "menuCreate": {
+          "menu": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "handle": "exemple",
+            "id": "id-1",
+            "isDefault": false,
+            "items": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "title": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "menu": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "handle": "exemple",
+      "id": "id-1",
+      "isDefault": false,
+      "items": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "title": "exemple"
+    }
+  }
+}

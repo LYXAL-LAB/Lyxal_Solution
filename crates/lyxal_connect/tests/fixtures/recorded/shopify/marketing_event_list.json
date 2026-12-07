@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query MarketingEvents($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MarketingEventSortKeys, $query: String) {\n  marketingEvents(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { app { id } channelHandle createdAt description endedAt id legacyResourceId manageUrl marketingChannelType previewUrl remoteId scheduledToEndAt sourceAndMedium startedAt type utmCampaign utmMedium utmSource }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "MarketingEvents"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketingEvents": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "app": {
+                "id": "id-1"
+              },
+              "channelHandle": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "endedAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "legacyResourceId": "exemple",
+              "manageUrl": "https://exemple.test/a",
+              "marketingChannelType": "SEARCH",
+              "previewUrl": "https://exemple.test/a",
+              "remoteId": "exemple",
+              "scheduledToEndAt": "2026-01-15T10:00:00Z",
+              "sourceAndMedium": "exemple",
+              "startedAt": "2026-01-15T10:00:00Z",
+              "type": "ABANDONED_CART",
+              "utmCampaign": "exemple",
+              "utmMedium": "exemple",
+              "utmSource": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "marketing_events": [
+      {
+        "app": {
+          "id": "id-1"
+        },
+        "channelHandle": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "endedAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "legacyResourceId": "exemple",
+        "manageUrl": "https://exemple.test/a",
+        "marketingChannelType": "SEARCH",
+        "previewUrl": "https://exemple.test/a",
+        "remoteId": "exemple",
+        "scheduledToEndAt": "2026-01-15T10:00:00Z",
+        "sourceAndMedium": "exemple",
+        "startedAt": "2026-01-15T10:00:00Z",
+        "type": "ABANDONED_CART",
+        "utmCampaign": "exemple",
+        "utmMedium": "exemple",
+        "utmSource": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

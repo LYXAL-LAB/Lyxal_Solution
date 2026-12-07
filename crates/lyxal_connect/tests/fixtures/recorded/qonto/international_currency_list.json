@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "source": "EUR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/international/currencies",
+    "query": {
+      "source": "EUR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "country_code": "FR",
+          "suggestion_priority": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "currencies": [
+      {
+        "currency_code": "EUR",
+        "country_code": "FR",
+        "suggestion_priority": 1
+      }
+    ]
+  }
+}

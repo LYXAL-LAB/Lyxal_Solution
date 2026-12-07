@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetafieldDefinitionDelete($id: ID, $identifier: MetafieldDefinitionIdentifierInput, $deleteAllAssociatedMetafields: Boolean) {\n  metafieldDefinitionDelete(id: $id, identifier: $identifier, deleteAllAssociatedMetafields: $deleteAllAssociatedMetafields) {\n    deletedDefinition { key namespace ownerType }\n    deletedDefinitionId\n    userErrors { code field message }\n  }\n}",
+      "variables": {},
+      "operationName": "MetafieldDefinitionDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldDefinitionDelete": {
+          "deletedDefinition": {
+            "key": "exemple",
+            "namespace": "exemple",
+            "ownerType": "API_PERMISSION"
+          },
+          "deletedDefinitionId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "deleted_definition": {
+      "key": "exemple",
+      "namespace": "exemple",
+      "ownerType": "API_PERMISSION"
+    }
+  }
+}

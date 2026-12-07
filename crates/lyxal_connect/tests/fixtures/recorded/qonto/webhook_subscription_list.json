@@ -1,0 +1,100 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "webhook"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/webhook_subscriptions",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "subscriptions": [
+        {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "organization_id": "123e4567-e89b-12d3-a456-426614174000",
+          "membership_id": "123e4567-e89b-12d3-a456-426614174000",
+          "callback_url": "https://api.partner.com/webhooks/qonto",
+          "types": [
+            "v1/transactions",
+            "v1/accounts",
+            "v1/organizations",
+            "v1/memberships",
+            "v1/consent-revocations",
+            "v1/cards",
+            "v1/payment-links",
+            "v1/payment-links-connections",
+            "v1/beneficiaries",
+            "v1/client-invoices",
+            "v1/sepa-direct-debit-mandates",
+            "v1/sepa-direct-debit-collections",
+            "v1/terminal-payments",
+            "v1/clients",
+            "v1/products",
+            "v1/transfers",
+            "v1/recurring-transfers"
+          ],
+          "description": "Production webhook for transactions",
+          "created_at": "2025-01-24T10:55:00Z",
+          "updated_at": "2025-01-24T10:55:00Z"
+        }
+      ],
+      "meta": {
+        "current_page": 2,
+        "next_page": 3,
+        "prev_page": 1,
+        "total_pages": 11,
+        "total_count": 210,
+        "per_page": 20
+      }
+    }
+  },
+  "output": {
+    "webhook_subscriptions": [
+      {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "organization_id": "123e4567-e89b-12d3-a456-426614174000",
+        "membership_id": "123e4567-e89b-12d3-a456-426614174000",
+        "callback_url": "https://api.partner.com/webhooks/qonto",
+        "types": [
+          "v1/transactions",
+          "v1/accounts",
+          "v1/organizations",
+          "v1/memberships",
+          "v1/consent-revocations",
+          "v1/cards",
+          "v1/payment-links",
+          "v1/payment-links-connections",
+          "v1/beneficiaries",
+          "v1/client-invoices",
+          "v1/sepa-direct-debit-mandates",
+          "v1/sepa-direct-debit-collections",
+          "v1/terminal-payments",
+          "v1/clients",
+          "v1/products",
+          "v1/transfers",
+          "v1/recurring-transfers"
+        ],
+        "description": "Production webhook for transactions",
+        "created_at": "2025-01-24T10:55:00Z",
+        "updated_at": "2025-01-24T10:55:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

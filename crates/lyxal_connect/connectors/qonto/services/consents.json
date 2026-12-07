@@ -1,0 +1,31 @@
+{
+  "operations": [
+    {
+      "id": "consent_revoke",
+      "effect": "write",
+      "scopes": [
+        "organization.read"
+      ],
+      "labels": {
+        "fr": "Révoquer les consentements OAuth de l'application",
+        "en": "Revoke consents"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "oauth2",
+          "consents"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "embed_auth_link.write"
+  ],
+  "input": {
+    "embed_auth_link": {
+      "post_authn_action": "create_payment_link",
+      "callback_url": "https://your-website.com/callback"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/embed_auth_links",
+    "query": {},
+    "body_json": {
+      "embed_auth_link": {
+        "post_authn_action": "create_payment_link",
+        "callback_url": "https://your-website.com/callback"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "embed_auth_link": {
+        "url": "https://embed.qonto.com/embed-auth-link/b079da82-0226-41a6-a39a-95b16c288915",
+        "post_authn_action": "create_payment_link",
+        "callback_url": "https://your-website.com/callback",
+        "expired_at": "2026-01-15T10:00:00Z",
+        "used_at": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "embed_auth_link": {
+      "url": "https://embed.qonto.com/embed-auth-link/b079da82-0226-41a6-a39a-95b16c288915",
+      "post_authn_action": "create_payment_link",
+      "callback_url": "https://your-website.com/callback",
+      "expired_at": "2026-01-15T10:00:00Z",
+      "used_at": "2026-01-15T10:00:00Z"
+    }
+  }
+}

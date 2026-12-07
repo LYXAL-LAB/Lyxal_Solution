@@ -1,0 +1,46 @@
+{
+  "operations": [
+    {
+      "id": "encoded_request_dispatch",
+      "effect": "write",
+      "labels": {
+        "fr": "Transmettre une requête encodée",
+        "en": "Dispatch an encoded request"
+      },
+      "input": {
+        "fields": {
+          "data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "encoded_requests",
+          "dispatch"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

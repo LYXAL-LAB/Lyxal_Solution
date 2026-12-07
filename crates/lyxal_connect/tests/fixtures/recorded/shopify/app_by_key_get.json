@@ -1,0 +1,250 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "api_key": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query AppByKey($apiKey: String!) {\n  appByKey(apiKey: $apiKey) {\n    apiKey\n    appStoreAppUrl\n    appStoreDeveloperUrl\n    availableAccessScopes { description handle }\n    banner { altText createdAt height id thumbhash url width }\n    createdAt\n    description\n    developerName\n    developerType\n    embedded\n    failedRequirements { action { id } message }\n    features\n    feedback { app { id } channel { id } feedbackGeneratedAt state }\n    handle\n    icon { altText createdAt height id thumbhash url width }\n    id\n    installUrl\n    installation { activeSubscriptions { id } app { id } createdAt id launchUrl uninstallUrl }\n    isPostPurchaseAppInUse\n    optionalAccessScopes { description handle }\n    previouslyInstalled\n    pricingDetails\n    pricingDetailsSummary\n    privacyPolicyUrl\n    publicCategory\n    published\n    requestedAccessScopes { description handle }\n    screenshots { altText createdAt height id thumbhash url width }\n    shopifyDeveloped\n    title\n    uninstallMessage\n    webhookApiVersion\n  }\n}",
+      "variables": {
+        "apiKey": "exemple"
+      },
+      "operationName": "AppByKey"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "appByKey": {
+          "apiKey": "exemple",
+          "appStoreAppUrl": "https://exemple.test/a",
+          "appStoreDeveloperUrl": "https://exemple.test/a",
+          "availableAccessScopes": [
+            {
+              "description": "exemple",
+              "handle": "exemple"
+            }
+          ],
+          "banner": {
+            "altText": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "height": 1,
+            "id": "id-1",
+            "thumbhash": "exemple",
+            "url": "https://exemple.test/a",
+            "width": 1
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "developerName": "exemple",
+          "developerType": "SHOPIFY",
+          "embedded": false,
+          "failedRequirements": [
+            {
+              "action": {
+                "id": "exemple"
+              },
+              "message": "exemple"
+            }
+          ],
+          "features": [
+            "exemple"
+          ],
+          "feedback": {
+            "app": {
+              "id": "id-1"
+            },
+            "channel": {
+              "id": "id-1"
+            },
+            "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+            "state": "ACCEPTED"
+          },
+          "handle": "exemple",
+          "icon": {
+            "altText": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "height": 1,
+            "id": "id-1",
+            "thumbhash": "exemple",
+            "url": "https://exemple.test/a",
+            "width": 1
+          },
+          "id": "id-1",
+          "installUrl": "https://exemple.test/a",
+          "installation": {
+            "activeSubscriptions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "app": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "launchUrl": "https://exemple.test/a",
+            "uninstallUrl": "https://exemple.test/a"
+          },
+          "isPostPurchaseAppInUse": false,
+          "optionalAccessScopes": [
+            {
+              "description": "exemple",
+              "handle": "exemple"
+            }
+          ],
+          "previouslyInstalled": false,
+          "pricingDetails": "exemple",
+          "pricingDetailsSummary": "exemple",
+          "privacyPolicyUrl": "https://exemple.test/a",
+          "publicCategory": "PRIVATE",
+          "published": false,
+          "requestedAccessScopes": [
+            {
+              "description": "exemple",
+              "handle": "exemple"
+            }
+          ],
+          "screenshots": [
+            {
+              "altText": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "height": 1,
+              "id": "id-1",
+              "thumbhash": "exemple",
+              "url": "https://exemple.test/a",
+              "width": 1
+            }
+          ],
+          "shopifyDeveloped": false,
+          "title": "exemple",
+          "uninstallMessage": "exemple",
+          "webhookApiVersion": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "app_by_key": {
+      "apiKey": "exemple",
+      "appStoreAppUrl": "https://exemple.test/a",
+      "appStoreDeveloperUrl": "https://exemple.test/a",
+      "availableAccessScopes": [
+        {
+          "description": "exemple",
+          "handle": "exemple"
+        }
+      ],
+      "banner": {
+        "altText": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "height": 1,
+        "id": "id-1",
+        "thumbhash": "exemple",
+        "url": "https://exemple.test/a",
+        "width": 1
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "developerName": "exemple",
+      "developerType": "SHOPIFY",
+      "embedded": false,
+      "failedRequirements": [
+        {
+          "action": {
+            "id": "exemple"
+          },
+          "message": "exemple"
+        }
+      ],
+      "features": [
+        "exemple"
+      ],
+      "feedback": {
+        "app": {
+          "id": "id-1"
+        },
+        "channel": {
+          "id": "id-1"
+        },
+        "feedbackGeneratedAt": "2026-01-15T10:00:00Z",
+        "state": "ACCEPTED"
+      },
+      "handle": "exemple",
+      "icon": {
+        "altText": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "height": 1,
+        "id": "id-1",
+        "thumbhash": "exemple",
+        "url": "https://exemple.test/a",
+        "width": 1
+      },
+      "id": "id-1",
+      "installUrl": "https://exemple.test/a",
+      "installation": {
+        "activeSubscriptions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "app": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "launchUrl": "https://exemple.test/a",
+        "uninstallUrl": "https://exemple.test/a"
+      },
+      "isPostPurchaseAppInUse": false,
+      "optionalAccessScopes": [
+        {
+          "description": "exemple",
+          "handle": "exemple"
+        }
+      ],
+      "previouslyInstalled": false,
+      "pricingDetails": "exemple",
+      "pricingDetailsSummary": "exemple",
+      "privacyPolicyUrl": "https://exemple.test/a",
+      "publicCategory": "PRIVATE",
+      "published": false,
+      "requestedAccessScopes": [
+        {
+          "description": "exemple",
+          "handle": "exemple"
+        }
+      ],
+      "screenshots": [
+        {
+          "altText": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "height": 1,
+          "id": "id-1",
+          "thumbhash": "exemple",
+          "url": "https://exemple.test/a",
+          "width": 1
+        }
+      ],
+      "shopifyDeveloped": false,
+      "title": "exemple",
+      "uninstallMessage": "exemple",
+      "webhookApiVersion": "exemple"
+    }
+  }
+}

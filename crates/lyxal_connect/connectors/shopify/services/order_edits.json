@@ -1,0 +1,2398 @@
+{
+  "operations": [
+    {
+      "id": "order_edit_add_custom_item",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un article personnalisé à une modification de commande",
+        "en": "Adds a custom line item to an existing [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currencyCode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USD",
+                                "EUR",
+                                "GBP",
+                                "CAD",
+                                "AFN",
+                                "ALL",
+                                "DZD",
+                                "AOA",
+                                "ARS",
+                                "AMD",
+                                "AWG",
+                                "AUD",
+                                "BBD",
+                                "AZN",
+                                "BDT",
+                                "BSD",
+                                "BHD",
+                                "BIF",
+                                "BYN",
+                                "BZD",
+                                "BMD",
+                                "BTN",
+                                "BAM",
+                                "BRL",
+                                "BOB",
+                                "BWP",
+                                "BND",
+                                "BGN",
+                                "MMK",
+                                "KHR",
+                                "CVE",
+                                "XCG",
+                                "KYD",
+                                "XAF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "KMF",
+                                "CDF",
+                                "CRC",
+                                "HRK",
+                                "CZK",
+                                "DKK",
+                                "DJF",
+                                "DOP",
+                                "XCD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "FKP",
+                                "XPF",
+                                "FJD",
+                                "GIP",
+                                "GMD",
+                                "GHS",
+                                "GTQ",
+                                "GYD",
+                                "GEL",
+                                "GNF",
+                                "HTG",
+                                "HNL",
+                                "HKD",
+                                "HUF",
+                                "ISK",
+                                "INR",
+                                "IDR",
+                                "ILS",
+                                "IRR",
+                                "IQD",
+                                "JMD",
+                                "JPY",
+                                "JEP",
+                                "JOD",
+                                "KZT",
+                                "KES",
+                                "KID",
+                                "KWD",
+                                "KGS",
+                                "LAK",
+                                "LVL",
+                                "LBP",
+                                "LSL",
+                                "LRD",
+                                "LYD",
+                                "LTL",
+                                "MGA",
+                                "MKD",
+                                "MOP",
+                                "MWK",
+                                "MVR",
+                                "MRU",
+                                "MXN",
+                                "MYR",
+                                "MUR",
+                                "MDL",
+                                "MAD",
+                                "MNT",
+                                "MZN",
+                                "NAD",
+                                "NPR",
+                                "NZD",
+                                "NIO",
+                                "NGN",
+                                "NOK",
+                                "OMR",
+                                "PAB",
+                                "PKR",
+                                "PGK",
+                                "PYG",
+                                "PEN",
+                                "PHP",
+                                "PLN",
+                                "QAR",
+                                "RON",
+                                "RUB",
+                                "RWF",
+                                "WST",
+                                "SHP",
+                                "SAR",
+                                "RSD",
+                                "SCR",
+                                "SLL",
+                                "SGD",
+                                "SDG",
+                                "SOS",
+                                "SYP",
+                                "ZAR",
+                                "KRW",
+                                "SSP",
+                                "SBD",
+                                "LKR",
+                                "SRD",
+                                "SZL",
+                                "SEK",
+                                "CHF",
+                                "TWD",
+                                "THB",
+                                "TJS",
+                                "TZS",
+                                "TOP",
+                                "TTD",
+                                "TND",
+                                "TRY",
+                                "TMT",
+                                "UGX",
+                                "UAH",
+                                "AED",
+                                "UYU",
+                                "UZS",
+                                "VUV",
+                                "VES",
+                                "VND",
+                                "XOF",
+                                "YER",
+                                "ZMW",
+                                "USDC",
+                                "STN",
+                                "VED",
+                                "XXX"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "taxable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "requires_shipping": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditAddCustomItem($id: ID!, $title: String!, $locationId: ID, $price: MoneyInput!, $quantity: Int!, $taxable: Boolean, $requiresShipping: Boolean) {\n  orderEditAddCustomItem(id: $id, title: $title, locationId: $locationId, price: $price, quantity: $quantity, taxable: $taxable, requiresShipping: $requiresShipping) {\n    calculatedLineItem { createdAt editableQuantity editableQuantityBeforeChanges hasStagedLineItemDiscount id image { id } quantity restockable restocking sku title variant { id } variantTitle }\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "title": "input.title",
+              "locationId": "input.location_id",
+              "price": "input.price",
+              "quantity": "input.quantity",
+              "taxable": "input.taxable",
+              "requiresShipping": "input.requires_shipping"
+            },
+            "operation_name": "OrderEditAddCustomItem"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditAddCustomItem",
+        "key": "order_edit_add_custom_item"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditAddCustomItem/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_add_line_item_discount",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une réduction à une ligne d'une modification de commande",
+        "en": "Applies a discount to a [`LineItem`](https://shopify.dev/docs/api/admin-graphql/latest/objects/LineItem) during an order edit session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "fixedValue": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "percentValue": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditAddLineItemDiscount($id: ID!, $lineItemId: ID!, $discount: OrderEditAppliedDiscountInput!) {\n  orderEditAddLineItemDiscount(id: $id, lineItemId: $lineItemId, discount: $discount) {\n    addedDiscountStagedChange { createdAt description id }\n    calculatedLineItem { createdAt editableQuantity editableQuantityBeforeChanges hasStagedLineItemDiscount id image { id } quantity restockable restocking sku title variant { id } variantTitle }\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "lineItemId": "input.line_item_id",
+              "discount": "input.discount"
+            },
+            "operation_name": "OrderEditAddLineItemDiscount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditAddLineItemDiscount",
+        "key": "order_edit_add_line_item_discount"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditAddLineItemDiscount/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_add_shipping_line",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne d'expédition à une modification de commande",
+        "en": "Adds a custom shipping line to an [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order) during an edit session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_line": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "price": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditAddShippingLine($id: ID!, $shippingLine: OrderEditAddShippingLineInput!) {\n  orderEditAddShippingLine(id: $id, shippingLine: $shippingLine) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    calculatedShippingLine { id stagedStatus title }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "shippingLine": "input.shipping_line"
+            },
+            "operation_name": "OrderEditAddShippingLine"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditAddShippingLine",
+        "key": "order_edit_add_shipping_line"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditAddShippingLine/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_add_variant",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une variante à une modification de commande",
+        "en": "Adds a [`ProductVariant`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant) as a line item to an [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order) that"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "variant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "allow_duplicates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditAddVariant($id: ID!, $variantId: ID!, $locationId: ID, $quantity: Int!, $allowDuplicates: Boolean) {\n  orderEditAddVariant(id: $id, variantId: $variantId, locationId: $locationId, quantity: $quantity, allowDuplicates: $allowDuplicates) {\n    calculatedLineItem { createdAt editableQuantity editableQuantityBeforeChanges hasStagedLineItemDiscount id image { id } quantity restockable restocking sku title variant { id } variantTitle }\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "variantId": "input.variant_id",
+              "locationId": "input.location_id",
+              "quantity": "input.quantity",
+              "allowDuplicates": "input.allow_duplicates"
+            },
+            "operation_name": "OrderEditAddVariant"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditAddVariant",
+        "key": "order_edit_add_variant"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditAddVariant/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_begin",
+      "effect": "write",
+      "labels": {
+        "fr": "Commencer la modification d'une commande",
+        "en": "Starts an order editing session that enables you to modify an existing [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditBegin($id: ID!) {\n  orderEditBegin(id: $id) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "OrderEditBegin"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditBegin",
+        "key": "order_edit_begin"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditBegin/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_commit",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider la modification d'une commande",
+        "en": "Applies staged changes from an order editing session to the original order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_customer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "staff_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditCommit($id: ID!, $notifyCustomer: Boolean, $staffNote: String) {\n  orderEditCommit(id: $id, notifyCustomer: $notifyCustomer, staffNote: $staffNote) {\n    order { additionalFees { id } app { id } billingAddress { id } billingAddressMatchesShippingAddress canMarkAsPaid canNotifyCustomer cancelReason cancelledAt capturable cartToken checkoutToken clientIp closed closedAt confirmationNumber confirmed createdAt currencyCode currentSubtotalLineItemsQuantity currentTotalWeight customer { id } customerAcceptsMarketing customerLocale discountCode discountCodes displayAddress { id } displayFinancialStatus displayFulfillmentStatus displayRequestedEditStatus disputes { id } dutiesIncluded edited email estimatedTaxes fulfillable fulfillments { id } fullyPaid hasTimelineComment id legacyResourceId merchantBusinessEntity { id } merchantEditable merchantEditableErrors merchantOfRecordApp { id } name note number paymentGatewayNames paymentTerms { id } phone poNumber presentmentCurrencyCode processedAt productNetwork publication { id } refundable refunds { id } registeredSourceUrl requiresShipping restockable retailLocation { id } returnStatus shippingAddress { id } shippingLine { id } sourceIdentifier sourceName staffMember { id } statusPageUrl subtotalLineItemsQuantity tags taxExempt taxesIncluded test totalWeight transactions { id } unpaid updatedAt }\n    successMessages\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "notifyCustomer": "input.notify_customer",
+              "staffNote": "input.staff_note"
+            },
+            "operation_name": "OrderEditCommit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditCommit/order",
+        "key": "order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditCommit/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_remove_discount",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une réduction d'une modification de commande",
+        "en": "Removes a discount on the current order edit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discount_application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditRemoveDiscount($id: ID!, $discountApplicationId: ID!) {\n  orderEditRemoveDiscount(id: $id, discountApplicationId: $discountApplicationId) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "discountApplicationId": "input.discount_application_id"
+            },
+            "operation_name": "OrderEditRemoveDiscount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditRemoveDiscount",
+        "key": "order_edit_remove_discount"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditRemoveDiscount/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_remove_shipping_line",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une ligne d'expédition d'une modification de commande",
+        "en": "Removes a shipping line from an existing order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_line_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditRemoveShippingLine($id: ID!, $shippingLineId: ID!) {\n  orderEditRemoveShippingLine(id: $id, shippingLineId: $shippingLineId) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "shippingLineId": "input.shipping_line_id"
+            },
+            "operation_name": "OrderEditRemoveShippingLine"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditRemoveShippingLine",
+        "key": "order_edit_remove_shipping_line"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditRemoveShippingLine/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_set_quantity",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer la quantité d'une ligne d'une modification de commande",
+        "en": "Sets the quantity of a line item on an order that's being edited"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "restock": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditSetQuantity($id: ID!, $lineItemId: ID!, $quantity: Int!, $restock: Boolean, $locationId: ID) {\n  orderEditSetQuantity(id: $id, lineItemId: $lineItemId, quantity: $quantity, restock: $restock, locationId: $locationId) {\n    calculatedLineItem { createdAt editableQuantity editableQuantityBeforeChanges hasStagedLineItemDiscount id image { id } quantity restockable restocking sku title variant { id } variantTitle }\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "lineItemId": "input.line_item_id",
+              "quantity": "input.quantity",
+              "restock": "input.restock",
+              "locationId": "input.location_id"
+            },
+            "operation_name": "OrderEditSetQuantity"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditSetQuantity",
+        "key": "order_edit_set_quantity"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditSetQuantity/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_update_discount",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réduction d'une modification de commande",
+        "en": "Updates a manual discount on the current order edit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "fixedValue": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "percentValue": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "discount_application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditUpdateDiscount($id: ID!, $discount: OrderEditAppliedDiscountInput!, $discountApplicationId: ID!) {\n  orderEditUpdateDiscount(id: $id, discount: $discount, discountApplicationId: $discountApplicationId) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "discount": "input.discount",
+              "discountApplicationId": "input.discount_application_id"
+            },
+            "operation_name": "OrderEditUpdateDiscount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditUpdateDiscount",
+        "key": "order_edit_update_discount"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditUpdateDiscount/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_update_shipping_line",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne d'expédition d'une modification de commande",
+        "en": "Updates a shipping line on the current order edit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_line": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "price": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_line_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderEditUpdateShippingLine($id: ID!, $shippingLine: OrderEditUpdateShippingLineInput!, $shippingLineId: ID!) {\n  orderEditUpdateShippingLine(id: $id, shippingLine: $shippingLine, shippingLineId: $shippingLineId) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "shippingLine": "input.shipping_line",
+              "shippingLineId": "input.shipping_line_id"
+            },
+            "operation_name": "OrderEditUpdateShippingLine"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditUpdateShippingLine",
+        "key": "order_edit_update_shipping_line"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderEditUpdateShippingLine/userErrors"
+      }
+    },
+    {
+      "id": "requested_order_edit_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande de modification de commande",
+        "en": "Creates a requested order edit on an order on behalf of a buyer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "orderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "removals": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "lineItemId": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "quantity": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": -2147483648,
+                                                            "max_value": 2147483647
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestedOrderEditCreate($input: RequestedOrderEditCreateInput!) {\n  requestedOrderEditCreate(input: $input) {\n    requestedOrderEdit { createdAt id order { id } requestDeclinedAt requestResolvedAt requestedAt status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestedOrderEditCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestedOrderEditCreate/requestedOrderEdit",
+        "key": "requested_order_edit"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/requestedOrderEditCreate/userErrors"
+      }
+    },
+    {
+      "id": "requested_order_edit_decline",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser une demande de modification de commande",
+        "en": "Declines a requested order edit on an order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "declineNote": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestedOrderEditDecline($input: RequestedOrderEditDeclineInput!) {\n  requestedOrderEditDecline(input: $input) {\n    requestedOrderEdit { createdAt id order { id } requestDeclinedAt requestResolvedAt requestedAt status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestedOrderEditDecline"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestedOrderEditDecline/requestedOrderEdit",
+        "key": "requested_order_edit"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/requestedOrderEditDecline/userErrors"
+      }
+    },
+    {
+      "id": "requested_order_edit_resolve",
+      "effect": "write",
+      "labels": {
+        "fr": "Résoudre une demande de modification de commande",
+        "en": "Resolves a requested order edit on an order, marking it as completed"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestedOrderEditResolve($input: RequestedOrderEditResolveInput!) {\n  requestedOrderEditResolve(input: $input) {\n    requestedOrderEdit { createdAt id order { id } requestDeclinedAt requestResolvedAt requestedAt status updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestedOrderEditResolve"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestedOrderEditResolve/requestedOrderEdit",
+        "key": "requested_order_edit"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/requestedOrderEditResolve/userErrors"
+      }
+    },
+    {
+      "id": "order_edit_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session de modification de commande",
+        "en": "Returns a `OrderEditSession` resource by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query OrderEditSession($id: ID!) {\n  orderEditSession(id: $id) {\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "OrderEditSession"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderEditSession",
+        "key": "order_edit_session"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "requested_order_edit_calculate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer une demande de modification de commande",
+        "en": "The calculated financial outcome of a requested order edit"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "orderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "removals": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "lineItemId": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "quantity": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": -2147483648,
+                                                            "max_value": 2147483647
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query RequestedOrderEditCalculate($input: CalculateRequestedOrderEditInput!) {\n  requestedOrderEditCalculate(input: $input) {\n    __typename\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestedOrderEditCalculate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestedOrderEditCalculate",
+        "key": "requested_order_edit_calculate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,637 @@
+{
+  "operations": [
+    {
+      "id": "store_credit_account_credit",
+      "effect": "write",
+      "labels": {
+        "fr": "Créditer un compte d'avoir",
+        "en": "Adds funds to a [`StoreCreditAccount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccount) by creating a [`StoreCreditAccountCreditTransaction`](https://shopify.dev/docs/api/"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "creditAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "expiresAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "notify": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation StoreCreditAccountCredit($id: ID!, $creditInput: StoreCreditAccountCreditInput!) {\n  storeCreditAccountCredit(id: $id, creditInput: $creditInput) {\n    storeCreditAccountTransaction { account { id } createdAt event expiresAt id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "creditInput": "input.credit_input"
+            },
+            "operation_name": "StoreCreditAccountCredit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/storeCreditAccountCredit/storeCreditAccountTransaction",
+        "key": "store_credit_account_transaction"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/storeCreditAccountCredit/userErrors"
+      }
+    },
+    {
+      "id": "store_credit_account_debit",
+      "effect": "write",
+      "labels": {
+        "fr": "Débiter un compte d'avoir",
+        "en": "Creates a debit transaction that decreases the store credit account balance by the given amount"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "debit_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "debitAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currencyCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "USD",
+                                            "EUR",
+                                            "GBP",
+                                            "CAD",
+                                            "AFN",
+                                            "ALL",
+                                            "DZD",
+                                            "AOA",
+                                            "ARS",
+                                            "AMD",
+                                            "AWG",
+                                            "AUD",
+                                            "BBD",
+                                            "AZN",
+                                            "BDT",
+                                            "BSD",
+                                            "BHD",
+                                            "BIF",
+                                            "BYN",
+                                            "BZD",
+                                            "BMD",
+                                            "BTN",
+                                            "BAM",
+                                            "BRL",
+                                            "BOB",
+                                            "BWP",
+                                            "BND",
+                                            "BGN",
+                                            "MMK",
+                                            "KHR",
+                                            "CVE",
+                                            "XCG",
+                                            "KYD",
+                                            "XAF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "KMF",
+                                            "CDF",
+                                            "CRC",
+                                            "HRK",
+                                            "CZK",
+                                            "DKK",
+                                            "DJF",
+                                            "DOP",
+                                            "XCD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "FKP",
+                                            "XPF",
+                                            "FJD",
+                                            "GIP",
+                                            "GMD",
+                                            "GHS",
+                                            "GTQ",
+                                            "GYD",
+                                            "GEL",
+                                            "GNF",
+                                            "HTG",
+                                            "HNL",
+                                            "HKD",
+                                            "HUF",
+                                            "ISK",
+                                            "INR",
+                                            "IDR",
+                                            "ILS",
+                                            "IRR",
+                                            "IQD",
+                                            "JMD",
+                                            "JPY",
+                                            "JEP",
+                                            "JOD",
+                                            "KZT",
+                                            "KES",
+                                            "KID",
+                                            "KWD",
+                                            "KGS",
+                                            "LAK",
+                                            "LVL",
+                                            "LBP",
+                                            "LSL",
+                                            "LRD",
+                                            "LYD",
+                                            "LTL",
+                                            "MGA",
+                                            "MKD",
+                                            "MOP",
+                                            "MWK",
+                                            "MVR",
+                                            "MRU",
+                                            "MXN",
+                                            "MYR",
+                                            "MUR",
+                                            "MDL",
+                                            "MAD",
+                                            "MNT",
+                                            "MZN",
+                                            "NAD",
+                                            "NPR",
+                                            "NZD",
+                                            "NIO",
+                                            "NGN",
+                                            "NOK",
+                                            "OMR",
+                                            "PAB",
+                                            "PKR",
+                                            "PGK",
+                                            "PYG",
+                                            "PEN",
+                                            "PHP",
+                                            "PLN",
+                                            "QAR",
+                                            "RON",
+                                            "RUB",
+                                            "RWF",
+                                            "WST",
+                                            "SHP",
+                                            "SAR",
+                                            "RSD",
+                                            "SCR",
+                                            "SLL",
+                                            "SGD",
+                                            "SDG",
+                                            "SOS",
+                                            "SYP",
+                                            "ZAR",
+                                            "KRW",
+                                            "SSP",
+                                            "SBD",
+                                            "LKR",
+                                            "SRD",
+                                            "SZL",
+                                            "SEK",
+                                            "CHF",
+                                            "TWD",
+                                            "THB",
+                                            "TJS",
+                                            "TZS",
+                                            "TOP",
+                                            "TTD",
+                                            "TND",
+                                            "TRY",
+                                            "TMT",
+                                            "UGX",
+                                            "UAH",
+                                            "AED",
+                                            "UYU",
+                                            "UZS",
+                                            "VUV",
+                                            "VES",
+                                            "VND",
+                                            "XOF",
+                                            "YER",
+                                            "ZMW",
+                                            "USDC",
+                                            "STN",
+                                            "VED",
+                                            "XXX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation StoreCreditAccountDebit($id: ID!, $debitInput: StoreCreditAccountDebitInput!) {\n  storeCreditAccountDebit(id: $id, debitInput: $debitInput) {\n    storeCreditAccountTransaction { account { id } createdAt event id }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "debitInput": "input.debit_input"
+            },
+            "operation_name": "StoreCreditAccountDebit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/storeCreditAccountDebit/storeCreditAccountTransaction",
+        "key": "store_credit_account_transaction"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/storeCreditAccountDebit/userErrors"
+      }
+    },
+    {
+      "id": "store_credit_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte d'avoir",
+        "en": "Retrieves a [`StoreCreditAccount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccount) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StoreCreditAccount($id: ID!) {\n  storeCreditAccount(id: $id) {\n    balance { amount currencyCode }\n    createdAt\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "StoreCreditAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/storeCreditAccount",
+        "key": "store_credit_account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "store_credit_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration des avoirs",
+        "en": "Returns the store credit configuration for a shop, including whether store credit is enabled for customers at checkout"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StoreCreditConfiguration {\n  storeCreditConfiguration {\n    storeCreditEnabled\n  }\n}",
+            "operation_name": "StoreCreditConfiguration"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/storeCreditConfiguration",
+        "key": "store_credit_configuration"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

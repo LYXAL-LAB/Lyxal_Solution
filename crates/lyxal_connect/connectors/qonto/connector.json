@@ -1,0 +1,429 @@
+{
+  "id": "qonto",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.qonto.name",
+    "description": "connect.qonto.description"
+  },
+  "categories": [
+    "banking"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.qonto.com/api-reference/business-api/introduction",
+  "hosts": {
+    "exact": [
+      "oauth.qonto.com",
+      "thirdparty.qonto.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://thirdparty.qonto.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://oauth.qonto.com/oauth2/auth",
+      "token_url": "https://oauth.qonto.com/oauth2/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "offline_access",
+        "organization.read"
+      ],
+      "offered_scopes": [
+        "attachment.read"
+      ]
+    },
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "login",
+        "secret_key"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "{login}:{secret_key}"
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 15,
+    "burst": 100
+  },
+  "test": {
+    "operation": "organization_whoami"
+  },
+  "whoami": {
+    "operation": "organization_whoami"
+  },
+  "services": [
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "business_accounts",
+      "labels": {
+        "fr": "Comptes professionnels",
+        "en": "Business accounts"
+      }
+    },
+    {
+      "id": "cards",
+      "labels": {
+        "fr": "Cartes",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "cash_flow_categories",
+      "labels": {
+        "fr": "Catégories de trésorerie",
+        "en": "Cash flow categories"
+      }
+    },
+    {
+      "id": "cash_flow_scenarios",
+      "labels": {
+        "fr": "Scénarios de trésorerie",
+        "en": "Cash flow scenarios"
+      }
+    },
+    {
+      "id": "cash_flow_targets",
+      "labels": {
+        "fr": "Objectifs de trésorerie",
+        "en": "Cash flow targets"
+      }
+    },
+    {
+      "id": "client_invoices",
+      "labels": {
+        "fr": "Factures clients",
+        "en": "Client invoices"
+      }
+    },
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Clients",
+        "en": "Clients"
+      }
+    },
+    {
+      "id": "consents",
+      "labels": {
+        "fr": "Consentements OAuth",
+        "en": "OAuth consents"
+      }
+    },
+    {
+      "id": "credit_notes",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Credit notes"
+      }
+    },
+    {
+      "id": "einvoicing",
+      "labels": {
+        "fr": "Facturation électronique",
+        "en": "E-invoicing"
+      }
+    },
+    {
+      "id": "embed_auth_links",
+      "labels": {
+        "fr": "Liens d'authentification intégrée",
+        "en": "Embed auth links"
+      }
+    },
+    {
+      "id": "encoded_requests",
+      "labels": {
+        "fr": "Requêtes encodées",
+        "en": "Encoded requests"
+      }
+    },
+    {
+      "id": "insurance_contracts",
+      "labels": {
+        "fr": "Contrats d'assurance",
+        "en": "Insurance contracts"
+      }
+    },
+    {
+      "id": "internal_transfers",
+      "labels": {
+        "fr": "Virements internes",
+        "en": "Internal transfers"
+      }
+    },
+    {
+      "id": "international_transfers",
+      "labels": {
+        "fr": "Virements internationaux",
+        "en": "International transfers"
+      }
+    },
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Labels"
+      }
+    },
+    {
+      "id": "memberships",
+      "labels": {
+        "fr": "Membres",
+        "en": "Memberships"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "payment_links",
+      "labels": {
+        "fr": "Liens de paiement",
+        "en": "Payment links"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits",
+        "en": "Products"
+      }
+    },
+    {
+      "id": "quotes",
+      "labels": {
+        "fr": "Devis",
+        "en": "Quotes"
+      }
+    },
+    {
+      "id": "recurring_invoices",
+      "labels": {
+        "fr": "Factures récurrentes",
+        "en": "Recurring invoices"
+      }
+    },
+    {
+      "id": "reminders",
+      "labels": {
+        "fr": "Relances de paiement",
+        "en": "Payment reminders"
+      }
+    },
+    {
+      "id": "requests",
+      "labels": {
+        "fr": "Demandes",
+        "en": "Requests"
+      }
+    },
+    {
+      "id": "sepa_direct_debit",
+      "labels": {
+        "fr": "Prélèvements SEPA",
+        "en": "SEPA direct debit"
+      }
+    },
+    {
+      "id": "sepa_transfers",
+      "labels": {
+        "fr": "Virements SEPA",
+        "en": "SEPA transfers"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Réglages de facturation",
+        "en": "Invoicing settings"
+      }
+    },
+    {
+      "id": "statements",
+      "labels": {
+        "fr": "Relevés",
+        "en": "Statements"
+      }
+    },
+    {
+      "id": "subscription",
+      "labels": {
+        "fr": "Abonnement Qonto",
+        "en": "Qonto subscription"
+      }
+    },
+    {
+      "id": "supplier_invoices",
+      "labels": {
+        "fr": "Factures fournisseurs",
+        "en": "Supplier invoices"
+      }
+    },
+    {
+      "id": "suppliers",
+      "labels": {
+        "fr": "Fournisseurs",
+        "en": "Suppliers"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes",
+        "en": "Teams"
+      }
+    },
+    {
+      "id": "terminals",
+      "labels": {
+        "fr": "Terminaux de paiement",
+        "en": "Payment terminals"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions",
+        "en": "Transactions"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-qonto-signature",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        },
+        "content": "timestamp.body"
+      },
+      "secret": "provider",
+      "subscription": "qonto_webhook_subscription",
+      "subscription_options": {
+        "events": [
+          "v1/transactions"
+        ]
+      },
+      "scopes": [
+        "webhook"
+      ],
+      "config": {
+        "fields": {
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 17
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "v1/transactions",
+                          "v1/accounts",
+                          "v1/organizations",
+                          "v1/memberships",
+                          "v1/consent-revocations",
+                          "v1/cards",
+                          "v1/payment-links",
+                          "v1/payment-links-connections",
+                          "v1/beneficiaries",
+                          "v1/client-invoices",
+                          "v1/sepa-direct-debit-mandates",
+                          "v1/sepa-direct-debit-collections",
+                          "v1/terminal-payments",
+                          "v1/clients",
+                          "v1/products",
+                          "v1/transfers",
+                          "v1/recurring-transfers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.qonto.events"
+      }
+    },
+    {
+      "id": "transactions",
+      "kind": "polling",
+      "operation": "transaction_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "scopes": [
+        "organization.read"
+      ],
+      "config": {
+        "fields": {
+          "bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.qonto.transactions"
+      }
+    }
+  ]
+}

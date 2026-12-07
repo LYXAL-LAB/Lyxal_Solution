@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "search": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query SegmentValueSuggestions($search: String!, $filterQueryName: String, $functionParameterQueryName: String, $first: Int, $after: String, $last: Int, $before: String) {\n  segmentValueSuggestions(search: $search, filterQueryName: $filterQueryName, functionParameterQueryName: $functionParameterQueryName, first: $first, after: $after, last: $last, before: $before) {\n    edges { cursor }\n    nodes { localizedValue queryName }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "search": "exemple",
+        "first": 50
+      },
+      "operationName": "SegmentValueSuggestions"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "segmentValueSuggestions": {
+          "edges": [
+            {
+              "cursor": "exemple"
+            }
+          ],
+          "nodes": [
+            {
+              "localizedValue": "exemple",
+              "queryName": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "segment_value_suggestions": [
+      {
+        "localizedValue": "exemple",
+        "queryName": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

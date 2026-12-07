@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryShipmentUpdateItemQuantities($id: ID!, $items: [InventoryShipmentUpdateItemQuantitiesInput!]) {\n  inventoryShipmentUpdateItemQuantities(id: $id, items: $items) {\n    shipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    updatedLineItems { acceptedQuantity canceledQuantity createdAt id inventoryItem { id } quantity rejectedQuantity unreceivedQuantity }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "InventoryShipmentUpdateItemQuantities"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryShipmentUpdateItemQuantities": {
+          "shipment": {
+            "barcode": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "dateCreated": "2026-01-15T10:00:00Z",
+            "dateReceived": "2026-01-15T10:00:00Z",
+            "dateShipped": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "lineItemTotalQuantity": 1,
+            "name": "exemple",
+            "status": "DRAFT",
+            "totalAcceptedQuantity": 1,
+            "totalCanceledQuantity": 1,
+            "totalReceivedQuantity": 1,
+            "totalRejectedQuantity": 1
+          },
+          "updatedLineItems": [
+            {
+              "acceptedQuantity": 1,
+              "canceledQuantity": 1,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "inventoryItem": {
+                "id": "id-1"
+              },
+              "quantity": 1,
+              "rejectedQuantity": 1,
+              "unreceivedQuantity": 1
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_shipment_update_item_quantities": {
+      "shipment": {
+        "barcode": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "dateCreated": "2026-01-15T10:00:00Z",
+        "dateReceived": "2026-01-15T10:00:00Z",
+        "dateShipped": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "lineItemTotalQuantity": 1,
+        "name": "exemple",
+        "status": "DRAFT",
+        "totalAcceptedQuantity": 1,
+        "totalCanceledQuantity": 1,
+        "totalReceivedQuantity": 1,
+        "totalRejectedQuantity": 1
+      },
+      "updatedLineItems": [
+        {
+          "acceptedQuantity": 1,
+          "canceledQuantity": 1,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "inventoryItem": {
+            "id": "id-1"
+          },
+          "quantity": 1,
+          "rejectedQuantity": 1,
+          "unreceivedQuantity": 1
+        }
+      ],
+      "userErrors": []
+    }
+  }
+}

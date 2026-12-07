@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query GiftCards($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: GiftCardSortKeys, $query: String, $savedSearchId: ID) {\n  giftCards(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt crossCurrencyRedemptionStrategy customer { id } deactivatedAt enabled expiresOn id isRedeemable lastCharacters lineItem { id } maskedCode note order { id } templateSuffix updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "GiftCards"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "giftCards": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "crossCurrencyRedemptionStrategy": "NONE",
+              "customer": {
+                "id": "id-1"
+              },
+              "deactivatedAt": "2026-01-15T10:00:00Z",
+              "enabled": false,
+              "expiresOn": "2026-01-15",
+              "id": "id-1",
+              "isRedeemable": false,
+              "lastCharacters": "exemple",
+              "lineItem": {
+                "id": "id-1"
+              },
+              "maskedCode": "exemple",
+              "note": "exemple",
+              "order": {
+                "id": "id-1"
+              },
+              "templateSuffix": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "gift_cards": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "crossCurrencyRedemptionStrategy": "NONE",
+        "customer": {
+          "id": "id-1"
+        },
+        "deactivatedAt": "2026-01-15T10:00:00Z",
+        "enabled": false,
+        "expiresOn": "2026-01-15",
+        "id": "id-1",
+        "isRedeemable": false,
+        "lastCharacters": "exemple",
+        "lineItem": {
+          "id": "id-1"
+        },
+        "maskedCode": "exemple",
+        "note": "exemple",
+        "order": {
+          "id": "id-1"
+        },
+        "templateSuffix": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Markets($type: MarketType, $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: MarketsSortKeys, $query: String) {\n  markets(type: $type, first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt handle id name returnPolicyProfile { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Markets"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "markets": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "handle": "exemple",
+              "id": "id-1",
+              "name": "exemple",
+              "returnPolicyProfile": {
+                "id": "id-1"
+              },
+              "status": "ACTIVE",
+              "type": "NONE"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "markets": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "handle": "exemple",
+        "id": "id-1",
+        "name": "exemple",
+        "returnPolicyProfile": {
+          "id": "id-1"
+        },
+        "status": "ACTIVE",
+        "type": "NONE"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

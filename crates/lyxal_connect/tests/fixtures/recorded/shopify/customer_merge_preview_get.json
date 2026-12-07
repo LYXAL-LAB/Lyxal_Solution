@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_one_id": "exemple",
+    "customer_two_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CustomerMergePreview($customerOneId: ID!, $customerTwoId: ID!, $overrideFields: CustomerMergeOverrideFields) {\n  customerMergePreview(customerOneId: $customerOneId, customerTwoId: $customerTwoId, overrideFields: $overrideFields) {\n    alternateFields { defaultAddress { id } firstName lastName }\n    blockingFields { note tags }\n    customerMergeErrors { errorFields message }\n    defaultFields { defaultAddress { id } discountNodeCount displayName draftOrderCount firstName giftCardCount lastName metafieldCount note orderCount tags }\n    resultingCustomerId\n  }\n}",
+      "variables": {
+        "customerOneId": "exemple",
+        "customerTwoId": "exemple"
+      },
+      "operationName": "CustomerMergePreview"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerMergePreview": {
+          "alternateFields": {
+            "defaultAddress": {
+              "id": "id-1"
+            },
+            "firstName": "exemple",
+            "lastName": "exemple"
+          },
+          "blockingFields": {
+            "note": "exemple",
+            "tags": [
+              "exemple"
+            ]
+          },
+          "customerMergeErrors": [
+            {
+              "errorFields": [
+                "DELETED_AT"
+              ],
+              "message": "exemple"
+            }
+          ],
+          "defaultFields": {
+            "defaultAddress": {
+              "id": "id-1"
+            },
+            "discountNodeCount": "exemple",
+            "displayName": "exemple",
+            "draftOrderCount": "exemple",
+            "firstName": "exemple",
+            "giftCardCount": "exemple",
+            "lastName": "exemple",
+            "metafieldCount": "exemple",
+            "note": "exemple",
+            "orderCount": "exemple",
+            "tags": [
+              "exemple"
+            ]
+          },
+          "resultingCustomerId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_merge_preview": {
+      "alternateFields": {
+        "defaultAddress": {
+          "id": "id-1"
+        },
+        "firstName": "exemple",
+        "lastName": "exemple"
+      },
+      "blockingFields": {
+        "note": "exemple",
+        "tags": [
+          "exemple"
+        ]
+      },
+      "customerMergeErrors": [
+        {
+          "errorFields": [
+            "DELETED_AT"
+          ],
+          "message": "exemple"
+        }
+      ],
+      "defaultFields": {
+        "defaultAddress": {
+          "id": "id-1"
+        },
+        "discountNodeCount": "exemple",
+        "displayName": "exemple",
+        "draftOrderCount": "exemple",
+        "firstName": "exemple",
+        "giftCardCount": "exemple",
+        "lastName": "exemple",
+        "metafieldCount": "exemple",
+        "note": "exemple",
+        "orderCount": "exemple",
+        "tags": [
+          "exemple"
+        ]
+      },
+      "resultingCustomerId": "id-1"
+    }
+  }
+}

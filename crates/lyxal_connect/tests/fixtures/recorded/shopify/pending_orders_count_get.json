@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query PendingOrdersCount {\n  pendingOrdersCount {\n    count\n    precision\n  }\n}",
+      "variables": {},
+      "operationName": "PendingOrdersCount"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "pendingOrdersCount": {
+          "count": 1,
+          "precision": "EXACT"
+        }
+      }
+    }
+  },
+  "output": {
+    "pending_orders_count": {
+      "count": 1,
+      "precision": "EXACT"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PageDelete($id: ID!) {\n  pageDelete(id: $id) {\n    deletedPageId\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "PageDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "pageDelete": {
+          "deletedPageId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "page_delete": {
+      "deletedPageId": "id-1",
+      "userErrors": []
+    }
+  }
+}

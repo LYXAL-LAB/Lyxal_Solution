@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "free_shipping_automatic_discount": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountAutomaticFreeShippingUpdate($id: ID!, $freeShippingAutomaticDiscount: DiscountAutomaticFreeShippingInput!) {\n  discountAutomaticFreeShippingUpdate(id: $id, freeShippingAutomaticDiscount: $freeShippingAutomaticDiscount) {\n    automaticDiscountNode { createdAt id }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "freeShippingAutomaticDiscount": {}
+      },
+      "operationName": "DiscountAutomaticFreeShippingUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountAutomaticFreeShippingUpdate": {
+          "automaticDiscountNode": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "automatic_discount_node": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "payload": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation FlowGenerateSignature($id: ID!, $payload: String!) {\n  flowGenerateSignature(id: $id, payload: $payload) {\n    payload\n    signature\n    targetUrl\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "payload": "exemple"
+      },
+      "operationName": "FlowGenerateSignature"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "flowGenerateSignature": {
+          "payload": "exemple",
+          "signature": "exemple",
+          "targetUrl": "https://exemple.test/a",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "flow_generate_signature": {
+      "payload": "exemple",
+      "signature": "exemple",
+      "targetUrl": "https://exemple.test/a",
+      "userErrors": []
+    }
+  }
+}

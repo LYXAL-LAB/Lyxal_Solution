@@ -1,0 +1,4731 @@
+{
+  "operations": [
+    {
+      "id": "inventory_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer le stock d'un article à un emplacement",
+        "en": "Activates an inventory item at a [`Location`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Location) by creating an [`InventoryLevel`](https://shopify.dev/docs/api/admin-graphql/latest/ob"
+      },
+      "input": {
+        "fields": {
+          "inventory_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "available": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_hand": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "stock_at_legacy_location": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryActivate($inventoryItemId: ID!, $locationId: ID!, $available: Int, $onHand: Int, $stockAtLegacyLocation: Boolean) {\n  inventoryActivate(inventoryItemId: $inventoryItemId, locationId: $locationId, available: $available, onHand: $onHand, stockAtLegacyLocation: $stockAtLegacyLocation) {\n    inventoryLevel { canDeactivate createdAt deactivationAlert id isActive item { id } location { id } updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "inventoryItemId": "input.inventory_item_id",
+              "locationId": "input.location_id",
+              "available": "input.available",
+              "onHand": "input.on_hand",
+              "stockAtLegacyLocation": "input.stock_at_legacy_location"
+            },
+            "operation_name": "InventoryActivate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryActivate/inventoryLevel",
+        "key": "inventory_level"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryActivate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_adjust_quantities",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajuster des quantités en stock",
+        "en": "Adjusts quantities for inventory items by applying incremental changes at specific locations"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "referenceDocumentUri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "changes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "delta": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "changeFromQuantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "locationId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "ledgerDocumentUri": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryAdjustQuantities($input: InventoryAdjustQuantitiesInput!) {\n  inventoryAdjustQuantities(input: $input) {\n    inventoryAdjustmentGroup { app { id } createdAt id reason referenceDocumentUri staffMember { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryAdjustQuantities"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryAdjustQuantities/inventoryAdjustmentGroup",
+        "key": "inventory_adjustment_group"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryAdjustQuantities/userErrors"
+      }
+    },
+    {
+      "id": "inventory_bulk_toggle_activation",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer ou désactiver le stock d'un article à des emplacements",
+        "en": "Activates or deactivates an inventory item at multiple locations"
+      },
+      "input": {
+        "fields": {
+          "inventory_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inventory_item_updates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "locationId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "activate": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryBulkToggleActivation($inventoryItemId: ID!, $inventoryItemUpdates: [InventoryBulkToggleActivationInput!]!) {\n  inventoryBulkToggleActivation(inventoryItemId: $inventoryItemId, inventoryItemUpdates: $inventoryItemUpdates) {\n    inventoryItem { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    inventoryLevels { canDeactivate createdAt deactivationAlert id isActive item { id } location { id } updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "inventoryItemId": "input.inventory_item_id",
+              "inventoryItemUpdates": "input.inventory_item_updates"
+            },
+            "operation_name": "InventoryBulkToggleActivation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryBulkToggleActivation",
+        "key": "inventory_bulk_toggle_activation"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryBulkToggleActivation/userErrors"
+      }
+    },
+    {
+      "id": "inventory_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver le stock d'un article à un emplacement",
+        "en": "Removes an inventory item's quantities from a location, and turns off inventory at the location"
+      },
+      "input": {
+        "fields": {
+          "inventory_level_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryDeactivate($inventoryLevelId: ID!) {\n  inventoryDeactivate(inventoryLevelId: $inventoryLevelId) {\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "inventoryLevelId": "input.inventory_level_id"
+            },
+            "operation_name": "InventoryDeactivate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryDeactivate",
+        "key": "inventory_deactivate"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryDeactivate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_item_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un article en stock",
+        "en": "Updates an [`InventoryItem`](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryItem)'s properties including whether inventory is tracked, cost, SKU, and whether shipping is required"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sku": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cost": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tracked": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryCodeOfOrigin": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AF",
+                                "AX",
+                                "AL",
+                                "DZ",
+                                "AD",
+                                "AO",
+                                "AI",
+                                "AG",
+                                "AR",
+                                "AM",
+                                "AW",
+                                "AC",
+                                "AU",
+                                "AT",
+                                "AZ",
+                                "BS",
+                                "BH",
+                                "BD",
+                                "BB",
+                                "BY",
+                                "BE",
+                                "BZ",
+                                "BJ",
+                                "BM",
+                                "BT",
+                                "BO",
+                                "BA",
+                                "BW",
+                                "BV",
+                                "BR",
+                                "IO",
+                                "BN",
+                                "BG",
+                                "BF",
+                                "BI",
+                                "KH",
+                                "CA",
+                                "CV",
+                                "BQ",
+                                "KY",
+                                "CF",
+                                "TD",
+                                "CL",
+                                "CN",
+                                "CX",
+                                "CC",
+                                "CO",
+                                "KM",
+                                "CG",
+                                "CD",
+                                "CK",
+                                "CR",
+                                "HR",
+                                "CU",
+                                "CW",
+                                "CY",
+                                "CZ",
+                                "CI",
+                                "DK",
+                                "DJ",
+                                "DM",
+                                "DO",
+                                "EC",
+                                "EG",
+                                "SV",
+                                "GQ",
+                                "ER",
+                                "EE",
+                                "SZ",
+                                "ET",
+                                "FK",
+                                "FO",
+                                "FJ",
+                                "FI",
+                                "FR",
+                                "GF",
+                                "PF",
+                                "TF",
+                                "GA",
+                                "GM",
+                                "GE",
+                                "DE",
+                                "GH",
+                                "GI",
+                                "GR",
+                                "GL",
+                                "GD",
+                                "GP",
+                                "GT",
+                                "GG",
+                                "GN",
+                                "GW",
+                                "GY",
+                                "HT",
+                                "HM",
+                                "VA",
+                                "HN",
+                                "HK",
+                                "HU",
+                                "IS",
+                                "IN",
+                                "ID",
+                                "IR",
+                                "IQ",
+                                "IE",
+                                "IM",
+                                "IL",
+                                "IT",
+                                "JM",
+                                "JP",
+                                "JE",
+                                "JO",
+                                "KZ",
+                                "KE",
+                                "KI",
+                                "KP",
+                                "XK",
+                                "KW",
+                                "KG",
+                                "LA",
+                                "LV",
+                                "LB",
+                                "LS",
+                                "LR",
+                                "LY",
+                                "LI",
+                                "LT",
+                                "LU",
+                                "MO",
+                                "MG",
+                                "MW",
+                                "MY",
+                                "MV",
+                                "ML",
+                                "MT",
+                                "MQ",
+                                "MR",
+                                "MU",
+                                "YT",
+                                "MX",
+                                "MD",
+                                "MC",
+                                "MN",
+                                "ME",
+                                "MS",
+                                "MA",
+                                "MZ",
+                                "MM",
+                                "NA",
+                                "NR",
+                                "NP",
+                                "NL",
+                                "AN",
+                                "NC",
+                                "NZ",
+                                "NI",
+                                "NE",
+                                "NG",
+                                "NU",
+                                "NF",
+                                "MK",
+                                "NO",
+                                "OM",
+                                "PK",
+                                "PS",
+                                "PA",
+                                "PG",
+                                "PY",
+                                "PE",
+                                "PH",
+                                "PN",
+                                "PL",
+                                "PT",
+                                "QA",
+                                "CM",
+                                "RE",
+                                "RO",
+                                "RU",
+                                "RW",
+                                "BL",
+                                "SH",
+                                "KN",
+                                "LC",
+                                "MF",
+                                "PM",
+                                "WS",
+                                "SM",
+                                "ST",
+                                "SA",
+                                "SN",
+                                "RS",
+                                "SC",
+                                "SL",
+                                "SG",
+                                "SX",
+                                "SK",
+                                "SI",
+                                "SB",
+                                "SO",
+                                "ZA",
+                                "GS",
+                                "KR",
+                                "SS",
+                                "ES",
+                                "LK",
+                                "VC",
+                                "SD",
+                                "SR",
+                                "SJ",
+                                "SE",
+                                "CH",
+                                "SY",
+                                "TW",
+                                "TJ",
+                                "TZ",
+                                "TH",
+                                "TL",
+                                "TG",
+                                "TK",
+                                "TO",
+                                "TT",
+                                "TA",
+                                "TN",
+                                "TR",
+                                "TM",
+                                "TC",
+                                "TV",
+                                "UG",
+                                "UA",
+                                "AE",
+                                "GB",
+                                "US",
+                                "UM",
+                                "UY",
+                                "UZ",
+                                "VU",
+                                "VE",
+                                "VN",
+                                "VG",
+                                "WF",
+                                "EH",
+                                "YE",
+                                "ZM",
+                                "ZW",
+                                "ZZ"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "harmonizedSystemCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "countryHarmonizedSystemCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "harmonizedSystemCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "countryCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AF",
+                                                  "AX",
+                                                  "AL",
+                                                  "DZ",
+                                                  "AD",
+                                                  "AO",
+                                                  "AI",
+                                                  "AG",
+                                                  "AR",
+                                                  "AM",
+                                                  "AW",
+                                                  "AC",
+                                                  "AU",
+                                                  "AT",
+                                                  "AZ",
+                                                  "BS",
+                                                  "BH",
+                                                  "BD",
+                                                  "BB",
+                                                  "BY",
+                                                  "BE",
+                                                  "BZ",
+                                                  "BJ",
+                                                  "BM",
+                                                  "BT",
+                                                  "BO",
+                                                  "BA",
+                                                  "BW",
+                                                  "BV",
+                                                  "BR",
+                                                  "IO",
+                                                  "BN",
+                                                  "BG",
+                                                  "BF",
+                                                  "BI",
+                                                  "KH",
+                                                  "CA",
+                                                  "CV",
+                                                  "BQ",
+                                                  "KY",
+                                                  "CF",
+                                                  "TD",
+                                                  "CL",
+                                                  "CN",
+                                                  "CX",
+                                                  "CC",
+                                                  "CO",
+                                                  "KM",
+                                                  "CG",
+                                                  "CD",
+                                                  "CK",
+                                                  "CR",
+                                                  "HR",
+                                                  "CU",
+                                                  "CW",
+                                                  "CY",
+                                                  "CZ",
+                                                  "CI",
+                                                  "DK",
+                                                  "DJ",
+                                                  "DM",
+                                                  "DO",
+                                                  "EC",
+                                                  "EG",
+                                                  "SV",
+                                                  "GQ",
+                                                  "ER",
+                                                  "EE",
+                                                  "SZ",
+                                                  "ET",
+                                                  "FK",
+                                                  "FO",
+                                                  "FJ",
+                                                  "FI",
+                                                  "FR",
+                                                  "GF",
+                                                  "PF",
+                                                  "TF",
+                                                  "GA",
+                                                  "GM",
+                                                  "GE",
+                                                  "DE",
+                                                  "GH",
+                                                  "GI",
+                                                  "GR",
+                                                  "GL",
+                                                  "GD",
+                                                  "GP",
+                                                  "GT",
+                                                  "GG",
+                                                  "GN",
+                                                  "GW",
+                                                  "GY",
+                                                  "HT",
+                                                  "HM",
+                                                  "VA",
+                                                  "HN",
+                                                  "HK",
+                                                  "HU",
+                                                  "IS",
+                                                  "IN",
+                                                  "ID",
+                                                  "IR",
+                                                  "IQ",
+                                                  "IE",
+                                                  "IM",
+                                                  "IL",
+                                                  "IT",
+                                                  "JM",
+                                                  "JP",
+                                                  "JE",
+                                                  "JO",
+                                                  "KZ",
+                                                  "KE",
+                                                  "KI",
+                                                  "KP",
+                                                  "XK",
+                                                  "KW",
+                                                  "KG",
+                                                  "LA",
+                                                  "LV",
+                                                  "LB",
+                                                  "LS",
+                                                  "LR",
+                                                  "LY",
+                                                  "LI",
+                                                  "LT",
+                                                  "LU",
+                                                  "MO",
+                                                  "MG",
+                                                  "MW",
+                                                  "MY",
+                                                  "MV",
+                                                  "ML",
+                                                  "MT",
+                                                  "MQ",
+                                                  "MR",
+                                                  "MU",
+                                                  "YT",
+                                                  "MX",
+                                                  "MD",
+                                                  "MC",
+                                                  "MN",
+                                                  "ME",
+                                                  "MS",
+                                                  "MA",
+                                                  "MZ",
+                                                  "MM",
+                                                  "NA",
+                                                  "NR",
+                                                  "NP",
+                                                  "NL",
+                                                  "AN",
+                                                  "NC",
+                                                  "NZ",
+                                                  "NI",
+                                                  "NE",
+                                                  "NG",
+                                                  "NU",
+                                                  "NF",
+                                                  "MK",
+                                                  "NO",
+                                                  "OM",
+                                                  "PK",
+                                                  "PS",
+                                                  "PA",
+                                                  "PG",
+                                                  "PY",
+                                                  "PE",
+                                                  "PH",
+                                                  "PN",
+                                                  "PL",
+                                                  "PT",
+                                                  "QA",
+                                                  "CM",
+                                                  "RE",
+                                                  "RO",
+                                                  "RU",
+                                                  "RW",
+                                                  "BL",
+                                                  "SH",
+                                                  "KN",
+                                                  "LC",
+                                                  "MF",
+                                                  "PM",
+                                                  "WS",
+                                                  "SM",
+                                                  "ST",
+                                                  "SA",
+                                                  "SN",
+                                                  "RS",
+                                                  "SC",
+                                                  "SL",
+                                                  "SG",
+                                                  "SX",
+                                                  "SK",
+                                                  "SI",
+                                                  "SB",
+                                                  "SO",
+                                                  "ZA",
+                                                  "GS",
+                                                  "KR",
+                                                  "SS",
+                                                  "ES",
+                                                  "LK",
+                                                  "VC",
+                                                  "SD",
+                                                  "SR",
+                                                  "SJ",
+                                                  "SE",
+                                                  "CH",
+                                                  "SY",
+                                                  "TW",
+                                                  "TJ",
+                                                  "TZ",
+                                                  "TH",
+                                                  "TL",
+                                                  "TG",
+                                                  "TK",
+                                                  "TO",
+                                                  "TT",
+                                                  "TA",
+                                                  "TN",
+                                                  "TR",
+                                                  "TM",
+                                                  "TC",
+                                                  "TV",
+                                                  "UG",
+                                                  "UA",
+                                                  "AE",
+                                                  "GB",
+                                                  "US",
+                                                  "UM",
+                                                  "UY",
+                                                  "UZ",
+                                                  "VU",
+                                                  "VE",
+                                                  "VN",
+                                                  "VG",
+                                                  "WF",
+                                                  "EH",
+                                                  "YE",
+                                                  "ZM",
+                                                  "ZW",
+                                                  "ZZ"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "provinceCodeOfOrigin": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "measurement": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "weight": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "unit": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "KILOGRAMS",
+                                                        "GRAMS",
+                                                        "POUNDS",
+                                                        "OUNCES"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "shippingPackageId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "requiresShipping": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryItemUpdate($id: ID!, $input: InventoryItemInput!) {\n  inventoryItemUpdate(id: $id, input: $input) {\n    inventoryItem { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "InventoryItemUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryItemUpdate/inventoryItem",
+        "key": "inventory_item"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryItemUpdate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_move_quantities",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer des quantités en stock entre états",
+        "en": "Moves inventory quantities for a single inventory item between different states at a single location"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "referenceDocumentUri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "changes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "from": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "locationId": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "ledgerDocumentUri": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "changeFromQuantity": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": -2147483648,
+                                                            "max_value": 2147483647
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "to": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "locationId": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "ledgerDocumentUri": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "changeFromQuantity": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer",
+                                                          "options": {
+                                                            "min_value": -2147483648,
+                                                            "max_value": 2147483647
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryMoveQuantities($input: InventoryMoveQuantitiesInput!) {\n  inventoryMoveQuantities(input: $input) {\n    inventoryAdjustmentGroup { app { id } createdAt id reason referenceDocumentUri staffMember { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryMoveQuantities"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryMoveQuantities/inventoryAdjustmentGroup",
+        "key": "inventory_adjustment_group"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryMoveQuantities/userErrors"
+      }
+    },
+    {
+      "id": "inventory_set_quantities",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer des quantités en stock",
+        "en": "Set quantities of specified name using absolute values"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "referenceDocumentUri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "quantities": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "locationId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "changeFromQuantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventorySetQuantities($input: InventorySetQuantitiesInput!) {\n  inventorySetQuantities(input: $input) {\n    inventoryAdjustmentGroup { app { id } createdAt id reason referenceDocumentUri staffMember { id } }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventorySetQuantities"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventorySetQuantities/inventoryAdjustmentGroup",
+        "key": "inventory_adjustment_group"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventorySetQuantities/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_add_items",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des articles à une expédition de stock",
+        "en": "Adds items to an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "inventoryItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentAddItems($id: ID!, $lineItems: [InventoryShipmentLineItemInput!]!) {\n  inventoryShipmentAddItems(id: $id, lineItems: $lineItems) {\n    addedItems { acceptedQuantity canceledQuantity createdAt id inventoryItem { id } quantity rejectedQuantity unreceivedQuantity }\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "lineItems": "input.line_items"
+            },
+            "operation_name": "InventoryShipmentAddItems"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentAddItems",
+        "key": "inventory_shipment_add_items"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentAddItems/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une expédition de stock",
+        "en": "Adds a draft shipment to an inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "movementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "trackingInput": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "trackingNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "company": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "trackingUrl": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "url",
+                                        "options": {
+                                          "max_length": 2048
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "arrivesAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "dateCreated": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "barcode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentCreate($input: InventoryShipmentCreateInput!) {\n  inventoryShipmentCreate(input: $input) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryShipmentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentCreate/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentCreate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_create_in_transit",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une expédition de stock en transit",
+        "en": "Adds an in-transit shipment to an inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "movementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "trackingInput": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "trackingNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "company": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "trackingUrl": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "url",
+                                        "options": {
+                                          "max_length": 2048
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "arrivesAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "dateCreated": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "barcode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentCreateInTransit($input: InventoryShipmentCreateInput!) {\n  inventoryShipmentCreateInTransit(input: $input) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryShipmentCreateInTransit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentCreateInTransit/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentCreateInTransit/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une expédition de stock",
+        "en": "Deletes an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentDelete($id: ID!) {\n  inventoryShipmentDelete(id: $id) {\n    id\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryShipmentDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentDelete",
+        "key": "inventory_shipment_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentDelete/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_mark_in_transit",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une expédition de stock en transit",
+        "en": "Marks a draft inventory shipment as in transit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_shipped": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentMarkInTransit($id: ID!, $dateShipped: DateTime) {\n  inventoryShipmentMarkInTransit(id: $id, dateShipped: $dateShipped) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "dateShipped": "input.date_shipped"
+            },
+            "operation_name": "InventoryShipmentMarkInTransit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentMarkInTransit/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentMarkInTransit/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_receive",
+      "effect": "write",
+      "labels": {
+        "fr": "Réceptionner une expédition de stock",
+        "en": "Receive an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "shipmentLineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "reason": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACCEPTED",
+                                      "REJECTED",
+                                      "CANCELED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "date_received": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "bulk_receive_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACCEPTED",
+                    "REJECTED",
+                    "CANCELED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentReceive($id: ID!, $lineItems: [InventoryShipmentReceiveItemInput!], $dateReceived: DateTime, $bulkReceiveAction: InventoryShipmentReceiveLineItemReason) {\n  inventoryShipmentReceive(id: $id, lineItems: $lineItems, dateReceived: $dateReceived, bulkReceiveAction: $bulkReceiveAction) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "lineItems": "input.line_items",
+              "dateReceived": "input.date_received",
+              "bulkReceiveAction": "input.bulk_receive_action"
+            },
+            "operation_name": "InventoryShipmentReceive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentReceive/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentReceive/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_remove_items",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des articles d'une expédition de stock",
+        "en": "Remove items from an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentRemoveItems($id: ID!, $lineItems: [ID!]!) {\n  inventoryShipmentRemoveItems(id: $id, lineItems: $lineItems) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "lineItems": "input.line_items"
+            },
+            "operation_name": "InventoryShipmentRemoveItems"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentRemoveItems/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentRemoveItems/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_set_barcode",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer le code-barres d'une expédition de stock",
+        "en": "Sets the barcode on an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "barcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentSetBarcode($id: ID!, $barcode: String!) {\n  inventoryShipmentSetBarcode(id: $id, barcode: $barcode) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "barcode": "input.barcode"
+            },
+            "operation_name": "InventoryShipmentSetBarcode"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentSetBarcode/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentSetBarcode/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_set_tracking",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer le suivi d'une expédition de stock",
+        "en": "Edits the tracking info on an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "trackingNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "trackingUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "arrivesAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentSetTracking($id: ID!, $tracking: InventoryShipmentTrackingInput!) {\n  inventoryShipmentSetTracking(id: $id, tracking: $tracking) {\n    inventoryShipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "tracking": "input.tracking"
+            },
+            "operation_name": "InventoryShipmentSetTracking"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentSetTracking/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentSetTracking/userErrors"
+      }
+    },
+    {
+      "id": "inventory_shipment_update_item_quantities",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les quantités d'une expédition de stock",
+        "en": "Updates items on an inventory shipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "shipmentLineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryShipmentUpdateItemQuantities($id: ID!, $items: [InventoryShipmentUpdateItemQuantitiesInput!]) {\n  inventoryShipmentUpdateItemQuantities(id: $id, items: $items) {\n    shipment { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    updatedLineItems { acceptedQuantity canceledQuantity createdAt id inventoryItem { id } quantity rejectedQuantity unreceivedQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "items": "input.items"
+            },
+            "operation_name": "InventoryShipmentUpdateItemQuantities"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipmentUpdateItemQuantities",
+        "key": "inventory_shipment_update_item_quantities"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryShipmentUpdateItemQuantities/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un transfert de stock",
+        "en": "Cancels an inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferCancel($id: ID!) {\n  inventoryTransferCancel(id: $id) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryTransferCancel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferCancel/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferCancel/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un transfert de stock",
+        "en": "Creates a draft inventory transfer to move inventory items between [`Location`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Location) objects in your store"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "originLocationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "destinationLocationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "dateCreated": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "referenceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferCreate($input: InventoryTransferCreateInput!) {\n  inventoryTransferCreate(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryTransferCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferCreate/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferCreate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_create_as_ready_to_ship",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un transfert de stock prêt à expédier",
+        "en": "Creates an inventory transfer in ready to ship"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "originLocationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "destinationLocationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "dateCreated": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "referenceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferCreateAsReadyToShip($input: InventoryTransferCreateAsReadyToShipInput!) {\n  inventoryTransferCreateAsReadyToShip(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryTransferCreateAsReadyToShip"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferCreateAsReadyToShip/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferCreateAsReadyToShip/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un transfert de stock",
+        "en": "Deletes an inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferDelete($id: ID!) {\n  inventoryTransferDelete(id: $id) {\n    deletedId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryTransferDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferDelete",
+        "key": "inventory_transfer_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferDelete/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer un transfert de stock",
+        "en": "This mutation allows duplicating an existing inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferDuplicate($id: ID!) {\n  inventoryTransferDuplicate(id: $id) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryTransferDuplicate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferDuplicate/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferDuplicate/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_edit",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations d'un transfert de stock",
+        "en": "Edits an inventory transfer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "originId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "destinationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "dateCreated": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "referenceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metafields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "namespace": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferEdit($id: ID!, $input: InventoryTransferEditInput!) {\n  inventoryTransferEdit(id: $id, input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "InventoryTransferEdit"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferEdit/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferEdit/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_mark_as_ready_to_ship",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer un transfert de stock prêt à expédier",
+        "en": "Sets an inventory transfer to ready to ship"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferMarkAsReadyToShip($id: ID!) {\n  inventoryTransferMarkAsReadyToShip(id: $id) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryTransferMarkAsReadyToShip"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferMarkAsReadyToShip/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferMarkAsReadyToShip/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_remove_items",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des articles d'un transfert de stock",
+        "en": "This mutation removes [`InventoryTransferLineItem`s](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryTransferLineItem), or portions of them, from a `DRAFT` or `READY_TO_SHIP` Transf"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "transferLineItemIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferRemoveItems($input: InventoryTransferRemoveItemsInput!) {\n  inventoryTransferRemoveItems(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    removedQuantities { deltaQuantity inventoryItemId newQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryTransferRemoveItems"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferRemoveItems",
+        "key": "inventory_transfer_remove_items"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferRemoveItems/userErrors"
+      }
+    },
+    {
+      "id": "inventory_transfer_set_items",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les articles d'un transfert de stock",
+        "en": "This mutation sets the quantity for one or more line items on a Transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lineItems": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "inventoryItemId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InventoryTransferSetItems($input: InventoryTransferSetItemsInput!) {\n  inventoryTransferSetItems(input: $input) {\n    inventoryTransfer { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    updatedLineItems { deltaQuantity inventoryItemId newQuantity }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InventoryTransferSetItems"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransferSetItems",
+        "key": "inventory_transfer_set_items"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/inventoryTransferSetItems/userErrors"
+      }
+    },
+    {
+      "id": "inventory_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un article en stock",
+        "en": "Retrieves an [inventory item](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryItem) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryItem($id: ID!) {\n  inventoryItem(id: $id) {\n    countryCodeOfOrigin\n    createdAt\n    duplicateSkuCount\n    harmonizedSystemCode\n    id\n    inventoryHistoryUrl\n    legacyResourceId\n    locationsCount { count precision }\n    measurement { id }\n    provinceCodeOfOrigin\n    requiresShipping\n    sku\n    tracked\n    trackedEditable { locked reason }\n    unitCost { amount currencyCode }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryItem"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryItem",
+        "key": "inventory_item"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles en stock",
+        "en": "Returns a list of inventory items"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryItems($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  inventoryItems(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "query": "input.query"
+            },
+            "operation_name": "InventoryItems"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/inventoryItems/pageInfo/endCursor",
+        "has_more": "/data/inventoryItems/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/inventoryItems/nodes",
+        "key": "inventory_items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_level_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un niveau de stock",
+        "en": "Retrieves an [inventory level](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryLevel) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryLevel($id: ID!) {\n  inventoryLevel(id: $id) {\n    canDeactivate\n    createdAt\n    deactivationAlert\n    id\n    isActive\n    item { countryCodeOfOrigin createdAt duplicateSkuCount harmonizedSystemCode id inventoryHistoryUrl legacyResourceId measurement { id } provinceCodeOfOrigin requiresShipping sku tracked updatedAt }\n    location { activatable addressVerified createdAt deactivatable deactivatedAt deletable fulfillmentService { id } fulfillsOnlineOrders hasActiveInventory hasUnfulfilledOrders id isActive isFulfillmentService legacyResourceId name shipsInventory updatedAt }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryLevel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryLevel",
+        "key": "inventory_level"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_properties_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés générales des stocks",
+        "en": "Returns the shop's inventory configuration, including all inventory quantity names"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryProperties {\n  inventoryProperties {\n    quantityNames { belongsTo comprises displayName isInUse name }\n  }\n}",
+            "operation_name": "InventoryProperties"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryProperties",
+        "key": "inventory_properties"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_purchase_order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bon de commande fournisseur",
+        "en": "Returns an `InventoryPurchaseOrder` object by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryPurchaseOrder($id: ID!) {\n  inventoryPurchaseOrder(id: $id) {\n    archivedAt\n    createdAt\n    currency\n    dateCreated\n    destination { location { id } name snapshottedAt }\n    id\n    name\n    orderedAt\n    origin { supplierName }\n    status\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryPurchaseOrder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryPurchaseOrder",
+        "key": "inventory_purchase_order"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_purchase_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bons de commande fournisseur",
+        "en": "Returns a paginated list of purchase orders"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryPurchaseOrders($first: Int, $after: String, $last: Int, $before: String, $query: String) {\n  inventoryPurchaseOrders(first: $first, after: $after, last: $last, before: $before, query: $query) {\n    edges { cursor node { id } }\n    nodes { archivedAt createdAt currency dateCreated id name orderedAt status }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "query": "input.query"
+            },
+            "operation_name": "InventoryPurchaseOrders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/inventoryPurchaseOrders/pageInfo/endCursor",
+        "has_more": "/data/inventoryPurchaseOrders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/inventoryPurchaseOrders/nodes",
+        "key": "inventory_purchase_orders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_shipment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une expédition de stock",
+        "en": "Retrieves an [`InventoryShipment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryShipment) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryShipment($id: ID!) {\n  inventoryShipment(id: $id) {\n    barcode\n    createdAt\n    dateCreated\n    dateReceived\n    dateShipped\n    id\n    lineItemTotalQuantity\n    lineItemsCount { count precision }\n    name\n    status\n    totalAcceptedQuantity\n    totalCanceledQuantity\n    totalReceivedQuantity\n    totalRejectedQuantity\n    tracking { arrivesAt company trackingNumber trackingUrl }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryShipment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryShipment",
+        "key": "inventory_shipment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_shipment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditions de stock",
+        "en": "Returns a paginated list of [`InventoryShipment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryShipment) objects"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID",
+                    "STATUS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryShipments($first: Int, $after: String, $last: Int, $before: String, $sortKey: InventoryShipmentSortKeys, $query: String) {\n  inventoryShipments(first: $first, after: $after, last: $last, before: $before, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { barcode createdAt dateCreated dateReceived dateShipped id lineItemTotalQuantity name status totalAcceptedQuantity totalCanceledQuantity totalReceivedQuantity totalRejectedQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "InventoryShipments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/inventoryShipments/pageInfo/endCursor",
+        "has_more": "/data/inventoryShipments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/inventoryShipments/nodes",
+        "key": "inventory_shipments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_transfer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un transfert de stock",
+        "en": "Returns an [`InventoryTransfer`](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryTransfer) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryTransfer($id: ID!) {\n  inventoryTransfer(id: $id) {\n    createdAt\n    dateCreated\n    destination { location { id } name snapshottedAt }\n    hasTimelineComment\n    id\n    lineItemsCount { count precision }\n    name\n    note\n    origin { location { id } name snapshottedAt }\n    receivedQuantity\n    referenceName\n    status\n    tags\n    totalQuantity\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "InventoryTransfer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/inventoryTransfer",
+        "key": "inventory_transfer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "inventory_transfer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transferts de stock",
+        "en": "Returns a paginated list of [`InventoryTransfer`](https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryTransfer) objects between locations"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "DESTINATION_NAME",
+                    "EXPECTED_SHIPMENT_ARRIVAL",
+                    "ID",
+                    "NAME",
+                    "ORIGIN_NAME",
+                    "SOURCE_NAME",
+                    "STATUS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "saved_search_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InventoryTransfers($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: TransferSortKeys, $query: String, $savedSearchId: ID) {\n  inventoryTransfers(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query, savedSearchId: $savedSearchId) {\n    edges { cursor node { id } }\n    nodes { createdAt dateCreated hasTimelineComment id name note receivedQuantity referenceName status tags totalQuantity }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query",
+              "savedSearchId": "input.saved_search_id"
+            },
+            "operation_name": "InventoryTransfers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/inventoryTransfers/pageInfo/endCursor",
+        "has_more": "/data/inventoryTransfers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/inventoryTransfers/nodes",
+        "key": "inventory_transfers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "price_list_id": "exemple",
+    "variant_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PriceListFixedPricesDelete($priceListId: ID!, $variantIds: [ID!]!) {\n  priceListFixedPricesDelete(priceListId: $priceListId, variantIds: $variantIds) {\n    deletedFixedPriceVariantIds\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "priceListId": "exemple",
+        "variantIds": [
+          "exemple"
+        ]
+      },
+      "operationName": "PriceListFixedPricesDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "priceListFixedPricesDelete": {
+          "deletedFixedPriceVariantIds": [
+            "id-1"
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "price_list_fixed_prices_delete": {
+      "deletedFixedPriceVariantIds": [
+        "id-1"
+      ],
+      "userErrors": []
+    }
+  }
+}

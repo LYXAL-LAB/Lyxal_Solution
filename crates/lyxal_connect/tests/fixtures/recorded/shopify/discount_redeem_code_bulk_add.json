@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "discount_id": "exemple",
+    "codes": [
+      {
+        "code": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DiscountRedeemCodeBulkAdd($discountId: ID!, $codes: [DiscountRedeemCodeInput!]!) {\n  discountRedeemCodeBulkAdd(discountId: $discountId, codes: $codes) {\n    bulkCreation { codesCount createdAt discountCode { id } done failedCount id importedCount }\n    userErrors { code extraInfo field message }\n  }\n}",
+      "variables": {
+        "discountId": "exemple",
+        "codes": [
+          {
+            "code": "exemple"
+          }
+        ]
+      },
+      "operationName": "DiscountRedeemCodeBulkAdd"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "discountRedeemCodeBulkAdd": {
+          "bulkCreation": {
+            "codesCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "discountCode": {
+              "id": "id-1"
+            },
+            "done": false,
+            "failedCount": 1,
+            "id": "id-1",
+            "importedCount": 1
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "bulk_creation": {
+      "codesCount": 1,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "discountCode": {
+        "id": "id-1"
+      },
+      "done": false,
+      "failedCount": 1,
+      "id": "id-1",
+      "importedCount": 1
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "international_transfer.write"
+  ],
+  "input": {
+    "accept_language": "en",
+    "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+    "target_account_id": "123456",
+    "details": {
+      "reference": "Payment for invoice #123",
+      "sourceOfFunds": "verification.source.of.funds.other",
+      "sourceOfFundsOther": "Trust funds"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/international/transfers/requirements",
+    "query": {},
+    "body_json": {
+      "quote_id": "0196edb0-9b6e-7554-9864-d111285a0a44",
+      "target_account_id": "123456",
+      "details": {
+        "reference": "Payment for invoice #123",
+        "sourceOfFunds": "verification.source.of.funds.other",
+        "sourceOfFundsOther": "Trust funds"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-language": "en",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "requirements": [
+        {
+          "type": "transfer",
+          "fields": [
+            {
+              "name": "Transfer purpose",
+              "group": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "requirements": [
+      {
+        "type": "transfer",
+        "fields": [
+          {
+            "name": "Transfer purpose",
+            "group": []
+          }
+        ]
+      }
+    ]
+  }
+}

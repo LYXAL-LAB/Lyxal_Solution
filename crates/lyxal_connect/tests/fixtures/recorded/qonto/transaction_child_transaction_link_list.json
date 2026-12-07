@@ -1,0 +1,127 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "organization.read"
+  ],
+  "input": {
+    "id": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/transactions/7b7a5ed6-3903-4782-889d-b4f64bd7bef9/child_transaction_links",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "link_type": "ddc_repayment",
+          "related_transaction_id": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9",
+          "transaction": {
+            "transaction_id": "super-transaction-7468",
+            "amount": 25,
+            "amount_cents": 2500,
+            "settled_balance": 111.1,
+            "settled_balance_cents": 11110,
+            "attachment_ids": [],
+            "local_amount": 25,
+            "local_amount_cents": 2500,
+            "side": "debit",
+            "operation_type": "financing_installment",
+            "currency": "EUR",
+            "local_currency": "EUR",
+            "label": "DDC repayment installment",
+            "settled_at": "2021-03-14T17:17:02.000Z",
+            "emitted_at": "2021-03-06T12:33:13.000Z",
+            "created_at": "2021-03-06T12:33:13.000Z",
+            "updated_at": "2021-03-21T21:32:03.000Z",
+            "status": "completed",
+            "note": null,
+            "reference": null,
+            "vat_amount": null,
+            "vat_amount_cents": null,
+            "vat_rate": null,
+            "initiator_id": "6e5468a1-22ad-4974-bf9f-45652511d39c",
+            "label_ids": [],
+            "attachment_lost": false,
+            "attachment_required": false,
+            "card_last_digits": "1234",
+            "card_id": "019ee255-3e39-7ec4-82c0-160d2c67df36",
+            "category": "other_expense",
+            "financing_installment": {
+              "current_installment_number": 1,
+              "total_installments_number": 3
+            },
+            "id": "01900000-0000-7000-8000-000000000002"
+          }
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "next_page": null,
+        "prev_page": null,
+        "total_pages": 1,
+        "total_count": 1,
+        "per_page": 100
+      }
+    }
+  },
+  "output": {
+    "child_transaction_links": [
+      {
+        "link_type": "ddc_repayment",
+        "related_transaction_id": "7b7a5ed6-3903-4782-889d-b4f64bd7bef9",
+        "transaction": {
+          "transaction_id": "super-transaction-7468",
+          "amount": 25,
+          "amount_cents": 2500,
+          "settled_balance": 111.1,
+          "settled_balance_cents": 11110,
+          "attachment_ids": [],
+          "local_amount": 25,
+          "local_amount_cents": 2500,
+          "side": "debit",
+          "operation_type": "financing_installment",
+          "currency": "EUR",
+          "local_currency": "EUR",
+          "label": "DDC repayment installment",
+          "settled_at": "2021-03-14T17:17:02.000Z",
+          "emitted_at": "2021-03-06T12:33:13.000Z",
+          "created_at": "2021-03-06T12:33:13.000Z",
+          "updated_at": "2021-03-21T21:32:03.000Z",
+          "status": "completed",
+          "note": null,
+          "reference": null,
+          "vat_amount": null,
+          "vat_amount_cents": null,
+          "vat_rate": null,
+          "initiator_id": "6e5468a1-22ad-4974-bf9f-45652511d39c",
+          "label_ids": [],
+          "attachment_lost": false,
+          "attachment_required": false,
+          "card_last_digits": "1234",
+          "card_id": "019ee255-3e39-7ec4-82c0-160d2c67df36",
+          "category": "other_expense",
+          "financing_installment": {
+            "current_installment_number": 1,
+            "total_installments_number": 3
+          },
+          "id": "01900000-0000-7000-8000-000000000002"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

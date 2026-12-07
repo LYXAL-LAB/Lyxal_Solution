@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "inventory_level_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation InventoryDeactivate($inventoryLevelId: ID!) {\n  inventoryDeactivate(inventoryLevelId: $inventoryLevelId) {\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "inventoryLevelId": "exemple"
+      },
+      "operationName": "InventoryDeactivate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryDeactivate": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_deactivate": {
+      "userErrors": []
+    }
+  }
+}

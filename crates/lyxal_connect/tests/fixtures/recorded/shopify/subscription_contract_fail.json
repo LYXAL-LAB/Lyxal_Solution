@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "subscription_contract_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SubscriptionContractFail($actor: SubscriptionActor, $subscriptionContractId: ID!) {\n  subscriptionContractFail(actor: $actor, subscriptionContractId: $subscriptionContractId) {\n    contract { app { id } appAdminUrl createdAt currencyCode customer { id } customerPaymentMethod { id } id lastBillingAttemptErrorType lastPaymentStatus nextBillingDate note originOrder { id } revisionId status updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "subscriptionContractId": "exemple"
+      },
+      "operationName": "SubscriptionContractFail"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "subscriptionContractFail": {
+          "contract": {
+            "app": {
+              "id": "id-1"
+            },
+            "appAdminUrl": "https://exemple.test/a",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currencyCode": "USD",
+            "customer": {
+              "id": "id-1"
+            },
+            "customerPaymentMethod": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "lastBillingAttemptErrorType": "PAYMENT_ERROR",
+            "lastPaymentStatus": "SUCCEEDED",
+            "nextBillingDate": "2026-01-15T10:00:00Z",
+            "note": "exemple",
+            "originOrder": {
+              "id": "id-1"
+            },
+            "revisionId": "exemple",
+            "status": "ACTIVE",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "contract": {
+      "app": {
+        "id": "id-1"
+      },
+      "appAdminUrl": "https://exemple.test/a",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "currencyCode": "USD",
+      "customer": {
+        "id": "id-1"
+      },
+      "customerPaymentMethod": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "lastBillingAttemptErrorType": "PAYMENT_ERROR",
+      "lastPaymentStatus": "SUCCEEDED",
+      "nextBillingDate": "2026-01-15T10:00:00Z",
+      "note": "exemple",
+      "originOrder": {
+        "id": "id-1"
+      },
+      "revisionId": "exemple",
+      "status": "ACTIVE",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

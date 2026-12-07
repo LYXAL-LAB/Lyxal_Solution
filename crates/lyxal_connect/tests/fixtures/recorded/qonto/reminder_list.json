@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoices.read"
+  ],
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/reminders",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reminders": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "send_to": [
+            "client@exemple.test"
+          ],
+          "copy_to_self": false,
+          "rules": [
+            {
+              "operator": "on",
+              "email_title": "exemple"
+            }
+          ],
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "per_page": 1,
+        "total_pages": 1,
+        "total_count": 1,
+        "next_page": 1,
+        "previous_page": 1
+      }
+    }
+  },
+  "output": {
+    "reminders": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "client_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "send_to": [
+          "client@exemple.test"
+        ],
+        "copy_to_self": false,
+        "rules": [
+          {
+            "operator": "on",
+            "email_title": "exemple"
+          }
+        ],
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

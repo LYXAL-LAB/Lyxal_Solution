@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "request_review.write"
+  ],
+  "input": {
+    "id": "exemple",
+    "request_type": "flash_cards",
+    "declined_note": "Contact your manager please"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/requests/flash_cards/exemple/decline",
+    "query": {},
+    "body_json": {
+      "declined_note": "Contact your manager please"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "request_virtual_card": {
+        "id": "be160c90-058e-487a-b775-5b5cad3992aa",
+        "request_type": "virtual_card",
+        "initiator_id": "8fdb86eb-8e49-4be8-ab60-658b680629af",
+        "approver_id": null,
+        "note": "personal needs",
+        "declined_note": "Contact your manager please",
+        "status": "declined",
+        "payment_monthly_limit": "500.00",
+        "currency": "EUR",
+        "processed_at": null,
+        "created_at": "2021-10-11T14:28:28Z"
+      }
+    }
+  },
+  "output": {
+    "request_virtual_card": {
+      "id": "be160c90-058e-487a-b775-5b5cad3992aa",
+      "request_type": "virtual_card",
+      "initiator_id": "8fdb86eb-8e49-4be8-ab60-658b680629af",
+      "approver_id": null,
+      "note": "personal needs",
+      "declined_note": "Contact your manager please",
+      "status": "declined",
+      "payment_monthly_limit": "500.00",
+      "currency": "EUR",
+      "processed_at": null,
+      "created_at": "2021-10-11T14:28:28Z"
+    }
+  }
+}

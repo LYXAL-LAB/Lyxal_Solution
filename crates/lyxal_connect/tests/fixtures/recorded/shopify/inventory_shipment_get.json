@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query InventoryShipment($id: ID!) {\n  inventoryShipment(id: $id) {\n    barcode\n    createdAt\n    dateCreated\n    dateReceived\n    dateShipped\n    id\n    lineItemTotalQuantity\n    lineItemsCount { count precision }\n    name\n    status\n    totalAcceptedQuantity\n    totalCanceledQuantity\n    totalReceivedQuantity\n    totalRejectedQuantity\n    tracking { arrivesAt company trackingNumber trackingUrl }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "InventoryShipment"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryShipment": {
+          "barcode": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "dateCreated": "2026-01-15T10:00:00Z",
+          "dateReceived": "2026-01-15T10:00:00Z",
+          "dateShipped": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "lineItemTotalQuantity": 1,
+          "lineItemsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "name": "exemple",
+          "status": "DRAFT",
+          "totalAcceptedQuantity": 1,
+          "totalCanceledQuantity": 1,
+          "totalReceivedQuantity": 1,
+          "totalRejectedQuantity": 1,
+          "tracking": {
+            "arrivesAt": "2026-01-15T10:00:00Z",
+            "company": "exemple",
+            "trackingNumber": "exemple",
+            "trackingUrl": "https://exemple.test/a"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_shipment": {
+      "barcode": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "dateCreated": "2026-01-15T10:00:00Z",
+      "dateReceived": "2026-01-15T10:00:00Z",
+      "dateShipped": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "lineItemTotalQuantity": 1,
+      "lineItemsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "name": "exemple",
+      "status": "DRAFT",
+      "totalAcceptedQuantity": 1,
+      "totalCanceledQuantity": 1,
+      "totalReceivedQuantity": 1,
+      "totalRejectedQuantity": 1,
+      "tracking": {
+        "arrivesAt": "2026-01-15T10:00:00Z",
+        "company": "exemple",
+        "trackingNumber": "exemple",
+        "trackingUrl": "https://exemple.test/a"
+      }
+    }
+  }
+}

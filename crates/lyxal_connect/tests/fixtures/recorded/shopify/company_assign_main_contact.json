@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_id": "exemple",
+    "company_contact_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyAssignMainContact($companyId: ID!, $companyContactId: ID!) {\n  companyAssignMainContact(companyId: $companyId, companyContactId: $companyContactId) {\n    company { createdAt customerSince defaultCursor defaultRole { id } externalId hasTimelineComment id lifetimeDuration mainContact { id } name note updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyId": "exemple",
+        "companyContactId": "exemple"
+      },
+      "operationName": "CompanyAssignMainContact"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyAssignMainContact": {
+          "company": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customerSince": "2026-01-15T10:00:00Z",
+            "defaultCursor": "exemple",
+            "defaultRole": {
+              "id": "id-1"
+            },
+            "externalId": "exemple",
+            "hasTimelineComment": false,
+            "id": "id-1",
+            "lifetimeDuration": "exemple",
+            "mainContact": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "note": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "company": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customerSince": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "defaultRole": {
+        "id": "id-1"
+      },
+      "externalId": "exemple",
+      "hasTimelineComment": false,
+      "id": "id-1",
+      "lifetimeDuration": "exemple",
+      "mainContact": {
+        "id": "id-1"
+      },
+      "name": "exemple",
+      "note": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

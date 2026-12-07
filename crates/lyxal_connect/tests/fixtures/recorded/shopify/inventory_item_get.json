@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query InventoryItem($id: ID!) {\n  inventoryItem(id: $id) {\n    countryCodeOfOrigin\n    createdAt\n    duplicateSkuCount\n    harmonizedSystemCode\n    id\n    inventoryHistoryUrl\n    legacyResourceId\n    locationsCount { count precision }\n    measurement { id }\n    provinceCodeOfOrigin\n    requiresShipping\n    sku\n    tracked\n    trackedEditable { locked reason }\n    unitCost { amount currencyCode }\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "InventoryItem"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "inventoryItem": {
+          "countryCodeOfOrigin": "AF",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "duplicateSkuCount": 1,
+          "harmonizedSystemCode": "exemple",
+          "id": "id-1",
+          "inventoryHistoryUrl": "https://exemple.test/a",
+          "legacyResourceId": "exemple",
+          "locationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "measurement": {
+            "id": "id-1"
+          },
+          "provinceCodeOfOrigin": "exemple",
+          "requiresShipping": false,
+          "sku": "exemple",
+          "tracked": false,
+          "trackedEditable": {
+            "locked": false,
+            "reason": "exemple"
+          },
+          "unitCost": {
+            "amount": "exemple",
+            "currencyCode": "USD"
+          },
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "inventory_item": {
+      "countryCodeOfOrigin": "AF",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "duplicateSkuCount": 1,
+      "harmonizedSystemCode": "exemple",
+      "id": "id-1",
+      "inventoryHistoryUrl": "https://exemple.test/a",
+      "legacyResourceId": "exemple",
+      "locationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "measurement": {
+        "id": "id-1"
+      },
+      "provinceCodeOfOrigin": "exemple",
+      "requiresShipping": false,
+      "sku": "exemple",
+      "tracked": false,
+      "trackedEditable": {
+        "locked": false,
+        "reason": "exemple"
+      },
+      "unitCost": {
+        "amount": "exemple",
+        "currencyCode": "USD"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

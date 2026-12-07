@@ -1,0 +1,1125 @@
+{
+  "operations": [
+    {
+      "id": "delegate_access_token_destroy",
+      "effect": "write",
+      "labels": {
+        "fr": "Détruire un jeton d'accès délégué",
+        "en": "Destroys a delegate access token"
+      },
+      "input": {
+        "fields": {
+          "access_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DelegateAccessTokenDestroy($accessToken: String!) {\n  delegateAccessTokenDestroy(accessToken: $accessToken) {\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    status\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "accessToken": "input.access_token"
+            },
+            "operation_name": "DelegateAccessTokenDestroy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/delegateAccessTokenDestroy/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/delegateAccessTokenDestroy/userErrors"
+      }
+    },
+    {
+      "id": "flow_generate_signature",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer la signature d'une charge utile d'action Flow",
+        "en": "Generates a signature for a Flow action payload"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payload": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FlowGenerateSignature($id: ID!, $payload: String!) {\n  flowGenerateSignature(id: $id, payload: $payload) {\n    payload\n    signature\n    targetUrl\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "payload": "input.payload"
+            },
+            "operation_name": "FlowGenerateSignature"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/flowGenerateSignature",
+        "key": "flow_generate_signature"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/flowGenerateSignature/userErrors"
+      }
+    },
+    {
+      "id": "flow_trigger_receive",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclencher les flux Flow d'un déclencheur",
+        "en": "Triggers any workflows that begin with the trigger specified in the request body"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "payload": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation FlowTriggerReceive($body: String, $handle: String, $payload: JSON) {\n  flowTriggerReceive(body: $body, handle: $handle, payload: $payload) {\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "body": "input.body",
+              "handle": "input.handle",
+              "payload": "input.payload"
+            },
+            "operation_name": "FlowTriggerReceive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/flowTriggerReceive",
+        "key": "flow_trigger_receive"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/flowTriggerReceive/userErrors"
+      }
+    },
+    {
+      "id": "saved_search_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une recherche enregistrée",
+        "en": "Creates a saved search"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "resourceType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "CUSTOMER",
+                                "DRAFT_ORDER",
+                                "INVENTORY_TRANSFER",
+                                "PRODUCT",
+                                "COLLECTION",
+                                "FILE",
+                                "PAGE",
+                                "BLOG",
+                                "ARTICLE",
+                                "URL_REDIRECT",
+                                "PRICE_RULE",
+                                "DISCOUNT_REDEEM_CODE",
+                                "ORDER",
+                                "BALANCE_TRANSACTION"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "query": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SavedSearchCreate($input: SavedSearchCreateInput!) {\n  savedSearchCreate(input: $input) {\n    savedSearch { createdAt id legacyResourceId name query resourceType searchTerms }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SavedSearchCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/savedSearchCreate/savedSearch",
+        "key": "saved_search"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/savedSearchCreate/userErrors"
+      }
+    },
+    {
+      "id": "saved_search_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une recherche enregistrée",
+        "en": "Delete a saved search"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SavedSearchDelete($input: SavedSearchDeleteInput!) {\n  savedSearchDelete(input: $input) {\n    deletedSavedSearchId\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SavedSearchDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/savedSearchDelete/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/savedSearchDelete/userErrors"
+      }
+    },
+    {
+      "id": "saved_search_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une recherche enregistrée",
+        "en": "Updates a saved search"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "query": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SavedSearchUpdate($input: SavedSearchUpdateInput!) {\n  savedSearchUpdate(input: $input) {\n    savedSearch { createdAt id legacyResourceId name query resourceType searchTerms }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SavedSearchUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/savedSearchUpdate/savedSearch",
+        "key": "saved_search"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/savedSearchUpdate/userErrors"
+      }
+    },
+    {
+      "id": "storefront_access_token_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un jeton d'accès de la vitrine",
+        "en": "Deletes a storefront access token"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation StorefrontAccessTokenDelete($input: StorefrontAccessTokenDeleteInput!) {\n  storefrontAccessTokenDelete(input: $input) {\n    deletedStorefrontAccessTokenId\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "StorefrontAccessTokenDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/storefrontAccessTokenDelete",
+        "key": "storefront_access_token_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/storefrontAccessTokenDelete/userErrors"
+      }
+    },
+    {
+      "id": "tags_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des étiquettes à une ressource",
+        "en": "Adds tags to a resource"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TagsAdd($id: ID!, $tags: [String!]!) {\n  tagsAdd(id: $id, tags: $tags) {\n    node { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "tags": "input.tags"
+            },
+            "operation_name": "TagsAdd"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/tagsAdd/node",
+        "key": "node"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/tagsAdd/userErrors"
+      }
+    },
+    {
+      "id": "tags_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des étiquettes d'une ressource",
+        "en": "Removes tags from a resource"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TagsRemove($id: ID!, $tags: [String!]!) {\n  tagsRemove(id: $id, tags: $tags) {\n    node { id }\n    userErrors { field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "tags": "input.tags"
+            },
+            "operation_name": "TagsRemove"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/tagsRemove/node",
+        "key": "node"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/tagsRemove/userErrors"
+      }
+    },
+    {
+      "id": "event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement",
+        "en": "Retrieves a single event by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Event($id: ID!) {\n  event(id: $id) {\n    action\n    appTitle\n    attributeToApp\n    attributeToUser\n    createdAt\n    criticalAlert\n    id\n    message\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Event"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/event",
+        "key": "event"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements de la boutique",
+        "en": "A paginated list of events that chronicle activities in the store"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED_AT",
+                    "ID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Events($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: EventSortKeys, $query: String) {\n  events(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { action appTitle attributeToApp attributeToUser createdAt criticalAlert id message }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "Events"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/events/pageInfo/endCursor",
+        "has_more": "/data/events/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/events/nodes",
+        "key": "events"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "events_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les événements",
+        "en": "Count of events"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query EventsCount($query: String) {\n  eventsCount(query: $query) {\n    count\n    precision\n  }\n}",
+            "variables": {
+              "query": "input.query"
+            },
+            "operation_name": "EventsCount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/eventsCount",
+        "key": "events_count"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "node_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un nœud par son identifiant global",
+        "en": "Returns a specific node (any object that implements the [Node](https://shopify.dev/api/admin-graphql/latest/interfaces/Node) interface) by ID, in accordance with the [Relay specification](https://rela"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Node($id: ID!) {\n  node(id: $id) {\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Node"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/node",
+        "key": "node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "node_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des nœuds par leurs identifiants globaux",
+        "en": "Returns the list of nodes (any objects that implement the [Node](https://shopify.dev/api/admin-graphql/latest/interfaces/Node) interface) with the given IDs, in accordance with the [Relay specificatio"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Nodes($ids: [ID!]!) {\n  nodes(ids: $ids) {\n    id\n  }\n}",
+            "variables": {
+              "ids": "input.ids"
+            },
+            "operation_name": "Nodes"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/nodes",
+        "key": "nodes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "rollout_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un déploiement progressif",
+        "en": "A rollout on a shop"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Rollout($id: ID!) {\n  rollout(id: $id) {\n    archivedAt\n    concludedAt\n    createdAt\n    effectiveTrafficAllocation\n    id\n    name\n    schedule { activateAt concludeAt }\n    startedAt\n    status\n    trafficAllocation\n    treatments { id rollout { id } split }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Rollout"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/rollout",
+        "key": "rollout"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "rollout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les déploiements progressifs",
+        "en": "Returns the list of rollouts in the shop"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sort_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ID",
+                    "NAME",
+                    "CREATED_AT",
+                    "UPDATED_AT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Rollouts($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: RolloutSortKeys, $query: String) {\n  rollouts(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey, query: $query) {\n    edges { cursor node { id } }\n    nodes { archivedAt concludedAt createdAt effectiveTrafficAllocation id name startedAt status trafficAllocation treatments { id } updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse",
+              "sortKey": "input.sort_key",
+              "query": "input.query"
+            },
+            "operation_name": "Rollouts"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/rollouts/pageInfo/endCursor",
+        "has_more": "/data/rollouts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/rollouts/nodes",
+        "key": "rollouts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

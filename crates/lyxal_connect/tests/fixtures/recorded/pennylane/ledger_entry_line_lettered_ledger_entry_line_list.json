@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ledger_entry_line_id": 2,
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+    "sort": "id",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/ledger_entry_lines/2/lettered_ledger_entry_lines",
+    "query": {
+      "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+      "sort": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 42,
+          "debit": "100.00",
+          "credit": "0.00",
+          "label": "Employees - Jean Dupont / Salary May 2023",
+          "categories": [
+            {
+              "id": 421,
+              "label": "HR - Salaries",
+              "weight": "0.25",
+              "category_group": {
+                "id": 229
+              },
+              "analytical_code": "CODE123",
+              "created_at": "2023-08-30T10:08:08.146343Z",
+              "updated_at": "2023-08-30T10:08:08.146343Z"
+            }
+          ],
+          "ledger_account": {
+            "id": 987,
+            "number": "411000",
+            "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/42"
+          },
+          "journal": {
+            "id": 123,
+            "url": "https://app.pennylane.com/api/external/v2/journals/42"
+          },
+          "date": "2023-08-30",
+          "ledger_entry": {
+            "id": 123001
+          },
+          "lettered_ledger_entry_lines": {
+            "ids": [
+              42,
+              1271004
+            ],
+            "url": "https://app.pennylane.com/api/external/v2/ledger_entry_lines/42/lettered_ledger_entry_lines"
+          },
+          "quantity": "100.00",
+          "unit": "KGM",
+          "alternative_quantity": "100.00",
+          "alternative_unit": "LTR",
+          "created_at": "2023-08-30T10:08:08.146343Z",
+          "updated_at": "2023-08-30T10:08:08.146343Z"
+        }
+      ],
+      "has_more": true,
+      "next_cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    }
+  },
+  "output": {
+    "lettered_ledger_entry_lines": [
+      {
+        "id": 42,
+        "debit": "100.00",
+        "credit": "0.00",
+        "label": "Employees - Jean Dupont / Salary May 2023",
+        "categories": [
+          {
+            "id": 421,
+            "label": "HR - Salaries",
+            "weight": "0.25",
+            "category_group": {
+              "id": 229
+            },
+            "analytical_code": "CODE123",
+            "created_at": "2023-08-30T10:08:08.146343Z",
+            "updated_at": "2023-08-30T10:08:08.146343Z"
+          }
+        ],
+        "ledger_account": {
+          "id": 987,
+          "number": "411000",
+          "url": "https://app.pennylane.com/api/external/v2/ledger_accounts/42"
+        },
+        "journal": {
+          "id": 123,
+          "url": "https://app.pennylane.com/api/external/v2/journals/42"
+        },
+        "date": "2023-08-30",
+        "ledger_entry": {
+          "id": 123001
+        },
+        "lettered_ledger_entry_lines": {
+          "ids": [
+            42,
+            1271004
+          ],
+          "url": "https://app.pennylane.com/api/external/v2/ledger_entry_lines/42/lettered_ledger_entry_lines"
+        },
+        "quantity": "100.00",
+        "unit": "KGM",
+        "alternative_quantity": "100.00",
+        "alternative_unit": "LTR",
+        "created_at": "2023-08-30T10:08:08.146343Z",
+        "updated_at": "2023-08-30T10:08:08.146343Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+  }
+}

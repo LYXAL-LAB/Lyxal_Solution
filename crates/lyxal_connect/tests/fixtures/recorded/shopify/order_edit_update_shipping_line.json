@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "shipping_line": {},
+    "shipping_line_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation OrderEditUpdateShippingLine($id: ID!, $shippingLine: OrderEditUpdateShippingLineInput!, $shippingLineId: ID!) {\n  orderEditUpdateShippingLine(id: $id, shippingLine: $shippingLine, shippingLineId: $shippingLineId) {\n    calculatedOrder { id notificationPreviewHtml notificationPreviewTitle originalOrder { id } shippingLines { id } subtotalLineItemsQuantity }\n    orderEditSession { id }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "shippingLine": {},
+        "shippingLineId": "exemple"
+      },
+      "operationName": "OrderEditUpdateShippingLine"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "orderEditUpdateShippingLine": {
+          "calculatedOrder": {
+            "id": "id-1",
+            "notificationPreviewHtml": "exemple",
+            "notificationPreviewTitle": "exemple",
+            "originalOrder": {
+              "id": "id-1"
+            },
+            "shippingLines": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "subtotalLineItemsQuantity": 1
+          },
+          "orderEditSession": {
+            "id": "id-1"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "order_edit_update_shipping_line": {
+      "calculatedOrder": {
+        "id": "id-1",
+        "notificationPreviewHtml": "exemple",
+        "notificationPreviewTitle": "exemple",
+        "originalOrder": {
+          "id": "id-1"
+        },
+        "shippingLines": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "subtotalLineItemsQuantity": 1
+      },
+      "orderEditSession": {
+        "id": "id-1"
+      },
+      "userErrors": []
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Validations($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $sortKey: ValidationSortKeys) {\n  validations(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, sortKey: $sortKey) {\n    edges { cursor node { id } }\n    nodes { blockOnFailure createdAt enabled id shopifyFunction { id } title }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Validations"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "validations": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "blockOnFailure": false,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "enabled": false,
+              "id": "id-1",
+              "shopifyFunction": {
+                "id": "exemple"
+              },
+              "title": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "validations": [
+      {
+        "blockOnFailure": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "enabled": false,
+        "id": "id-1",
+        "shopifyFunction": {
+          "id": "exemple"
+        },
+        "title": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

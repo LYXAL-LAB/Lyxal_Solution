@@ -1,0 +1,395 @@
+{
+  "id": "pennylane",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.pennylane.name",
+    "description": "connect.pennylane.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://pennylane.readme.io/reference",
+  "hosts": {
+    "exact": [
+      "app.pennylane.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://app.pennylane.com/api/external/v2",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.pennylane.com/oauth/authorize",
+      "token_url": "https://app.pennylane.com/oauth/token",
+      "revoke_url": "https://app.pennylane.com/oauth/revoke",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [],
+      "offered_scopes": [
+        "bank_accounts:readonly",
+        "billing_subscriptions:readonly",
+        "categories:readonly",
+        "commercial_documents:readonly",
+        "customer_invoices:readonly",
+        "customer_mandates:readonly",
+        "customers:readonly",
+        "journals:readonly",
+        "ledger_accounts:readonly",
+        "ledger_entries:readonly",
+        "products:readonly",
+        "purchase_requests:readonly",
+        "quotes:readonly",
+        "supplier_invoices:readonly",
+        "suppliers:readonly",
+        "transactions:readonly"
+      ]
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "burst": 25
+  },
+  "test": {
+    "operation": "me_whoami"
+  },
+  "whoami": {
+    "operation": "me_whoami"
+  },
+  "services": [
+    {
+      "id": "bank_accounts",
+      "labels": {
+        "fr": "Comptes bancaires",
+        "en": "Bank accounts"
+      }
+    },
+    {
+      "id": "bank_establishments",
+      "labels": {
+        "fr": "Établissements bancaires",
+        "en": "Bank establishments"
+      }
+    },
+    {
+      "id": "billing_email_templates",
+      "labels": {
+        "fr": "Modèles de courriel de facturation",
+        "en": "Billing email templates"
+      }
+    },
+    {
+      "id": "billing_subscriptions",
+      "labels": {
+        "fr": "Abonnements de facturation",
+        "en": "Billing subscriptions"
+      }
+    },
+    {
+      "id": "categories",
+      "labels": {
+        "fr": "Catégories analytiques",
+        "en": "Categories"
+      }
+    },
+    {
+      "id": "category_groups",
+      "labels": {
+        "fr": "Groupes de catégories",
+        "en": "Category groups"
+      }
+    },
+    {
+      "id": "changelogs",
+      "labels": {
+        "fr": "Journaux de changements",
+        "en": "Changelogs"
+      }
+    },
+    {
+      "id": "commercial_documents",
+      "labels": {
+        "fr": "Documents commerciaux",
+        "en": "Commercial documents"
+      }
+    },
+    {
+      "id": "company",
+      "labels": {
+        "fr": "Entreprise",
+        "en": "Company"
+      }
+    },
+    {
+      "id": "customer_invoice_templates",
+      "labels": {
+        "fr": "Modèles de facture client",
+        "en": "Customer invoice templates"
+      }
+    },
+    {
+      "id": "customer_invoices",
+      "labels": {
+        "fr": "Factures clients",
+        "en": "Customer invoices"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "exports",
+      "labels": {
+        "fr": "Exports comptables",
+        "en": "Exports"
+      }
+    },
+    {
+      "id": "fiscal_years",
+      "labels": {
+        "fr": "Exercices comptables",
+        "en": "Fiscal years"
+      }
+    },
+    {
+      "id": "journals",
+      "labels": {
+        "fr": "Journaux comptables",
+        "en": "Journals"
+      }
+    },
+    {
+      "id": "ledger_accounts",
+      "labels": {
+        "fr": "Comptes du grand livre",
+        "en": "Ledger accounts"
+      }
+    },
+    {
+      "id": "ledger_entries",
+      "labels": {
+        "fr": "Écritures comptables",
+        "en": "Ledger entries"
+      }
+    },
+    {
+      "id": "ledger_entry_lines",
+      "labels": {
+        "fr": "Lignes d'écriture",
+        "en": "Ledger entry lines"
+      }
+    },
+    {
+      "id": "mandates",
+      "labels": {
+        "fr": "Mandats de prélèvement",
+        "en": "Mandates"
+      }
+    },
+    {
+      "id": "numberings",
+      "labels": {
+        "fr": "Numérotations",
+        "en": "Numberings"
+      }
+    },
+    {
+      "id": "pa_registrations",
+      "labels": {
+        "fr": "Inscriptions auprès d'une plateforme agréée",
+        "en": "PA registrations"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits",
+        "en": "Products"
+      }
+    },
+    {
+      "id": "purchase_requests",
+      "labels": {
+        "fr": "Demandes d'achat",
+        "en": "Purchase requests"
+      }
+    },
+    {
+      "id": "quotes",
+      "labels": {
+        "fr": "Devis",
+        "en": "Quotes"
+      }
+    },
+    {
+      "id": "supplier_invoices",
+      "labels": {
+        "fr": "Factures fournisseurs",
+        "en": "Supplier invoices"
+      }
+    },
+    {
+      "id": "suppliers",
+      "labels": {
+        "fr": "Fournisseurs",
+        "en": "Suppliers"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions bancaires",
+        "en": "Transactions"
+      }
+    },
+    {
+      "id": "trial_balance",
+      "labels": {
+        "fr": "Balance générale",
+        "en": "Trial balance"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-pennylane-signature",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        },
+        "content": "timestamp.body"
+      },
+      "secret": "provider",
+      "subscription": "pennylane_webhook_subscription",
+      "subscription_options": {
+        "events": [
+          "customer_invoice.e_invoicing_status_updated"
+        ]
+      },
+      "scopes": [
+        "companies:webhook_subscriptions:all"
+      ],
+      "config": {
+        "fields": {
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 3
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "customer_invoice.e_invoicing_status_updated",
+                          "dms_file.created",
+                          "supplier_invoice.e_invoicing_received"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id": "/id",
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.pennylane.events"
+      }
+    },
+    {
+      "id": "changes",
+      "kind": "polling",
+      "operation": "changelog_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer_invoices",
+                    "customers",
+                    "ledger_entries",
+                    "ledger_entries_categories",
+                    "ledger_entry_lines",
+                    "ledger_entry_lines_categories",
+                    "products",
+                    "quotes",
+                    "supplier_invoices",
+                    "suppliers",
+                    "transactions"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.pennylane.changes"
+      }
+    }
+  ]
+}

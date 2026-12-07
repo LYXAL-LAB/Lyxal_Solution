@@ -1,0 +1,232 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client_invoices.read"
+  ],
+  "input": {
+    "filter_created_at_from": "2022-02-01T12:01:02Z",
+    "filter_created_at_to": "2022-04-23T16:23:00Z",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/quotes",
+    "query": {
+      "filter[created_at_from]": "2022-02-01T12:01:02Z",
+      "filter[created_at_to]": "2022-04-23T16:23:00Z",
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "quotes": [
+        {
+          "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "number": "Q-2024-001",
+          "status": "pending_approval",
+          "quote_url": "https://portal.qonto.com/quotes/00000000-0000-0000-0000-000000000000",
+          "electronic_signature_url": "https://pay.qonto.com/quotes/00000000-0000-0000-0000-000000000000/signing/00000000-0000-0000-0000-000000000001",
+          "contact_email": "contact@qonto.com",
+          "terms_and_conditions": "This is an example.",
+          "header": "This is an example.",
+          "footer": "This is an example.",
+          "currency": "EUR",
+          "discount": {
+            "type": "percentage",
+            "value": "0.1",
+            "amount": {},
+            "amount_cents": 2000
+          },
+          "total_amount": {
+            "value": "240.00",
+            "currency": "EUR"
+          },
+          "total_amount_cents": 24000,
+          "vat_amount": {
+            "value": "40.00",
+            "currency": "EUR"
+          },
+          "vat_amount_cents": 4000,
+          "issue_date": "2024-01-15",
+          "expiry_date": "2024-02-15",
+          "created_at": "2024-01-15T10:30:00Z",
+          "approved_at": "2024-01-16T14:22:00Z",
+          "canceled_at": "2024-01-17T09:15:00Z",
+          "welfare_fund": {
+            "type": "TC22",
+            "rate": "0.1",
+            "amount": "10.00"
+          },
+          "withholding_tax": {
+            "reason": "RT01",
+            "rate": "0.1",
+            "amount": "10.00",
+            "payment_reason": "M1"
+          },
+          "stamp_duty_amount": "0.10",
+          "items": [
+            {}
+          ],
+          "client": {
+            "id": "33v418bb-bd0d-4df4-865c-c07afab8bb48",
+            "name": "McDonald's",
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "type": "individual",
+            "email": "client@qonto.com",
+            "vat_number": "FR32123456789",
+            "tax_identification_number": "123456789",
+            "address": "1 place de l’Opéra",
+            "city": "Paris",
+            "zip_code": "75010",
+            "province_code": "exemple",
+            "country_code": "fr",
+            "recipient_code": "exemple",
+            "locale": "fr",
+            "billing_address": {},
+            "delivery_address": {}
+          },
+          "organization": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "legal_name": "exemple",
+            "legal_number": "exemple",
+            "legal_country": "FR",
+            "address_line_1": "exemple",
+            "address_line_2": "exemple",
+            "address_zipcode": "exemple",
+            "address_city": "exemple",
+            "address_country": "FR",
+            "company_leadership": "Jan Mueller",
+            "district_court": "Munich",
+            "commercial_register_number": "HRB12345B",
+            "vat_number": "FR123456789",
+            "tax_number": "123/123/1234",
+            "legal_capital_share": {},
+            "transaction_type": "goods",
+            "vat_payment_condition": "on_receipts"
+          },
+          "invoice_ids": [
+            "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+          ]
+        }
+      ],
+      "meta": {
+        "total_count": 1,
+        "next_page": 1,
+        "previous_page": 1,
+        "total_pages": 1,
+        "current_page": 1,
+        "per_page": 1
+      }
+    }
+  },
+  "output": {
+    "quotes": [
+      {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "attachment_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "number": "Q-2024-001",
+        "status": "pending_approval",
+        "quote_url": "https://portal.qonto.com/quotes/00000000-0000-0000-0000-000000000000",
+        "electronic_signature_url": "https://pay.qonto.com/quotes/00000000-0000-0000-0000-000000000000/signing/00000000-0000-0000-0000-000000000001",
+        "contact_email": "contact@qonto.com",
+        "terms_and_conditions": "This is an example.",
+        "header": "This is an example.",
+        "footer": "This is an example.",
+        "currency": "EUR",
+        "discount": {
+          "type": "percentage",
+          "value": "0.1",
+          "amount": {},
+          "amount_cents": 2000
+        },
+        "total_amount": {
+          "value": "240.00",
+          "currency": "EUR"
+        },
+        "total_amount_cents": 24000,
+        "vat_amount": {
+          "value": "40.00",
+          "currency": "EUR"
+        },
+        "vat_amount_cents": 4000,
+        "issue_date": "2024-01-15",
+        "expiry_date": "2024-02-15",
+        "created_at": "2024-01-15T10:30:00Z",
+        "approved_at": "2024-01-16T14:22:00Z",
+        "canceled_at": "2024-01-17T09:15:00Z",
+        "welfare_fund": {
+          "type": "TC22",
+          "rate": "0.1",
+          "amount": "10.00"
+        },
+        "withholding_tax": {
+          "reason": "RT01",
+          "rate": "0.1",
+          "amount": "10.00",
+          "payment_reason": "M1"
+        },
+        "stamp_duty_amount": "0.10",
+        "items": [
+          {}
+        ],
+        "client": {
+          "id": "33v418bb-bd0d-4df4-865c-c07afab8bb48",
+          "name": "McDonald's",
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "type": "individual",
+          "email": "client@qonto.com",
+          "vat_number": "FR32123456789",
+          "tax_identification_number": "123456789",
+          "address": "1 place de l’Opéra",
+          "city": "Paris",
+          "zip_code": "75010",
+          "province_code": "exemple",
+          "country_code": "fr",
+          "recipient_code": "exemple",
+          "locale": "fr",
+          "billing_address": {},
+          "delivery_address": {}
+        },
+        "organization": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "legal_name": "exemple",
+          "legal_number": "exemple",
+          "legal_country": "FR",
+          "address_line_1": "exemple",
+          "address_line_2": "exemple",
+          "address_zipcode": "exemple",
+          "address_city": "exemple",
+          "address_country": "FR",
+          "company_leadership": "Jan Mueller",
+          "district_court": "Munich",
+          "commercial_register_number": "HRB12345B",
+          "vat_number": "FR123456789",
+          "tax_number": "123/123/1234",
+          "legal_capital_share": {},
+          "transaction_type": "goods",
+          "vat_payment_condition": "on_receipts"
+        },
+        "invoice_ids": [
+          "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

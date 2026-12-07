@@ -1,0 +1,75 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "cash_flow_category.write"
+  ],
+  "input": {
+    "targets": [
+      {
+        "category_id": "3786f44c-a2e1-472e-870d-4cdb152b33fa",
+        "year": 2025,
+        "month": 6,
+        "amount": {
+          "value": "5000.00",
+          "currency": "EUR"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/cash_flow_targets",
+    "query": {},
+    "body_json": {
+      "targets": [
+        {
+          "category_id": "3786f44c-a2e1-472e-870d-4cdb152b33fa",
+          "year": 2025,
+          "month": 6,
+          "amount": {
+            "value": "5000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cash_flow_targets": [
+        {
+          "scenario_id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+          "category_id": "3786f44c-a2e1-472e-870d-4cdb152b33fa",
+          "year": 2025,
+          "month": 6,
+          "amount": {
+            "value": "5000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "cash_flow_targets": [
+      {
+        "scenario_id": "019259fb-8731-767a-b8fd-9206aa052e3d",
+        "category_id": "3786f44c-a2e1-472e-870d-4cdb152b33fa",
+        "year": 2025,
+        "month": 6,
+        "amount": {
+          "value": "5000.00",
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

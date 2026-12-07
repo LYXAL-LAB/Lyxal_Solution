@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query Disputes($first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean, $query: String) {\n  disputes(first: $first, after: $after, last: $last, before: $before, reverse: $reverse, query: $query) {\n    edges { cursor node { id } }\n    nodes { createdAt disputeEvidence { id } evidenceDueBy evidenceSentOn finalizedOn id initiatedAt legacyResourceId order { id } status type }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Disputes"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "disputes": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "nodes": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "disputeEvidence": {
+                "id": "id-1"
+              },
+              "evidenceDueBy": "2026-01-15T10:00:00Z",
+              "evidenceSentOn": "2026-01-15T10:00:00Z",
+              "finalizedOn": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "initiatedAt": "2026-01-15T10:00:00Z",
+              "legacyResourceId": "exemple",
+              "order": {
+                "id": "id-1"
+              },
+              "status": "ACCEPTED",
+              "type": "CHARGEBACK"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "disputes": [
+      {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "disputeEvidence": {
+          "id": "id-1"
+        },
+        "evidenceDueBy": "2026-01-15T10:00:00Z",
+        "evidenceSentOn": "2026-01-15T10:00:00Z",
+        "finalizedOn": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "initiatedAt": "2026-01-15T10:00:00Z",
+        "legacyResourceId": "exemple",
+        "order": {
+          "id": "id-1"
+        },
+        "status": "ACCEPTED",
+        "type": "CHARGEBACK"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

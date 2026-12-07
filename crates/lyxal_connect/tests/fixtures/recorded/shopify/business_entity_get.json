@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query BusinessEntity($id: ID) {\n  businessEntity(id: $id) {\n    address { address1 address2 city countryCode province zip }\n    archived\n    companyName\n    displayName\n    id\n    legalEntityId\n    primary\n    shopifyPaymentsAccount { accountOpenerName activated country defaultCurrency id onboardable payoutStatementDescriptor }\n  }\n}",
+      "variables": {},
+      "operationName": "BusinessEntity"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "businessEntity": {
+          "address": {
+            "address1": "exemple",
+            "address2": "exemple",
+            "city": "exemple",
+            "countryCode": "AF",
+            "province": "exemple",
+            "zip": "exemple"
+          },
+          "archived": false,
+          "companyName": "exemple",
+          "displayName": "exemple",
+          "id": "id-1",
+          "legalEntityId": "exemple",
+          "primary": false,
+          "shopifyPaymentsAccount": {
+            "accountOpenerName": "exemple",
+            "activated": false,
+            "country": "exemple",
+            "defaultCurrency": "USD",
+            "id": "id-1",
+            "onboardable": false,
+            "payoutStatementDescriptor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "business_entity": {
+      "address": {
+        "address1": "exemple",
+        "address2": "exemple",
+        "city": "exemple",
+        "countryCode": "AF",
+        "province": "exemple",
+        "zip": "exemple"
+      },
+      "archived": false,
+      "companyName": "exemple",
+      "displayName": "exemple",
+      "id": "id-1",
+      "legalEntityId": "exemple",
+      "primary": false,
+      "shopifyPaymentsAccount": {
+        "accountOpenerName": "exemple",
+        "activated": false,
+        "country": "exemple",
+        "defaultCurrency": "USD",
+        "id": "id-1",
+        "onboardable": false,
+        "payoutStatementDescriptor": "exemple"
+      }
+    }
+  }
+}

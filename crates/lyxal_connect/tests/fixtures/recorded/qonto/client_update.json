@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "client.write"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "email": "john.doe@qonto.com",
+    "extra_emails": [
+      "additional@email.com",
+      "backup@email.com"
+    ],
+    "e_invoicing_address": "987654321",
+    "country_code": "FR",
+    "currency": "EUR",
+    "locale": "FR"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/clients/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "email": "john.doe@qonto.com",
+      "extra_emails": [
+        "additional@email.com",
+        "backup@email.com"
+      ],
+      "e_invoicing_address": "987654321",
+      "country_code": "FR",
+      "currency": "EUR",
+      "locale": "FR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "client": {}
+    }
+  },
+  "output": {
+    "client": {}
+  }
+}

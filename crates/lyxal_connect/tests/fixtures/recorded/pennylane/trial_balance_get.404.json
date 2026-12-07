@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "period_start": "2022-01-01",
+    "period_end": "2022-12-31",
+    "is_auxiliary": true,
+    "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha",
+    "x_company_id": "12345"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/trial_balance",
+    "query": {
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "is_auxiliary": "true",
+      "cursor": "MjAyNS0wMS0wOVQwODoyNDozOC44MTI0NTha"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

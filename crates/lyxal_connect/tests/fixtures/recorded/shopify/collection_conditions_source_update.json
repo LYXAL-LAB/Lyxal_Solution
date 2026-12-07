@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CollectionConditionsSourceUpdate($input: CollectionUpdateConditionsSourceInput!) {\n  collectionConditionsSourceUpdate(input: $input) {\n    source { app { id } createdAt description id shareable targetType title }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "CollectionConditionsSourceUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collectionConditionsSourceUpdate": {
+          "source": {
+            "app": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "shareable": false,
+            "targetType": "PRODUCTS",
+            "title": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "source": {
+      "app": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "shareable": false,
+      "targetType": "PRODUCTS",
+      "title": "exemple"
+    }
+  }
+}

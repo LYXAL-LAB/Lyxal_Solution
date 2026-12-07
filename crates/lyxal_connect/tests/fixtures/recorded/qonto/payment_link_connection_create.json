@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment_link.write"
+  ],
+  "input": {
+    "partner_callback_url": "https://partner.com/payment-links/onboarding-callback",
+    "user_bank_account_id": "46e9e0d2-f1af-4d2e-a6be-a536a604b89e",
+    "user_phone_number": "+33612345678",
+    "user_website_url": "https://the-user-website.com",
+    "business_description": "An 80-chars long string describing the business. An 80-chars long string describing the business."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/payment_links/connections",
+    "query": {},
+    "body_json": {
+      "partner_callback_url": "https://partner.com/payment-links/onboarding-callback",
+      "user_bank_account_id": "46e9e0d2-f1af-4d2e-a6be-a536a604b89e",
+      "user_phone_number": "+33612345678",
+      "user_website_url": "https://the-user-website.com",
+      "business_description": "An 80-chars long string describing the business. An 80-chars long string describing the business."
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "connection_location": "exemple",
+      "status": "not_connected",
+      "bank_account_id": "46e9e0d2-f1af-4d2e-a6be-a536a604b89e"
+    }
+  },
+  "output": {
+    "connection_location": "exemple",
+    "status": "not_connected",
+    "bank_account_id": "46e9e0d2-f1af-4d2e-a6be-a536a604b89e"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "identifier": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ProductByIdentifier($identifier: ProductIdentifierInput!) {\n  productByIdentifier(identifier: $identifier) {\n    availablePublicationsCount { count precision }\n    bundleConsolidatedOptions { name }\n    category { ancestorIds childrenIds fullName id isArchived isLeaf isRoot level name parentId }\n    combinedListing { parentProduct { id } }\n    combinedListingRole\n    createdAt\n    defaultCursor\n    description\n    descriptionHtml\n    featuredMedia { alt createdAt id mediaContentType status }\n    feedback { summary }\n    giftCardSettings { crossCurrencyRedeemable issuanceCurrency }\n    giftCardTemplateSuffix\n    handle\n    hasOnlyDefaultVariant\n    hasOutOfStockVariants\n    hasVariantsThatRequiresComponents\n    id\n    isGiftCard\n    legacyResourceId\n    mediaCount { count precision }\n    onlineStorePreviewUrl\n    onlineStoreUrl\n    options { createdAt id name optionValues { id } position values }\n    productComponentsCount { count precision }\n    productType\n    publishedAt\n    requiresSellingPlan\n    resourcePublicationsCount { count precision }\n    sellingPlanGroupsCount { count precision }\n    seo { description title }\n    status\n    tags\n    templateSuffix\n    title\n    totalInventory\n    tracksInventory\n    updatedAt\n    variantsCount { count precision }\n    vendor\n  }\n}",
+      "variables": {
+        "identifier": {}
+      },
+      "operationName": "ProductByIdentifier"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productByIdentifier": {
+          "availablePublicationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "bundleConsolidatedOptions": [
+            {
+              "name": "exemple"
+            }
+          ],
+          "category": {
+            "ancestorIds": [
+              "id-1"
+            ],
+            "childrenIds": [
+              "id-1"
+            ],
+            "fullName": "exemple",
+            "id": "id-1",
+            "isArchived": false,
+            "isLeaf": false,
+            "isRoot": false,
+            "level": 1,
+            "name": "exemple",
+            "parentId": "id-1"
+          },
+          "combinedListing": {
+            "parentProduct": {
+              "id": "id-1"
+            }
+          },
+          "combinedListingRole": "PARENT",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "defaultCursor": "exemple",
+          "description": "exemple",
+          "descriptionHtml": "exemple",
+          "featuredMedia": {
+            "alt": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "mediaContentType": "VIDEO",
+            "status": "UPLOADED"
+          },
+          "feedback": {
+            "summary": "exemple"
+          },
+          "giftCardSettings": {
+            "crossCurrencyRedeemable": false,
+            "issuanceCurrency": "USD"
+          },
+          "giftCardTemplateSuffix": "exemple",
+          "handle": "exemple",
+          "hasOnlyDefaultVariant": false,
+          "hasOutOfStockVariants": false,
+          "hasVariantsThatRequiresComponents": false,
+          "id": "id-1",
+          "isGiftCard": false,
+          "legacyResourceId": "exemple",
+          "mediaCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "onlineStorePreviewUrl": "https://exemple.test/a",
+          "onlineStoreUrl": "https://exemple.test/a",
+          "options": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "name": "exemple",
+              "optionValues": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "position": 1,
+              "values": [
+                "exemple"
+              ]
+            }
+          ],
+          "productComponentsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "productType": "exemple",
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "requiresSellingPlan": false,
+          "resourcePublicationsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "sellingPlanGroupsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "seo": {
+            "description": "exemple",
+            "title": "exemple"
+          },
+          "status": "ACTIVE",
+          "tags": [
+            "exemple"
+          ],
+          "templateSuffix": "exemple",
+          "title": "exemple",
+          "totalInventory": 1,
+          "tracksInventory": false,
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "variantsCount": {
+            "count": 1,
+            "precision": "EXACT"
+          },
+          "vendor": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "product_by_identifier": {
+      "availablePublicationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "bundleConsolidatedOptions": [
+        {
+          "name": "exemple"
+        }
+      ],
+      "category": {
+        "ancestorIds": [
+          "id-1"
+        ],
+        "childrenIds": [
+          "id-1"
+        ],
+        "fullName": "exemple",
+        "id": "id-1",
+        "isArchived": false,
+        "isLeaf": false,
+        "isRoot": false,
+        "level": 1,
+        "name": "exemple",
+        "parentId": "id-1"
+      },
+      "combinedListing": {
+        "parentProduct": {
+          "id": "id-1"
+        }
+      },
+      "combinedListingRole": "PARENT",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "defaultCursor": "exemple",
+      "description": "exemple",
+      "descriptionHtml": "exemple",
+      "featuredMedia": {
+        "alt": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "mediaContentType": "VIDEO",
+        "status": "UPLOADED"
+      },
+      "feedback": {
+        "summary": "exemple"
+      },
+      "giftCardSettings": {
+        "crossCurrencyRedeemable": false,
+        "issuanceCurrency": "USD"
+      },
+      "giftCardTemplateSuffix": "exemple",
+      "handle": "exemple",
+      "hasOnlyDefaultVariant": false,
+      "hasOutOfStockVariants": false,
+      "hasVariantsThatRequiresComponents": false,
+      "id": "id-1",
+      "isGiftCard": false,
+      "legacyResourceId": "exemple",
+      "mediaCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "onlineStorePreviewUrl": "https://exemple.test/a",
+      "onlineStoreUrl": "https://exemple.test/a",
+      "options": [
+        {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "name": "exemple",
+          "optionValues": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "position": 1,
+          "values": [
+            "exemple"
+          ]
+        }
+      ],
+      "productComponentsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "productType": "exemple",
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "requiresSellingPlan": false,
+      "resourcePublicationsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "sellingPlanGroupsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "seo": {
+        "description": "exemple",
+        "title": "exemple"
+      },
+      "status": "ACTIVE",
+      "tags": [
+        "exemple"
+      ],
+      "templateSuffix": "exemple",
+      "title": "exemple",
+      "totalInventory": 1,
+      "tracksInventory": false,
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "variantsCount": {
+        "count": 1,
+        "precision": "EXACT"
+      },
+      "vendor": "exemple"
+    }
+  }
+}

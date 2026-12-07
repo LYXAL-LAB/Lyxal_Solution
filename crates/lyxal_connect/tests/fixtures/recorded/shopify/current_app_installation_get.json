@@ -1,0 +1,174 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CurrentAppInstallation {\n  currentAppInstallation {\n    accessScopes { description handle }\n    activeSubscriptions { createdAt currentPeriodEnd id lineItems { id } name returnUrl status test trialDays }\n    app { apiKey appStoreAppUrl appStoreDeveloperUrl banner { id } createdAt description developerName developerType embedded features handle icon { id } id installUrl installation { id } isPostPurchaseAppInUse previouslyInstalled pricingDetails pricingDetailsSummary privacyPolicyUrl publicCategory published screenshots { id } shopifyDeveloped title uninstallMessage webhookApiVersion }\n    createdAt\n    id\n    launchUrl\n    uninstallUrl\n  }\n}",
+      "variables": {},
+      "operationName": "CurrentAppInstallation"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "currentAppInstallation": {
+          "accessScopes": [
+            {
+              "description": "exemple",
+              "handle": "exemple"
+            }
+          ],
+          "activeSubscriptions": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "currentPeriodEnd": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "lineItems": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "name": "exemple",
+              "returnUrl": "https://exemple.test/a",
+              "status": "PENDING",
+              "test": false,
+              "trialDays": 1
+            }
+          ],
+          "app": {
+            "apiKey": "exemple",
+            "appStoreAppUrl": "https://exemple.test/a",
+            "appStoreDeveloperUrl": "https://exemple.test/a",
+            "banner": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "developerName": "exemple",
+            "developerType": "SHOPIFY",
+            "embedded": false,
+            "features": [
+              "exemple"
+            ],
+            "handle": "exemple",
+            "icon": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "installUrl": "https://exemple.test/a",
+            "installation": {
+              "id": "id-1"
+            },
+            "isPostPurchaseAppInUse": false,
+            "previouslyInstalled": false,
+            "pricingDetails": "exemple",
+            "pricingDetailsSummary": "exemple",
+            "privacyPolicyUrl": "https://exemple.test/a",
+            "publicCategory": "PRIVATE",
+            "published": false,
+            "screenshots": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shopifyDeveloped": false,
+            "title": "exemple",
+            "uninstallMessage": "exemple",
+            "webhookApiVersion": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "launchUrl": "https://exemple.test/a",
+          "uninstallUrl": "https://exemple.test/a"
+        }
+      }
+    }
+  },
+  "output": {
+    "current_app_installation": {
+      "accessScopes": [
+        {
+          "description": "exemple",
+          "handle": "exemple"
+        }
+      ],
+      "activeSubscriptions": [
+        {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currentPeriodEnd": "2026-01-15T10:00:00Z",
+          "id": "id-1",
+          "lineItems": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "name": "exemple",
+          "returnUrl": "https://exemple.test/a",
+          "status": "PENDING",
+          "test": false,
+          "trialDays": 1
+        }
+      ],
+      "app": {
+        "apiKey": "exemple",
+        "appStoreAppUrl": "https://exemple.test/a",
+        "appStoreDeveloperUrl": "https://exemple.test/a",
+        "banner": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "developerName": "exemple",
+        "developerType": "SHOPIFY",
+        "embedded": false,
+        "features": [
+          "exemple"
+        ],
+        "handle": "exemple",
+        "icon": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "installUrl": "https://exemple.test/a",
+        "installation": {
+          "id": "id-1"
+        },
+        "isPostPurchaseAppInUse": false,
+        "previouslyInstalled": false,
+        "pricingDetails": "exemple",
+        "pricingDetailsSummary": "exemple",
+        "privacyPolicyUrl": "https://exemple.test/a",
+        "publicCategory": "PRIVATE",
+        "published": false,
+        "screenshots": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shopifyDeveloped": false,
+        "title": "exemple",
+        "uninstallMessage": "exemple",
+        "webhookApiVersion": "exemple"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "launchUrl": "https://exemple.test/a",
+      "uninstallUrl": "https://exemple.test/a"
+    }
+  }
+}

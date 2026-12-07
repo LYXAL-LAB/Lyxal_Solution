@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "request_transfers.write"
+  ],
+  "input": {
+    "request_transfer": {
+      "note": "Q1 marketing invoice — pending admin approval",
+      "credit_iban": "FR7630006000011234567890189",
+      "credit_account_name": "URSSAF",
+      "credit_account_currency": "EUR",
+      "amount": "2000.50",
+      "currency": "EUR",
+      "reference": "Invoice 2026-01",
+      "scheduled_date": "2026-03-06",
+      "recurrence": "monthly",
+      "last_recurrence_date": "2026-12-06",
+      "debit_iban": "FR1420041010050500013M02606"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/requests/transfers",
+    "query": {},
+    "body_json": {
+      "request_transfer": {
+        "note": "Q1 marketing invoice — pending admin approval",
+        "credit_iban": "FR7630006000011234567890189",
+        "credit_account_name": "URSSAF",
+        "credit_account_currency": "EUR",
+        "amount": "2000.50",
+        "currency": "EUR",
+        "reference": "Invoice 2026-01",
+        "scheduled_date": "2026-03-06",
+        "recurrence": "monthly",
+        "last_recurrence_date": "2026-12-06",
+        "debit_iban": "FR1420041010050500013M02606"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "request_transfer": {
+        "id": "bb8f8d1d-5f12-486e-8f8e-90cc2af76038",
+        "request_type": "transfer",
+        "status": "pending",
+        "initiator_id": "6b1872e4-08e4-42ec-9c82-b441ec242a9b",
+        "approver_id": null,
+        "note": "Q1 marketing invoice — pending admin approval",
+        "declined_note": null,
+        "creditor_name": "URSSAF",
+        "reference": "Invoice 2026-01",
+        "amount": "2000.50",
+        "currency": "EUR",
+        "attachment_ids": [],
+        "scheduled_date": "2026-03-06",
+        "recurrence": null,
+        "last_recurrence_date": null,
+        "processed_at": null,
+        "created_at": "2026-02-16T17:33:38.215Z"
+      }
+    }
+  },
+  "output": {
+    "request_transfer": {
+      "id": "bb8f8d1d-5f12-486e-8f8e-90cc2af76038",
+      "request_type": "transfer",
+      "status": "pending",
+      "initiator_id": "6b1872e4-08e4-42ec-9c82-b441ec242a9b",
+      "approver_id": null,
+      "note": "Q1 marketing invoice — pending admin approval",
+      "declined_note": null,
+      "creditor_name": "URSSAF",
+      "reference": "Invoice 2026-01",
+      "amount": "2000.50",
+      "currency": "EUR",
+      "attachment_ids": [],
+      "scheduled_date": "2026-03-06",
+      "recurrence": null,
+      "last_recurrence_date": null,
+      "processed_at": null,
+      "created_at": "2026-02-16T17:33:38.215Z"
+    }
+  }
+}

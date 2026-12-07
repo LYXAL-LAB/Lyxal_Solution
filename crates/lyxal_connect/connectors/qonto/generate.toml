@@ -1,0 +1,632 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur qonto (lot B, PR B3 ;
+# plan §7.1). Business API de Qonto (thirdparty.qonto.com), générée depuis la référence publiée
+# par Qonto, puis relue (plan §6.3).
+#
+# Qonto ne publie pas de description OpenAPI complète à une adresse stable : chaque page de la
+# référence (https://docs.qonto.com/api-reference/business-api/…, en Markdown par le suffixe .md,
+# liste de l'index https://docs.qonto.com/llms.txt) porte un bloc OpenAPI 3.1.1 de son opération.
+# Spécification lue : répertoire des 215 blocs extraits des pages de la référence Business API
+# (198 opérations, 17 pages d'événements de webhook sans chemin), chacun enregistré sous le chemin
+# de sa page (minuscules, caractères hors [a-z0-9] remplacés par _, extension .yaml), réunis par
+# merge_openapi. Aucune licence : non recopiée dans le dépôt, pas de [source] download (aucune
+# adresse unique ; spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/qonto --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+
+# Opérations écrites à la main, gardées par la régénération : « qui suis-je » (réponse propre),
+# déclencheur par interrogation des transactions mises à jour (réponse propre { items, cursor })
+keep = ["organization_whoami", "transaction_changes"]
+
+[connector]
+id = "qonto"
+version = "0.1.0"
+stability = "beta"
+categories = ["banking"]
+documentation = "https://docs.qonto.com/api-reference/business-api/introduction"
+base_url = "https://thirdparty.qonto.com"
+
+[source]
+url = "https://docs.qonto.com/api-reference/business-api (blocs OpenAPI des pages de la référence, extraits le 2026-12-06 ; non recopiés)"
+license = "aucune licence déclarée par la référence (conditions d'utilisation de Qonto seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas ; exemple de secret de signature whsec_… (deux occurrences, création d'un abonnement de webhook) remplacé par « jeton-exemple » dans les cas ; adresse présignée d'une pièce jointe (identifiant de clé d'accès AWS AKIA…, deux occurrences, lecture d'une transaction) remplacée par « jeton-exemple » dans les cas"
+
+[services.map]
+"Attachments in Transactions" = "attachments"
+"Client Invoices Uploads" = "client_invoices"
+"OAuth 2.0" = "consents"
+"E-invoicing" = "einvoicing"
+
+[exclude]
+"GET /oauth2/auth" = "parcours d'autorisation OAuth 2.0 tenu par lyxal_connect (fn::connect_oauth_begin), jamais une opération"
+"POST /oauth2/token" = "échange et renouvellement du jeton OAuth 2.0 tenus par lyxal_connect (lyxal_outbound), jamais une opération"
+"GET /v2/sca_sessions/{sca-session-token}" = "authentification forte (SCA) hors du connecteur : validée par la personne dans l'application Qonto (plan §7.1, §15 point 10)"
+"GET /v2/mocked_sca_sessions/{sca-session-token}" = "session d'authentification forte simulée du bac à sable, jamais en production"
+"POST /v2/mocked_sca_sessions/{sca-session-token}/{decision}" = "session d'authentification forte simulée du bac à sable, jamais en production"
+
+# En-têtes jamais repris comme entrées : jeton du bac à sable (secret, propre à l'environnement de
+# développement de Qonto), session et préférence de l'authentification forte (hors connecteur)
+[inputs]
+headers_omitted = ["X-Qonto-Staging-Token", "X-Qonto-Sca-Session-Token", "X-Qonto-2fa-Preference", "X-Qonto-MFA"]
+# Taille et numéro de page déclarés en texte par plusieurs pages de la référence : entiers
+integers = ["page", "per_page"]
+
+# OAuth 2.0 : adresse de jeton absente de la description (seulement refreshUrl, la même) ;
+# client en client_secret_post (Qonto refuse Authorization: Basic), sans PKCE ; offline_access
+# demandée pour obtenir un jeton de renouvellement (jeton d'accès d'une heure, jeton de
+# renouvellement à usage unique valable 90 jours). Clé d'API : en-tête Authorization
+# « identifiant:clé secrète » (ni Basic ni Bearer), moyen composite_key.
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://oauth.qonto.com/oauth2/auth", token_url = "https://oauth.qonto.com/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["offline_access", "organization.read"] },
+    { kind = "composite_key", apply = "composite_key", parts = ["login", "secret_key"], headers = [{ name = "authorization", template = "{login}:{secret_key}" }] },
+]
+
+# Débit documenté : 1 000 requêtes par 10 secondes et 10 000 par 10 minutes, par adresse IP
+[rate_limit]
+per_second = 15
+burst = 100
+
+[test]
+operation = "organization_whoami"
+
+[whoami]
+operation = "organization_whoami"
+
+[cases]
+auth = "oauth2_code"
+
+# Secret de signature de l'exemple (whsec_…) remplacé par « jeton-exemple », trop court pour le
+# schéma (32 caractères au moins) : secret d'essai sans allure de jeton
+[cases.input.webhook_subscription_create]
+secret = "secret-de-signature-d-essai-0123456789"
+
+# IBAN des exemples de virement à clé de contrôle fausse (refusés par la règle iban du Core) :
+# IBAN d'essai valides
+[cases.input.internal_transfer_create]
+internal_transfer = { debit_iban = "IT12M3609201600032486198434", credit_iban = "IT60X0542811101000000123456", reference = "Internal transfer", amount = "12345.67", currency = "EUR" }
+
+[cases.input.request_multi_transfer_create]
+request_multi_transfer = { note = "Salary of marketing departmenet. Please approve ASAP.", transfers = [{ amount = "2000.50", currency = "EUR", credit_iban = "FR7630006000011234567890189", credit_account_name = "URSSAF", credit_account_currency = "EUR", reference = "Invoice 2023-01" }], scheduled_date = "2023-03-06", debit_iban = "FR1420041010050500013M02606" }
+
+[cases.input.request_transfer_create]
+request_transfer = { note = "Q1 marketing invoice — pending admin approval", credit_iban = "FR7630006000011234567890189", credit_account_name = "URSSAF", credit_account_currency = "EUR", amount = "2000.50", currency = "EUR", reference = "Invoice 2026-01", scheduled_date = "2026-03-06", recurrence = "monthly", last_recurrence_date = "2026-12-06", debit_iban = "FR1420041010050500013M02606" }
+
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# Requêtes POST qui ne font que lire (recherches, exigences d'un bénéficiaire ou d'un virement
+# international, contrôle d'une facture récurrente, vérification de bénéficiaires) : reprises
+# comme des lectures
+[effects]
+"POST /v2/suppliers/search" = "read"
+"POST /v2/international/beneficiaries/requirements" = "read"
+"POST /v2/international/transfers/requirements" = "read"
+"POST /v2/recurring_invoices/validate" = "read"
+"POST /v2/sepa/bulk_verify_payee" = "read"
+"POST /v2/sepa/verify_payee" = "read"
+"POST /v2/sepa/transfers/{id}/download_proof" = "read"
+
+# Sortie lue au pointeur de la liste (schéma de la réponse non reconnu par le générateur)
+[output.operations]
+sepa_transfer_list = { pointer = "/transfers", key = "transfers" }
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.business_accounts]
+fr = "Comptes professionnels"
+en = "Business accounts"
+
+[services.labels.cards]
+fr = "Cartes"
+en = "Cards"
+
+[services.labels.cash_flow_categories]
+fr = "Catégories de trésorerie"
+en = "Cash flow categories"
+
+[services.labels.cash_flow_scenarios]
+fr = "Scénarios de trésorerie"
+en = "Cash flow scenarios"
+
+[services.labels.cash_flow_targets]
+fr = "Objectifs de trésorerie"
+en = "Cash flow targets"
+
+[services.labels.client_invoices]
+fr = "Factures clients"
+en = "Client invoices"
+
+[services.labels.clients]
+fr = "Clients"
+en = "Clients"
+
+[services.labels.consents]
+fr = "Consentements OAuth"
+en = "OAuth consents"
+
+[services.labels.credit_notes]
+fr = "Avoirs"
+en = "Credit notes"
+
+[services.labels.einvoicing]
+fr = "Facturation électronique"
+en = "E-invoicing"
+
+[services.labels.embed_auth_links]
+fr = "Liens d'authentification intégrée"
+en = "Embed auth links"
+
+[services.labels.encoded_requests]
+fr = "Requêtes encodées"
+en = "Encoded requests"
+
+[services.labels.insurance_contracts]
+fr = "Contrats d'assurance"
+en = "Insurance contracts"
+
+[services.labels.internal_transfers]
+fr = "Virements internes"
+en = "Internal transfers"
+
+[services.labels.international_transfers]
+fr = "Virements internationaux"
+en = "International transfers"
+
+[services.labels.labels]
+fr = "Étiquettes"
+en = "Labels"
+
+[services.labels.memberships]
+fr = "Membres"
+en = "Memberships"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.payment_links]
+fr = "Liens de paiement"
+en = "Payment links"
+
+[services.labels.products]
+fr = "Produits"
+en = "Products"
+
+[services.labels.quotes]
+fr = "Devis"
+en = "Quotes"
+
+[services.labels.recurring_invoices]
+fr = "Factures récurrentes"
+en = "Recurring invoices"
+
+[services.labels.reminders]
+fr = "Relances de paiement"
+en = "Payment reminders"
+
+[services.labels.requests]
+fr = "Demandes"
+en = "Requests"
+
+[services.labels.sepa_direct_debit]
+fr = "Prélèvements SEPA"
+en = "SEPA direct debit"
+
+[services.labels.sepa_transfers]
+fr = "Virements SEPA"
+en = "SEPA transfers"
+
+[services.labels.settings]
+fr = "Réglages de facturation"
+en = "Invoicing settings"
+
+[services.labels.statements]
+fr = "Relevés"
+en = "Statements"
+
+[services.labels.subscription]
+fr = "Abonnement Qonto"
+en = "Qonto subscription"
+
+[services.labels.supplier_invoices]
+fr = "Factures fournisseurs"
+en = "Supplier invoices"
+
+[services.labels.suppliers]
+fr = "Fournisseurs"
+en = "Suppliers"
+
+[services.labels.teams]
+fr = "Équipes"
+en = "Teams"
+
+[services.labels.terminals]
+fr = "Terminaux de paiement"
+en = "Payment terminals"
+
+[services.labels.transactions]
+fr = "Transactions"
+en = "Transactions"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[labels_fr]
+attachment_create = "Téléverser une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+transaction_attachment_list = "Lister les pièces jointes d'une transaction"
+transaction_attachment_delete_all = "Retirer toutes les pièces jointes d'une transaction"
+transaction_attachment_delete = "Retirer une pièce jointe d'une transaction"
+bank_account_list = "Lister les comptes professionnels"
+bank_account_create = "Ouvrir un compte professionnel"
+bank_account_get = "Lire un compte professionnel"
+bank_account_update = "Modifier un compte professionnel"
+bank_account_close = "Clôturer un compte professionnel"
+bank_account_iban_certificate_get = "Télécharger le certificat d'IBAN d'un compte"
+card_list = "Lister les cartes"
+card_create = "Créer une carte"
+card_appearance_list = "Lister les apparences de cartes"
+card_data_view_url_get = "Lire l'adresse de l'iframe des données d'une carte"
+card_discard = "Résilier une carte"
+card_limit_update = "Modifier les plafonds d'une carte"
+card_lock = "Verrouiller une carte"
+card_report_lost = "Déclarer la perte d'une carte physique"
+card_nickname_update = "Modifier le surnom d'une carte"
+card_option_update = "Modifier les options d'une carte"
+card_restriction_update = "Modifier les restrictions d'une carte"
+card_report_stolen = "Déclarer le vol d'une carte physique"
+card_unlock = "Déverrouiller une carte"
+card_bulk_create = "Créer des cartes en masse"
+cash_flow_category_list = "Lister les catégories de trésorerie"
+cash_flow_category_create = "Créer une catégorie de trésorerie"
+cash_flow_category_assign = "Affecter une catégorie de trésorerie à des transactions"
+cash_flow_category_unassign = "Retirer une catégorie de trésorerie de transactions"
+cash_flow_subcategory_create = "Créer une sous-catégorie de trésorerie"
+cash_flow_category_update = "Modifier une catégorie de trésorerie"
+cash_flow_category_delete = "Supprimer une catégorie de trésorerie"
+cash_flow_scenario_list = "Lister les scénarios de trésorerie"
+cash_flow_scenario_create = "Créer un scénario de trésorerie"
+cash_flow_scenario_update = "Modifier un scénario de trésorerie"
+cash_flow_scenario_delete = "Supprimer un scénario de trésorerie"
+cash_flow_target_list = "Lister les objectifs de trésorerie"
+cash_flow_target_update = "Créer ou modifier des objectifs de trésorerie"
+cash_flow_target_delete = "Supprimer un objectif de trésorerie"
+client_invoice_list = "Lister les factures clients"
+client_invoice_create = "Créer une facture client"
+client_invoice_upload_get = "Lire un téléversement de factures clients"
+client_invoice_get = "Lire une facture client"
+client_invoice_update = "Modifier une facture client en brouillon"
+client_invoice_delete = "Supprimer une facture client"
+client_invoice_finalize = "Finaliser une facture client"
+client_invoice_cancel = "Annuler une facture client"
+client_invoice_mark_as_paid = "Marquer une facture client comme payée"
+client_invoice_send = "Envoyer une facture client par courriel"
+client_invoice_send_einvoice = "Envoyer une facture client en facture électronique"
+client_invoice_unmark_as_paid = "Retirer la marque « payée » d'une facture client"
+client_list = "Lister les clients"
+client_create = "Créer un client"
+client_get = "Lire un client"
+client_update = "Modifier un client"
+client_delete = "Supprimer un client"
+consent_revoke = "Révoquer les consentements OAuth de l'application"
+credit_note_list = "Lister les avoirs"
+credit_note_create = "Créer un avoir"
+credit_note_file_get = "Télécharger un avoir"
+credit_note_get = "Lire un avoir"
+credit_note_send = "Envoyer un avoir par courriel"
+einvoicing_setting_get = "Lire les réglages de facturation électronique"
+embed_auth_link_create = "Créer un lien d'authentification intégrée"
+encoded_request_dispatch = "Transmettre une requête encodée"
+insurance_contract_create = "Créer un contrat d'assurance"
+insurance_contract_get = "Lire un contrat d'assurance"
+insurance_contract_update = "Modifier un contrat d'assurance"
+insurance_contract_attachment_delete = "Retirer un document d'un contrat d'assurance"
+internal_transfer_create = "Créer un virement interne"
+international_beneficiary_list = "Lister les bénéficiaires internationaux"
+international_beneficiary_create = "Créer un bénéficiaire international"
+international_beneficiary_requirement_list = "Lister les exigences d'un bénéficiaire international"
+international_beneficiary_update = "Modifier un bénéficiaire international"
+international_beneficiary_delete = "Supprimer un bénéficiaire international"
+international_currency_list = "Lister les devises des virements internationaux"
+international_eligibility_get = "Vérifier l'éligibilité de l'organisation aux virements internationaux"
+international_quote_create = "Créer un devis de virement international"
+international_transfer_list = "Lister les virements internationaux"
+international_transfer_create = "Créer un virement international"
+international_transfer_requirement_list = "Lister les exigences d'un virement international"
+international_transfer_get = "Lire un virement international"
+label_list = "Lister les étiquettes"
+label_get = "Lire une étiquette"
+membership_get = "Lire le membre authentifié"
+membership_list = "Lister les membres"
+membership_invite = "Inviter un salarié ou un comptable"
+organization_get = "Lire l'organisation authentifiée et ses comptes"
+user_organization_list = "Lister les organisations de l'utilisateur authentifié"
+payment_link_list = "Lister les liens de paiement"
+payment_link_create = "Créer un lien de paiement"
+payment_link_connection_get = "Lire l'état de la connexion au prestataire des liens de paiement"
+payment_link_connection_create = "Se connecter au prestataire des liens de paiement"
+payment_link_payment_method_list = "Lister les moyens de paiement disponibles"
+payment_link_get = "Lire un lien de paiement"
+payment_link_deactivate = "Désactiver un lien de paiement"
+payment_link_payment_list = "Lister les paiements d'un lien de paiement"
+product_list = "Lister les produits"
+product_create = "Créer un produit"
+product_get = "Lire un produit"
+product_delete = "Supprimer un produit"
+quote_list = "Lister les devis"
+quote_create = "Créer un devis"
+quote_get = "Lire un devis"
+quote_update = "Modifier un devis"
+quote_delete = "Supprimer un devis"
+quote_send = "Envoyer un devis par courriel"
+recurring_invoice_list = "Lister les factures récurrentes"
+recurring_invoice_create = "Créer une facture récurrente"
+recurring_invoice_validate = "Contrôler une facture récurrente"
+recurring_invoice_get = "Lire une facture récurrente"
+recurring_invoice_update = "Modifier une facture récurrente"
+recurring_invoice_cancel = "Annuler une facture récurrente"
+recurring_invoice_reactivate = "Réactiver une facture récurrente"
+recurring_invoice_suspend = "Suspendre une facture récurrente"
+reminder_list = "Lister les configurations de relance de paiement"
+reminder_create = "Configurer les relances de paiement d'un client"
+reminder_get = "Lire une configuration de relance de paiement"
+reminder_update = "Remplacer une configuration de relance de paiement"
+reminder_delete = "Supprimer une configuration de relance de paiement"
+request_list = "Lister les demandes"
+request_flash_card_create = "Créer une demande de carte éphémère"
+request_multi_transfer_create = "Créer une demande de virements multiples"
+request_transfer_create = "Créer une demande de virement"
+request_virtual_card_create = "Créer une demande de carte virtuelle"
+request_approve = "Approuver une demande"
+request_decline = "Refuser une demande"
+sepa_direct_debit_collection_list = "Lister les encaissements par prélèvement SEPA"
+sepa_direct_debit_collection_get = "Lire un encaissement par prélèvement SEPA"
+sepa_direct_debit_mandate_list = "Lister les mandats de prélèvement SEPA"
+sepa_direct_debit_mandate_create = "Créer un mandat de prélèvement SEPA"
+sepa_direct_debit_mandate_get = "Lire un mandat de prélèvement SEPA"
+sepa_direct_debit_mandate_cancel = "Annuler un mandat de prélèvement SEPA"
+sepa_direct_debit_subscription_list = "Lister les abonnements par prélèvement SEPA"
+sepa_direct_debit_subscription_create = "Créer un abonnement par prélèvement SEPA"
+sepa_direct_debit_subscription_get = "Lire un abonnement par prélèvement SEPA"
+sepa_direct_debit_subscription_cancel = "Annuler un abonnement par prélèvement SEPA"
+sepa_beneficiary_list = "Lister les bénéficiaires SEPA"
+sepa_beneficiary_create = "Ajouter un bénéficiaire SEPA"
+sepa_beneficiary_trust = "Rendre des bénéficiaires SEPA de confiance"
+sepa_beneficiary_untrust = "Retirer la confiance de bénéficiaires SEPA"
+sepa_beneficiary_get = "Lire un bénéficiaire SEPA"
+sepa_beneficiary_update = "Modifier un bénéficiaire SEPA"
+sepa_beneficiary_delete = "Supprimer un bénéficiaire SEPA"
+sepa_bulk_transfer_list = "Lister les virements groupés"
+sepa_bulk_transfer_create = "Créer un virement groupé"
+sepa_bulk_transfer_get = "Lire un virement groupé"
+sepa_payee_bulk_verify = "Vérifier des bénéficiaires SEPA en masse"
+sepa_recurring_transfer_list = "Lister les virements SEPA récurrents"
+sepa_recurring_transfer_create = "Créer un virement SEPA récurrent"
+sepa_recurring_transfer_get = "Lire un virement SEPA récurrent"
+sepa_recurring_transfer_cancel = "Annuler un virement SEPA récurrent"
+sepa_transfer_list = "Lister les virements SEPA"
+sepa_transfer_create = "Créer un virement SEPA"
+sepa_transfer_get = "Lire un virement SEPA"
+sepa_transfer_cancel = "Annuler un virement SEPA"
+sepa_transfer_proof_download = "Télécharger la preuve d'un virement SEPA"
+sepa_payee_verify = "Vérifier un bénéficiaire SEPA"
+setting_list = "Lire les réglages de facturation"
+setting_update = "Modifier les réglages de facturation"
+statement_list = "Lister les relevés"
+statement_get = "Lire un relevé"
+subscription_get = "Lire l'abonnement Qonto de l'organisation"
+supplier_invoice_list = "Lister les factures fournisseurs"
+supplier_invoice_get = "Lire une facture fournisseur"
+supplier_invoice_mark_as_paid = "Marquer une facture fournisseur comme payée"
+supplier_invoice_reject = "Rejeter une facture fournisseur"
+supplier_invoice_unmark_as_paid = "Retirer la marque « payée » d'une facture fournisseur"
+supplier_create = "Créer un fournisseur"
+supplier_search = "Rechercher des fournisseurs"
+supplier_get = "Lire un fournisseur"
+supplier_update = "Modifier un fournisseur"
+team_list = "Lister les équipes"
+team_create = "Créer une équipe"
+team_update = "Modifier une équipe"
+terminal_payment_get = "Lire un paiement sur terminal"
+terminal_list = "Lister les terminaux de paiement"
+terminal_payment_create = "Créer un paiement sur terminal"
+transaction_list = "Lister les transactions"
+transaction_get = "Lire une transaction"
+transaction_child_transaction_link_list = "Lister les transactions liées d'une transaction"
+webhook_subscription_list = "Lister les abonnements aux webhooks"
+webhook_subscription_create = "Créer un abonnement aux webhooks"
+webhook_subscription_get = "Lire un abonnement aux webhooks"
+webhook_subscription_update = "Modifier un abonnement aux webhooks"
+webhook_subscription_delete = "Supprimer un abonnement aux webhooks"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/cash_flow_categories/{id}" = "cash_flow_category_delete"
+"DELETE /v2/cash_flow_scenarios/{id}" = "cash_flow_scenario_delete"
+"DELETE /v2/cash_flow_targets" = "cash_flow_target_delete"
+"DELETE /v2/client_invoices/{id}" = "client_invoice_delete"
+"DELETE /v2/clients/{id}" = "client_delete"
+"DELETE /v2/insurance_contracts/{id}/attachments/{attachment_id}" = "insurance_contract_attachment_delete"
+"DELETE /v2/international/beneficiaries/{id}" = "international_beneficiary_delete"
+"DELETE /v2/oauth2/consents" = "consent_revoke"
+"DELETE /v2/products/{id}" = "product_delete"
+"DELETE /v2/quotes/{id}" = "quote_delete"
+"DELETE /v2/reminders/{id}" = "reminder_delete"
+"DELETE /v2/sepa/beneficiaries/{id}" = "sepa_beneficiary_delete"
+"DELETE /v2/transactions/{id}/attachments" = "transaction_attachment_delete_all"
+"DELETE /v2/transactions/{transaction_id}/attachments/{attachment_id}" = "transaction_attachment_delete"
+"DELETE /v2/webhook_subscriptions/{id}" = "webhook_subscription_delete"
+"GET /v2/attachments/{id}" = "attachment_get"
+"GET /v2/bank_accounts" = "bank_account_list"
+"GET /v2/bank_accounts/{id}" = "bank_account_get"
+"GET /v2/bank_accounts/{id}/iban_certificate" = "bank_account_iban_certificate_get"
+"GET /v2/cards" = "card_list"
+"GET /v2/cards/appearances" = "card_appearance_list"
+"GET /v2/cards/{id}/data_view" = "card_data_view_url_get"
+"GET /v2/cash_flow_categories" = "cash_flow_category_list"
+"GET /v2/cash_flow_scenarios" = "cash_flow_scenario_list"
+"GET /v2/cash_flow_targets" = "cash_flow_target_list"
+"GET /v2/client_invoices" = "client_invoice_list"
+"GET /v2/client_invoices/uploads/{id}" = "client_invoice_upload_get"
+"GET /v2/client_invoices/{id}" = "client_invoice_get"
+"GET /v2/clients" = "client_list"
+"GET /v2/clients/{id}" = "client_get"
+"GET /v2/credit_notes" = "credit_note_list"
+"GET /v2/credit_notes/{credit_note_id}/file" = "credit_note_file_get"
+"GET /v2/credit_notes/{id}" = "credit_note_get"
+"GET /v2/einvoicing/settings" = "einvoicing_setting_get"
+"GET /v2/insurance_contracts/{id}" = "insurance_contract_get"
+"GET /v2/international/beneficiaries" = "international_beneficiary_list"
+"GET /v2/international/currencies" = "international_currency_list"
+"GET /v2/international/eligibility" = "international_eligibility_get"
+"GET /v2/international/transfers" = "international_transfer_list"
+"GET /v2/international/transfers/{id}" = "international_transfer_get"
+"GET /v2/labels" = "label_list"
+"GET /v2/labels/{id}" = "label_get"
+"GET /v2/membership" = "membership_get"
+"GET /v2/memberships" = "membership_list"
+"GET /v2/organization" = "organization_get"
+"GET /v2/payment_links" = "payment_link_list"
+"GET /v2/payment_links/connections" = "payment_link_connection_get"
+"GET /v2/payment_links/payment_methods" = "payment_link_payment_method_list"
+"GET /v2/payment_links/{id}" = "payment_link_get"
+"GET /v2/payment_links/{id}/payments" = "payment_link_payment_list"
+"GET /v2/products" = "product_list"
+"GET /v2/products/{id}" = "product_get"
+"GET /v2/quotes" = "quote_list"
+"GET /v2/quotes/{id}" = "quote_get"
+"GET /v2/recurring_invoices" = "recurring_invoice_list"
+"GET /v2/recurring_invoices/{id}" = "recurring_invoice_get"
+"GET /v2/reminders" = "reminder_list"
+"GET /v2/reminders/{id}" = "reminder_get"
+"GET /v2/requests" = "request_list"
+"GET /v2/sepa/beneficiaries" = "sepa_beneficiary_list"
+"GET /v2/sepa/beneficiaries/{id}" = "sepa_beneficiary_get"
+"GET /v2/sepa/bulk_transfers" = "sepa_bulk_transfer_list"
+"GET /v2/sepa/bulk_transfers/{id}" = "sepa_bulk_transfer_get"
+"GET /v2/sepa/direct_debit_collections" = "sepa_direct_debit_collection_list"
+"GET /v2/sepa/direct_debit_collections/{direct_debit_collection_id}" = "sepa_direct_debit_collection_get"
+"GET /v2/sepa/direct_debit_mandates" = "sepa_direct_debit_mandate_list"
+"GET /v2/sepa/direct_debit_mandates/{direct_debit_mandate_id}" = "sepa_direct_debit_mandate_get"
+"GET /v2/sepa/direct_debit_subscriptions" = "sepa_direct_debit_subscription_list"
+"GET /v2/sepa/direct_debit_subscriptions/{direct_debit_subscription_id}" = "sepa_direct_debit_subscription_get"
+"GET /v2/sepa/recurring_transfers" = "sepa_recurring_transfer_list"
+"GET /v2/sepa/recurring_transfers/{id}" = "sepa_recurring_transfer_get"
+"GET /v2/sepa/transfers" = "sepa_transfer_list"
+"GET /v2/sepa/transfers/{id}" = "sepa_transfer_get"
+"GET /v2/settings" = "setting_list"
+"GET /v2/statements" = "statement_list"
+"GET /v2/statements/{id}" = "statement_get"
+"GET /v2/subscription" = "subscription_get"
+"GET /v2/supplier_invoices" = "supplier_invoice_list"
+"GET /v2/supplier_invoices/{id}" = "supplier_invoice_get"
+"GET /v2/suppliers/{id}" = "supplier_get"
+"GET /v2/teams" = "team_list"
+"GET /v2/terminal_payments/{id}" = "terminal_payment_get"
+"GET /v2/terminals" = "terminal_list"
+"GET /v2/transactions" = "transaction_list"
+"GET /v2/transactions/{id}" = "transaction_get"
+"GET /v2/transactions/{id}/attachments" = "transaction_attachment_list"
+"GET /v2/transactions/{id}/child_transaction_links" = "transaction_child_transaction_link_list"
+"GET /v2/user_organizations" = "user_organization_list"
+"GET /v2/webhook_subscriptions" = "webhook_subscription_list"
+"GET /v2/webhook_subscriptions/{id}" = "webhook_subscription_get"
+"PATCH /v2/bank_accounts/{id}" = "bank_account_update"
+"PATCH /v2/cards/{id}/limits" = "card_limit_update"
+"PATCH /v2/cards/{id}/nickname" = "card_nickname_update"
+"PATCH /v2/cards/{id}/options" = "card_option_update"
+"PATCH /v2/cards/{id}/restrictions" = "card_restriction_update"
+"PATCH /v2/cash_flow_categories/{id}" = "cash_flow_category_update"
+"PATCH /v2/cash_flow_scenarios/{id}" = "cash_flow_scenario_update"
+"PATCH /v2/client_invoices/{id}" = "client_invoice_update"
+"PATCH /v2/clients/{id}" = "client_update"
+"PATCH /v2/insurance_contracts/{id}" = "insurance_contract_update"
+"PATCH /v2/payment_links/{id}/deactivate" = "payment_link_deactivate"
+"PATCH /v2/quotes/{id}" = "quote_update"
+"PATCH /v2/sepa/beneficiaries/trust" = "sepa_beneficiary_trust"
+"PATCH /v2/sepa/beneficiaries/untrust" = "sepa_beneficiary_untrust"
+"PATCH /v2/sepa/beneficiaries/{id}" = "sepa_beneficiary_update"
+"PATCH /v2/teams/{id}" = "team_update"
+"POST /v1/embed_auth_links" = "embed_auth_link_create"
+"POST /v1/encoded_requests/dispatch" = "encoded_request_dispatch"
+"POST /v2/attachments" = "attachment_create"
+"POST /v2/bank_accounts" = "bank_account_create"
+"POST /v2/bank_accounts/{id}/close" = "bank_account_close"
+"POST /v2/cards" = "card_create"
+"POST /v2/cards_bulk" = "card_bulk_create"
+"POST /v2/cash_flow_categories" = "cash_flow_category_create"
+"POST /v2/cash_flow_categories/assignments" = "cash_flow_category_assign"
+"POST /v2/cash_flow_categories/unassignments" = "cash_flow_category_unassign"
+"POST /v2/cash_flow_categories/{category_id}/subcategories" = "cash_flow_subcategory_create"
+"POST /v2/cash_flow_scenarios" = "cash_flow_scenario_create"
+"POST /v2/client_invoices" = "client_invoice_create"
+"POST /v2/client_invoices/{id}/finalize" = "client_invoice_finalize"
+"POST /v2/client_invoices/{id}/mark_as_canceled" = "client_invoice_cancel"
+"POST /v2/client_invoices/{id}/mark_as_paid" = "client_invoice_mark_as_paid"
+"POST /v2/client_invoices/{id}/send" = "client_invoice_send"
+"POST /v2/client_invoices/{id}/send_by_einvoice" = "client_invoice_send_einvoice"
+"POST /v2/client_invoices/{id}/unmark_as_paid" = "client_invoice_unmark_as_paid"
+"POST /v2/clients" = "client_create"
+"POST /v2/credit_notes" = "credit_note_create"
+"POST /v2/credit_notes/{id}/send" = "credit_note_send"
+"POST /v2/insurance_contracts" = "insurance_contract_create"
+"POST /v2/internal_transfers" = "internal_transfer_create"
+"POST /v2/international/beneficiaries" = "international_beneficiary_create"
+"POST /v2/international/beneficiaries/requirements" = "international_beneficiary_requirement_list"
+"POST /v2/international/quotes" = "international_quote_create"
+"POST /v2/international/transfers" = "international_transfer_create"
+"POST /v2/international/transfers/requirements" = "international_transfer_requirement_list"
+"POST /v2/memberships/invite_employee_or_accountant" = "membership_invite"
+"POST /v2/payment_links" = "payment_link_create"
+"POST /v2/payment_links/connections" = "payment_link_connection_create"
+"POST /v2/products" = "product_create"
+"POST /v2/quotes" = "quote_create"
+"POST /v2/quotes/{id}/send" = "quote_send"
+"POST /v2/recurring_invoices" = "recurring_invoice_create"
+"POST /v2/recurring_invoices/validate" = "recurring_invoice_validate"
+"POST /v2/recurring_invoices/{id}/cancel" = "recurring_invoice_cancel"
+"POST /v2/recurring_invoices/{id}/reactivate" = "recurring_invoice_reactivate"
+"POST /v2/recurring_invoices/{id}/suspend" = "recurring_invoice_suspend"
+"POST /v2/reminders" = "reminder_create"
+"POST /v2/requests/flash_cards" = "request_flash_card_create"
+"POST /v2/requests/multi_transfers" = "request_multi_transfer_create"
+"POST /v2/requests/transfers" = "request_transfer_create"
+"POST /v2/requests/virtual_cards" = "request_virtual_card_create"
+"POST /v2/requests/{request_type}/{id}/approve" = "request_approve"
+"POST /v2/requests/{request_type}/{id}/decline" = "request_decline"
+"POST /v2/sepa/beneficiaries" = "sepa_beneficiary_create"
+"POST /v2/sepa/bulk_transfers" = "sepa_bulk_transfer_create"
+"POST /v2/sepa/bulk_verify_payee" = "sepa_payee_bulk_verify"
+"POST /v2/sepa/direct_debit_mandates" = "sepa_direct_debit_mandate_create"
+"POST /v2/sepa/direct_debit_mandates/{direct_debit_mandate_id}/cancel" = "sepa_direct_debit_mandate_cancel"
+"POST /v2/sepa/direct_debit_subscriptions" = "sepa_direct_debit_subscription_create"
+"POST /v2/sepa/direct_debit_subscriptions/{direct_debit_subscription_id}/cancel" = "sepa_direct_debit_subscription_cancel"
+"POST /v2/sepa/recurring_transfers" = "sepa_recurring_transfer_create"
+"POST /v2/sepa/recurring_transfers/{id}/cancel" = "sepa_recurring_transfer_cancel"
+"POST /v2/sepa/transfers" = "sepa_transfer_create"
+"POST /v2/sepa/transfers/{id}/cancel" = "sepa_transfer_cancel"
+"POST /v2/sepa/transfers/{id}/download_proof" = "sepa_transfer_proof_download"
+"POST /v2/sepa/verify_payee" = "sepa_payee_verify"
+"POST /v2/supplier_invoices/{id}/mark_as_paid" = "supplier_invoice_mark_as_paid"
+"POST /v2/supplier_invoices/{id}/reject" = "supplier_invoice_reject"
+"POST /v2/supplier_invoices/{id}/unmark_as_paid" = "supplier_invoice_unmark_as_paid"
+"POST /v2/suppliers" = "supplier_create"
+"POST /v2/suppliers/search" = "supplier_search"
+"POST /v2/teams" = "team_create"
+"POST /v2/terminals/{id}/payment" = "terminal_payment_create"
+"POST /v2/webhook_subscriptions" = "webhook_subscription_create"
+"PUT /v2/cards/{id}/discard" = "card_discard"
+"PUT /v2/cards/{id}/lock" = "card_lock"
+"PUT /v2/cards/{id}/lost" = "card_report_lost"
+"PUT /v2/cards/{id}/stolen" = "card_report_stolen"
+"PUT /v2/cards/{id}/unlock" = "card_unlock"
+"PUT /v2/cash_flow_targets" = "cash_flow_target_update"
+"PUT /v2/international/beneficiaries/{id}" = "international_beneficiary_update"
+"PUT /v2/recurring_invoices/{id}" = "recurring_invoice_update"
+"PUT /v2/reminders/{id}" = "reminder_update"
+"PUT /v2/settings" = "setting_update"
+"PUT /v2/suppliers/{id}" = "supplier_update"
+"PUT /v2/webhook_subscriptions/{id}" = "webhook_subscription_update"

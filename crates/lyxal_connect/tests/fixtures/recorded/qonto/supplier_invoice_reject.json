@@ -1,0 +1,402 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "supplier_invoice.write"
+  ],
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "supplier_invoice": {
+      "declined_note": "This invoice is not valid",
+      "declined_reason_code": "DOUBLON"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/supplier_invoices/0190a2b4-7c1e-7d3a-9f00-1234567890ab/reject",
+    "query": {},
+    "body_json": {
+      "supplier_invoice": {
+        "declined_note": "This invoice is not valid",
+        "declined_reason_code": "DOUBLON"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "is_einvoice": false,
+      "has_discrepancies": false,
+      "e_invoice_type": "zugferd",
+      "has_duplicates": false,
+      "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "supplier_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "self_invoice_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "issuer_name": "McDonald's",
+      "file_name": "my-invoice.pdf",
+      "invoice_number": "QONTO-JAN-2022",
+      "supplier_name": "McDonald's",
+      "vat_number": "IT12345678901",
+      "tin_number": "1234567890",
+      "description": "This is an invoice for Ronald!",
+      "total_amount": {
+        "value": "22.10",
+        "currency": "EUR"
+      },
+      "total_amount_excluding_taxes": {
+        "value": "18.42",
+        "currency": "EUR"
+      },
+      "total_tax_amount": {
+        "value": "3.68",
+        "currency": "EUR"
+      },
+      "taxes": [
+        {
+          "tax_amount": {
+            "value": "3.68",
+            "currency": "EUR"
+          },
+          "tax_rate": "20"
+        }
+      ],
+      "issue_date": "2022-03-01",
+      "due_date": "2022-03-01",
+      "payment_date": "2022-03-01",
+      "scheduled_date": "2022-03-01",
+      "status": "to_review",
+      "iban": "FR1420041010050500013M02606",
+      "initiator_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "source_type": "email",
+      "source": "email_forward",
+      "created_at": "2022-03-04T17:58:30+02:00",
+      "updated_at": "2022-03-04T17:58:30+02:00",
+      "attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "display_attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "is_attachment_invoice": false,
+      "attachment_category": "INVOICE",
+      "is_attachment_non_financial": false,
+      "analyzed_at": "2022-03-04T17:58:30+02:00",
+      "matched_transactions_ids": [
+        "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+      ],
+      "matched_transactions": [
+        {
+          "subject_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "subject_type": "transfer",
+          "transaction_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+        }
+      ],
+      "transfer_ids": [
+        "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+      ],
+      "request_transfer": {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "initiator_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+      },
+      "einvoicing_lifecycle_events": [
+        {
+          "status_code": 200,
+          "reason": "DOUBLE FACTURE",
+          "reason_message": "I already received this invoice",
+          "timestamp": "2024-12-04T11:05:16.4497Z"
+        }
+      ],
+      "meta": {
+        "integration_type": "amazon",
+        "connector": "grover",
+        "accounting_recorded_at": "2026-01-15T10:00:00Z",
+        "accounting_recorded_source": "regate"
+      },
+      "supplier_snapshot": {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "name": "McDonald's",
+        "iban": "FR1420041010050500013M02606",
+        "tin": "1234567890",
+        "vat_number": "IT12345678901",
+        "email": "billing@example.com",
+        "currency": "EUR",
+        "status": "active"
+      },
+      "available_actions": {
+        "delete": false,
+        "archive": false,
+        "unarchive": false,
+        "pay": false,
+        "reasons": {
+          "pay": [
+            "is_credit_note"
+          ],
+          "delete": [
+            "invalid_status"
+          ],
+          "archive": [
+            "invalid_status"
+          ],
+          "unarchive": [
+            "invalid_status"
+          ]
+        }
+      },
+      "declined_note": "exemple",
+      "approval_workflow": {
+        "approver_ids": [
+          "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        ],
+        "supplier_invoice_request_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "verified_by": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "last_approved_by": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "payable_amount": {
+        "value": "22.10",
+        "currency": "EUR"
+      },
+      "total_amount_credit_notes": {
+        "value": "22.10",
+        "currency": "EUR"
+      },
+      "is_credit_note": false,
+      "has_suggested_credit_notes": false,
+      "related_invoices": [
+        {
+          "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "invoice_number": "QONTO-JAN-2022",
+          "total_amount": {
+            "value": "22.10",
+            "currency": "EUR"
+          },
+          "attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "file_name": "my-invoice.pdf"
+        }
+      ],
+      "suggested_transactions": [
+        {
+          "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+          "score": "0.8"
+        }
+      ],
+      "buyer": {
+        "name": "Qonto SAS",
+        "tin": "552100554",
+        "vat_number": "FR89552100554",
+        "address": {
+          "street_address": "12 rue de Rivoli",
+          "zip_code": "75001",
+          "city": "Paris",
+          "province_code": "IDF",
+          "country_code": "FR"
+        }
+      },
+      "seller": {
+        "name": "ACME SAS",
+        "tin": "123456789",
+        "vat_number": "FR12345678901",
+        "address": {
+          "street_address": "12 rue de Rivoli",
+          "zip_code": "75001",
+          "city": "Paris",
+          "province_code": "IDF",
+          "country_code": "FR"
+        }
+      },
+      "payment_means": [
+        {
+          "payee_name": "ACME SAS",
+          "type": "transfer",
+          "code": "30"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "is_einvoice": false,
+    "has_discrepancies": false,
+    "e_invoice_type": "zugferd",
+    "has_duplicates": false,
+    "organization_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "supplier_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "self_invoice_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+    "issuer_name": "McDonald's",
+    "file_name": "my-invoice.pdf",
+    "invoice_number": "QONTO-JAN-2022",
+    "supplier_name": "McDonald's",
+    "vat_number": "IT12345678901",
+    "tin_number": "1234567890",
+    "description": "This is an invoice for Ronald!",
+    "total_amount": {
+      "value": "22.10",
+      "currency": "EUR"
+    },
+    "total_amount_excluding_taxes": {
+      "value": "18.42",
+      "currency": "EUR"
+    },
+    "total_tax_amount": {
+      "value": "3.68",
+      "currency": "EUR"
+    },
+    "taxes": [
+      {
+        "tax_amount": {
+          "value": "3.68",
+          "currency": "EUR"
+        },
+        "tax_rate": "20"
+      }
+    ],
+    "issue_date": "2022-03-01",
+    "due_date": "2022-03-01",
+    "payment_date": "2022-03-01",
+    "scheduled_date": "2022-03-01",
+    "status": "to_review",
+    "iban": "FR1420041010050500013M02606",
+    "initiator_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "source_type": "email",
+    "source": "email_forward",
+    "created_at": "2022-03-04T17:58:30+02:00",
+    "updated_at": "2022-03-04T17:58:30+02:00",
+    "attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "display_attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "is_attachment_invoice": false,
+    "attachment_category": "INVOICE",
+    "is_attachment_non_financial": false,
+    "analyzed_at": "2022-03-04T17:58:30+02:00",
+    "matched_transactions_ids": [
+      "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+    ],
+    "matched_transactions": [
+      {
+        "subject_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "subject_type": "transfer",
+        "transaction_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+      }
+    ],
+    "transfer_ids": [
+      "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+    ],
+    "request_transfer": {
+      "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "initiator_id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48"
+    },
+    "einvoicing_lifecycle_events": [
+      {
+        "status_code": 200,
+        "reason": "DOUBLE FACTURE",
+        "reason_message": "I already received this invoice",
+        "timestamp": "2024-12-04T11:05:16.4497Z"
+      }
+    ],
+    "meta": {
+      "integration_type": "amazon",
+      "connector": "grover",
+      "accounting_recorded_at": "2026-01-15T10:00:00Z",
+      "accounting_recorded_source": "regate"
+    },
+    "supplier_snapshot": {
+      "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+      "name": "McDonald's",
+      "iban": "FR1420041010050500013M02606",
+      "tin": "1234567890",
+      "vat_number": "IT12345678901",
+      "email": "billing@example.com",
+      "currency": "EUR",
+      "status": "active"
+    },
+    "available_actions": {
+      "delete": false,
+      "archive": false,
+      "unarchive": false,
+      "pay": false,
+      "reasons": {
+        "pay": [
+          "is_credit_note"
+        ],
+        "delete": [
+          "invalid_status"
+        ],
+        "archive": [
+          "invalid_status"
+        ],
+        "unarchive": [
+          "invalid_status"
+        ]
+      }
+    },
+    "declined_note": "exemple",
+    "approval_workflow": {
+      "approver_ids": [
+        "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      ],
+      "supplier_invoice_request_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "verified_by": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "last_approved_by": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    },
+    "payable_amount": {
+      "value": "22.10",
+      "currency": "EUR"
+    },
+    "total_amount_credit_notes": {
+      "value": "22.10",
+      "currency": "EUR"
+    },
+    "is_credit_note": false,
+    "has_suggested_credit_notes": false,
+    "related_invoices": [
+      {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "invoice_number": "QONTO-JAN-2022",
+        "total_amount": {
+          "value": "22.10",
+          "currency": "EUR"
+        },
+        "attachment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "file_name": "my-invoice.pdf"
+      }
+    ],
+    "suggested_transactions": [
+      {
+        "id": "4d5418bb-bd0d-4df4-865c-c07afab8bb48",
+        "score": "0.8"
+      }
+    ],
+    "buyer": {
+      "name": "Qonto SAS",
+      "tin": "552100554",
+      "vat_number": "FR89552100554",
+      "address": {
+        "street_address": "12 rue de Rivoli",
+        "zip_code": "75001",
+        "city": "Paris",
+        "province_code": "IDF",
+        "country_code": "FR"
+      }
+    },
+    "seller": {
+      "name": "ACME SAS",
+      "tin": "123456789",
+      "vat_number": "FR12345678901",
+      "address": {
+        "street_address": "12 rue de Rivoli",
+        "zip_code": "75001",
+        "city": "Paris",
+        "province_code": "IDF",
+        "country_code": "FR"
+      }
+    },
+    "payment_means": [
+      {
+        "payee_name": "ACME SAS",
+        "type": "transfer",
+        "code": "30"
+      }
+    ]
+  }
+}

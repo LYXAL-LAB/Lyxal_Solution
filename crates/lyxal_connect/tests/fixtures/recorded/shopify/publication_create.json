@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation PublicationCreate($input: PublicationCreateInput!) {\n  publicationCreate(input: $input) {\n    publication { autoPublish catalog { id } createdAt id supportsFuturePublishing }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "PublicationCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "publicationCreate": {
+          "publication": {
+            "autoPublish": false,
+            "catalog": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "supportsFuturePublishing": false
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "publication": {
+      "autoPublish": false,
+      "catalog": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "supportsFuturePublishing": false
+    }
+  }
+}

@@ -148,6 +148,7 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"
         AND $fail({ style: "graphql_errors" }, 200, { data: {} }) IS NONE
         AND ($fail({ style: "graphql_errors" }, 200, { errors: [{ extensions: { code: "THROTTLED" } }] })).code = "CONNECT_REMOTE_RATE_LIMITED"
         AND ($fail({ style: "graphql_errors" }, 200, { errors: [{ extensions: { code: "UNAUTHENTICATED" } }] })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $fail({ style: "graphql_errors" }, 200, { errors: [{ message: "Access denied", extensions: { code: "ACCESS_DENIED" } }] }) == { code: "CONNECT_SCOPE_MISSING", details: { status: 200, provider_code: "ACCESS_DENIED" } }
         AND $fail({ style: "json_pointer", code: "/fault/code" }, 422, { fault: { code: 17 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 422, provider_code: "17" } };
 };
 

@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation ScriptTagUpdate($id: ID!, $input: ScriptTagInput!) {\n  scriptTagUpdate(id: $id, input: $input) {\n    scriptTag { cache createdAt displayScope id legacyResourceId src updatedAt }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "ScriptTagUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "scriptTagUpdate": {
+          "scriptTag": {
+            "cache": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "displayScope": "ONLINE_STORE",
+            "id": "id-1",
+            "legacyResourceId": "exemple",
+            "src": "https://exemple.test/a",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "script_tag": {
+      "cache": false,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "displayScope": "ONLINE_STORE",
+      "id": "id-1",
+      "legacyResourceId": "exemple",
+      "src": "https://exemple.test/a",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

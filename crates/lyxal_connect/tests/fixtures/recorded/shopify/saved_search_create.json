@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "resourceType": "CUSTOMER",
+      "name": "exemple",
+      "query": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SavedSearchCreate($input: SavedSearchCreateInput!) {\n  savedSearchCreate(input: $input) {\n    savedSearch { createdAt id legacyResourceId name query resourceType searchTerms }\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "input": {
+          "resourceType": "CUSTOMER",
+          "name": "exemple",
+          "query": "exemple"
+        }
+      },
+      "operationName": "SavedSearchCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "savedSearchCreate": {
+          "savedSearch": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "legacyResourceId": "exemple",
+            "name": "exemple",
+            "query": "exemple",
+            "resourceType": "CUSTOMER",
+            "searchTerms": "exemple"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "saved_search": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "legacyResourceId": "exemple",
+      "name": "exemple",
+      "query": "exemple",
+      "resourceType": "CUSTOMER",
+      "searchTerms": "exemple"
+    }
+  }
+}

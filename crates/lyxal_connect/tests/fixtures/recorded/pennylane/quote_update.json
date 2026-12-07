@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 42,
+    "x_company_id": "12345",
+    "date": "2023-08-30",
+    "deadline": "2024-08-30",
+    "customer_id": 42,
+    "quote_template_id": 42,
+    "pdf_invoice_free_text": "Additional free field",
+    "pdf_invoice_subject": "Quote title",
+    "pdf_description": "Quote description",
+    "special_mention": "Additional details",
+    "external_reference": "FR123"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/external/v2/quotes/42",
+    "query": {},
+    "body_json": {
+      "date": "2023-08-30",
+      "deadline": "2024-08-30",
+      "customer_id": 42,
+      "quote_template_id": 42,
+      "pdf_invoice_free_text": "Additional free field",
+      "pdf_invoice_subject": "Quote title",
+      "pdf_description": "Quote description",
+      "special_mention": "Additional details",
+      "external_reference": "FR123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "label": "Quote label",
+      "quote_number": "PLERYGTXYOIMZZ",
+      "currency": "EUR",
+      "amount": "230.32",
+      "currency_amount": "230.32",
+      "currency_amount_before_tax": "196.32",
+      "exchange_rate": "1.0",
+      "date": "2020-01-01",
+      "deadline": "2020-12-31",
+      "currency_tax": "34.0",
+      "tax": "34.0",
+      "language": "fr_FR",
+      "status": "pending",
+      "discount": {
+        "type": "absolute",
+        "value": "100.00"
+      },
+      "public_file_url": "https://app.pennylane.com/public/quote/pdf?encrypted_id=bzjoVJe...3D%3D",
+      "filename": "my_file.pdf",
+      "special_mention": "Additional details",
+      "customer": {
+        "id": 42,
+        "url": "https://app.pennylane.com/api/external/v2/customers/42"
+      },
+      "invoice_line_sections": {
+        "url": "https://app.pennylane.com/api/external/v2/quotes/42/invoice_line_sections"
+      },
+      "invoice_lines": {
+        "url": "https://app.pennylane.com/api/external/v2/quotes/42/invoice_lines"
+      },
+      "linked_invoices": {
+        "url": "https://app.pennylane.com/api/external/v2/customer_invoices?filter=%5B%7B%22field%22%3A%22quote_id%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A1927271459%7D%5D"
+      },
+      "pdf_invoice_free_text": "Quote details",
+      "pdf_invoice_subject": "Quote subject",
+      "pdf_description": "Quote description",
+      "quote_template": {
+        "id": 1
+      },
+      "appendices": {
+        "url": "https://app.pennylane.com/api/external/v2/quotes/42/appendices"
+      },
+      "external_reference": "FR123",
+      "archived_at": "2023-08-30T10:08:08.146343Z",
+      "created_at": "2023-08-30T10:08:08.146343Z",
+      "updated_at": "2023-08-30T10:08:08.146343Z"
+    }
+  },
+  "output": {
+    "id": 42,
+    "label": "Quote label",
+    "quote_number": "PLERYGTXYOIMZZ",
+    "currency": "EUR",
+    "amount": "230.32",
+    "currency_amount": "230.32",
+    "currency_amount_before_tax": "196.32",
+    "exchange_rate": "1.0",
+    "date": "2020-01-01",
+    "deadline": "2020-12-31",
+    "currency_tax": "34.0",
+    "tax": "34.0",
+    "language": "fr_FR",
+    "status": "pending",
+    "discount": {
+      "type": "absolute",
+      "value": "100.00"
+    },
+    "public_file_url": "https://app.pennylane.com/public/quote/pdf?encrypted_id=bzjoVJe...3D%3D",
+    "filename": "my_file.pdf",
+    "special_mention": "Additional details",
+    "customer": {
+      "id": 42,
+      "url": "https://app.pennylane.com/api/external/v2/customers/42"
+    },
+    "invoice_line_sections": {
+      "url": "https://app.pennylane.com/api/external/v2/quotes/42/invoice_line_sections"
+    },
+    "invoice_lines": {
+      "url": "https://app.pennylane.com/api/external/v2/quotes/42/invoice_lines"
+    },
+    "linked_invoices": {
+      "url": "https://app.pennylane.com/api/external/v2/customer_invoices?filter=%5B%7B%22field%22%3A%22quote_id%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A1927271459%7D%5D"
+    },
+    "pdf_invoice_free_text": "Quote details",
+    "pdf_invoice_subject": "Quote subject",
+    "pdf_description": "Quote description",
+    "quote_template": {
+      "id": 1
+    },
+    "appendices": {
+      "url": "https://app.pennylane.com/api/external/v2/quotes/42/appendices"
+    },
+    "external_reference": "FR123",
+    "archived_at": "2023-08-30T10:08:08.146343Z",
+    "created_at": "2023-08-30T10:08:08.146343Z",
+    "updated_at": "2023-08-30T10:08:08.146343Z"
+  }
+}

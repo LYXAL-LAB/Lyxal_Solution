@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "resource_id": "exemple",
+    "market_localizations": [
+      {
+        "marketId": "exemple",
+        "key": "exemple",
+        "value": "exemple",
+        "marketLocalizableContentDigest": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MarketLocalizationsRegister($resourceId: ID!, $marketLocalizations: [MarketLocalizationRegisterInput!]!) {\n  marketLocalizationsRegister(resourceId: $resourceId, marketLocalizations: $marketLocalizations) {\n    marketLocalizations { key market { id } outdated updatedAt value }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "resourceId": "exemple",
+        "marketLocalizations": [
+          {
+            "marketId": "exemple",
+            "key": "exemple",
+            "value": "exemple",
+            "marketLocalizableContentDigest": "exemple"
+          }
+        ]
+      },
+      "operationName": "MarketLocalizationsRegister"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "marketLocalizationsRegister": {
+          "marketLocalizations": [
+            {
+              "key": "exemple",
+              "market": {
+                "id": "id-1"
+              },
+              "outdated": false,
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "value": "exemple"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "market_localizations": [
+      {
+        "key": "exemple",
+        "market": {
+          "id": "id-1"
+        },
+        "outdated": false,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "value": "exemple"
+      }
+    ]
+  }
+}

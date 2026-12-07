@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "name": "exemple",
+    "price": {
+      "amount": {},
+      "currencyCode": "USD"
+    },
+    "return_url": "https://exemple.test/a"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation AppPurchaseOneTimeCreate($name: String!, $price: MoneyInput!, $returnUrl: URL!, $test: Boolean) {\n  appPurchaseOneTimeCreate(name: $name, price: $price, returnUrl: $returnUrl, test: $test) {\n    appPurchaseOneTime { createdAt id name status test }\n    confirmationUrl\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "name": "exemple",
+        "price": {
+          "amount": {},
+          "currencyCode": "USD"
+        },
+        "returnUrl": "https://exemple.test/a"
+      },
+      "operationName": "AppPurchaseOneTimeCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

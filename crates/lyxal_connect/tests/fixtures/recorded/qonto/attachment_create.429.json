@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "attachment.write"
+  ],
+  "input": {
+    "file": "foobar.png"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/attachments",
+    "query": {},
+    "body_form": {
+      "file": "foobar.png"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "x-qonto-idempotency-key"
+    ]
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

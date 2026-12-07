@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation GiftCardProductSet($input: GiftCardProductSetInput!, $synchronous: Boolean, $identifier: ProductSetIdentifiers) {\n  giftCardProductSet(input: $input, synchronous: $synchronous, identifier: $identifier) {\n    product { category { id } combinedListingRole createdAt defaultCursor description descriptionHtml featuredMedia { id } giftCardTemplateSuffix handle hasOnlyDefaultVariant hasOutOfStockVariants hasVariantsThatRequiresComponents id isGiftCard legacyResourceId onlineStorePreviewUrl onlineStoreUrl options { id } productType publishedAt requiresSellingPlan status tags templateSuffix title totalInventory tracksInventory updatedAt vendor }\n    productSetOperation { id product { id } status }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "GiftCardProductSet"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "giftCardProductSet": {
+          "product": {
+            "category": {
+              "id": "id-1"
+            },
+            "combinedListingRole": "PARENT",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "defaultCursor": "exemple",
+            "description": "exemple",
+            "descriptionHtml": "exemple",
+            "featuredMedia": {
+              "id": "id-1"
+            },
+            "giftCardTemplateSuffix": "exemple",
+            "handle": "exemple",
+            "hasOnlyDefaultVariant": false,
+            "hasOutOfStockVariants": false,
+            "hasVariantsThatRequiresComponents": false,
+            "id": "id-1",
+            "isGiftCard": false,
+            "legacyResourceId": "exemple",
+            "onlineStorePreviewUrl": "https://exemple.test/a",
+            "onlineStoreUrl": "https://exemple.test/a",
+            "options": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "productType": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "requiresSellingPlan": false,
+            "status": "ACTIVE",
+            "tags": [
+              "exemple"
+            ],
+            "templateSuffix": "exemple",
+            "title": "exemple",
+            "totalInventory": 1,
+            "tracksInventory": false,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "vendor": "exemple"
+          },
+          "productSetOperation": {
+            "id": "id-1",
+            "product": {
+              "id": "id-1"
+            },
+            "status": "CREATED"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "gift_card_product_set": {
+      "product": {
+        "category": {
+          "id": "id-1"
+        },
+        "combinedListingRole": "PARENT",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "defaultCursor": "exemple",
+        "description": "exemple",
+        "descriptionHtml": "exemple",
+        "featuredMedia": {
+          "id": "id-1"
+        },
+        "giftCardTemplateSuffix": "exemple",
+        "handle": "exemple",
+        "hasOnlyDefaultVariant": false,
+        "hasOutOfStockVariants": false,
+        "hasVariantsThatRequiresComponents": false,
+        "id": "id-1",
+        "isGiftCard": false,
+        "legacyResourceId": "exemple",
+        "onlineStorePreviewUrl": "https://exemple.test/a",
+        "onlineStoreUrl": "https://exemple.test/a",
+        "options": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "productType": "exemple",
+        "publishedAt": "2026-01-15T10:00:00Z",
+        "requiresSellingPlan": false,
+        "status": "ACTIVE",
+        "tags": [
+          "exemple"
+        ],
+        "templateSuffix": "exemple",
+        "title": "exemple",
+        "totalInventory": 1,
+        "tracksInventory": false,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "vendor": "exemple"
+      },
+      "productSetOperation": {
+        "id": "id-1",
+        "product": {
+          "id": "id-1"
+        },
+        "status": "CREATED"
+      },
+      "userErrors": []
+    }
+  }
+}

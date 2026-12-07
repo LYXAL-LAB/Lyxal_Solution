@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "customer_id": "exemple",
+    "billing_address": {},
+    "session_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerPaymentMethodCreditCardCreate($customerId: ID!, $billingAddress: MailingAddressInput!, $sessionId: String!) {\n  customerPaymentMethodCreditCardCreate(customerId: $customerId, billingAddress: $billingAddress, sessionId: $sessionId) {\n    customerPaymentMethod { createdAt customer { id } id revokedAt revokedReason }\n    processing\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "customerId": "exemple",
+        "billingAddress": {},
+        "sessionId": "exemple"
+      },
+      "operationName": "CustomerPaymentMethodCreditCardCreate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerPaymentMethodCreditCardCreate": {
+          "customerPaymentMethod": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customer": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "revokedAt": "2026-01-15T10:00:00Z",
+            "revokedReason": "AUTHORIZE_NET_GATEWAY_NOT_ENABLED"
+          },
+          "processing": false,
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_payment_method": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customer": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "revokedAt": "2026-01-15T10:00:00Z",
+      "revokedReason": "AUTHORIZE_NET_GATEWAY_NOT_ENABLED"
+    }
+  }
+}

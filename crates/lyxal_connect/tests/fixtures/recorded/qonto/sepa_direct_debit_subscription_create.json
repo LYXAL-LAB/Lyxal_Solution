@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sepa_direct_debit.write"
+  ],
+  "input": {
+    "direct_debit_subscription": {
+      "client_id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+      "bank_account_id": "497f6eca-6276-4993-bfeb-53cbbbba6f09",
+      "initial_collection_date": "2026-11-15",
+      "amount": {
+        "value": "250.00",
+        "currency": "EUR"
+      },
+      "reference": "INV-2026-001",
+      "notify_client": true,
+      "schedule_type": "one_off"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sepa/direct_debit_subscriptions",
+    "query": {},
+    "body_json": {
+      "direct_debit_subscription": {
+        "client_id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+        "bank_account_id": "497f6eca-6276-4993-bfeb-53cbbbba6f09",
+        "initial_collection_date": "2026-11-15",
+        "amount": {
+          "value": "250.00",
+          "currency": "EUR"
+        },
+        "reference": "INV-2026-001",
+        "notify_client": true,
+        "schedule_type": "one_off"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "direct_debit_subscription": {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "direct_debit_mandate_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "bank_account_id": "497f6eca-6276-4993-bfeb-53cbbbba6f09",
+        "initial_collection_date": "2026-11-15",
+        "amount": {
+          "value": "49.90",
+          "currency": "EUR"
+        },
+        "reference": "SUBSCRIPTION-2026",
+        "status": "pending_mandate_signature",
+        "schedule_type": "monthly",
+        "schedule_total_collection_count": 12,
+        "schedule_next_collection_date": "2026-11-15",
+        "schedule_end_date": "2027-10-15",
+        "notify_client": true,
+        "sign_url": "https://pay.qonto.com/mandates/7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "created_at": "2026-10-06T09:30:00Z"
+      }
+    }
+  },
+  "output": {
+    "direct_debit_subscription": {
+      "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "direct_debit_mandate_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "bank_account_id": "497f6eca-6276-4993-bfeb-53cbbbba6f09",
+      "initial_collection_date": "2026-11-15",
+      "amount": {
+        "value": "49.90",
+        "currency": "EUR"
+      },
+      "reference": "SUBSCRIPTION-2026",
+      "status": "pending_mandate_signature",
+      "schedule_type": "monthly",
+      "schedule_total_collection_count": 12,
+      "schedule_next_collection_date": "2026-11-15",
+      "schedule_end_date": "2027-10-15",
+      "notify_client": true,
+      "sign_url": "https://pay.qonto.com/mandates/7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "created_at": "2026-10-06T09:30:00Z"
+    }
+  }
+}

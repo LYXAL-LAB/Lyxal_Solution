@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "input": {
+      "orderId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query ReturnCalculate($input: CalculateReturnInput!) {\n  returnCalculate(input: $input) {\n    exchangeLineItems { id quantity variant { id } }\n    id\n    returnLineItems { fulfillmentLineItem { id } id quantity restockingFee { id } }\n    returnShippingFee { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "orderId": "exemple"
+        }
+      },
+      "operationName": "ReturnCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "returnCalculate": {
+          "exchangeLineItems": [
+            {
+              "id": "id-1",
+              "quantity": 1,
+              "variant": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "id": "id-1",
+          "returnLineItems": [
+            {
+              "fulfillmentLineItem": {
+                "id": "id-1"
+              },
+              "id": "id-1",
+              "quantity": 1,
+              "restockingFee": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "returnShippingFee": {
+            "id": "id-1"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "return_calculate": {
+      "exchangeLineItems": [
+        {
+          "id": "id-1",
+          "quantity": 1,
+          "variant": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "id": "id-1",
+      "returnLineItems": [
+        {
+          "fulfillmentLineItem": {
+            "id": "id-1"
+          },
+          "id": "id-1",
+          "quantity": 1,
+          "restockingFee": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "returnShippingFee": {
+        "id": "id-1"
+      }
+    }
+  }
+}

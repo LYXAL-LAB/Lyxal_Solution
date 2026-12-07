@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation DraftOrderInvoicePreview($id: ID!, $email: EmailInput) {\n  draftOrderInvoicePreview(id: $id, email: $email) {\n    previewHtml\n    previewSubject\n    userErrors { field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "DraftOrderInvoicePreview"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "draftOrderInvoicePreview": {
+          "previewHtml": "exemple",
+          "previewSubject": "exemple",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "draft_order_invoice_preview": {
+      "previewHtml": "exemple",
+      "previewSubject": "exemple",
+      "userErrors": []
+    }
+  }
+}

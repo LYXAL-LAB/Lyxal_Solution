@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "user_organization.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/user_organizations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "organizations": [
+        {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "name": "Acme Corp",
+          "legal_name": "Acme Corporation SAS",
+          "legal_number": "12345678900010",
+          "legal_country": "FR",
+          "membership_role": "owner"
+        },
+        {
+          "id": "987fcdeb-51a2-43f7-9012-345678901234",
+          "name": "Omega Ltd",
+          "legal_name": "Omega Limited GmbH",
+          "legal_number": "HRB 12345",
+          "legal_country": "DE",
+          "membership_role": "admin"
+        }
+      ]
+    }
+  },
+  "output": {
+    "user_organizations": [
+      {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "name": "Acme Corp",
+        "legal_name": "Acme Corporation SAS",
+        "legal_number": "12345678900010",
+        "legal_country": "FR",
+        "membership_role": "owner"
+      },
+      {
+        "id": "987fcdeb-51a2-43f7-9012-345678901234",
+        "name": "Omega Ltd",
+        "legal_name": "Omega Limited GmbH",
+        "legal_number": "HRB 12345",
+        "legal_country": "DE",
+        "membership_role": "admin"
+      }
+    ]
+  }
+}

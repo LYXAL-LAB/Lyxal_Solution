@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_contact_id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyContactUpdate($companyContactId: ID!, $input: CompanyContactInput!) {\n  companyContactUpdate(companyContactId: $companyContactId, input: $input) {\n    companyContact { company { id } createdAt customer { id } id isMainContact lifetimeDuration locale title updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyContactId": "exemple",
+        "input": {}
+      },
+      "operationName": "CompanyContactUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyContactUpdate": {
+          "companyContact": {
+            "company": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customer": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "isMainContact": false,
+            "lifetimeDuration": "exemple",
+            "locale": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "company_contact": {
+      "company": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customer": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "isMainContact": false,
+      "lifetimeDuration": "exemple",
+      "locale": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

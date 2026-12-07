@@ -1,0 +1,834 @@
+{
+  "operations": [
+    {
+      "id": "theme_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un thème",
+        "en": "Creates a theme from an external URL or staged upload"
+      },
+      "input": {
+        "fields": {
+          "source": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MAIN",
+                    "UNPUBLISHED",
+                    "DEMO",
+                    "DEVELOPMENT",
+                    "ARCHIVED",
+                    "LOCKED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeCreate($source: URL!, $name: String, $role: ThemeRole) {\n  themeCreate(source: $source, name: $name, role: $role) {\n    theme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "source": "input.source",
+              "name": "input.name",
+              "role": "input.role"
+            },
+            "operation_name": "ThemeCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeCreate/theme",
+        "key": "theme"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeCreate/userErrors"
+      }
+    },
+    {
+      "id": "theme_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un thème",
+        "en": "Deletes a theme"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeDelete($id: ID!) {\n  themeDelete(id: $id) {\n    deletedThemeId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ThemeDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeDelete",
+        "key": "theme_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeDelete/userErrors"
+      }
+    },
+    {
+      "id": "theme_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer un thème",
+        "en": "Duplicates a theme"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeDuplicate($id: ID!, $name: String) {\n  themeDuplicate(id: $id, name: $name) {\n    newTheme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "name": "input.name"
+            },
+            "operation_name": "ThemeDuplicate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeDuplicate/newTheme",
+        "key": "new_theme"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeDuplicate/userErrors"
+      }
+    },
+    {
+      "id": "theme_files_copy",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier des fichiers d'un thème",
+        "en": "Copy theme files"
+      },
+      "input": {
+        "fields": {
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dstFilename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "srcFilename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeFilesCopy($themeId: ID!, $files: [ThemeFilesCopyFileInput!]!) {\n  themeFilesCopy(themeId: $themeId, files: $files) {\n    copiedThemeFiles { checksumMd5 createdAt filename size updatedAt }\n    userErrors { code field filename message }\n  }\n}",
+            "variables": {
+              "themeId": "input.theme_id",
+              "files": "input.files"
+            },
+            "operation_name": "ThemeFilesCopy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeFilesCopy/copiedThemeFiles",
+        "key": "copied_theme_files"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeFilesCopy/userErrors"
+      }
+    },
+    {
+      "id": "theme_files_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des fichiers d'un thème",
+        "en": "Deletes a theme's files"
+      },
+      "input": {
+        "fields": {
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeFilesDelete($themeId: ID!, $files: [String!]!) {\n  themeFilesDelete(themeId: $themeId, files: $files) {\n    deletedThemeFiles { checksumMd5 createdAt filename size updatedAt }\n    userErrors { code field filename message }\n  }\n}",
+            "variables": {
+              "themeId": "input.theme_id",
+              "files": "input.files"
+            },
+            "operation_name": "ThemeFilesDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeFilesDelete/deletedThemeFiles",
+        "key": "deleted_theme_files"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeFilesDelete/userErrors"
+      }
+    },
+    {
+      "id": "theme_files_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier des fichiers d'un thème",
+        "en": "Creates or updates theme files in an online store theme"
+      },
+      "input": {
+        "fields": {
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "body": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "TEXT",
+                                                  "BASE64",
+                                                  "URL"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeFilesUpsert($themeId: ID!, $files: [OnlineStoreThemeFilesUpsertFileInput!]!) {\n  themeFilesUpsert(themeId: $themeId, files: $files) {\n    job { done id }\n    upsertedThemeFiles { checksumMd5 createdAt filename size updatedAt }\n    userErrors { code field filename message }\n  }\n}",
+            "variables": {
+              "themeId": "input.theme_id",
+              "files": "input.files"
+            },
+            "operation_name": "ThemeFilesUpsert"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeFilesUpsert",
+        "key": "theme_files_upsert"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeFilesUpsert/userErrors"
+      }
+    },
+    {
+      "id": "theme_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un thème",
+        "en": "Publishes a theme"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemePublish($id: ID!) {\n  themePublish(id: $id) {\n    theme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ThemePublish"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themePublish/theme",
+        "key": "theme"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themePublish/userErrors"
+      }
+    },
+    {
+      "id": "theme_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un thème",
+        "en": "Updates a theme"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ThemeUpdate($id: ID!, $input: OnlineStoreThemeInput!) {\n  themeUpdate(id: $id, input: $input) {\n    theme { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ThemeUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/themeUpdate/theme",
+        "key": "theme"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/themeUpdate/userErrors"
+      }
+    },
+    {
+      "id": "theme_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un thème",
+        "en": "Returns an [`OnlineStoreTheme`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OnlineStoreTheme) by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Theme($id: ID!) {\n  theme(id: $id) {\n    createdAt\n    id\n    name\n    prefix\n    processing\n    processingFailed\n    role\n    themeStoreId\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Theme"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/theme",
+        "key": "theme"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "theme_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les thèmes",
+        "en": "Returns a paginated list of [`OnlineStoreTheme`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OnlineStoreTheme) objects for the online store"
+      },
+      "input": {
+        "fields": {
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "MAIN",
+                          "UNPUBLISHED",
+                          "DEMO",
+                          "DEVELOPMENT",
+                          "ARCHIVED",
+                          "LOCKED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Themes($roles: [ThemeRole!], $names: [String!], $first: Int, $after: String, $last: Int, $before: String, $reverse: Boolean) {\n  themes(roles: $roles, names: $names, first: $first, after: $after, last: $last, before: $before, reverse: $reverse) {\n    edges { cursor node { id } }\n    nodes { createdAt id name prefix processing processingFailed role themeStoreId updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "roles": "input.roles",
+              "names": "input.names",
+              "first": "input.first",
+              "last": "input.last",
+              "before": "input.before",
+              "reverse": "input.reverse"
+            },
+            "operation_name": "Themes"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/themes/pageInfo/endCursor",
+        "has_more": "/data/themes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/themes/nodes",
+        "key": "themes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

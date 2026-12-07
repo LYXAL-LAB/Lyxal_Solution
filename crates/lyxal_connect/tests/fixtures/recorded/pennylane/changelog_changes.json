@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "resource": "customer_invoices",
+    "company_id": "12345",
+    "cursor": "2026-12-01T10:15:30Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/external/v2/changelogs/customer_invoices",
+    "query": {
+      "start_date": "2026-12-01T10:15:30Z",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-company-id": "12345"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": 4321,
+          "operation": "insert",
+          "processed_at": "2026-12-01T10:15:30.589480Z",
+          "updated_at": "2026-12-01T10:15:29.000000Z",
+          "created_at": "2026-12-01T10:15:29.000000Z"
+        },
+        {
+          "id": 4321,
+          "operation": "update",
+          "processed_at": "2026-12-01T11:02:00.100000Z",
+          "updated_at": "2026-12-01T11:01:59.000000Z",
+          "created_at": "2026-12-01T10:15:29.000000Z"
+        }
+      ],
+      "has_more": false,
+      "next_cursor": null
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "4321|insert|2026-12-01T10:15:30.589480Z",
+        "at": "2026-12-01T10:15:30.589480Z",
+        "type": "customer_invoices.insert",
+        "data": {
+          "resource": "customer_invoices",
+          "id": 4321,
+          "operation": "insert",
+          "processed_at": "2026-12-01T10:15:30.589480Z",
+          "updated_at": "2026-12-01T10:15:29.000000Z",
+          "created_at": "2026-12-01T10:15:29.000000Z"
+        }
+      },
+      {
+        "key": "4321|update|2026-12-01T11:02:00.100000Z",
+        "at": "2026-12-01T11:02:00.100000Z",
+        "type": "customer_invoices.update",
+        "data": {
+          "resource": "customer_invoices",
+          "id": 4321,
+          "operation": "update",
+          "processed_at": "2026-12-01T11:02:00.100000Z",
+          "updated_at": "2026-12-01T11:01:59.000000Z",
+          "created_at": "2026-12-01T10:15:29.000000Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T11:02:00Z"
+  }
+}

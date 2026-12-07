@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "query CatalogOperations {\n  catalogOperations {\n    id\n    processedRowCount\n    rowCount { count exceedsMax }\n    status\n  }\n}",
+      "variables": {},
+      "operationName": "CatalogOperations"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "catalogOperations": [
+          {
+            "id": "id-1",
+            "processedRowCount": 1,
+            "rowCount": {
+              "count": 1,
+              "exceedsMax": false
+            },
+            "status": "CREATED"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "catalog_operations": [
+      {
+        "id": "id-1",
+        "processedRowCount": 1,
+        "rowCount": {
+          "count": 1,
+          "exceedsMax": false
+        },
+        "status": "CREATED"
+      }
+    ]
+  }
+}

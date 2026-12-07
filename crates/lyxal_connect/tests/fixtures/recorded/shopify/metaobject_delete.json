@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetaobjectDelete($id: ID!) {\n  metaobjectDelete(id: $id) {\n    deletedId\n    userErrors { code elementIndex elementKey field message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MetaobjectDelete"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metaobjectDelete": {
+          "deletedId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "metaobject_delete": {
+      "deletedId": "id-1",
+      "userErrors": []
+    }
+  }
+}

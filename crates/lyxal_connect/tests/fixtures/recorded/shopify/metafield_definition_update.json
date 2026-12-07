@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "definition": {
+      "key": "exemple",
+      "ownerType": "API_PERMISSION"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation MetafieldDefinitionUpdate($definition: MetafieldDefinitionUpdateInput!) {\n  metafieldDefinitionUpdate(definition: $definition) {\n    updatedDefinition { description id key metafieldsCount name namespace ownerType pinnedPosition standardTemplate { id } useAsCollectionCondition validationStatus }\n    userErrors { code elementIndex elementKey field message }\n    validationJob { done id }\n  }\n}",
+      "variables": {
+        "definition": {
+          "key": "exemple",
+          "ownerType": "API_PERMISSION"
+        }
+      },
+      "operationName": "MetafieldDefinitionUpdate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "metafieldDefinitionUpdate": {
+          "updatedDefinition": {
+            "description": "exemple",
+            "id": "id-1",
+            "key": "exemple",
+            "metafieldsCount": 1,
+            "name": "exemple",
+            "namespace": "exemple",
+            "ownerType": "API_PERMISSION",
+            "pinnedPosition": 1,
+            "standardTemplate": {
+              "id": "id-1"
+            },
+            "useAsCollectionCondition": false,
+            "validationStatus": "ALL_VALID"
+          },
+          "userErrors": [],
+          "validationJob": {
+            "done": false,
+            "id": "id-1"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "metafield_definition_update": {
+      "updatedDefinition": {
+        "description": "exemple",
+        "id": "id-1",
+        "key": "exemple",
+        "metafieldsCount": 1,
+        "name": "exemple",
+        "namespace": "exemple",
+        "ownerType": "API_PERMISSION",
+        "pinnedPosition": 1,
+        "standardTemplate": {
+          "id": "id-1"
+        },
+        "useAsCollectionCondition": false,
+        "validationStatus": "ALL_VALID"
+      },
+      "userErrors": [],
+      "validationJob": {
+        "done": false,
+        "id": "id-1"
+      }
+    }
+  }
+}

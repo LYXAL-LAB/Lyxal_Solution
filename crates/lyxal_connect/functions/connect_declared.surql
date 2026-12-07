@@ -172,7 +172,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         OR ($style = "google" AND $status = 403 AND $provider IN ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"])
         OR ($style = "graph" AND $status = 403 AND $provider IN ["Authorization_RequestDenied", "ErrorAccessDenied", "AccessDenied"])
         OR ($style = "meta" AND ($body.error.code = 10 OR (type::is_number($body.error.code) AND $body.error.code >= 200 AND $body.error.code <= 299)))
-        OR ($style = "hubspot" AND $provider = "MISSING_SCOPES");
+        OR ($style = "hubspot" AND $provider = "MISSING_SCOPES")
+        OR ($style = "graphql_errors" AND $provider = "ACCESS_DENIED");
     IF $scope { RETURN { code: "CONNECT_SCOPE_MISSING", details: $details }; };
     IF $style = "stripe" AND $status = 400 AND $body.error.type = "invalid_request_error" AND type::is_string($body.error.param) {
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.error.param }) };
@@ -181,7 +182,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)

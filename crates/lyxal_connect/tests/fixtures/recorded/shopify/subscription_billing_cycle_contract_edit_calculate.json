@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "contract_id": "exemple",
+    "billing_cycle_selector": {},
+    "billing_cycle_edit_input": {
+      "withMerchandiseCustomizations": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation SubscriptionBillingCycleContractEditCalculate($actor: SubscriptionActor, $contractId: ID!, $billingCycleSelector: SubscriptionBillingCycleSelector!, $billingCycleEditInput: SubscriptionContractCalculationBillingCycleEditInput!) {\n  subscriptionBillingCycleContractEditCalculate(actor: $actor, contractId: $contractId, billingCycleSelector: $billingCycleSelector, billingCycleEditInput: $billingCycleEditInput) {\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "contractId": "exemple",
+        "billingCycleSelector": {},
+        "billingCycleEditInput": {
+          "withMerchandiseCustomizations": false
+        }
+      },
+      "operationName": "SubscriptionBillingCycleContractEditCalculate"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "subscriptionBillingCycleContractEditCalculate": {
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "subscription_billing_cycle_contract_edit_calculate": {
+      "userErrors": []
+    }
+  }
+}

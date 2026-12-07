@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "supplier_invoice.write"
+  ],
+  "input": {
+    "supplier": {
+      "name": "ACME SAS",
+      "currency": "EUR",
+      "default_vat_rate": 20
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/suppliers",
+    "query": {},
+    "body_json": {
+      "supplier": {
+        "name": "ACME SAS",
+        "currency": "EUR",
+        "default_vat_rate": 20
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

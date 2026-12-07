@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique-essai"
+  },
+  "input": {
+    "company_contact_id": "exemple",
+    "roles_to_assign": [
+      {
+        "companyContactRoleId": "exemple",
+        "companyLocationId": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": {},
+    "body_json": {
+      "query": "mutation CompanyContactAssignRoles($companyContactId: ID!, $rolesToAssign: [CompanyContactRoleAssign!]!) {\n  companyContactAssignRoles(companyContactId: $companyContactId, rolesToAssign: $rolesToAssign) {\n    roleAssignments { company { id } companyContact { id } companyLocation { id } createdAt id role { id } updatedAt }\n    userErrors { code field message }\n  }\n}",
+      "variables": {
+        "companyContactId": "exemple",
+        "rolesToAssign": [
+          {
+            "companyContactRoleId": "exemple",
+            "companyLocationId": "exemple"
+          }
+        ]
+      },
+      "operationName": "CompanyContactAssignRoles"
+    },
+    "headers": {
+      "x-shopify-access-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyContactAssignRoles": {
+          "roleAssignments": [
+            {
+              "company": {
+                "id": "id-1"
+              },
+              "companyContact": {
+                "id": "id-1"
+              },
+              "companyLocation": {
+                "id": "id-1"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "role": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "role_assignments": [
+      {
+        "company": {
+          "id": "id-1"
+        },
+        "companyContact": {
+          "id": "id-1"
+        },
+        "companyLocation": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "role": {
+          "id": "id-1"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}

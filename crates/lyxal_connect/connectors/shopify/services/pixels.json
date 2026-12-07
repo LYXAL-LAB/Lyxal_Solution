@@ -1,0 +1,337 @@
+{
+  "operations": [
+    {
+      "id": "server_pixel_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un pixel serveur",
+        "en": "Creates a new unconfigured server pixel"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ServerPixelCreate {\n  serverPixelCreate {\n    serverPixel { id status webhookEndpointAddress }\n    userErrors { code field message }\n  }\n}",
+            "operation_name": "ServerPixelCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/serverPixelCreate/serverPixel",
+        "key": "server_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/serverPixelCreate/userErrors"
+      }
+    },
+    {
+      "id": "server_pixel_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un pixel serveur",
+        "en": "Deletes the Server Pixel associated with the current app & shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ServerPixelDelete {\n  serverPixelDelete {\n    deletedServerPixelId\n    userErrors { code field message }\n  }\n}",
+            "operation_name": "ServerPixelDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/serverPixelDelete",
+        "key": "server_pixel_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/serverPixelDelete/userErrors"
+      }
+    },
+    {
+      "id": "web_pixel_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un pixel web",
+        "en": "Activate a [web pixel extension](https://shopify.dev/docs/apps/build/marketing-analytics/build-web-pixels) by creating a web pixel record on the store where you installed your app"
+      },
+      "input": {
+        "fields": {
+          "web_pixel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "settings": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPixelCreate($webPixel: WebPixelInput!) {\n  webPixelCreate(webPixel: $webPixel) {\n    userErrors { code field message }\n    webPixel { id settings }\n  }\n}",
+            "variables": {
+              "webPixel": "input.web_pixel"
+            },
+            "operation_name": "WebPixelCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPixelCreate/webPixel",
+        "key": "web_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPixelCreate/userErrors"
+      }
+    },
+    {
+      "id": "web_pixel_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un pixel web",
+        "en": "Deletes the web pixel shop settings"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPixelDelete($id: ID!) {\n  webPixelDelete(id: $id) {\n    deletedWebPixelId\n    userErrors { code field message }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebPixelDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPixelDelete",
+        "key": "web_pixel_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPixelDelete/userErrors"
+      }
+    },
+    {
+      "id": "web_pixel_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un pixel web",
+        "en": "Activate a [web pixel extension](https://shopify.dev/docs/apps/build/marketing-analytics/build-web-pixels) by updating a web pixel record on the store where you installed your app"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "web_pixel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "settings": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WebPixelUpdate($id: ID!, $webPixel: WebPixelInput!) {\n  webPixelUpdate(id: $id, webPixel: $webPixel) {\n    userErrors { code field message }\n    webPixel { id settings }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "webPixel": "input.web_pixel"
+            },
+            "operation_name": "WebPixelUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPixelUpdate/webPixel",
+        "key": "web_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/webPixelUpdate/userErrors"
+      }
+    },
+    {
+      "id": "server_pixel_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le pixel serveur",
+        "en": "The server pixel configured by the app"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ServerPixel {\n  serverPixel {\n    id\n    status\n    webhookEndpointAddress\n  }\n}",
+            "operation_name": "ServerPixel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/serverPixel",
+        "key": "server_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "web_pixel_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un pixel web",
+        "en": "Returns a [web pixel](https://shopify.dev/docs/apps/build/marketing-analytics/build-web-pixels) by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebPixel($id: ID) {\n  webPixel(id: $id) {\n    id\n    settings\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebPixel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webPixel",
+        "key": "web_pixel"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}
