@@ -145,6 +145,9 @@ struct TlsPlan {
     sts: Option<Arc<AppliedPolicy>>,
     /// Politique annoncée mais illisible, sans politique en cache.
     fetch_failure: Option<TlsFailure>,
+    /// Faux pour un envoi `TLS-Required: No` : connexions hors des rapports TLS (RFC 8689
+    /// §4.2.2, décision W13), comptées aux seules mesures.
+    reported: bool,
 }
 
 impl TlsPlan {
@@ -154,6 +157,15 @@ impl TlsPlan {
             policy: ConnectionPolicy::None,
             sts: None,
             fetch_failure: None,
+            reported: true,
+        }
+    }
+
+    /// Envoi `TLS-Required: No` : aucune politique, rien aux rapports TLS.
+    fn unreported(domain: &str) -> Self {
+        Self {
+            reported: false,
+            ..Self::none(domain)
         }
     }
 
@@ -983,7 +995,7 @@ impl Inner {
             return;
         }
         self.metrics.policy_connection(plan.policy, failure);
-        let Some(ledger) = &self.services.ledger else {
+        let Some(ledger) = self.services.ledger.as_ref().filter(|_| plan.reported) else {
             return;
         };
         let (policy, failure) = match (&plan.sts, plan.fetch_failure) {
@@ -1248,7 +1260,9 @@ impl Inner {
             self.metrics.tls_required_no(job.items.len());
         }
         // MTA-STS (MX seulement) : MX retenus et TLS décidés par la politique du domaine
-        let plan = if self.config.relay.is_none() && demand != TlsDemand::Optional {
+        let plan = if demand == TlsDemand::Optional {
+            TlsPlan::unreported(&job.domain)
+        } else if self.config.relay.is_none() {
             self.tls_plan(&job.domain).await
         } else {
             TlsPlan::none(&job.domain)

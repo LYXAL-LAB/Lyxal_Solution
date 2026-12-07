@@ -14,6 +14,7 @@ use lyxal_mail::models::{DsnRequest, DsnReturn, RecipientState, SubmissionOrigin
 use lyxal_mail::net::{BoxedStream, CertificateFailure, NetError};
 use lyxal_mail::outbound::{OutboundDispatcher, TlsConnectorProvider};
 use lyxal_mail::MailStore;
+use lyxal_mail::ReportLedger;
 use lyxal_surreal::{ToSql, Value};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -285,11 +286,18 @@ async fn tls_required_no_ignores_an_enforced_policy_and_uses_opportunistic_tls()
     let (_, jean_sends) = bench.jean().await;
     let server = PolicyServer::start(Reply::policy("enforce", MX)).await;
     let mx = FakeMx::start(mx_script(false)).await;
-    let worker = bench.worker(
+    // Registre des rapports TLS branché : la connexion n'y est pas comptée
+    let ledger = ReportLedger::new();
+    let resolver: Arc<dyn MailResolver> = Arc::new(sts_resolver(&[("ailleurs.test", "id1")]));
+    let worker = bench.out.worker_with(
         &mx,
-        sts_resolver(&[("ailleurs.test", "id1")]),
-        true,
-        Some(server.port),
+        resolver,
+        Some(Arc::new(RequireTls {
+            refuse_webpki: true,
+            seen: bench.seen.clone(),
+        })),
+        Some(fetcher(server.port, &["ailleurs.test"])),
+        Some(ledger.clone()),
     );
     let metrics = worker.metrics();
     let raw = format!(
@@ -312,6 +320,59 @@ async fn tls_required_no_ignores_an_enforced_policy_and_uses_opportunistic_tls()
     let snapshot = metrics.snapshot();
     assert_eq!(snapshot["tls_required_no_recipients"], 1);
     assert_eq!(snapshot["policy_connections.sts_enforce.failure"], 0);
+    assert_eq!(
+        ledger.pending(),
+        0,
+        "TLS-Required: No hors des rapports TLS"
+    );
+}
+
+#[tokio::test]
+async fn the_notice_of_a_requiretls_submission_is_never_filtered_by_sieve() {
+    let bench = Bench::new().await;
+    let (jean, jean_sends) = bench.jean().await;
+    // Le script de jean redirige tout ; l'avis déposé par le serveur n'est pas filtré (Q12) :
+    // aucune redirection ne peut le faire repartir hors de REQUIRETLS
+    crate::sieve::install(&jean, "suivi", "redirect \"marie@alpha.test\";\r\n").await;
+    let mut rules = HashMap::new();
+    rules.insert("absent".to_string(), RcptRule::Reject);
+    let mx = FakeMx::start(MxScript {
+        rules,
+        ..mx_script(true)
+    })
+    .await;
+    let worker = bench.worker(&mx, validated(), false, None);
+    let raw = MESSAGE.replace("noreply@alpha.test", "jean@alpha.test");
+    let mut params = Outbound::params(
+        SubmissionOrigin::Submission,
+        "jean@alpha.test",
+        &["absent@ailleurs.test"],
+        &raw,
+    );
+    params.require_tls = Some(true);
+    let submission = bench.out.send_params(&jean_sends, params, &raw).await;
+    let running = run(worker);
+    let states = bench.out.wait_final(&submission).await;
+    running.stop().await;
+    assert_eq!(states[0].1, RecipientState::Failed);
+    let redirected: Vec<bool> = bench
+        .out
+        .bench
+        .values("SELECT VALUE require_tls FROM mail_submission WHERE origin = 'redirect';")
+        .await;
+    assert!(
+        redirected.is_empty(),
+        "avis jamais redirigé : {redirected:?}"
+    );
+    let notices: Vec<Value> = bench
+        .out
+        .bench
+        .values(&format!(
+            "SELECT VALUE id FROM mail_message WHERE mailbox = {};",
+            jean.inbox
+        ))
+        .await;
+    assert_eq!(notices.len(), 1, "avis gardé dans la boîte de jean");
 }
 
 #[tokio::test]
