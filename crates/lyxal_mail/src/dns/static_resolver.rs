@@ -35,6 +35,8 @@ pub enum StaticRecordType {
     Ptr,
     /// TLSA (lecture validée).
     Tlsa,
+    /// CNAME (lecture validée du premier maillon d'une suite).
+    Cname,
 }
 
 /// Résolveur à réponses fixées, pour les essais : aucune requête réseau.
@@ -332,6 +334,23 @@ impl MailResolver for StaticResolver {
     async fn tlsa(&self, name: &str) -> SecureResult<TlsaData> {
         self.secure_answer(StaticRecordType::Tlsa, name, &self.tlsa)
             .await
+    }
+
+    async fn cname_secure(&self, name: &str) -> SecureResult<String> {
+        if !self.dnssec.get().ready() {
+            return Err(DnsError::Temporary);
+        }
+        let table: HashMap<String, Vec<String>> = self
+            .cname
+            .iter()
+            .map(|(owner, target)| (owner.clone(), vec![target.clone()]))
+            .collect();
+        let answer = self.answer(StaticRecordType::Cname, name, &table).await?;
+        Ok(SecureAnswer {
+            records: answer.records,
+            secure: self.secure.contains(&key(name)),
+            target: None,
+        })
     }
 }
 

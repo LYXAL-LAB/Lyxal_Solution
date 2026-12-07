@@ -583,7 +583,7 @@ enregistrements sont contrôlés et le certificat vérifié par `lyxal_crypto`
 croit le bit `AD` d'un résolveur qui valide sur la même machine (Unbound, Knot Resolver).
 `[dns] dnssec = "trust_ad"` (défaut `off`) exige des serveurs explicites, tous en boucle locale
 ou nommés dans `[dns] trusted_ad_servers` (8 au plus). Lectures `mx_secure`,
-`addresses_secure`, `tlsa` du `MailResolver` : question avec `DO` et `AD`, sans cache propre,
+`addresses_secure`, `tlsa`, `cname_secure` (premier maillon d'une suite) du `MailResolver` : question avec `DO` et `AD`, sans cache propre,
 réponse `{ records, secure, target }` (dernier nom d'une suite de `CNAME`). Sonde
 (`DnssecProbeWorker`, worker `lyxal_mail:mail.dnssec_probe`) : `SOA` de la racine au démarrage
 puis toutes les 10 minutes ; tant qu'elle ne voit pas de réponse validée, DANE est suspendu
@@ -595,11 +595,15 @@ la route locale ; `OutboundConfig::dane`, `[outbound] dane` de l'hôte) :
 * MX du domaine lus en réponse validée : non signés → aucun DANE ; panne → échec temporaire
   (`4.4.3`) ; aucun MX → adresses du domaine.
 * Pour chaque MX : adresses validées (non signées → aucun DANE pour ce MX), puis TLSA au nom
-  final d'une suite de `CNAME`, puis au nom du MX. TLSA utilisables (DANE-TA, DANE-EE) →
+  final d'une suite de `CNAME` entièrement signée, puis au nom du MX. Suite de `CNAME` non
+  signée (zone d'un hébergeur) : premier maillon lu seul (`cname_secure`) ; signé → TLSA au
+  seul nom du MX, sinon aucun DANE (RFC 7672 §2.2.2). TLSA utilisables (DANE-TA, DANE-EE) →
   `STARTTLS` exigé et vérification `Dane`, MX suivant en cas d'échec, **jamais de repli** ; TLSA
   signés mais tous inutilisables → `STARTTLS` exigé sans authentification (`tlsa-invalid`) ;
   lecture validée en échec → MX écarté (`dnssec-invalid`). Aucun MX joint : `451 4.7.5`
   « DANE: no MX with valid TLS », destinataires retenus.
+* Noms de référence d'un certificat DANE-TA (RFC 7672 §3.2.2) : base TLSA, nom du MX, domaine
+  destinataire et sa forme après `CNAME` (gardés pendant la lecture des MX, `DaneNextHop`).
 * **DANE prime sur MTA-STS** (RFC 8461 §2) : un MX protégé par ses TLSA est retenu même hors des
   motifs d'une politique `enforce` et n'est vérifié que par eux.
 * Résultat noté `last_result.tls.policy = "tlsa"` ; connexions neuves comptées pour TLS-RPT sous

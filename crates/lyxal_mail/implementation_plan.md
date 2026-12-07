@@ -1391,7 +1391,7 @@ autre module ; aucune crate nouvelle.
    serveurs de `[dns] servers`, sans le cache de `hickory-resolver` (le résolveur local a le
    sien) ; question avec `DO` (EDNS) et `AD`, bit `AD` de la réponse cru ; une suite de `CNAME`
    est rendue par le résolveur dans la même réponse, que son bit `AD` couvre en entier (dernier
-   nom gardé comme nom de base des TLSA) ;
+   nom gardé comme nom de base des TLSA ; sécurité du premier maillon lue à part, point 13) ;
    réponse tronquée, `SERVFAIL` (réponse `Bogus` du résolveur) ou panne → échec temporaire. Les
    dénégations (`NXDOMAIN`, aucune donnée) sont rendues sans leur bit `AD` : leur sécurité n'est
    pas lue, ce sont les adresses du MX qui décident (MX implicite, TLSA absents).
@@ -1439,6 +1439,21 @@ autre module ; aucune crate nouvelle.
     de `lyxal_crypto` ; coût de construction d'une configuration DANE (objectif 100 µs) non
     mesuré ; essai `hickory` contre un faux serveur qui pose `AD` non écrit (lectures validées
     essayées sur le résolveur statique).
+13. **`CNAME` signé vers une zone non signée** (RFC 7672 §2.2.2 ; validée par le CTO le
+    2026-12-07 (délégation)) : quand la réponse d'adresses d'un MX n'est pas validée et porte une
+    suite de `CNAME`, le premier maillon est lu seul au résolveur qui valide (question `CNAME` au
+    nom du MX, `MailResolver::cname_secure` : le bit `AD` ne couvre alors que ce maillon, seul
+    moyen sûr avec le bit `AD` d'une réponse entière). Signé → TLSA cherchés au **seul** nom du
+    MX, le nom final non signé n'étant ni base TLSA ni nom de référence ; non signé → aucun DANE ;
+    absent (réponse changée entre deux lectures) ou panne → MX écarté (`dnssec-invalid`). Suite
+    entièrement signée : inchangé (nom final, puis nom du MX). Réponse non signée sans `CNAME` :
+    aucun DANE.
+14. **Noms de référence DANE-TA** (RFC 7672 §3.2.2 ; validée par le CTO le 2026-12-07
+    (délégation)) : le domaine de l'étape suivante (domaine destinataire) et sa forme après la
+    suite de `CNAME` signée de la lecture des MX sont gardés pendant la résolution
+    (`DaneNextHop`, rendu par `DaneDomain::Secure`) et ajoutés aux noms remis à
+    `DaneTlsa::new` : base TLSA, nom du MX, domaine, domaine développé, sans doublon (4 au plus,
+    borne de `DaneTlsa`). MX implicite : un seul nom.
 
 ---
 

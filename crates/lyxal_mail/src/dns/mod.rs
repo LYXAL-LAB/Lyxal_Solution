@@ -197,6 +197,13 @@ pub trait MailResolver: Send + Sync {
         Err(DnsError::Temporary)
     }
 
+    /// `CNAME` du nom lui-même (premier maillon d'une suite, cible en minuscules sans point
+    /// final), lu au résolveur qui valide (DANE, RFC 7672 §2.2.2) : son bit `AD` ne couvre que
+    /// ce maillon. Aucun `CNAME` : `NoRecords`. Sans DNSSEC : `Temporary`.
+    async fn cname_secure(&self, _name: &str) -> SecureResult<String> {
+        Err(DnsError::Temporary)
+    }
+
     /// Adresses du nom de la même famille que `like` (A pour IPv4, AAAA pour IPv6).
     async fn ips_like(&self, name: &str, like: IpAddr) -> DnsResult<IpAddr> {
         match like {

@@ -879,11 +879,11 @@ impl Inner {
                 self.metrics.dnssec_lookup(None);
                 Err(())
             }
-            DaneDomain::Secure => {
+            DaneDomain::Secure(next_hop) => {
                 self.metrics.dnssec_lookup(Some(true));
                 let mut found = Vec::with_capacity(hosts.len());
                 for host in hosts {
-                    let state = dane.host(&host.name).await;
+                    let state = dane.host(&next_hop, &host.name).await;
                     self.metrics.dnssec_lookup(match state {
                         DaneHost::Insecure => Some(false),
                         DaneHost::Failed => None,

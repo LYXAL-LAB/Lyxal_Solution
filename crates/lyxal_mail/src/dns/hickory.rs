@@ -420,6 +420,34 @@ impl MailResolver for HickoryResolver {
         }
     }
 
+    async fn cname_secure(&self, name: &str) -> SecureResult<String> {
+        let name = normalize_name(name).ok_or(DnsError::InvalidName)?;
+        let query = Name::from_ascii(format!("{name}.")).map_err(|_| DnsError::InvalidName)?;
+        let response = self.secure_query(query, RecordType::CNAME).await?;
+        if response.metadata.truncation {
+            return Err(DnsError::Temporary);
+        }
+        // Seul le CNAME du nom lui-même : le bit AD porte alors sur ce maillon seul
+        let records: Vec<String> = response
+            .answers
+            .iter()
+            .filter(|record| name_text(&record.name) == name)
+            .filter_map(|record| match &record.data {
+                RData::CNAME(cname) => Some(name_text(&cname.0)),
+                _ => None,
+            })
+            .take(1)
+            .collect();
+        if records.is_empty() {
+            return Err(DnsError::NoRecords);
+        }
+        Ok(SecureAnswer {
+            records,
+            secure: response.metadata.authentic_data,
+            target: None,
+        })
+    }
+
     async fn tlsa(&self, name: &str) -> SecureResult<TlsaData> {
         self.secure_lookup(name, RecordType::TLSA, |data| match data {
             RData::TLSA(tlsa) => Some(TlsaData {

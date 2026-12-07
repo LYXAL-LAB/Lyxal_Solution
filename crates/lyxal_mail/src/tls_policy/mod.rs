@@ -19,7 +19,7 @@
 mod dane;
 mod sts;
 
-pub use dane::{DaneDomain, DaneHost, DanePolicy, DaneResolver, MAX_POLICY_LINE};
+pub use dane::{DaneDomain, DaneHost, DaneNextHop, DanePolicy, DaneResolver, MAX_POLICY_LINE};
 pub use sts::{
     AppliedPolicy, OutboundPolicyFetcher, PolicyFetcher, StsLookup, StsRefreshReport, StsRefresher,
     StsResolver, MEMORY_CACHE_ENTRIES, MEMORY_CACHE_TTL,
