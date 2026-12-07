@@ -255,13 +255,13 @@ de session ici : états, destinataires, politique et délais appartiennent à `l
 | :--- | :--- |
 | `CommandReceiver` | Accumule une ligne de commande, la contrôle et la lit ; consomme **une ligne au plus** par appel (`Ingested { consumed, item }`) : le reste de l'entrée revient à l'appelant |
 | `parse_command`, `Request` | `EHLO`, `HELO`, `MAIL`, `RCPT`, `DATA`, `BDAT`, `RSET`, `NOOP`, `QUIT`, `STARTTLS`, `VRFY`, `EXPN`, `HELP`, `AUTH <mécanisme> [réponse initiale]` (nom de mécanisme SASL contrôlé, réponse initiale gardée dans un `SaslData`) ; `LHLO`, `ETRN`, `ATRN`, `BURL` reconnus pour être refusés (`502`) |
-| `MailFrom`, `RcptTo` | Chemin (`<>`, `<Postmaster>`, boîte, adresse littérale `[IPv4]` / `[IPv6:…]`, route source lue puis signalée), `SIZE`, `BODY` (`7BIT`, `8BITMIME`, `BINARYMIME`), `SMTPUTF8`, `AUTH=` (RFC 4954 §5, `uses_auth`) ; paramètres DSN (`RET`, `ENVID`, `NOTIFY`, `ORCPT`, `uses_dsn`) acceptés par la session seulement là où `DSN` est annoncé (dépôt authentifié, décision E22) ; `ENVID` décodé par `decoded_envid`, `ORCPT` par `DsnOrcpt::decode` ; `REQUIRETLS` et tout autre paramètre : `555 5.5.4` (décision E26) |
+| `MailFrom`, `RcptTo` | Chemin (`<>`, `<Postmaster>`, boîte, adresse littérale `[IPv4]` / `[IPv6:…]`, route source lue puis signalée), `SIZE`, `BODY` (`7BIT`, `8BITMIME`, `BINARYMIME`), `SMTPUTF8`, `AUTH=` (RFC 4954 §5, `uses_auth`) ; paramètres DSN (`RET`, `ENVID`, `NOTIFY`, `ORCPT`, `uses_dsn`) acceptés par la session seulement là où `DSN` est annoncé (dépôt authentifié, décision E22) ; `ENVID` décodé par `decoded_envid`, `ORCPT` par `DsnOrcpt::decode` ; `REQUIRETLS` (RFC 8689, sous-lot 7f) lu sans valeur (`requiretls`), valeur ou répétition : `501 5.5.4` ; tout autre paramètre : `555 5.5.4` |
 | `Mailbox::parse`, `Domain::parse` | Boîte et domaine lus d'une chaîne (adresses en base, nom `EHLO` du client) |
 | `DataReceiver` | Contenu de `DATA` jusqu'à la seule fin `CRLF.CRLF`, bourrage retiré |
 | `BdatReceiver` | Morceaux `BDAT` (RFC 3030) : exactement la taille annoncée, fins de ligne contrôlées sur tout le message |
 | `DataOutcome` | Taille, dépassement de `max_message_bytes`, CR isolé, LF isolé, octet nul |
 | `Response`, `EnhancedStatus` | Réponse sur une ou plusieurs lignes, code étendu (RFC 3463) ; texte assaini (ASCII imprimable, 512 octets par ligne) |
-| `ehlo_response`, `Extensions` | Réponse à `EHLO` : `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `STARTTLS` (selon l'écoute), `CHUNKING` (`Extensions::inbound`, décision S5) ; plus `DSN` et `AUTH PLAIN LOGIN` (session chiffrée) pour le dépôt authentifié (`Extensions::submission`, décisions E14, E22) ; `Response::greeting` : `220 <hostname> ESMTP` ; `Response::diagnostic` : la réponse sur une ligne, pour `Diagnostic-Code` |
+| `ehlo_response`, `Extensions` | Réponse à `EHLO` : `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `STARTTLS` (selon l'écoute), `CHUNKING` (`Extensions::inbound`, décision S5) ; plus `DSN` et `AUTH PLAIN LOGIN` (session chiffrée) pour le dépôt authentifié (`Extensions::submission`, décisions E14, E22) ; `REQUIRETLS` en dernier, sur une session chiffrée seulement (`inbound` et `submission` reçoivent `encrypted`, sous-lot 7f) ; `Response::greeting` : `220 <hostname> ESMTP` ; `Response::diagnostic` : la réponse sur une ligne, pour `Diagnostic-Code` |
 | `AuthExchange`, `AuthStep`, `AuthError` | Échange `AUTH PLAIN` (RFC 4616) et `AUTH LOGIN` : voir plus bas ; identifiants rendus en `sasl::Credentials` |
 | `CommandReceiver::ingest_line` | Ligne de réponse du client pendant `AUTH`, mêmes contrôles qu'une commande, rendue en `SaslData` |
 | `xtext` | Codage `xtext` (RFC 3461 §4) et adresses `utf-8-addr-xtext` / `utf-8-addr-unitext` (RFC 6533 §3) |
@@ -334,7 +334,7 @@ ouverte, aucune décision (extensions employées, `PIPELINING`, `STARTTLS`, clas
 | :--- | :--- |
 | `ReplyReader` | Lit une réponse sur une ou plusieurs lignes, **une à la fois** (réponses en `PIPELINING` dans l'ordre ; octets restés après le `220` de `STARTTLS` visibles par l'appelant, `has_partial_reply`) ; même code sur chaque ligne ; code étendu lu seulement si `ENHANCEDSTATUSCODES` est annoncé (`set_enhanced_status_codes`) et si sa classe est celle du code (comme Mox) ; `250` sans texte accepté ; CRLF strict (CR ou LF isolé : erreur de protocole) ; 512 octets par ligne, 1 000 lignes ; rend une `Response` au texte assaini |
 | `ServerExtensions::from_ehlo` | `PIPELINING`, `SIZE [n]`, `8BITMIME`, `SMTPUTF8`, `STARTTLS`, `DSN`, `ENHANCEDSTATUSCODES`, `CHUNKING`, `REQUIRETLS`, `AUTH <mécanismes>` (et forme ancienne `AUTH=`, 32 mécanismes au plus) ; mots inconnus ignorés |
-| `ClientCommand`, `MailCommand`, `RcptCommand` | `EHLO`, `HELO`, `STARTTLS`, `AUTH PLAIN` (relais), `MAIL FROM` (`SIZE`, `BODY`, `SMTPUTF8`, `RET`, `ENVID` en xtext), `RCPT TO` (`NOTIFY`, `ORCPT` relayé tel que reçu ou construit par `DsnOrcpt::for_mailbox`), `DATA`, `RSET`, `NOOP`, `QUIT` ; aucun CR ni LF possible (chemins typés, nom `EHLO` relu, valeurs codées), `BODY=BINARYMIME` refusé (pas de `BDAT`, décision E10) ; mot de passe masqué dans le `Debug` |
+| `ClientCommand`, `MailCommand`, `RcptCommand` | `EHLO`, `HELO`, `STARTTLS`, `AUTH PLAIN` (relais), `MAIL FROM` (`SIZE`, `BODY`, `SMTPUTF8`, `RET`, `ENVID` en xtext, `REQUIRETLS` en dernier, sous-lot 7f), `RCPT TO` (`NOTIFY`, `ORCPT` relayé tel que reçu ou construit par `DsnOrcpt::for_mailbox`), `DATA`, `RSET`, `NOOP`, `QUIT` ; aucun CR ni LF possible (chemins typés, nom `EHLO` relu, valeurs codées), `BODY=BINARYMIME` refusé (pas de `BDAT`, décision E10) ; mot de passe masqué dans le `Debug` |
 | `DotStuffer` | Bourrage de `DATA` **en flux** : point doublé en début de ligne, `CRLF.CRLF` final (CRLF ajouté si la dernière ligne n'en a pas) ; CR ou LF isolé **refusé** (seconde garde contre la contrebande SMTP vers l'extérieur) |
 
 ## Avis de non-remise (`lyxal_mail_proto::dsn`, lot 6)
@@ -678,7 +678,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   aucune fin isolée ne passe ; une réponse écrite par `Response::write_to` est relue à
   l'identique ; aucun arrêt du lecteur) ;
 * `tests/smtp_auth.rs` (lot 6) : commande `AUTH`, échanges `PLAIN` et `LOGIN`, Base64 invalide,
-  `authzid` différent, annulation, longueurs, masquage, `AUTH=`, `REQUIRETLS` refusé ;
+  `authzid` différent, annulation, longueurs, masquage, `AUTH=`, `REQUIRETLS` lu (sans valeur,
+  une fois) ;
 * `tests/dsn.rs` (lot 6) : avis écrits puis relus (cas de Mox `dsn/dsn_test.go` transposés,
   variante internationale, tous les champs et actions, `RET=FULL` et sa limite, textes distants
   injectés), avis de forme Postfix, lectures tolérantes (Base64, quoted-printable, LF, groupes

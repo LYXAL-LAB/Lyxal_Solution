@@ -145,6 +145,9 @@ struct TlsPlan {
     sts: Option<Arc<AppliedPolicy>>,
     /// Politique annoncée mais illisible, sans politique en cache.
     fetch_failure: Option<TlsFailure>,
+    /// Faux pour un envoi `TLS-Required: No` : connexions hors des rapports TLS (RFC 8689
+    /// §4.2.2, décision W13), comptées aux seules mesures.
+    reported: bool,
 }
 
 impl TlsPlan {
@@ -154,6 +157,15 @@ impl TlsPlan {
             policy: ConnectionPolicy::None,
             sts: None,
             fetch_failure: None,
+            reported: true,
+        }
+    }
+
+    /// Envoi `TLS-Required: No` : aucune politique, rien aux rapports TLS.
+    fn unreported(domain: &str) -> Self {
+        Self {
+            reported: false,
+            ..Self::none(domain)
         }
     }
 
@@ -166,6 +178,58 @@ impl TlsPlan {
             (ConnectionPolicy::None, Some(failure)) => failure.as_str(),
             (policy, _) => policy.as_str(),
         }
+    }
+}
+
+/// Exigence TLS d'un envoi (RFC 8689, sous-lot 7f) ; commune aux destinataires d'un groupe
+/// (même envoi).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TlsDemand {
+    /// Politiques du destinataire (MTA-STS, DANE) appliquées.
+    Default,
+    /// `TLS-Required: No` (décision W13) : TLS opportuniste, aucune politique lue.
+    Optional,
+    /// `REQUIRETLS` : MX au nom validé (DNSSEC ou MTA-STS), TLS vérifié (DANE, ou autorités de
+    /// `webpki-roots` avec le nom du MX), jamais de repli. `announced` : le serveur doit annoncer
+    /// `REQUIRETLS` (faux pour un expéditeur vide, RFC 8689 §5 : paramètre envoyé seulement s'il
+    /// l'annonce, message jamais écarté pour cela).
+    Required { announced: bool },
+}
+
+impl TlsDemand {
+    fn of(item: &ClaimedRecipient) -> Self {
+        if item.require_tls {
+            Self::Required {
+                announced: item.envelope_from.is_some(),
+            }
+        } else if item.tls_required_no {
+            Self::Optional
+        } else {
+            Self::Default
+        }
+    }
+
+    fn required(self) -> bool {
+        matches!(self, Self::Required { .. })
+    }
+}
+
+/// MX permis à un envoi `REQUIRETLS` (RFC 8689 §2, §4.2.1) : TLSA utilisables (nom et
+/// certificat validés par DNSSEC), ou nom validé — lecture des MX signée (`mx_secure`) ou MX
+/// conforme à une politique MTA-STS, `enforce` ou `testing` — sans TLSA (certificat vérifié par
+/// `webpki-roots`). TLSA tous inutilisables, ou lecture validée en échec : refusé.
+fn requiretls_host(
+    mx_secure: bool,
+    sts: Option<&AppliedPolicy>,
+    host: &MxHost,
+    dane: &DaneHost,
+) -> bool {
+    match dane {
+        DaneHost::Usable { .. } => true,
+        DaneHost::Insecure | DaneHost::NoRecords => {
+            mx_secure || sts.is_some_and(|policy| policy.policy.allows(&host.name))
+        }
+        DaneHost::Unusable { .. } | DaneHost::Failed => false,
     }
 }
 
@@ -687,6 +751,7 @@ impl Inner {
                     envelope_from: first.envelope_from.as_deref().unwrap_or_default(),
                     bytes: Bytes::from(bytes),
                     smtputf8: first.smtputf8,
+                    require_tls: first.require_tls,
                     dkim_records: records,
                 },
                 &addresses,
@@ -853,11 +918,16 @@ impl Inner {
         plan
     }
 
-    /// DANE des MX `hosts` de `domain` (un par MX, dans l'ordre) ; `Err` : lecture validée des
+    /// DANE des MX `hosts` de `domain` (un par MX, dans l'ordre), et vrai si la lecture des MX
+    /// est signée (nom des MX validé par DNSSEC, RFC 8689 §2) ; `Err` : lecture validée des
     /// MX en échec (domaine peut-être signé : envoi repoussé). Aucun DANE (résolveur sans
-    /// validation, domaine non signé) : `Insecure` partout.
-    async fn dane_hosts(&self, domain: &str, hosts: &[MxHost]) -> Result<Vec<DaneHost>, ()> {
-        let insecure = || vec![DaneHost::Insecure; hosts.len()];
+    /// validation, domaine non signé) : `Insecure` partout, lecture non signée.
+    async fn dane_hosts(
+        &self,
+        domain: &str,
+        hosts: &[MxHost],
+    ) -> Result<(Vec<DaneHost>, bool), ()> {
+        let insecure = || (vec![DaneHost::Insecure; hosts.len()], false);
         let Some(dane) = self.dane.as_ref() else {
             return Ok(insecure());
         };
@@ -891,7 +961,7 @@ impl Inner {
                     });
                     found.push(state);
                 }
-                Ok(found)
+                Ok((found, true))
             }
         }
     }
@@ -925,7 +995,7 @@ impl Inner {
             return;
         }
         self.metrics.policy_connection(plan.policy, failure);
-        let Some(ledger) = &self.services.ledger else {
+        let Some(ledger) = self.services.ledger.as_ref().filter(|_| plan.reported) else {
             return;
         };
         let (policy, failure) = match (&plan.sts, plan.fetch_failure) {
@@ -980,15 +1050,19 @@ impl Inner {
     /// de repli ; sinon, sous une politique MTA-STS, TLS vérifié avec le nom du MX ; en
     /// `testing`, repli opportuniste (puis en clair) après un échec ; en `enforce`, jamais.
     /// `Err(répondu)` si aucune connexion (un MX écarté par DANE compte comme répondu : ses
-    /// destinataires sont retenus).
+    /// destinataires sont retenus). `required` (REQUIRETLS, sous-lot 7f) : TLS vérifié vers
+    /// un MX (DANE, sinon `webpki-roots` avec son nom), jamais de repli ni de TLS non
+    /// authentifié ; le relais garde son TLS vérifié.
     async fn connect(
         &self,
         host: &MxHost,
         ehlo: &Domain,
         plan: &TlsPlan,
         dane: &DaneHost,
+        required: bool,
     ) -> Result<(SmtpConnection, PoolKey), bool> {
         let base = self.target_tls();
+        let mx_route = self.config.relay.is_none();
         if matches!(dane, DaneHost::Failed) {
             // Lecture validée des adresses ou des TLSA en échec : MX inutilisable
             if let Some(ip) = host.addresses.first() {
@@ -1010,13 +1084,17 @@ impl Inner {
             DaneHost::Unusable { .. } => Some(TargetTls::Encrypted),
             _ => None,
         };
+        if required && dane_tls == Some(TargetTls::Encrypted) {
+            // Certificat non authentifiable : jamais pour un envoi REQUIRETLS
+            return Err(true);
+        }
         let sts = dane_tls.is_none() && plan.sts.is_some() && base == TargetTls::Opportunistic;
         let first = match dane_tls {
             Some(tls) => tls,
-            None if sts => TargetTls::Verified,
+            None if sts || (required && mx_route) => TargetTls::Verified,
             None => base,
         };
-        let pooled: &[TargetTls] = match (sts, plan.enforced()) {
+        let pooled: &[TargetTls] = match (sts, plan.enforced() || required) {
             (true, true) => &[TargetTls::Verified],
             (true, false) => &[TargetTls::Verified, TargetTls::Opportunistic],
             (false, _) => std::slice::from_ref(&first),
@@ -1025,7 +1103,6 @@ impl Inner {
             DaneHost::Usable { tlsa, .. } => Some(tlsa.clone()),
             _ => None,
         };
-        let mx_route = self.config.relay.is_none();
         let port = self
             .config
             .relay
@@ -1074,7 +1151,7 @@ impl Inner {
                         // Échec du TLS vérifié exigé par la politique : compté
                         verified_failed = true;
                         self.tally(plan, dane, endpoints(failure.local_ip), Some(tls_failure));
-                        if !plan.enforced() {
+                        if !plan.enforced() && !required {
                             // testing : opportuniste, puis en clair (décision E9)
                             target.tls = TargetTls::Opportunistic;
                             let (retried, _, _) =
@@ -1114,7 +1191,9 @@ impl Inner {
                     return Ok((connection, key));
                 }
                 Err(failure) => {
-                    answered |= failure.answered() || verified_failed;
+                    answered |= failure.answered()
+                        || verified_failed
+                        || (required && failure.tls_failure.is_some());
                     // Échec du TLS opportuniste suivi d'un échec du repli en clair : l'échec
                     // TLS est compté (celui du TLS vérifié l'a déjà été plus haut) ; sous DANE,
                     // l'échec du TLS exigé est compté, jamais suivi d'un repli
@@ -1174,14 +1253,27 @@ impl Inner {
                 )
             }
         };
+        // `TLS-Required: No` (RFC 8689 §4.2.2, décision W13) : ni MTA-STS ni DANE, TLS
+        // opportuniste ; rien n'est compté aux rapports TLS
+        let demand = TlsDemand::of(first);
+        if demand == TlsDemand::Optional {
+            self.metrics.tls_required_no(job.items.len());
+        }
         // MTA-STS (MX seulement) : MX retenus et TLS décidés par la politique du domaine
-        let plan = if self.config.relay.is_none() {
+        let plan = if demand == TlsDemand::Optional {
+            TlsPlan::unreported(&job.domain)
+        } else if self.config.relay.is_none() {
             self.tls_plan(&job.domain).await
         } else {
             TlsPlan::none(&job.domain)
         };
         // DANE (MX seulement) : politique de chaque MX d'un domaine signé
-        let dane = match self.dane_hosts(&job.domain, &hosts).await {
+        let dane = if demand == TlsDemand::Optional {
+            Ok((vec![DaneHost::Insecure; hosts.len()], false))
+        } else {
+            self.dane_hosts(&job.domain, &hosts).await
+        };
+        let (dane, mx_secure) = match dane {
             Ok(dane) => dane,
             Err(()) => {
                 if let Some((host, ip)) = hosts
@@ -1263,6 +1355,33 @@ impl Inner {
             }
             None => hosts,
         };
+        // REQUIRETLS (MX seulement ; le relais est vérifié par son TLS) : MX au nom validé
+        let hosts = if demand.required() && self.config.relay.is_none() {
+            let allowed: Vec<(MxHost, DaneHost)> = hosts
+                .into_iter()
+                .filter(|(host, dane)| requiretls_host(mx_secure, plan.sts.as_deref(), host, dane))
+                .collect();
+            if allowed.is_empty() {
+                self.metrics.requiretls_held(false, job.items.len());
+                tracing::info!(
+                    destination = %domain_label(&self.config, &job.domain),
+                    outcome = "no_validated_mx",
+                    "REQUIRETLS : aucun MX au nom validé, destinataires retenus"
+                );
+                return Self::failed_all(
+                    job,
+                    AttemptStage::Tls,
+                    false,
+                    Some(451),
+                    Some("4.7.10"),
+                    Some("REQUIRETLS: no MX with a validated name".to_string()),
+                    None,
+                );
+            }
+            allowed
+        } else {
+            hosts
+        };
         if plan.policy != ConnectionPolicy::None || plan.fetch_failure.is_some() || dane_involved {
             tracing::info!(
                 destination = %domain_label(&self.config, &job.domain),
@@ -1331,13 +1450,30 @@ impl Inner {
                 DsnReturn::Hdrs => DsnRet::Headers,
             }),
             envid: first.dsn.envid.clone(),
+            requiretls: demand.required(),
         };
         let mut connected = None;
         let mut answered = false;
+        // Serveur joint en TLS vérifié qui n'annonce pas REQUIRETLS (RFC 8689 §4.2.1)
+        let mut unsupported = false;
         for (host, dane) in &hosts {
-            match self.connect(host, &ehlo, &plan, dane).await {
-                Ok(connection) => {
-                    connected = Some(connection);
+            match self
+                .connect(host, &ehlo, &plan, dane, demand.required())
+                .await
+            {
+                Ok((connection, key)) => {
+                    if demand == (TlsDemand::Required { announced: true })
+                        && !connection.extensions.requiretls
+                    {
+                        // MX suivant ; la connexion reste utilisable pour les autres envois
+                        unsupported = true;
+                        answered = true;
+                        if let Some(extra) = self.pool.put(key, connection) {
+                            extra.quit().await;
+                        }
+                        continue;
+                    }
+                    connected = Some((connection, key));
                     break;
                 }
                 Err(replied) => answered |= replied,
@@ -1347,7 +1483,33 @@ impl Inner {
             if !answered {
                 self.metrics.unreachable();
             }
-            let mut failed = if dane_involved && answered {
+            let mut failed = if demand.required() {
+                // Aucun serveur conforme : retenus, jamais envoyés sans REQUIRETLS ; à
+                // l'expiration, 5.7.30 ou 5.7.10 (fn::mail_queue_expired_status)
+                self.metrics.requiretls_held(unsupported, job.items.len());
+                tracing::info!(
+                    destination = %domain_label(&self.config, &job.domain),
+                    outcome = if unsupported { "unsupported" } else { "no_verified_tls" },
+                    "REQUIRETLS : aucun serveur conforme, destinataires retenus"
+                );
+                let (enhanced, text) = if unsupported {
+                    (
+                        "4.7.30",
+                        "REQUIRETLS: not supported by the receiving server",
+                    )
+                } else {
+                    ("4.7.10", "REQUIRETLS: no server with verified TLS")
+                };
+                Self::failed_all(
+                    job,
+                    AttemptStage::Tls,
+                    false,
+                    Some(451),
+                    Some(enhanced),
+                    Some(text.to_string()),
+                    None,
+                )
+            } else if dane_involved && answered {
                 // Aucun MX joint en TLS conforme à ses TLSA : retenus, jamais envoyés en clair
                 self.metrics.dane_held(job.items.len());
                 Self::failed_all(
@@ -1403,6 +1565,9 @@ impl Inner {
             policy: self.config.relay.is_none().then(|| policy.to_string()),
         });
         let dsn_offered = connection.extensions.dsn;
+        if envelope.requiretls && connection.extensions.requiretls {
+            self.metrics.requiretls_sent();
+        }
         let host = connection.host.clone();
         let result = connection.send(&envelope, prefix.as_bytes(), stream).await;
         if result.content_failed {

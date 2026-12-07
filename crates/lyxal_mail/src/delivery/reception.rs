@@ -305,6 +305,7 @@ impl Reception {
                 delivery_key: &delivery_key(&recipient.address, &message.sender, &message.received),
                 received: &message.received,
                 smtputf8: message.smtputf8,
+                require_tls: message.require_tls,
             };
             if let Err(error) = notify(engine, self.pipeline.ingest(), origin, notice).await {
                 tracing::warn!(code = %error.code(), "avis de refus d'un filtre non mis en file : refus temporaire");
@@ -363,6 +364,9 @@ impl Reception {
                 &message.sender,
                 &message.received,
             )),
+            // Transfert d'un message REQUIRETLS : le drapeau suit (RFC 8689 §4.1)
+            require_tls: Some(message.require_tls),
+            tls_required_no: None,
         };
         match self
             .pipeline

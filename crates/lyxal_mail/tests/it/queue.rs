@@ -106,6 +106,8 @@ fn begin(from: &str, recipients: Vec<SubmissionRecipient>, size: usize) -> Submi
         tenant: None,
         account: None,
         idempotency_key: None,
+        require_tls: None,
+        tls_required_no: None,
     }
 }
 

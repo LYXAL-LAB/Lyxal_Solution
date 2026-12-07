@@ -363,6 +363,8 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
             tenant: None,
             account: None,
             idempotency_key: None,
+            require_tls: None,
+            tls_required_no: None,
         })
         .await
         .unwrap();

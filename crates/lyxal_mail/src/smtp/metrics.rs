@@ -3,7 +3,8 @@
 //! Mesures de la réception SMTP d'un nœud (plan du lot 5, §11.3) : sessions, messages acceptés
 //! et refusés par motif, destinataires, résultats d'authenticité, remises dupliquées évitées,
 //! durée des remises, DNS ; avis reçus sur les adresses de retour, rétrodiffusion refusée et
-//! transferts vers l'extérieur (lot 6, §16.3). Aucune adresse, aucun domaine.
+//! transferts vers l'extérieur (lot 6, §16.3) ; `REQUIRETLS` accepté et refusé (sous-lot 7f).
+//! Aucune adresse, aucun domaine.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -136,6 +137,8 @@ pub struct SmtpMetrics {
     forwards_queued: AtomicU64,
     forwards_limited: AtomicU64,
     forwards_refused: AtomicU64,
+    requiretls_accepted: AtomicU64,
+    requiretls_refused: AtomicU64,
 }
 
 fn bump(counter: &AtomicU64) {
@@ -225,6 +228,16 @@ impl SmtpMetrics {
         });
     }
 
+    /// `MAIL FROM … REQUIRETLS` accepté (session chiffrée ; sous-lot 7f).
+    pub(crate) fn requiretls_accepted(&self) {
+        bump(&self.requiretls_accepted);
+    }
+
+    /// `MAIL FROM … REQUIRETLS` refusé hors TLS (`530 5.7.10`).
+    pub(crate) fn requiretls_refused(&self) {
+        bump(&self.requiretls_refused);
+    }
+
     /// Transferts non faits faute de place dans la limite de l'organisation (sonde).
     pub fn forwards_limited(&self) -> u64 {
         self.forwards_limited.load(Ordering::Relaxed)
@@ -293,6 +306,8 @@ impl SmtpMetrics {
             ("forwards_limited", &self.forwards_limited),
             ("forwards_refused", &self.forwards_refused),
             ("arc_overrides", &self.arc_overrides),
+            ("requiretls_accepted", &self.requiretls_accepted),
+            ("requiretls_refused", &self.requiretls_refused),
         ] {
             values.insert(name.to_string(), load(counter));
         }

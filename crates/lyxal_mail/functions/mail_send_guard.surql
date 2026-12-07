@@ -52,7 +52,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
         IF $next.state != "pending" OR $next.open_count != 0 OR $next.queued_at IS NOT NONE OR $next.done_at IS NOT NONE OR $next.aborted_at IS NOT NONE
             OR $next.content.object IS NOT NONE OR $next.content.removed_at IS NOT NONE
             OR $next.content.key != string::concat("queue/", <string> record::id($next.id), ".eml")
-            OR $next.recipient_count != array::len($next.pending_recipients) OR $next.require_tls IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            OR $next.recipient_count != array::len($next.pending_recipients)
+            OR ($next.tls_required_no AND ($next.require_tls OR $next.origin != "submission"))
+            OR ($next.require_tls AND $next.origin = "report") { RETURN "MAIL_WRITE_FORBIDDEN"; };
         -- Préparation (jeton, préfixe, adresse de retour) : par le worker, sauf transfert et avis
         -- déposés par le compte de service
         LET $prepared = $next.prepared_at IS NOT NONE OR $next.return_token IS NOT NONE OR $next.prefix IS NOT NONE OR $next.envelope_from IS NOT NONE;

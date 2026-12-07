@@ -9,7 +9,9 @@
 //! par type de la RFC 8460, destinataires retenus faute de MX conforme, et le registre des
 //! rapports à émettre ; DANE (sous-lot 7e) : lectures validées sécurisées, non sécurisées et en
 //! échec, domaines servis sans DANE faute de résolveur qui valide, connexions sous DANE,
-//! destinataires retenus faute de MX joint en TLS conforme aux TLSA. **Aucune adresse ni aucun
+//! destinataires retenus faute de MX joint en TLS conforme aux TLSA ; REQUIRETLS (sous-lot 7f) :
+//! transactions envoyées avec le paramètre, destinataires retenus faute de TLS vérifié vers un
+//! nom validé ou de serveur qui l'annonce, destinataires d'un envoi `TLS-Required: No`. **Aucune adresse ni aucun
 //! domaine** (décision E28) : seuls des compteurs nommés.
 
 use std::collections::BTreeMap;
@@ -141,6 +143,10 @@ pub struct OutboundMetrics {
     dnssec_failed: AtomicU64,
     dane_suspended: AtomicU64,
     dane_recipients_held: AtomicU64,
+    requiretls_sent: AtomicU64,
+    requiretls_held_tls: AtomicU64,
+    requiretls_held_unsupported: AtomicU64,
+    tls_required_no: AtomicU64,
     policy_success: [AtomicU64; 4],
     policy_failure: [AtomicU64; 4],
     tls_failures: FailureCounters,
@@ -289,6 +295,30 @@ impl OutboundMetrics {
         add(&self.dane_recipients_held, count as u64);
     }
 
+    /// Transaction envoyée avec `MAIL FROM … REQUIRETLS` (RFC 8689).
+    pub fn requiretls_sent(&self) {
+        add(&self.requiretls_sent, 1);
+    }
+
+    /// Destinataires d'un envoi `REQUIRETLS` retenus (échec temporaire) : aucun MX au nom validé
+    /// joint en TLS vérifié (`unsupported` faux, `4.7.10`), ou serveur joint sans `REQUIRETLS`
+    /// (`4.7.30`).
+    pub fn requiretls_held(&self, unsupported: bool, count: usize) {
+        add(
+            if unsupported {
+                &self.requiretls_held_unsupported
+            } else {
+                &self.requiretls_held_tls
+            },
+            count as u64,
+        );
+    }
+
+    /// Destinataires d'un envoi `TLS-Required: No` servis en TLS opportuniste (décision W13).
+    pub fn tls_required_no(&self, count: usize) {
+        add(&self.tls_required_no, count as u64);
+    }
+
     /// Registre des rapports à émettre, dont les mesures sont ajoutées à [`Self::snapshot`].
     pub fn attach_ledger(&self, ledger: ReportLedger) {
         let _ = self.ledger.set(ledger);
@@ -433,6 +463,13 @@ impl OutboundMetrics {
             ("dnssec_lookups.failed", &self.dnssec_failed),
             ("dane_suspended", &self.dane_suspended),
             ("dane_recipients_held", &self.dane_recipients_held),
+            ("requiretls_sent", &self.requiretls_sent),
+            ("requiretls_recipients_held.tls", &self.requiretls_held_tls),
+            (
+                "requiretls_recipients_held.unsupported",
+                &self.requiretls_held_unsupported,
+            ),
+            ("tls_required_no_recipients", &self.tls_required_no),
         ] {
             values.insert(name.to_string(), load(counter));
         }
@@ -509,7 +546,20 @@ mod tests {
         metrics.dnssec_lookup(Some(true));
         metrics.dnssec_lookup(None);
         metrics.dane_held(2);
+        metrics.requiretls_sent();
+        metrics.requiretls_held(false, 2);
+        metrics.requiretls_held(true, 1);
+        metrics.tls_required_no(3);
         let values = metrics.snapshot();
+        assert_eq!(values["requiretls_sent"], 1);
+        assert_eq!(
+            (
+                values["requiretls_recipients_held.tls"],
+                values["requiretls_recipients_held.unsupported"],
+                values["tls_required_no_recipients"]
+            ),
+            (2, 1, 3)
+        );
         assert_eq!(values["policy_connections.dane.failure"], 1);
         assert_eq!(values["tls_failures.tlsa-invalid"], 1);
         assert_eq!(

@@ -405,7 +405,7 @@ async fn people_submit_mail_on_ports_587_and_465() {
     let mut session = session.start_tls().await;
     let ehlo = session.command("EHLO poste.alpha.test").await;
     assert!(
-        ehlo.contains("AUTH PLAIN LOGIN") && ehlo.contains("DSN"),
+        ehlo.contains("AUTH PLAIN LOGIN") && ehlo.contains("DSN") && ehlo.contains("REQUIRETLS"),
         "{ehlo}"
     );
     assert!(!ehlo.contains("STARTTLS"), "{ehlo}");
@@ -552,7 +552,9 @@ async fn people_submit_mail_on_ports_587_and_465() {
     let mut session = Client::implicit(implicit).await;
     let ehlo = session.command("EHLO poste.alpha.test").await;
     assert!(
-        ehlo.contains("AUTH PLAIN LOGIN") && !ehlo.contains("STARTTLS"),
+        ehlo.contains("AUTH PLAIN LOGIN")
+            && ehlo.contains("REQUIRETLS")
+            && !ehlo.contains("STARTTLS"),
         "{ehlo}"
     );
     assert!(session

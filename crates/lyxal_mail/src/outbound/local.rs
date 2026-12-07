@@ -139,6 +139,8 @@ pub struct LocalMessage<'a> {
     pub bytes: Bytes,
     /// L'envoi exige `SMTPUTF8` (repris par un transfert).
     pub smtputf8: bool,
+    /// Envoi `REQUIRETLS` (repris par un transfert, une redirection ou un avis ; sous-lot 7f).
+    pub require_tls: bool,
     /// Enregistrements TXT des clés DKIM actives des domaines d'auteur
     /// (`<sélecteur>._domainkey.<domaine>` → `v=DKIM1; k=…; p=…`).
     pub dkim_records: HashMap<String, String>,
@@ -396,6 +398,7 @@ impl LocalRoute {
             received_at: MailDatetime::now(),
             origin: Some(origin),
             smtputf8: message.smtputf8,
+            require_tls: message.require_tls,
         };
         let result = self
             .reception

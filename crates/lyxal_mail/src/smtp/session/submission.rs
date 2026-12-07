@@ -25,6 +25,21 @@ use crate::submission::{
     SubmissionMetrics, MAX_AUTH_FAILURES,
 };
 
+/// Vrai si l'en-tête porte un seul champ `TLS-Required`, de valeur `No` (RFC 8689 §3 : sans égard
+/// à la casse, espaces repliées) ; un champ répété ou une autre valeur ne sont pas honorés.
+pub(crate) fn tls_required_no(headers: &MessageHeaders<'_>) -> bool {
+    let mut fields = headers
+        .fields
+        .iter()
+        .filter(|field| field.is("TLS-Required"));
+    match (fields.next(), fields.next()) {
+        (Some(field), None) => String::from_utf8_lossy(field.value)
+            .trim_matches([' ', '\t', '\r', '\n'])
+            .eq_ignore_ascii_case("no"),
+        _ => false,
+    }
+}
+
 /// Fin d'un échange `AUTH` sans identifiants à vérifier.
 enum SaslEnd {
     /// Échange refusé (réponse écrite) : la session continue.
@@ -288,6 +303,10 @@ impl SmtpSession {
         if self.transaction.is_some() {
             return self.bad_sequence("Nested MAIL command");
         }
+        // Session déjà chiffrée ici (TLS exigé plus haut) ; contrôle gardé pour la règle
+        if mail.requiretls && !self.requiretls_allowed() {
+            return Flow::Continue;
+        }
         let config = &self.shared.config;
         if mail.body == Some(Body::BinaryMime) {
             self.io
@@ -338,9 +357,13 @@ impl SmtpSession {
             DsnRet::Full => DsnReturn::Full,
             DsnRet::Headers => DsnReturn::Hdrs,
         });
+        if mail.requiretls {
+            self.shared.metrics.requiretls_accepted();
+        }
         self.transaction = Some(Transaction {
             sender,
             smtputf8: mail.smtputf8,
+            require_tls: mail.requiretls,
             declared_size: mail.size,
             recipients: Vec::new(),
             returns: Vec::new(),
@@ -573,6 +596,9 @@ impl SmtpSession {
             self.refuse(RefusedReason::Limits, size, 452);
             return Flow::Continue;
         }
+        // `TLS-Required: No` (RFC 8689 §3, §4.1) : ignoré sous REQUIRETLS ; honoré à l'envoi
+        // (décision W13)
+        let tls_required_no = !transaction.require_tls && tls_required_no(&headers);
         let prepared = Bytes::from(prepare_message(&headers, &header, &date, &hostname));
         drop(headers);
         let eight_bit = prepared.iter().any(|byte| *byte >= 0x80);
@@ -593,6 +619,8 @@ impl SmtpSession {
             tenant: None,
             account: None,
             idempotency_key: None,
+            require_tls: Some(transaction.require_tls),
+            tls_required_no: Some(tls_required_no),
         };
         let started = Instant::now();
         let queued = ingest.queue_submission(&store, params, prepared).await;

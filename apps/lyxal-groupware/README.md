@@ -22,7 +22,7 @@ clients ManageSieve `sievelib` et `sieve-connect`) ; lot 7a (rapports DMARC et T
 les adresses de rapport des domaines, section `[reports]`, §4 bis) ; sous-lot 7b (MTA-STS à
 l'envoi, politique de nos domaines servie sur l'écoute `[mta_sts]`, collecte des résultats TLS de
 l'envoi, §4 octies) ; sous-lot 7c (rapports DMARC et TLS émis : résultats DMARC de la réception
-comptés, tâche `mail.report_send`, `[reports] organization`, `contact`, `from`, §4 nonies) ; sous-lot 7e (DANE à l'envoi : `[dns] dnssec`, `trusted_ad_servers`, `[outbound] dane`, sonde DNSSEC, §4 decies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+comptés, tâche `mail.report_send`, `[reports] organization`, `contact`, `from`, §4 nonies) ; sous-lot 7e (DANE à l'envoi : `[dns] dnssec`, `trusted_ad_servers`, `[outbound] dane`, sonde DNSSEC, §4 decies) ; sous-lot 7f (`REQUIRETLS` et `TLS-Required: No`, aucun réglage, §4 undecies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
@@ -491,6 +491,17 @@ pas de réponse validée). Le worker d'envoi applique DANE sans relais, avec TLS
 `Dane` (configuration construite par connexion par `lyxal_crypto`, aucune reprise de session) et
 classe un refus comme sous MTA-STS. Un résolveur local qui valide (Unbound, Knot Resolver) est à
 installer par l'exploitant ; aucune validation DNSSEC n'est faite par Lyxal.
+
+## 4 undecies. REQUIRETLS (sous-lot 7f)
+
+Comportement : README de `lyxal_mail`, « État actuel : REQUIRETLS ». Aucun réglage : les écoutes
+`smtp` (après `STARTTLS`) et `submission` (après `STARTTLS` au port 587, d'emblée au port 465)
+annoncent `REQUIRETLS` et acceptent le paramètre de `MAIL FROM` ; hors TLS, `530 5.7.10`. Le
+worker d'envoi n'envoie un message `REQUIRETLS` qu'en TLS vérifié par le TLS de l'hôte
+(`HostTlsConnector` : `WebPki` avec le nom du MX, ou `Dane`) vers un MX au nom validé : il faut
+donc `[outbound] dane` avec un résolveur qui valide, ou une politique MTA-STS chez le
+destinataire ; sans l'un ni l'autre, ces messages restent en file puis reviennent en avis
+(`5.7.10`). Avec un relais (`[outbound.relay]`), le relais doit annoncer `REQUIRETLS`.
 
 ## 5. TLS et PROXY
 

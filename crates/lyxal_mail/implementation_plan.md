@@ -1455,6 +1455,65 @@ autre module ; aucune crate nouvelle.
     `DaneTlsa::new` : base TLSA, nom du MX, domaine, domaine développé, sans doublon (4 au plus,
     borne de `DaneTlsa`). MX implicite : un seul nom.
 
+**Décisions prises en 7f, absentes du plan (validées par le CTO le 2026-12-07, délégation).** Sous-lot 7f (`REQUIRETLS`,
+RFC 8689, relue pour ce sous-lot, et `TLS-Required: No`) ; aucune ne touche `lyxal_crypto`, le
+Core ni un autre module ; aucune crate nouvelle, aucun code `MAIL_*` nouveau.
+
+*Réception et dépôt*
+
+1. **Annonce** : `REQUIRETLS` annoncé dans `EHLO` seulement sur une session chiffrée (port 25
+   après `STARTTLS`, 587 après `STARTTLS`, 465), en dernier mot-clé ; le « à confirmer » du §10
+   est tranché ainsi (RFC 8689 §2).
+2. **Paramètre hors TLS** : `MAIL FROM … REQUIRETLS` sur une session en clair refusé
+   `530 5.7.10 REQUIRETLS requires a TLS session` (code de Mox ; la RFC n'en fixe pas), erreur
+   de session comptée ; paramètre avec valeur `501`, répété `501` (lecture de
+   `lyxal_mail_proto`). Mesures `requiretls_accepted`, `requiretls_refused` du serveur SMTP.
+3. **`TLS-Required: No`** honoré seulement s'il y a **un seul** champ `TLS-Required` de valeur
+   `No` (casse et blancs ignorés) ; ignoré sous `REQUIRETLS` (RFC §4.1) ; laissé dans le message.
+   Dépôt : `fn::mail_submission_begin` refuse `require_tls` et `tls_required_no` ensemble
+   (`tls_required_no: require_tls_exclusive`), `tls_required_no` hors origine `submission`
+   (`submission_only`) et `require_tls` pour un rapport émis (`require_tls: not_allowed`), tous en
+   `MAIL_INVALID_PARAMETERS` ; la garde `fn::mail_submission_refusal` refuse les mêmes rangées
+   écrites en direct (`MAIL_WRITE_FORBIDDEN`). Un module peut demander `require_tls`.
+4. **Le drapeau suit** : transfert d'alias (port 25 et route locale), redirection et réponse
+   d'absence Sieve, avis de refus d'un filtre et avis de non-remise d'un envoi `require_tls`
+   portent `require_tls` (RFC §4.1, §5, §6). Aucune trace sur un message remis en boîte.
+
+*Envoi*
+
+5. **Nom validé** : MX dont la lecture des MX du domaine est signée (DNSSEC, résolveur qui
+   valide, `[outbound] dane` actif), ou MX conforme à une politique MTA-STS `enforce` **ou**
+   `testing` lue ; même règle pour un MX implicite. Sans DANE actif, seule MTA-STS valide un nom.
+   Aucun MX au nom validé : `451 4.7.10 REQUIRETLS: no MX with a validated name`, sans connexion.
+6. **TLS vérifié** : TLSA utilisables → DANE ; sinon `webpki-roots` avec le nom du MX
+   (`TargetTls::Verified`), jamais de repli opportuniste ni en clair, même en `testing` ; TLSA
+   tous inutilisables (`Encrypted`, certificat non authentifié) ou lecture validée en échec : MX
+   refusé. Connexions gardées réutilisées seulement sous la même vérification.
+7. **Serveur sans `REQUIRETLS`** : connexion rendue au pool pour les autres envois, MX suivant ;
+   aucun serveur conforme : échec temporaire `451 4.7.30 REQUIRETLS: not supported by the
+   receiving server` si un serveur a répondu en TLS vérifié sans l'annoncer, sinon
+   `451 4.7.10 REQUIRETLS: no server with verified TLS` ; destinataires retenus jusqu'à la fin
+   de vie de l'envoi, puis **`5.7.30` ou `5.7.10`** au lieu de `4.4.7` (fonction interne
+   `fn::mail_queue_expired_status`, RFC §4.2.1) et avis à l'expéditeur.
+8. **Relais** : son TLS est déjà vérifié (`starttls` ou `implicit`, `webpki-roots`) et son nom
+   est celui de la configuration ; `REQUIRETLS` exigé de lui (`4.7.30` sinon). **Route locale** :
+   remise permise (aucun réseau), drapeau recopié.
+9. **Expéditeur vide** (avis, réponse d'absence) d'un envoi `require_tls` : nom validé et TLS
+   vérifié exigés comme ci-dessus, mais l'annonce de `REQUIRETLS` par le serveur ne l'est pas
+   (RFC §5 : l'avis n'est pas écarté pour cela) ; paramètre transmis s'il l'annonce. Choix plus
+   prudent que la seule lecture de la RFC, qui ne demande pas la vérification pour un avis.
+10. **Avis d'un envoi `require_tls`** : `RET=HDRS` forcé (RFC §5), même quand `RET=FULL` est
+    demandé ; l'avis est lui-même `require_tls`.
+11. **`TLS-Required: No`** : ni MTA-STS ni DANE lus pour l'envoi, TLS opportuniste (puis en
+    clair, décision E9) ; **non compté aux rapports TLS** émis (il fausserait la politique du
+    destinataire) mais compté par la mesure `tls_required_no_recipients`.
+12. **Mesures de l'envoi** : `requiretls_sent` (transactions avec le paramètre),
+    `requiretls_recipients_held.tls|unsupported`, `tls_required_no_recipients` ; journal : une
+    ligne par refus (empreinte du domaine, issue), jamais d'adresse.
+13. **Non fait au 7f, reporté** : mesures de bout en bout et conformité (§15.3), suppression de
+    ce plan après examen de ces décisions ; essai d'un vrai serveur qui annonce `REQUIRETLS`
+    (faux MX du banc seulement).
+
 ---
 
 ## 18. Checklist (§13 des standards)

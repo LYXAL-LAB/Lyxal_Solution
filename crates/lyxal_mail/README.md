@@ -24,7 +24,7 @@ consultation et purge, § « État actuel : rapports reçus ») ; MTA-STS et col
 politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'envoi comptés pour les
 rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
 émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
-quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ;
+quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ; `REQUIRETLS` et `TLS-Required: No` (sous-lot 7f du lot 7, réalisé : annonce et paramètre sous TLS, drapeau gardé par la file et recopié sur les transferts et les avis, envoi seulement vers un MX au nom validé en TLS vérifié qui annonce `REQUIRETLS`, § « État actuel : REQUIRETLS ») ;
 la suite du lot 7 suit son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
@@ -570,6 +570,52 @@ vérification sur trois instances, limite de 50, dérogation), `tests/reglages.t
 `tests/retours.test.surql` (préparation d'un transfert) et `tests/it/arc.rs` (transfert scellé
 remis au faux MX, chaîne vérifiée ; reçu de nouveau au port 25 sous `p=reject` : refusé, puis
 accepté avec le domaine de l'alias en scelleur de confiance, raison au rapport DMARC).
+
+## État actuel : REQUIRETLS (sous-lot 7f du lot 7)
+
+`REQUIRETLS` (RFC 8689) : l'expéditeur exige que son message ne voyage qu'en TLS vérifié vers
+des serveurs au nom validé ; `TLS-Required: No` (même RFC, §3) demande au contraire qu'il passe
+malgré une politique TLS cassée chez le destinataire. Décisions d'exécution :
+`implementation_plan.md` §17.1, bloc « Décisions prises en 7f ».
+
+**Réception** (port 25, dépôt 587 et 465) : `REQUIRETLS` annoncé dans `EHLO` seulement sur une
+session chiffrée ; `MAIL FROM … REQUIRETLS` hors TLS refusé `530 5.7.10` ; accepté, il est
+rangé avec l'envoi (`mail_submission.require_tls`, dépôt authentifié) ou recopié sur ce que le
+message fait repartir : transfert d'alias (port 25 et route locale), redirection et réponse
+d'absence Sieve, avis de refus d'un filtre. Rien n'en est gardé avec un message remis en boîte.
+
+**Dépôt** : `fn::mail_submission_begin` reçoit `require_tls` et `tls_required_no` (booléens,
+faux par défaut) ; exclusifs, `tls_required_no` réservé à l'origine `submission`, `require_tls`
+refusé à un rapport émis (`MAIL_INVALID_PARAMETERS`). Au dépôt authentifié, `TLS-Required: No`
+est honoré s'il y a un seul champ `TLS-Required` de valeur `No`, et jamais sous `REQUIRETLS`.
+
+**Envoi d'un envoi `require_tls`** (worker d'envoi) :
+
+* MX au **nom validé** : lecture des MX signée (DNSSEC, `[outbound] dane`), ou MX conforme à une
+  politique MTA-STS `enforce` ou `testing` ; sinon `451 4.7.10`, sans connexion.
+* **TLS vérifié** : TLSA utilisables (DANE), sinon autorités de `webpki-roots` avec le nom du MX ;
+  jamais de repli (même en `testing`), jamais de TLS non authentifié (TLSA inutilisables).
+* Le serveur doit annoncer `REQUIRETLS` ; le paramètre est alors transmis. Sinon MX suivant,
+  puis `451 4.7.30` (serveur sans `REQUIRETLS`) ou `451 4.7.10` (aucun TLS vérifié) ;
+  destinataires retenus, puis à l'expiration `5.7.30` ou `5.7.10` et avis à l'expéditeur.
+* Relais : TLS vérifié et `REQUIRETLS` exigés de lui. Route locale : remise permise.
+* Expéditeur vide (avis, réponse d'absence) : nom validé et TLS vérifié exigés, annonce de
+  `REQUIRETLS` non exigée (RFC §5), paramètre transmis si elle est faite.
+* Avis d'un tel envoi : `RET=HDRS` forcé, avis lui-même `require_tls`.
+
+**`TLS-Required: No`** : ni MTA-STS ni DANE pour cet envoi, TLS opportuniste ; non compté aux
+rapports TLS émis.
+
+**Mesures** : réception `requiretls_accepted`, `requiretls_refused` ; envoi `requiretls_sent`,
+`requiretls_recipients_held.tls|unsupported`, `tls_required_no_recipients`. Aucun nom ni adresse.
+
+**Essais.** `lyxal_mail_proto` (`tests/smtp_auth.rs`, `smtp_commands.rs`, `smtp_responses.rs`,
+`smtp_client.rs` : paramètre lu, annonce, commande écrite) ; `tests/envoi.test.surql` (rangement,
+lecture, refus) et `tests/file.test.surql` (réservation, codes à l'expiration) ;
+`tests/it/requiretls.rs` (faux MX et TLS d'essai : nom validé par DNSSEC ou par MTA-STS `testing`,
+serveur sans `REQUIRETLS` → `4.7.30`, nom non validé → `4.7.10` sans connexion, aucun repli,
+`TLS-Required: No` sous une politique `enforce`, avis réduit aux en-têtes, refus hors TLS et
+drapeau recopié sur un transfert d'alias).
 
 ## État actuel : DANE à l'envoi (sous-lot 7e du lot 7)
 
@@ -1767,10 +1813,10 @@ le modèle de Stalwart (`smtp/inbound`) et de Mox (`smtpserver`), sans code repr
 | Étape | Comportement |
 | :--- | :--- |
 | Accueil | `220 <hostname> ESMTP` (aucun nom ni version de logiciel) ; nom inverse demandé aussitôt (contrôle avancé pendant que la session attend le client, aucune tâche hors de la session) |
-| `EHLO` / `HELO` | Nom de domaine (converti en forme ASCII) ou adresse entre crochets, sinon `501 5.5.4` ; un nom qui ne correspond pas à l'adresse n'est jamais refusé ; SPF de l'identité HELO lancé ; extensions (S5) : `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `STARTTLS` (écoute `starttls`, une fois), `CHUNKING` ; jamais `DSN`, `AUTH`, `BINARYMIME`, `REQUIRETLS` |
+| `EHLO` / `HELO` | Nom de domaine (converti en forme ASCII) ou adresse entre crochets, sinon `501 5.5.4` ; un nom qui ne correspond pas à l'adresse n'est jamais refusé ; SPF de l'identité HELO lancé ; extensions (S5) : `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `STARTTLS` (écoute `starttls`, une fois), `CHUNKING`, `REQUIRETLS` (session chiffrée seulement, sous-lot 7f) ; jamais `DSN`, `AUTH`, `BINARYMIME` |
 | États (§7.1) | Avant `EHLO` : `EHLO`, `HELO`, `QUIT`, `NOOP`, `RSET`, `HELP` seulement (`503 5.5.1`) ; `VRFY` → `252 2.5.0` ; `EXPN`, `AUTH`, `LHLO`, `ETRN`, `ATRN`, `BURL` → `502 5.5.1` ; `MAIL` imbriqué, `RCPT` sans `MAIL` → `503 5.5.1` ; `DATA` sans destinataire → `554 5.5.1` |
 | `STARTTLS` | `220 2.0.0` puis mise à niveau par l'hôte ; octets reçus derrière la commande : fermeture (injection) ; état remis à « Accueil » (RFC 3207 §4.2) |
-| `MAIL FROM` | Paramètres DSN et `BODY=BINARYMIME` → `555 5.5.4` ; `SIZE` au-delà de `max_message_bytes` → `552 5.3.4` ; `max_messages_per_session` atteint → `421 4.7.0` ; cadence par réseau (`messages_per_network_per_minute`, `/32`, `/26`, `/21`) → `450 4.7.1` ; SPF de `MAIL FROM` lancé |
+| `MAIL FROM` | Paramètres DSN et `BODY=BINARYMIME` → `555 5.5.4` ; `REQUIRETLS` hors TLS → `530 5.7.10` ; `SIZE` au-delà de `max_message_bytes` → `552 5.3.4` ; `max_messages_per_session` atteint → `421 4.7.0` ; cadence par réseau (`messages_per_network_per_minute`, `/32`, `/26`, `/21`) → `450 4.7.1` ; SPF de `MAIL FROM` lancé |
 | `RCPT TO` | `fn::mail_recipient_resolve` (domaine en forme ASCII, `idna`, S16) : domaine étranger, adresse littérale, route source → `550 5.7.1` (aucun relais) ; inconnu, partie locale UTF-8 → `550 5.1.1` ; désactivé → `550 5.2.1` ; quota plein → `452 4.2.2` ; `SIZE` au-delà de la taille de l'organisation → `552 5.3.4` ; `max_recipients` → `452 4.5.3` ; base indisponible → `451 4.3.0` ; à partir du 5ᵉ refus, chaque réponse retardée d'une seconde ; au 20ᵉ, `421 4.7.0`, fermeture et récidive comptée |
 | `DATA` / `BDAT` | Données avant `354` → `554 5.5.0` et fermeture ; fin reconnue sur `CRLF.CRLF` seulement ; mémoire réservée par pas de 64 Kio (classe « réception SMTP » ; épuisée → `452 4.3.1`), gardée jusqu'à la réponse et agrandie, avant de la faire, pour la copie à ranger avec nos en-têtes ; au-delà de la taille, lecture jusqu'au bout sans garder les octets → `552 5.3.4` ; CR ou LF isolé (contrebande, S7) → `500 5.5.2`, session poursuivie, erreur et récidive comptées ; octet nul → `554 5.6.0` ; délai entre blocs `data_timeout_seconds`, débit minimal après 30 s |
 | Contrôles du message | Lecture MIME (`554 5.6.0`) ; exactement un `From` (`550 5.6.0`) ; plus de 10 domaines d'auteur → `550 5.7.1` ; plus de 50 `Received` → `554 5.4.6` ; DKIM, DMARC (avec le SPF de `MAIL FROM`), nom inverse ; politique (S6) : DMARC `reject` → `550 5.7.1`, `quarantine` → « Junk », `temperror` avec `reject` → `451 4.7.5`, `dmarc_enforce = false` → résultat seulement ; jamais de refus sur SPF ou DKIM seuls |
@@ -1821,7 +1867,7 @@ session de `SmtpConfig`), dans son rôle « dépôt » :
 
 | Étape | Règle | Réponses |
 | :--- | :--- | :--- |
-| `EHLO` | `AUTH PLAIN LOGIN` annoncé **seulement sous TLS** ; `DSN` annoncé ; jamais `REQUIRETLS` | |
+| `EHLO` | `AUTH PLAIN LOGIN` et `REQUIRETLS` annoncés **seulement sous TLS** ; `DSN` annoncé | |
 | Avant TLS | `AUTH` et `MAIL` refusés | `530 5.7.0 Must issue a STARTTLS command first` |
 | `AUTH PLAIN` / `LOGIN` | échange de `lyxal_mail_proto` ; mot de passe d'application vérifié par l'hôte (`lyxal_mail::login::MailAuthenticator`, commun au dépôt et à IMAP : service de `lyxal_auth`, droits recalculés par la base) ; protocole `smtp` permis au mot de passe et permission `mail.send` exigés | `235 2.7.0` ; faux, révoqué, sans `smtp` ou sans `mail.send` : `535 5.7.8` ; adresse bloquée par `lyxal_auth` : `421 4.7.0` ; base indisponible : `454 4.7.0` ; troisième échec : `421 4.7.0` et fermeture ; déjà authentifié : `503 5.5.1` |
 | `MAIL FROM` | `AUTH` exigé ; `RET`, `ENVID`, `AUTH=` acceptés ; adresse contrôlée par `fn::mail_sender_check` **au nom de l'utilisateur** | `530 5.7.0 Authentication required` ; usurpation : `550 5.7.1 Sender address not allowed` |
@@ -2855,7 +2901,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 4 — Socle courrier (réalisé) | Modèle de données SurrealQL : domaines, adresses, alias, boîtes, messages, quotas, droits, erreurs, événements ; service Rust de dépôt et de lecture, chiffrement au repos (niveau A) par `lyxal_storage`, maintenance par `lyxal_scheduler` |
 | 5 — Réception SMTP (réalisé) | Serveur SMTP entrant, SPF / DKIM / DMARC, antivirus, remise en boîte |
 | 6 — Envoi (réalisé) | File par destination, envoi vers les MX, relais facultatif, route locale, dépôt authentifié, signature DKIM, avis de non-remise produits et reçus, adresses de retour, rétrodiffusion, transfert d'alias |
-| 7 — Transport sûr et rapports | Rapports DMARC et TLS reçus (7a), MTA-STS (7b), rapports émis (7c), ARC (7d), DANE à l'envoi (7e), réalisés ; `REQUIRETLS` |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS reçus (7a), MTA-STS (7b), rapports émis (7c), ARC (7d), DANE à l'envoi (7e), `REQUIRETLS` et `TLS-Required: No` (7f), réalisés |
 | 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 (réalisé) | Index plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3, conformité et mesures |
 | 10 — Sieve (réalisé) | Interprète Sieve (`lyxal_mail_proto`), filtres à la réception, réponse d'absence, ManageSieve, conformité Pigeonhole et clients ManageSieve, mesures |

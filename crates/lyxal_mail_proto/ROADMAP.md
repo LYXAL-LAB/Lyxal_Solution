@@ -4,7 +4,8 @@
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
 POP3, conformité, lot 9 ; interprète Sieve, syntaxe ManageSieve, conformité Pigeonhole, lot 10 ;
-lecture des rapports DMARC et TLS reçus, sous-lot 7a ; syntaxe des politiques MTA-STS, sous-lot 7b ; écriture des rapports émis, sous-lot 7c)
+lecture des rapports DMARC et TLS reçus, sous-lot 7a ; syntaxe des politiques MTA-STS, sous-lot 7b ; écriture des rapports émis, sous-lot 7c ;
+paramètre et annonce `REQUIRETLS`, sous-lot 7f)
 est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
@@ -15,7 +16,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Lecture des rapports DMARC et TLS-RPT (7a, réalisé) ; écriture des rapports émis (7c, réalisé) ; syntaxe des politiques MTA-STS (7b, réalisé) ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26 ; 7f) | Stalwart `smtp-report` | lot 6 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |

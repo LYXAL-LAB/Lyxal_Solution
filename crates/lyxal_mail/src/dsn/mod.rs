@@ -221,10 +221,11 @@ impl DsnComposer {
                 })
             })
             .collect();
-        // Message joint : en-têtes (RET=HDRS), ou message entier jusqu'à 256 Kio (RET=FULL)
+        // Message joint : en-têtes (RET=HDRS), ou message entier jusqu'à 256 Kio (RET=FULL) ;
+        // envoi REQUIRETLS : en-têtes seulement (RFC 8689 §5)
         let ret = match submission.dsn.ret {
-            DsnReturn::Full => DsnRet::Full,
-            DsnReturn::Hdrs => DsnRet::Headers,
+            DsnReturn::Full if !submission.require_tls => DsnRet::Full,
+            _ => DsnRet::Headers,
         };
         let original = match object {
             Some(object) => {
@@ -337,6 +338,9 @@ impl DsnComposer {
             tenant: Some(submission.tenant.to_sql()),
             account: None,
             idempotency_key: Some(idempotency_key),
+            // Avis d'un envoi REQUIRETLS : envoyé sous REQUIRETLS (RFC 8689 §5)
+            require_tls: Some(submission.require_tls),
+            tls_required_no: None,
         };
         match ingest
             .queue_submission(&self.store, params, Bytes::from(bytes))
@@ -366,6 +370,7 @@ impl DsnComposer {
             received_at: MailDatetime::now(),
             origin: None,
             smtputf8: false,
+            require_tls: false,
         };
         match self.pipeline.deliver(&message).await {
             PipelineResult::Delivered { .. } => Ok(true),

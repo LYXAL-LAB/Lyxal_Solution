@@ -416,6 +416,7 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
         received_at: MailDatetime::now(),
         origin: None,
         smtputf8: false,
+        require_tls: false,
     };
     let result = pipeline.deliver(&message).await;
     assert!(

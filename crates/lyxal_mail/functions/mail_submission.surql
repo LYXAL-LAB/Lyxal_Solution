@@ -173,6 +173,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")] },
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
         idempotency_key: { checks: [|$v: any| fn::validation_regex($v, "^[0-9a-f]{64}$")] },
+        require_tls: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        tls_required_no: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -197,6 +199,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
     IF ($p.from = "") != ($p.origin IN ["dsn", "vacation"]) AND $p.origin != "submission" { RETURN $invalid("from", IF $p.origin IN ["dsn", "vacation"] { "empty_required" } ELSE { "required" }); };
     IF ($p.origin IN ["forward", "redirect"]) != ($p.return_token IS NOT NONE) AND $worker_origin { RETURN $invalid("return_token", "forward_or_redirect_only"); };
     IF array::any($p.recipients, |$r| $r.notify IS NOT NONE AND $r.notify.map(|$w| fn::sanitize_lowercase($w)) CONTAINS "never" AND array::len($r.notify) > 1) { RETURN $invalid("recipients", "notify_never_alone"); };
+    -- REQUIRETLS et TLS-Required: No (RFC 8689, sous-lot 7f) : exclusifs (§4.1 : l'en-tête est
+    -- ignoré sous REQUIRETLS) ; l'en-tête n'est honoré que pour un dépôt authentifié (W13) ; un
+    -- rapport émis n'exige pas TLS
+    IF $p.require_tls AND $p.tls_required_no { RETURN $invalid("tls_required_no", "require_tls_exclusive"); };
+    IF $p.tls_required_no AND $p.origin != "submission" { RETURN $invalid("tls_required_no", "submission_only"); };
+    IF $p.require_tls AND $p.origin = "report" { RETURN $invalid("require_tls", "not_allowed"); };
     LET $sender = IF $p.from = "" { NONE } ELSE { fn::sanitize_lowercase(fn::sanitize_trim($p.from)) };
     LET $header_from = array::distinct(array::map($p.header_from, |$a| fn::sanitize_lowercase(fn::sanitize_trim($a))));
     -- Appelant, organisation et compte selon l'origine, puis droit d'expéditeur
@@ -232,6 +240,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         tenant: $origin.tenant, origin: $p.origin, account: $origin.account, owner: $origin.owner, sender: $sender, header_from: $header_from,
         client_reference: $p.client_reference, content: { key: string::concat("queue/", $key, ".eml"), size: $p.size },
         smtputf8: $p.smtputf8, eight_bit: $p.eight_bit, dsn: { ret: fn::sanitize_lowercase($p.dsn.ret), envid: $p.dsn.envid }, forward: $p.forward,
+        require_tls: $p.require_tls, tls_required_no: $p.tls_required_no,
         pending_recipients: array::map($p.recipients, |$r| {
             LET $at = string::split($r.address, "@");
             LET $domain = fn::sanitize_lowercase(array::last($at));
@@ -259,7 +268,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         submission: $created.id, tenant: $created.tenant, bucket_name: "lyxal-mail", key: $created.content.key,
         max_size: $settings.max_message_bytes, return_address: $created.envelope_from, expires_at: $created.pending_expires_at
     });
-} COMMENT "Ouvre un dépôt dans la file d'envoi ({ origin (submission par défaut ; module ; forward, dsn, redirect, vacation des scripts Sieve et report des rapports émis, sous-lot 7c : compte de service ; un rapport est préparé et signé par le worker comme un dépôt, un destinataire, expéditeur parmi les expéditeurs des modules d'un domaine actif, sinon MAIL_REPORT_SENDER_INVALID, compteur report_messages), from (adresse d'enveloppe annoncée, \"\" : expéditeur vide, exigé d'un avis et d'une réponse d'absence), header_from (1 à 10 adresses des champs From, Sender, Resent-*), recipients (1 à 1 000 × { address, notify, orcpt }), size, smtputf8, eight_bit, dsn ({ ret : hdrs ou full, envid }), client_reference (module : identifiant opaque de 1 à 128 caractères), return_token (exigé d'un transfert et d'une redirection) et prefix (envois du compte de service seulement : le worker prépare les autres envois), forward (transfert, redirection : réception d'origine { envelope_from, spf, envelope_dkim }), tenant (avis : organisation), account (redirection, réponse d'absence : compte dont le script agit), idempotency_key (envois du compte de service, exigée : 64 chiffres hexadécimaux) }) : droit de l'appelant et d'expéditeur (dépôt authentifié : adresses du compte de la session, §8.3 ; module : expéditeurs des modules d'un domaine, §12.3 ; MAIL_SENDER_FORBIDDEN, rangs refusés), nombre de destinataires (MAIL_SUBMISSION_TOO_MANY_RECIPIENTS : limite de l'organisation, 100 pour un module, 10 pour un transfert, 1 pour une redirection ou une réponse d'absence), redirection vers un domaine hors de l'installation sans sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN), taille (MAIL_MESSAGE_TOO_LARGE), limites d'envoi (MAIL_SEND_LIMIT_EXCEEDED ; compteurs pris dans la transaction, rendus par fn::mail_submission_abort) ; transfert ou avis déjà déposé sous la même clé : envoi en file rendu tel quel (queued : { submission, recipients, queued_at }), sans second envoi ni compteur, dépôt resté pending abandonné puis refait ; envoi pending, à clore dans l'heure ; { submission, tenant, bucket_name (lyxal-mail : bucket chiffré de l'organisation, créé par l'hôte s'il manque), key (queue/<clé de l'envoi>.eml), max_size, return_address (transfert seulement ; ailleurs posée par le worker à la préparation), expires_at }. Droit : mail.send (dépôt authentifié), mail.relay ou session système (module), mail.worker (transfert, avis, redirection, réponse d'absence, rapport émis)";
+} COMMENT "Ouvre un dépôt dans la file d'envoi ({ origin (submission par défaut ; module ; forward, dsn, redirect, vacation des scripts Sieve et report des rapports émis, sous-lot 7c : compte de service ; un rapport est préparé et signé par le worker comme un dépôt, un destinataire, expéditeur parmi les expéditeurs des modules d'un domaine actif, sinon MAIL_REPORT_SENDER_INVALID, compteur report_messages), from (adresse d'enveloppe annoncée, \"\" : expéditeur vide, exigé d'un avis et d'une réponse d'absence), header_from (1 à 10 adresses des champs From, Sender, Resent-*), recipients (1 à 1 000 × { address, notify, orcpt }), size, smtputf8, eight_bit, dsn ({ ret : hdrs ou full, envid }), client_reference (module : identifiant opaque de 1 à 128 caractères), return_token (exigé d'un transfert et d'une redirection) et prefix (envois du compte de service seulement : le worker prépare les autres envois), forward (transfert, redirection : réception d'origine { envelope_from, spf, envelope_dkim }), tenant (avis : organisation), account (redirection, réponse d'absence : compte dont le script agit), idempotency_key (envois du compte de service, exigée : 64 chiffres hexadécimaux), require_tls (REQUIRETLS, RFC 8689, sous-lot 7f : faux par défaut ; refusé pour un rapport émis), tls_required_no (en-tête TLS-Required: No : dépôt authentifié seulement, jamais avec require_tls ; sinon MAIL_INVALID_PARAMETERS) }) : droit de l'appelant et d'expéditeur (dépôt authentifié : adresses du compte de la session, §8.3 ; module : expéditeurs des modules d'un domaine, §12.3 ; MAIL_SENDER_FORBIDDEN, rangs refusés), nombre de destinataires (MAIL_SUBMISSION_TOO_MANY_RECIPIENTS : limite de l'organisation, 100 pour un module, 10 pour un transfert, 1 pour une redirection ou une réponse d'absence), redirection vers un domaine hors de l'installation sans sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN), taille (MAIL_MESSAGE_TOO_LARGE), limites d'envoi (MAIL_SEND_LIMIT_EXCEEDED ; compteurs pris dans la transaction, rendus par fn::mail_submission_abort) ; transfert ou avis déjà déposé sous la même clé : envoi en file rendu tel quel (queued : { submission, recipients, queued_at }), sans second envoi ni compteur, dépôt resté pending abandonné puis refait ; envoi pending, à clore dans l'heure ; { submission, tenant, bucket_name (lyxal-mail : bucket chiffré de l'organisation, créé par l'hôte s'il manque), key (queue/<clé de l'envoi>.eml), max_size, return_address (transfert seulement ; ailleurs posée par le worker à la préparation), expires_at }. Droit : mail.send (dépôt authentifié), mail.relay ou session système (module), mail.worker (transfert, avis, redirection, réponse d'absence, rapport émis)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_origin($origin: string, $sender: option<string>, $header_from: array, $tenant: option<record<auth_organization>>, $account: option<record<mail_account>>) -> object {
     LET $denied = { error: "MAIL_PERMISSION_DENIED", details: {} };
@@ -390,7 +399,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_get($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $row = (SELECT id, tenant, origin, account, sender, header_from, envelope_from, client_reference, content.size AS size, smtputf8, eight_bit, dsn,
+    LET $row = (SELECT id, tenant, origin, account, sender, header_from, envelope_from, client_reference, content.size AS size, smtputf8, eight_bit, dsn, require_tls, tls_required_no,
         IF origin IN ["forward", "redirect"] { forward } ELSE { NONE } AS forward,
         state, recipient_count, open_count, aborted_at, created_at, queued_at, done_at, expires_at FROM ONLY $p.submission);
     IF $row == NONE { RETURN fn::error_result("MAIL_SUBMISSION_NOT_FOUND", $p.language, { submission: <string> $p.submission }); };
@@ -403,7 +412,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_get($params: object) {
             array::map($recipients, |$r| object::extend($r, { last_result: IF $r.last_result IS NONE { NONE } ELSE { object::remove($r.last_result, "text") } }))
         }
     }));
-} COMMENT "Envoi ({ submission }), sans préfixe, jeton ni contenu (transfert, et redirection d'un script Sieve : réception d'origine forward, pour l'avis à son expéditeur), et ses destinataires par rang ({ recipient, rank, address, state, attempts, next_attempt_at, last_result (sans le texte du serveur distant pour un module), delayed_at, final_at }) ; invisible : MAIL_SUBMISSION_NOT_FOUND. Droit : titulaire d'un dépôt authentifié (jamais l'administrateur de l'organisation), mail.relay pour un envoi de module, compte de service";
+} COMMENT "Envoi ({ submission }), sans préfixe, jeton ni contenu, avec require_tls et tls_required_no (sous-lot 7f) (transfert, et redirection d'un script Sieve : réception d'origine forward, pour l'avis à son expéditeur), et ses destinataires par rang ({ recipient, rank, address, state, attempts, next_attempt_at, last_result (sans le texte du serveur distant pour un module), delayed_at, final_at }) ; invisible : MAIL_SUBMISSION_NOT_FOUND. Droit : titulaire d'un dépôt authentifié (jamais l'administrateur de l'organisation), mail.relay pour un envoi de module, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_submission_cancel

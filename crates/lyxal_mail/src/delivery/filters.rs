@@ -66,6 +66,9 @@ pub(crate) struct FilterInput<'a> {
     pub scanned: bool,
     /// Passages du message par ce nœud.
     pub hops: usize,
+    /// Reçu avec `REQUIRETLS` : recopié sur les redirections et réponses d'absence (RFC 8689
+    /// §4.1, §6).
+    pub require_tls: bool,
 }
 
 /// Remise filtrée d'un compte.
@@ -279,6 +282,8 @@ async fn redirect(
         tenant: None,
         account: Some(account.to_string()),
         idempotency_key: Some(key),
+        require_tls: Some(input.require_tls),
+        tls_required_no: None,
     };
     queue(input, params, content).await
 }
@@ -314,6 +319,8 @@ async fn vacation(
         tenant: None,
         account: Some(account.to_string()),
         idempotency_key: Some(key.clone()),
+        require_tls: Some(input.require_tls),
+        tls_required_no: None,
     };
     let first = params(&content, header_from.clone());
     match submit(input, first, content.clone()).await {

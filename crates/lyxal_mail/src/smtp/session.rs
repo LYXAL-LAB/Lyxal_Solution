@@ -86,6 +86,8 @@ struct Transaction {
     /// Expéditeur de l'enveloppe (vide pour `<>`), forme de l'enveloppe.
     sender: String,
     smtputf8: bool,
+    /// `MAIL FROM … REQUIRETLS` (RFC 8689, sous-lot 7f), accepté sous TLS seulement.
+    require_tls: bool,
     declared_size: Option<u64>,
     recipients: Vec<RecipientTarget>,
     /// Réception : adresses de retour de nos envois (avis reçus, §10.3).
@@ -441,12 +443,12 @@ impl SmtpSession {
         let response = if extended {
             let max = self.shared.config.max_message_bytes;
             let starttls = self.io.session.can_start_tls();
+            // `REQUIRETLS` (RFC 8689 §2) et `AUTH` (RFC 4954 §4, plan §8.1) annoncés seulement
+            // sous TLS
+            let encrypted = self.io.session.info.tls.is_tls();
             let extensions = match &self.shared.mode {
-                Mode::Inbound(_) => Extensions::inbound(max, starttls),
-                // `AUTH` annoncé seulement sous TLS (RFC 4954 §4, plan §8.1)
-                Mode::Submission(_) => {
-                    Extensions::submission(max, starttls, self.io.session.info.tls.is_tls())
-                }
+                Mode::Inbound(_) => Extensions::inbound(max, starttls, encrypted),
+                Mode::Submission(_) => Extensions::submission(max, starttls, encrypted),
             };
             ehlo_response(hostname, &extensions)
         } else {
@@ -457,6 +459,19 @@ impl SmtpSession {
             Err(_) => self.io.reply(250, "2.0.0", "Ok"),
         }
         Flow::Continue
+    }
+
+    /// `REQUIRETLS` de `MAIL FROM` permis seulement sur une session chiffrée (RFC 8689 §2) ;
+    /// sinon `530 5.7.10`, refus compté, faux.
+    fn requiretls_allowed(&mut self) -> bool {
+        if self.io.session.info.tls.is_tls() {
+            return true;
+        }
+        self.shared.metrics.requiretls_refused();
+        self.io
+            .reply(530, "5.7.10", "REQUIRETLS requires a TLS session");
+        self.error();
+        false
     }
 
     fn reset_transaction(&mut self) {
@@ -473,6 +488,9 @@ impl SmtpSession {
         };
         if self.transaction.is_some() {
             return self.bad_sequence("Nested MAIL command");
+        }
+        if mail.requiretls && !self.requiretls_allowed() {
+            return Flow::Continue;
         }
         let config = &self.shared.config;
         if mail.uses_dsn() || mail.uses_auth() || mail.body == Some(Body::BinaryMime) {
@@ -522,9 +540,13 @@ impl SmtpSession {
                 .check_mail_from(ip, &helo, &identity)
                 .await
         });
+        if mail.requiretls {
+            self.shared.metrics.requiretls_accepted();
+        }
         self.transaction = Some(Transaction {
             sender,
             smtputf8: mail.smtputf8,
+            require_tls: mail.requiretls,
             declared_size: mail.size,
             recipients: Vec::new(),
             returns: Vec::new(),
@@ -1229,6 +1251,7 @@ impl SmtpSession {
             received_at: MailDatetime::now(),
             origin: Some(origin),
             smtputf8: transaction.smtputf8,
+            require_tls: transaction.require_tls,
         };
         let started = Instant::now();
         let result = reception

@@ -9,8 +9,9 @@
 //! (RFC 2920), `SIZE` (RFC 1870), `8BITMIME` (RFC 6152), `SMTPUTF8` (RFC 6531),
 //! `ENHANCEDSTATUSCODES` (RFC 2034, codes de la RFC 3463), `STARTTLS` (RFC 3207), `CHUNKING`
 //! (RFC 3030), `AUTH` (RFC 4954, paramètre `AUTH=` compris) ; paramètres DSN (RFC 3461) lus,
-//! acceptés par la session seulement là où `DSN` est annoncé (dépôt authentifié, décision E22).
-//! `REQUIRETLS` (RFC 8689) n'est ni annoncé ni accepté (`555 5.5.4`, décision E26).
+//! acceptés par la session seulement là où `DSN` est annoncé (dépôt authentifié, décision E22) ;
+//! `REQUIRETLS` (RFC 8689, sous-lot 7f) annoncé et paramètre de `MAIL FROM` lu, accepté par la
+//! session seulement sur une session chiffrée.
 //!
 //! **Côté client** ([`client`]) : lecture des réponses d'un serveur distant, extensions de sa
 //! réponse à `EHLO`, écriture des commandes, bourrage de `DATA` en flux.

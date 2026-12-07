@@ -344,8 +344,8 @@ fn mail_from_parameters() {
             SmtpError::DuplicateParameter("SMTPUTF8"),
         ),
         (
-            "MAIL FROM:<a@b.c> REQUIRETLS\r\n",
-            SmtpError::UnsupportedParameter,
+            "MAIL FROM:<a@b.c> REQUIRETLS REQUIRETLS\r\n",
+            SmtpError::DuplicateParameter("REQUIRETLS"),
         ),
         (
             "MAIL FROM:<a@b.c> HOLDFOR=10\r\n",

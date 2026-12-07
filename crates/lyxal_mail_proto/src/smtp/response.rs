@@ -246,8 +246,9 @@ impl Response {
 }
 
 /// Extensions annoncées en réponse à `EHLO` : celles de la décision S5 (réception, port 25),
-/// plus `DSN` et `AUTH PLAIN LOGIN` pour le dépôt authentifié (lot 6, décisions E14 et E22).
-/// `BINARYMIME`, `REQUIRETLS` (décision E26) et les autres ne sont jamais annoncées.
+/// plus `DSN` et `AUTH PLAIN LOGIN` pour le dépôt authentifié (lot 6, décisions E14 et E22) et
+/// `REQUIRETLS` sur une session chiffrée (RFC 8689, sous-lot 7f). `BINARYMIME` et les autres ne
+/// sont jamais annoncées.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Extensions {
     /// `PIPELINING` (RFC 2920).
@@ -271,12 +272,15 @@ pub struct Extensions {
     /// `AUTH PLAIN LOGIN` (RFC 4954) : dépôt authentifié seulement, et seulement sur une session
     /// chiffrée (décision E14).
     pub auth: bool,
+    /// `REQUIRETLS` (RFC 8689) : seulement sur une session chiffrée (le paramètre de `MAIL FROM`
+    /// n'y est permis que sous TLS, RFC 8689 §2).
+    pub requiretls: bool,
 }
 
 impl Extensions {
-    /// Extensions de la réception SMTP (décision S5) : toutes, `STARTTLS` selon l'écoute ; ni
-    /// `DSN` ni `AUTH`.
-    pub const fn inbound(max_message_bytes: u64, starttls: bool) -> Self {
+    /// Extensions de la réception SMTP (décision S5) : toutes, `STARTTLS` selon l'écoute,
+    /// `REQUIRETLS` quand la session est chiffrée (`encrypted`) ; ni `DSN` ni `AUTH`.
+    pub const fn inbound(max_message_bytes: u64, starttls: bool, encrypted: bool) -> Self {
         Self {
             pipelining: true,
             size: Some(max_message_bytes),
@@ -287,20 +291,22 @@ impl Extensions {
             chunking: true,
             dsn: false,
             auth: false,
+            requiretls: encrypted,
         }
     }
 
     /// Extensions du dépôt authentifié (ports 587 et 465, décisions E14 et E22) : celles de la
-    /// réception, plus `DSN` ; `STARTTLS` selon l'écoute, `AUTH` quand la session est chiffrée.
-    pub const fn submission(max_message_bytes: u64, starttls: bool, auth: bool) -> Self {
-        let mut extensions = Self::inbound(max_message_bytes, starttls);
+    /// réception, plus `DSN` ; `STARTTLS` selon l'écoute, `AUTH` et `REQUIRETLS` quand la
+    /// session est chiffrée (`encrypted`).
+    pub const fn submission(max_message_bytes: u64, starttls: bool, encrypted: bool) -> Self {
+        let mut extensions = Self::inbound(max_message_bytes, starttls, encrypted);
         extensions.dsn = true;
-        extensions.auth = auth;
+        extensions.auth = encrypted;
         extensions
     }
 
     fn keywords(&self) -> Vec<String> {
-        let mut keywords = Vec::with_capacity(9);
+        let mut keywords = Vec::with_capacity(10);
         if self.pipelining {
             keywords.push("PIPELINING".to_owned());
         }
@@ -327,6 +333,9 @@ impl Extensions {
         }
         if self.auth {
             keywords.push("AUTH PLAIN LOGIN".to_owned());
+        }
+        if self.requiretls {
+            keywords.push("REQUIRETLS".to_owned());
         }
         keywords
     }

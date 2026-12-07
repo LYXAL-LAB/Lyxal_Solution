@@ -78,6 +78,10 @@ pub struct ClaimedRecipient {
     pub eight_bit: bool,
     /// Demande d'avis.
     pub dsn: DsnSettings,
+    /// `REQUIRETLS` (RFC 8689, sous-lot 7f).
+    pub require_tls: bool,
+    /// `TLS-Required: No` (RFC 8689 §3) : TLS opportuniste, politiques du destinataire ignorées.
+    pub tls_required_no: bool,
     /// Taille du message, en octets.
     pub size: i64,
     /// Dépôt.
