@@ -1455,7 +1455,7 @@ autre module ; aucune crate nouvelle.
     `DaneTlsa::new` : base TLSA, nom du MX, domaine, domaine développé, sans doublon (4 au plus,
     borne de `DaneTlsa`). MX implicite : un seul nom.
 
-**Décisions prises en 7f, absentes du plan (soumises au CTO).** Sous-lot 7f (`REQUIRETLS`,
+**Décisions prises en 7f, absentes du plan (validées par le CTO le 2026-12-07, délégation).** Sous-lot 7f (`REQUIRETLS`,
 RFC 8689, relue pour ce sous-lot, et `TLS-Required: No`) ; aucune ne touche `lyxal_crypto`, le
 Core ni un autre module ; aucune crate nouvelle, aucun code `MAIL_*` nouveau.
 
