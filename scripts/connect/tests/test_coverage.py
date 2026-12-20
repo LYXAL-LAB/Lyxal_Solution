@@ -82,7 +82,7 @@ class CatalogueTest(unittest.TestCase):
         totals = data["totals"]
         names = [c["id"] for c in data["connectors"]]
         self.assertIn("test_openapi", names)
-        self.assertIn("stripe", names)
+        self.assertIn("http", names)
         self.assertEqual(totals["anomalies"], 0, [c["anomalies"] for c in data["connectors"]])
         self.assertEqual(totals["unchecked"], 0)
         self.assertGreaterEqual(totals["generated_connectors"], 4)
@@ -95,9 +95,9 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(openapi["operations_with_case"], 13)
         self.assertEqual(openapi["services"], {"account": 3, "billing": 5, "clients": 5})
         self.assertEqual(openapi["source"]["path"], "../../tests/fixtures/openapi/test_openapi.json")
-        stripe = next(c for c in data["connectors"] if c["id"] == "stripe")
-        self.assertFalse(stripe["generated"])
-        self.assertIsNone(stripe["report"])
+        http = next(c for c in data["connectors"] if c["id"] == "http")
+        self.assertFalse(http["generated"])
+        self.assertIsNone(http["report"])
 
     def test_markdown_and_json_outputs(self):
         code, text = run(["--root", str(CONNECT)])
@@ -120,7 +120,7 @@ class CatalogueTest(unittest.TestCase):
 
     def test_anomalies(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = module_copy(Path(temporary), ["test_openapi", "test_stone", "test_graphql", "stripe"])
+            root = module_copy(Path(temporary), ["test_openapi", "test_stone", "test_graphql", "http"])
             # rapport sans empreinte (généré avant la PR G3)
             report = root / "connectors" / "test_openapi" / "coverage.md"
             lines = [l for l in report.read_text(encoding="utf-8").split("\n") if not l.startswith("* Empreinte")]
@@ -131,13 +131,13 @@ class CatalogueTest(unittest.TestCase):
             for case in (root / "tests" / "fixtures" / "recorded" / "test_graphql").glob("order_list*.json"):
                 case.unlink()
             # connecteur écrit à la main : aucun contrôle des cas
-            shutil.rmtree(root / "tests" / "fixtures" / "recorded" / "stripe")
+            shutil.rmtree(root / "tests" / "fixtures" / "recorded" / "http")
             data = coverage.catalogue(root)
             found = {c["id"]: c["anomalies"] for c in data["connectors"]}
             self.assertEqual(found["test_openapi"], ["empreinte de la spécification non notée (régénérer par scripts/connect/generate.py)"])
             self.assertEqual(found["test_stone"], ["connecteur généré sans rapport coverage.md"])
             self.assertEqual(found["test_graphql"], ["opérations sans cas enregistré : order_list"])
-            self.assertEqual(found["stripe"], [])
+            self.assertEqual(found["http"], [])
             code, text = run(["--root", str(root)])
             self.assertEqual(code, 1)
             self.assertIn("* `test_stone` : connecteur généré sans rapport coverage.md", text)
