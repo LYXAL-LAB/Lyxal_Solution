@@ -1,0 +1,186 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "session": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/checkout/sessions/exemple/line_items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "adjustable_quantity": {
+            "enabled": false,
+            "maximum": 1,
+            "minimum": 1
+          },
+          "amount_discount": 1,
+          "amount_subtotal": 1,
+          "amount_tax": 1,
+          "amount_total": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "discounts": [
+            {
+              "amount": 1,
+              "discount": {
+                "id": "exemple",
+                "object": "discount",
+                "source": {
+                  "type": "coupon"
+                },
+                "start": 1
+              }
+            }
+          ],
+          "id": "exemple",
+          "metadata": {},
+          "object": "item",
+          "price": {
+            "active": false,
+            "billing_scheme": "per_unit",
+            "created": 1,
+            "currency": "EUR",
+            "currency_options": {},
+            "custom_unit_amount": {},
+            "id": "exemple",
+            "livemode": false,
+            "lookup_key": "exemple",
+            "metadata": {},
+            "nickname": "exemple",
+            "object": "price",
+            "product": {},
+            "recurring": {
+              "interval": "day",
+              "interval_count": 1,
+              "usage_type": "licensed"
+            },
+            "tax_behavior": "exclusive",
+            "tiers": [],
+            "tiers_mode": "graduated",
+            "transform_quantity": {
+              "divide_by": 1,
+              "round": "down"
+            },
+            "type": "one_time",
+            "unit_amount": 1,
+            "unit_amount_decimal": "exemple"
+          },
+          "quantity": 1,
+          "taxes": [
+            {
+              "amount": 1,
+              "rate": {
+                "active": false,
+                "created": 1,
+                "display_name": "exemple",
+                "id": "exemple",
+                "inclusive": false,
+                "livemode": false,
+                "object": "tax_rate",
+                "percentage": 2
+              }
+            }
+          ]
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "line_items": [
+      {
+        "adjustable_quantity": {
+          "enabled": false,
+          "maximum": 1,
+          "minimum": 1
+        },
+        "amount_discount": 1,
+        "amount_subtotal": 1,
+        "amount_tax": 1,
+        "amount_total": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "discounts": [
+          {
+            "amount": 1,
+            "discount": {
+              "id": "exemple",
+              "object": "discount",
+              "source": {
+                "type": "coupon"
+              },
+              "start": 1
+            }
+          }
+        ],
+        "id": "exemple",
+        "metadata": {},
+        "object": "item",
+        "price": {
+          "active": false,
+          "billing_scheme": "per_unit",
+          "created": 1,
+          "currency": "EUR",
+          "currency_options": {},
+          "custom_unit_amount": {},
+          "id": "exemple",
+          "livemode": false,
+          "lookup_key": "exemple",
+          "metadata": {},
+          "nickname": "exemple",
+          "object": "price",
+          "product": {},
+          "recurring": {
+            "interval": "day",
+            "interval_count": 1,
+            "usage_type": "licensed"
+          },
+          "tax_behavior": "exclusive",
+          "tiers": [],
+          "tiers_mode": "graduated",
+          "transform_quantity": {
+            "divide_by": 1,
+            "round": "down"
+          },
+          "type": "one_time",
+          "unit_amount": 1,
+          "unit_amount_decimal": "exemple"
+        },
+        "quantity": 1,
+        "taxes": [
+          {
+            "amount": 1,
+            "rate": {
+              "active": false,
+              "created": 1,
+              "display_name": "exemple",
+              "id": "exemple",
+              "inclusive": false,
+              "livemode": false,
+              "object": "tax_rate",
+              "percentage": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

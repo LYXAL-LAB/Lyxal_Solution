@@ -1,0 +1,4657 @@
+{
+  "operations": [
+    {
+      "id": "plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans tarifaires",
+        "en": "List all plans"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "plans"
+        ],
+        "query": {
+          "active": "input.active",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "product": "input.product",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "plans"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan tarifaire",
+        "en": "Create a plan"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount_decimal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "billing_scheme": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "per_unit",
+                    "tiered"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "month",
+                    "week",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "interval_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "meter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "tiers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "flat_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "flat_amount_decimal": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unit_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "unit_amount_decimal": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "up_to": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tiers_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "graduated",
+                    "volume"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "transform_usage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "divide_by": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "round": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "down",
+                                "up"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "trial_period_days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "usage_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "licensed",
+                    "metered"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "plans"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "amount": "input.amount",
+            "amount_decimal": "input.amount_decimal",
+            "billing_scheme": "input.billing_scheme",
+            "currency": "input.currency",
+            "expand": "input.expand",
+            "id": "input.id",
+            "interval": "input.interval",
+            "interval_count": "input.interval_count",
+            "metadata": "input.metadata",
+            "meter": "input.meter",
+            "nickname": "input.nickname",
+            "product": "input.product",
+            "tiers": "input.tiers",
+            "tiers_mode": "input.tiers_mode",
+            "transform_usage": "input.transform_usage",
+            "trial_period_days": "input.trial_period_days",
+            "usage_type": "input.usage_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un plan tarifaire",
+        "en": "Retrieve a plan"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "plans",
+          "input.plan"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan tarifaire",
+        "en": "Update a plan"
+      },
+      "input": {
+        "fields": {
+          "plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "trial_period_days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "plans",
+          "input.plan"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "expand": "input.expand",
+            "metadata": "input.metadata",
+            "nickname": "input.nickname",
+            "product": "input.product",
+            "trial_period_days": "input.trial_period_days"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "plan_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un plan tarifaire",
+        "en": "Delete a plan"
+      },
+      "input": {
+        "fields": {
+          "plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "plans",
+          "input.plan"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "price_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tarifs",
+        "en": "List all prices"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lookup_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "recurring_interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "month",
+                    "week",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "recurring_meter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "recurring_usage_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "licensed",
+                    "metered"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_time",
+                    "recurring"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "prices"
+        ],
+        "query": {
+          "active": "input.active",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "currency": "input.currency",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "lookup_keys[]": "input.lookup_keys",
+          "product": "input.product",
+          "recurring[interval]": "input.recurring_interval",
+          "recurring[meter]": "input.recurring_meter",
+          "recurring[usage_type]": "input.recurring_usage_type",
+          "starting_after": "input.starting_after",
+          "type": "input.type"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "prices"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "price_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tarif",
+        "en": "Create a price"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "billing_scheme": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "per_unit",
+                    "tiered"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "currency_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_unit_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "maximum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "minimum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "preset": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "lookup_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "product_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "statement_descriptor": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 22
+                            }
+                          }
+                        ]
+                      },
+                      "tax_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      },
+                      "tax_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "performance_location": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 5000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "tax_code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "unit_label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 12
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recurring": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "interval": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "day",
+                                "month",
+                                "week",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "interval_count": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "meter": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      },
+                      "usage_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "licensed",
+                                "metered"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive",
+                    "unspecified"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tiers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "flat_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "flat_amount_decimal": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unit_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "unit_amount_decimal": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "up_to": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "int",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tiers_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "graduated",
+                    "volume"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "transfer_lookup_key": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transform_quantity": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "divide_by": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "round": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "down",
+                                "up"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "unit_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_amount_decimal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "prices"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "billing_scheme": "input.billing_scheme",
+            "currency": "input.currency",
+            "currency_options": "input.currency_options",
+            "custom_unit_amount": "input.custom_unit_amount",
+            "expand": "input.expand",
+            "lookup_key": "input.lookup_key",
+            "metadata": "input.metadata",
+            "nickname": "input.nickname",
+            "product": "input.product",
+            "product_data": "input.product_data",
+            "recurring": "input.recurring",
+            "tax_behavior": "input.tax_behavior",
+            "tiers": "input.tiers",
+            "tiers_mode": "input.tiers_mode",
+            "transfer_lookup_key": "input.transfer_lookup_key",
+            "transform_quantity": "input.transform_quantity",
+            "unit_amount": "input.unit_amount",
+            "unit_amount_decimal": "input.unit_amount_decimal"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "price_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des tarifs",
+        "en": "Search prices"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "prices",
+          "search"
+        ],
+        "query": {
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "page": "input.page",
+          "query": "input.query"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page",
+        "next": "/next_page",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "prices"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "price_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tarif",
+        "en": "Retrieve a price"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "prices",
+          "input.price"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "price_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tarif",
+        "en": "Update a price"
+      },
+      "input": {
+        "fields": {
+          "price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "currency_options": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "lookup_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive",
+                    "unspecified"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "transfer_lookup_key": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "prices",
+          "input.price"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "currency_options": "input.currency_options",
+            "expand": "input.expand",
+            "lookup_key": "input.lookup_key",
+            "metadata": "input.metadata",
+            "nickname": "input.nickname",
+            "tax_behavior": "input.tax_behavior",
+            "transfer_lookup_key": "input.transfer_lookup_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_catalog_trial_offer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres d'essai",
+        "en": "List trial offers"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "prices": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "product_catalog",
+          "trial_offers"
+        ],
+        "query": {
+          "active": "input.active",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "prices[]": "input.prices",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "trial_offers"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_catalog_trial_offer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une offre d'essai",
+        "en": "Create a trial offer"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "relative": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "iterations": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "relative"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_behavior": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "transition": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "price": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 5000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "product_catalog",
+          "trial_offers"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "duration": "input.duration",
+            "end_behavior": "input.end_behavior",
+            "expand": "input.expand",
+            "nickname": "input.nickname",
+            "price": "input.price"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_catalog_trial_offer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une offre d'essai",
+        "en": "Retrieve a trial offer"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "product_catalog",
+          "trial_offers",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_catalog_trial_offer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une offre d'essai",
+        "en": "Update a trial offer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "product_catalog",
+          "trial_offers",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits",
+        "en": "List all products"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "shippable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products"
+        ],
+        "query": {
+          "active": "input.active",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "ids[]": "input.ids",
+          "limit": "input.limit",
+          "shippable": "input.shippable",
+          "starting_after": "input.starting_after",
+          "url": "input.url"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "products"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un produit",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_price_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency_options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "custom_unit_amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "maximum": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "minimum": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "preset": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "recurring": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "interval": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "day",
+                                            "month",
+                                            "week",
+                                            "year"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "interval_count": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "tax_behavior": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "exclusive",
+                                "inclusive",
+                                "unspecified"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "unit_amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "unit_amount_decimal": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "marketing_features": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 5000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_dimensions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "length": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "weight": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "shippable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "statement_descriptor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 22
+                }
+              }
+            ]
+          },
+          "tax_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tax_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "performance_location": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      },
+                      "tax_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "unit_label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 12
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "default_price_data": "input.default_price_data",
+            "description": "input.description",
+            "expand": "input.expand",
+            "id": "input.id",
+            "images": "input.images",
+            "marketing_features": "input.marketing_features",
+            "metadata": "input.metadata",
+            "name": "input.name",
+            "package_dimensions": "input.package_dimensions",
+            "shippable": "input.shippable",
+            "statement_descriptor": "input.statement_descriptor",
+            "tax_code": "input.tax_code",
+            "tax_details": "input.tax_details",
+            "unit_label": "input.unit_label",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des produits",
+        "en": "Search products"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "search"
+        ],
+        "query": {
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "page": "input.page",
+          "query": "input.query"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page",
+        "next": "/next_page",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "products"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit",
+        "en": "Retrieve a product"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "marketing_features": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "package_dimensions": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "shippable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "statement_descriptor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 22
+                }
+              }
+            ]
+          },
+          "tax_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tax_details": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "unit_label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 12
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "default_price": "input.default_price",
+            "description": "input.description",
+            "expand": "input.expand",
+            "images": "input.images",
+            "marketing_features": "input.marketing_features",
+            "metadata": "input.metadata",
+            "name": "input.name",
+            "package_dimensions": "input.package_dimensions",
+            "shippable": "input.shippable",
+            "statement_descriptor": "input.statement_descriptor",
+            "tax_code": "input.tax_code",
+            "tax_details": "input.tax_details",
+            "unit_label": "input.unit_label",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "products",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_feature_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonctionnalités d'un produit",
+        "en": "List all features attached to a product"
+      },
+      "input": {
+        "fields": {
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "input.product",
+          "features"
+        ],
+        "query": {
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "features"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_feature_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Rattacher une fonctionnalité à un produit",
+        "en": "Attach a feature to a product"
+      },
+      "input": {
+        "fields": {
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "entitlement_feature": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "input.product",
+          "features"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "entitlement_feature": "input.entitlement_feature",
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "product_feature_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fonctionnalité d'un produit",
+        "en": "Retrieve a product_feature"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "input.product",
+          "features",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "product_feature_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une fonctionnalité d'un produit",
+        "en": "Remove a feature from a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "products",
+          "input.product",
+          "features",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "shipping_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tarifs de livraison",
+        "en": "List all shipping rates"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shipping_rates"
+        ],
+        "query": {
+          "active": "input.active",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "currency": "input.currency",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "shipping_rates"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "shipping_rate_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tarif de livraison",
+        "en": "Create a shipping rate"
+      },
+      "input": {
+        "fields": {
+          "delivery_estimate": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "maximum": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "business_day",
+                                            "day",
+                                            "hour",
+                                            "month",
+                                            "week"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "minimum": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "business_day",
+                                            "day",
+                                            "hour",
+                                            "month",
+                                            "week"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "fixed_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency_options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive",
+                    "unspecified"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shipping_rates"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "delivery_estimate": "input.delivery_estimate",
+            "display_name": "input.display_name",
+            "expand": "input.expand",
+            "fixed_amount": "input.fixed_amount",
+            "metadata": "input.metadata",
+            "tax_behavior": "input.tax_behavior",
+            "tax_code": "input.tax_code",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "shipping_rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tarif de livraison",
+        "en": "Retrieve a shipping rate"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "shipping_rate_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shipping_rates",
+          "input.shipping_rate_token"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "shipping_rate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tarif de livraison",
+        "en": "Update a shipping rate"
+      },
+      "input": {
+        "fields": {
+          "shipping_rate_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "fixed_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive",
+                    "unspecified"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shipping_rates",
+          "input.shipping_rate_token"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "expand": "input.expand",
+            "fixed_amount": "input.fixed_amount",
+            "metadata": "input.metadata",
+            "tax_behavior": "input.tax_behavior"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

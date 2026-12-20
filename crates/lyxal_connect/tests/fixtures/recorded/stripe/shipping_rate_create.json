@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "display_name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/shipping_rates",
+    "query": {},
+    "body_form": {
+      "display_name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "active": false,
+      "created": 1,
+      "delivery_estimate": {
+        "maximum": {
+          "unit": "business_day",
+          "value": 1
+        },
+        "minimum": {
+          "unit": "business_day",
+          "value": 1
+        }
+      },
+      "display_name": "exemple",
+      "fixed_amount": {
+        "amount": 1,
+        "currency": "EUR",
+        "currency_options": {}
+      },
+      "id": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "object": "shipping_rate",
+      "tax_behavior": "exclusive",
+      "tax_code": {},
+      "type": "fixed_amount"
+    }
+  },
+  "output": {
+    "active": false,
+    "created": 1,
+    "delivery_estimate": {
+      "maximum": {
+        "unit": "business_day",
+        "value": 1
+      },
+      "minimum": {
+        "unit": "business_day",
+        "value": 1
+      }
+    },
+    "display_name": "exemple",
+    "fixed_amount": {
+      "amount": 1,
+      "currency": "EUR",
+      "currency_options": {}
+    },
+    "id": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "object": "shipping_rate",
+    "tax_behavior": "exclusive",
+    "tax_code": {},
+    "type": "fixed_amount"
+  }
+}

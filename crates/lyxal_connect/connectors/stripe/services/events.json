@@ -1,0 +1,337 @@
+{
+  "operations": [
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements",
+        "en": "List all events"
+      },
+      "input": {
+        "fields": {
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "delivery_success": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "delivery_success": "input.delivery_success",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after",
+          "type": "input.type",
+          "types[]": "input.types"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "events"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement",
+        "en": "Retrieve an event"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "event_changes",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lister les nouveaux événements",
+        "en": "List new events"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,12}$"
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

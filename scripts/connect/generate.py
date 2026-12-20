@@ -2064,6 +2064,10 @@ class Operation:
         body = spec.resolve(operation.get("requestBody", {}))
         self.body_media, media = media_body(body.get("content", {}))
         self.body_schema = spec.flatten(media.get("schema", {}))[0] if self.body_media else {}
+        if self.body_media and not body.get("required") and self.body_schema.get("type") == "object" \
+                and self.body_schema.get("properties") == {} and self.body_schema.get("additionalProperties") is False:
+            # Corps facultatif déclaré vide et fermé (GET et DELETE de Stripe) : aucun corps
+            self.body_media, self.body_schema = None, {}
         found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
         if not found and isinstance(media.get("examples"), dict) and media["examples"]:
             first = spec.resolve(next(iter(media["examples"].values())))
@@ -2488,6 +2492,58 @@ class Generator:
             fixed[lower] = value
         return fixed
 
+    def deep_query(self, parameter: dict, field_name: str, where_label: str, fields: dict, query: dict, model: dict) -> None:
+        """Paramètre de requête `deepObject` en clés à crochets ([inputs] deep_object) : liste de
+        valeurs simples en `nom[]` (paramètre répété), objet en `nom[membre]` (une entrée
+        `<nom>_<membre>` par membre simple ; membre objet non repris), forme simple d'une union
+        `anyOf` / `oneOf` en `nom`."""
+        original = parameter["name"]
+        schema = self.spec.resolve(parameter.get("schema") or {})
+        branches = schema.get("anyOf") or schema.get("oneOf") or [schema]
+        simple_taken = False
+        for branch in branches:
+            flat, _, _ = self.spec.flatten(branch)
+            kind = flat.get("type") or ("object" if "properties" in flat else None)
+            if kind == "object":
+                for member, sub in (flat.get("properties") or {}).items():
+                    sub_flat = self.spec.flatten(sub)[0]
+                    if sub_flat.get("type") in ("object", None) or "properties" in sub_flat or sub_flat.get("type") == "array":
+                        self.ctx.note("inputs", f"{where_label} : membre {original}[{member}] non simple non repris")
+                        continue
+                    name = snake(f"{original}_{member}")
+                    if name in fields:
+                        self.ctx.note("inputs", f"{where_label} : entrée {name} déjà prise, {original}[{member}] non repris")
+                        continue
+                    steps, nullable = pipeline(self.ctx, sub, member, f"{where_label}.{name}")
+                    entry = {"pipeline": steps}
+                    if nullable:
+                        entry["nullable"] = True
+                    fields[name] = entry
+                    query[f"{original}[{member}]"] = f"input.{name}"
+                    model["query"][f"{original}[{member}]"] = name
+                continue
+            if simple_taken or field_name in fields:
+                self.ctx.note("inputs", f"{where_label} : {original}, autre forme simple non reprise")
+                continue
+            simple_taken = True
+            if kind == "array":
+                items = self.spec.flatten(flat.get("items") or {})[0]
+                if items.get("type") in ("object", None) or "properties" in items:
+                    self.ctx.note("inputs", f"{where_label} : liste d'objets {original} non reprise")
+                    continue
+                key = f"{original}[]"
+            else:
+                key = original
+            steps, nullable = pipeline(self.ctx, branch, original, f"{where_label}.{field_name}")
+            entry = {"pipeline": steps}
+            if parameter.get("required") and len(branches) == 1:
+                entry["required"] = True
+            if nullable:
+                entry["nullable"] = True
+            fields[field_name] = entry
+            query[key] = f"input.{field_name}"
+            model["query"][key] = field_name
+
     def unauthenticated(self, operation: Operation) -> bool:
         """Opération déclarée sans authentification (security: [] sur elle ou sur la description)."""
         security = operation.security if operation.security is not None else self.spec.document.get("security")
@@ -2549,6 +2605,7 @@ class Generator:
         # session d'authentification forte) : jamais une entrée de l'opération
         omitted = {str(h).lower() for h in (self.settings.get("inputs") or {}).get("headers_omitted", [])}
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
+        deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
@@ -2578,6 +2635,12 @@ class Generator:
                 # integers) : lu comme un entier positif (pagination page_number)
                 schema = resolved = {"type": "integer", "minimum": 1}
                 self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
+            if where == "query" and deep_object and parameter.get("style") == "deepObject":
+                # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
+                # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
+                # membre simple), forme simple d'une union en « nom »
+                self.deep_query(parameter, inputs[(where, original)], where_label, fields, query, model)
+                continue
             if where == "query" and resolved.get("type") == "object":
                 self.ctx.note("inputs", f"{where_label} : paramètre objet {original} (deepObject) non repris")
                 continue
@@ -2611,7 +2674,10 @@ class Generator:
             schema = operation.body_schema
             required = set(schema.get("required", []))
             form = operation.body_media == "application/x-www-form-urlencoded"
-            model["body_kind"] = "graphql" if operation.graphql else "form" if form else "json"
+            # Formulaire à clés imbriquées ([body] form_encoder = "form_brackets", Stripe) : objets
+            # et listes gardés, encodés par Rust en clés à crochets (a[b][0]=x)
+            brackets = form and (self.settings.get("body") or {}).get("form_encoder") == "form_brackets"
+            model["body_kind"] = "graphql" if operation.graphql else "form_brackets" if brackets else "form" if form else "json"
             template: dict | str = {}
             if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
                 for key, sub in (schema.get("properties") or {}).items():
@@ -2619,7 +2685,7 @@ class Generator:
                         continue
                     field_name = inputs[("body", key)]
                     sub_flat = self.spec.flatten(sub)[0]
-                    if form and (sub_flat.get("type") == "object" or "properties" in sub_flat):
+                    if form and not brackets and (sub_flat.get("type") == "object" or "properties" in sub_flat):
                         self.ctx.note("inputs", f"{where_label}.{key} : objet dans un formulaire non repris (fonction propre)")
                         continue
                     steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
@@ -2650,7 +2716,7 @@ class Generator:
                 model["graphql"] = graphql
                 http["body"] = {"graphql": graphql}
             else:
-                http["body"] = {"form": template} if form else {"json": template}
+                http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
         declaration: dict = {"id": name, "effect": operation.effect}
@@ -2801,6 +2867,9 @@ class Generator:
         elif model["body_kind"] == "form":
             headers["content-type"] = "application/x-www-form-urlencoded"
             request["body_form"] = {k: as_text(values[f]) for k, f in model["body"].items() if values.get(f) is not None}
+        elif model["body_kind"] == "form_brackets":
+            headers["content-type"] = "application/x-www-form-urlencoded"
+            request["body_form"] = bracket_pairs({k: values[f] for k, f in model["body"].items() if values.get(f) is not None})
         request["headers"] = headers
         if model["idempotency"]:
             request["headers_present"] = [model["idempotency"]]
@@ -3080,6 +3149,22 @@ def as_text(value) -> str:
     if isinstance(value, list):
         return [as_text(v) for v in value if v is not None]  # type: ignore[return-value]
     return str(value)
+
+
+def bracket_pairs(value, prefix: str = "") -> dict[str, str]:
+    """Champs d'un formulaire à clés imbriquées (encodeur form_brackets, calcul indépendant de
+    celui de Rust) : objet en clé[membre], liste en clé[rang], booléen true / false, nombre en
+    texte ; valeur nulle, objet ou liste vides omis."""
+    out: dict[str, str] = {}
+    if isinstance(value, dict):
+        for key, item in value.items():
+            out.update(bracket_pairs(item, f"{prefix}[{key}]" if prefix else str(key)))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            out.update(bracket_pairs(item, f"{prefix}[{index}]"))
+    elif value is not None:
+        out[prefix] = as_text(value)
+    return out
 
 
 def expected_next(pagination: dict | None, body, headers: dict, data, values: dict):

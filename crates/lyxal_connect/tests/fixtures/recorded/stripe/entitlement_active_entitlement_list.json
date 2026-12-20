@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/entitlements/active_entitlements",
+    "query": {
+      "customer": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "feature": {},
+          "id": "exemple",
+          "livemode": false,
+          "lookup_key": "exemple",
+          "object": "entitlements.active_entitlement"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "active_entitlements": [
+      {
+        "feature": {},
+        "id": "exemple",
+        "livemode": false,
+        "lookup_key": "exemple",
+        "object": "entitlements.active_entitlement"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

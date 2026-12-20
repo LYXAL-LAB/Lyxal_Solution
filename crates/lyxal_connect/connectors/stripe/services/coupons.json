@@ -1,0 +1,1224 @@
+{
+  "operations": [
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bons de réduction",
+        "en": "List all coupons"
+      },
+      "input": {
+        "fields": {
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupons"
+        ],
+        "query": {
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "coupons"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un bon de réduction",
+        "en": "Create a coupon"
+      },
+      "input": {
+        "fields": {
+          "amount_off": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "applies_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "products": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 5000
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "currency_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "forever",
+                    "once",
+                    "repeating"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "duration_in_months": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "max_redemptions": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "percent_off": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "redeem_by": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "amount_off": "input.amount_off",
+            "applies_to": "input.applies_to",
+            "currency": "input.currency",
+            "currency_options": "input.currency_options",
+            "duration": "input.duration",
+            "duration_in_months": "input.duration_in_months",
+            "expand": "input.expand",
+            "id": "input.id",
+            "max_redemptions": "input.max_redemptions",
+            "metadata": "input.metadata",
+            "name": "input.name",
+            "percent_off": "input.percent_off",
+            "redeem_by": "input.redeem_by"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "coupon_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bon de réduction",
+        "en": "Retrieve a coupon"
+      },
+      "input": {
+        "fields": {
+          "coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupons",
+          "input.coupon"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "coupon_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un bon de réduction",
+        "en": "Update a coupon"
+      },
+      "input": {
+        "fields": {
+          "coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "coupons",
+          "input.coupon"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "currency_options": "input.currency_options",
+            "expand": "input.expand",
+            "metadata": "input.metadata",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "coupon_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un bon de réduction",
+        "en": "Delete a coupon"
+      },
+      "input": {
+        "fields": {
+          "coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "coupons",
+          "input.coupon"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "promotion_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes promotionnels",
+        "en": "List all promotion codes"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "coupon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "promotion_codes"
+        ],
+        "query": {
+          "active": "input.active",
+          "code": "input.code",
+          "coupon": "input.coupon",
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "customer": "input.customer",
+          "customer_account": "input.customer_account",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "promotion_codes"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "promotion_code_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un code promotionnel",
+        "en": "Create a promotion code"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_redemptions": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "promotion": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "coupon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "coupon"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "restrictions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "first_time_transaction": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "minimum_amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "minimum_amount_currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "promotion_codes"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "code": "input.code",
+            "customer": "input.customer",
+            "customer_account": "input.customer_account",
+            "expand": "input.expand",
+            "expires_at": "input.expires_at",
+            "max_redemptions": "input.max_redemptions",
+            "metadata": "input.metadata",
+            "promotion": "input.promotion",
+            "restrictions": "input.restrictions"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "promotion_code_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un code promotionnel",
+        "en": "Retrieve a promotion code"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "promotion_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "promotion_codes",
+          "input.promotion_code"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "promotion_code_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un code promotionnel",
+        "en": "Update a promotion code"
+      },
+      "input": {
+        "fields": {
+          "promotion_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "restrictions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "promotion_codes",
+          "input.promotion_code"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "active": "input.active",
+            "expand": "input.expand",
+            "metadata": "input.metadata",
+            "restrictions": "input.restrictions"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "intent": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/payment_intents/exemple/amount_details_line_items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "discount_amount": 1,
+          "id": "exemple",
+          "object": "payment_intent_amount_details_line_item",
+          "payment_method_options": {
+            "card": {},
+            "card_present": {},
+            "klarna": {},
+            "paypal": {}
+          },
+          "product_code": "exemple",
+          "product_name": "exemple",
+          "quantity": 1,
+          "tax": {
+            "total_tax_amount": 1
+          },
+          "unit_cost": 1,
+          "unit_of_measure": "exemple"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "amount_details_line_items": [
+      {
+        "discount_amount": 1,
+        "id": "exemple",
+        "object": "payment_intent_amount_details_line_item",
+        "payment_method_options": {
+          "card": {},
+          "card_present": {},
+          "klarna": {},
+          "paypal": {}
+        },
+        "product_code": "exemple",
+        "product_name": "exemple",
+        "quantity": 1,
+        "tax": {
+          "total_tax_amount": 1
+        },
+        "unit_cost": 1,
+        "unit_of_measure": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

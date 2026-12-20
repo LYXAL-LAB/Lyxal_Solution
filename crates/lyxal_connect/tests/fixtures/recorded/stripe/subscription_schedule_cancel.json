@@ -1,0 +1,391 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "schedule": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/subscription_schedules/exemple/cancel",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "application": {},
+      "billing_mode": {
+        "flexible": {
+          "proration_discounts": "included"
+        },
+        "type": "classic",
+        "updated_at": 1
+      },
+      "canceled_at": 1,
+      "completed_at": 1,
+      "created": 1,
+      "current_phase": {
+        "end_date": 1,
+        "start_date": 1
+      },
+      "customer": {},
+      "customer_account": "exemple",
+      "default_settings": {
+        "application_fee_percent": 2,
+        "automatic_tax": {
+          "disabled_reason": "requires_location_inputs",
+          "enabled": false,
+          "liability": {
+            "account": {},
+            "type": "account"
+          }
+        },
+        "billing_cycle_anchor": "automatic",
+        "billing_thresholds": {
+          "amount_gte": 1,
+          "reset_billing_cycle_anchor": false
+        },
+        "collection_method": "charge_automatically",
+        "default_payment_method": {},
+        "description": "exemple",
+        "invoice_settings": {
+          "account_tax_ids": [
+            {}
+          ],
+          "custom_fields": [
+            {
+              "name": "exemple",
+              "value": "exemple"
+            }
+          ],
+          "days_until_due": 1,
+          "description": "exemple",
+          "footer": "exemple",
+          "issuer": {
+            "account": {},
+            "type": "account"
+          }
+        },
+        "on_behalf_of": {},
+        "transfer_data": {
+          "amount_percent": 2,
+          "destination": {}
+        }
+      },
+      "end_behavior": "cancel",
+      "id": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "object": "subscription_schedule",
+      "pause_schedules": [
+        {
+          "key": "exemple",
+          "pause": {
+            "pause_at": 1,
+            "settings": {
+              "bill_for": {
+                "outstanding_usage_through": {
+                  "type": "none"
+                },
+                "unused_time_from": {
+                  "type": "item_current_period_start"
+                }
+              },
+              "invoicing_behavior": "invoice",
+              "type": "subscription"
+            },
+            "status": {
+              "type": "error"
+            }
+          },
+          "resume": {
+            "resume_at": 1,
+            "settings": {
+              "billing_cycle_anchor": "resume_at",
+              "payment_behavior": "resume_on_payment_attempt",
+              "proration_behavior": "always_invoice"
+            },
+            "status": {
+              "type": "error"
+            }
+          }
+        }
+      ],
+      "phases": [
+        {
+          "add_invoice_items": [
+            {
+              "discounts": [],
+              "period": {
+                "end": {
+                  "type": "min_item_period_end"
+                },
+                "start": {
+                  "type": "max_item_period_start"
+                }
+              },
+              "price": {}
+            }
+          ],
+          "application_fee_percent": 2,
+          "automatic_tax": {
+            "disabled_reason": "requires_location_inputs",
+            "enabled": false,
+            "liability": {
+              "type": "account"
+            }
+          },
+          "billing_cycle_anchor": "automatic",
+          "billing_thresholds": {
+            "amount_gte": 1,
+            "reset_billing_cycle_anchor": false
+          },
+          "collection_method": "charge_automatically",
+          "currency": "EUR",
+          "default_payment_method": {},
+          "default_tax_rates": [
+            {
+              "active": false,
+              "created": 1,
+              "display_name": "exemple",
+              "id": "exemple",
+              "inclusive": false,
+              "livemode": false,
+              "object": "tax_rate",
+              "percentage": 2
+            }
+          ],
+          "description": "exemple",
+          "discounts": [
+            {}
+          ],
+          "end_date": 1,
+          "invoice_settings": {
+            "account_tax_ids": [],
+            "custom_fields": [],
+            "days_until_due": 1,
+            "description": "exemple",
+            "footer": "exemple",
+            "issuer": {
+              "type": "account"
+            }
+          },
+          "items": [
+            {
+              "discounts": [],
+              "price": {}
+            }
+          ],
+          "metadata": {},
+          "on_behalf_of": {},
+          "proration_behavior": "always_invoice",
+          "start_date": 1,
+          "transfer_data": {
+            "amount_percent": 2,
+            "destination": {}
+          },
+          "trial": false,
+          "trial_end": 1
+        }
+      ],
+      "released_at": 1,
+      "released_subscription": "exemple",
+      "status": "active",
+      "subscription": {},
+      "test_clock": {}
+    }
+  },
+  "output": {
+    "application": {},
+    "billing_mode": {
+      "flexible": {
+        "proration_discounts": "included"
+      },
+      "type": "classic",
+      "updated_at": 1
+    },
+    "canceled_at": 1,
+    "completed_at": 1,
+    "created": 1,
+    "current_phase": {
+      "end_date": 1,
+      "start_date": 1
+    },
+    "customer": {},
+    "customer_account": "exemple",
+    "default_settings": {
+      "application_fee_percent": 2,
+      "automatic_tax": {
+        "disabled_reason": "requires_location_inputs",
+        "enabled": false,
+        "liability": {
+          "account": {},
+          "type": "account"
+        }
+      },
+      "billing_cycle_anchor": "automatic",
+      "billing_thresholds": {
+        "amount_gte": 1,
+        "reset_billing_cycle_anchor": false
+      },
+      "collection_method": "charge_automatically",
+      "default_payment_method": {},
+      "description": "exemple",
+      "invoice_settings": {
+        "account_tax_ids": [
+          {}
+        ],
+        "custom_fields": [
+          {
+            "name": "exemple",
+            "value": "exemple"
+          }
+        ],
+        "days_until_due": 1,
+        "description": "exemple",
+        "footer": "exemple",
+        "issuer": {
+          "account": {},
+          "type": "account"
+        }
+      },
+      "on_behalf_of": {},
+      "transfer_data": {
+        "amount_percent": 2,
+        "destination": {}
+      }
+    },
+    "end_behavior": "cancel",
+    "id": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "object": "subscription_schedule",
+    "pause_schedules": [
+      {
+        "key": "exemple",
+        "pause": {
+          "pause_at": 1,
+          "settings": {
+            "bill_for": {
+              "outstanding_usage_through": {
+                "type": "none"
+              },
+              "unused_time_from": {
+                "type": "item_current_period_start"
+              }
+            },
+            "invoicing_behavior": "invoice",
+            "type": "subscription"
+          },
+          "status": {
+            "type": "error"
+          }
+        },
+        "resume": {
+          "resume_at": 1,
+          "settings": {
+            "billing_cycle_anchor": "resume_at",
+            "payment_behavior": "resume_on_payment_attempt",
+            "proration_behavior": "always_invoice"
+          },
+          "status": {
+            "type": "error"
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "add_invoice_items": [
+          {
+            "discounts": [],
+            "period": {
+              "end": {
+                "type": "min_item_period_end"
+              },
+              "start": {
+                "type": "max_item_period_start"
+              }
+            },
+            "price": {}
+          }
+        ],
+        "application_fee_percent": 2,
+        "automatic_tax": {
+          "disabled_reason": "requires_location_inputs",
+          "enabled": false,
+          "liability": {
+            "type": "account"
+          }
+        },
+        "billing_cycle_anchor": "automatic",
+        "billing_thresholds": {
+          "amount_gte": 1,
+          "reset_billing_cycle_anchor": false
+        },
+        "collection_method": "charge_automatically",
+        "currency": "EUR",
+        "default_payment_method": {},
+        "default_tax_rates": [
+          {
+            "active": false,
+            "created": 1,
+            "display_name": "exemple",
+            "id": "exemple",
+            "inclusive": false,
+            "livemode": false,
+            "object": "tax_rate",
+            "percentage": 2
+          }
+        ],
+        "description": "exemple",
+        "discounts": [
+          {}
+        ],
+        "end_date": 1,
+        "invoice_settings": {
+          "account_tax_ids": [],
+          "custom_fields": [],
+          "days_until_due": 1,
+          "description": "exemple",
+          "footer": "exemple",
+          "issuer": {
+            "type": "account"
+          }
+        },
+        "items": [
+          {
+            "discounts": [],
+            "price": {}
+          }
+        ],
+        "metadata": {},
+        "on_behalf_of": {},
+        "proration_behavior": "always_invoice",
+        "start_date": 1,
+        "transfer_data": {
+          "amount_percent": 2,
+          "destination": {}
+        },
+        "trial": false,
+        "trial_end": 1
+      }
+    ],
+    "released_at": 1,
+    "released_subscription": "exemple",
+    "status": "active",
+    "subscription": {},
+    "test_clock": {}
+  }
+}

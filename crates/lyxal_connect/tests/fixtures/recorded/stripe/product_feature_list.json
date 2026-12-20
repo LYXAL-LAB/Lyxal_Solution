@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "product": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/products/exemple/features",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "entitlement_feature": {
+            "active": false,
+            "id": "exemple",
+            "livemode": false,
+            "lookup_key": "exemple",
+            "metadata": {},
+            "name": "exemple",
+            "object": "entitlements.feature"
+          },
+          "id": "exemple",
+          "livemode": false,
+          "object": "product_feature"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "features": [
+      {
+        "entitlement_feature": {
+          "active": false,
+          "id": "exemple",
+          "livemode": false,
+          "lookup_key": "exemple",
+          "metadata": {},
+          "name": "exemple",
+          "object": "entitlements.feature"
+        },
+        "id": "exemple",
+        "livemode": false,
+        "object": "product_feature"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

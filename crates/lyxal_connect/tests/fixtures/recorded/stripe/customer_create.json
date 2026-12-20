@@ -3,24 +3,40 @@
   "auth_mode": "bearer",
   "input": {
     "email": "client@exemple.test",
+    "name": "Dupont BTP",
     "metadata": {
       "chantier": "C-12"
-    }
+    },
+    "address": {
+      "city": "Toulouse",
+      "country": "FR",
+      "postal_code": "31000"
+    },
+    "expand": [
+      "tax_ids"
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v1/customers",
+    "query": {},
+    "body_form": {
+      "address[city]": "Toulouse",
+      "address[country]": "FR",
+      "address[postal_code]": "31000",
+      "email": "client@exemple.test",
+      "expand[0]": "tax_ids",
+      "metadata[chantier]": "C-12",
+      "name": "Dupont BTP"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
       "content-type": "application/x-www-form-urlencoded"
     },
     "headers_present": [
       "idempotency-key"
-    ],
-    "body_form": {
-      "email": "client@exemple.test",
-      "metadata[chantier]": "C-12"
-    }
+    ]
   },
   "response": {
     "status": 200,
@@ -28,14 +44,466 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "cus_2",
-      "email": "client@exemple.test",
-      "livemode": false
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      },
+      "balance": 1,
+      "business_name": "exemple",
+      "cash_balance": {
+        "available": {},
+        "customer": "exemple",
+        "customer_account": "exemple",
+        "livemode": false,
+        "object": "cash_balance",
+        "settings": {
+          "reconciliation_mode": "automatic",
+          "using_merchant_default": false
+        }
+      },
+      "created": 1,
+      "currency": "exemple",
+      "customer_account": "exemple",
+      "default_source": {},
+      "delinquent": false,
+      "description": "exemple",
+      "discount": {
+        "checkout_session": "exemple",
+        "customer": {},
+        "customer_account": "exemple",
+        "end": 1,
+        "id": "exemple",
+        "invoice": "exemple",
+        "invoice_item": "exemple",
+        "object": "discount",
+        "promotion_code": {},
+        "source": {
+          "coupon": {},
+          "type": "coupon"
+        },
+        "start": 1,
+        "subscription": "exemple",
+        "subscription_item": "exemple"
+      },
+      "email": "exemple",
+      "id": "exemple",
+      "individual_name": "exemple",
+      "invoice_credit_balance": {},
+      "invoice_prefix": "exemple",
+      "invoice_settings": {
+        "custom_fields": [
+          {
+            "name": "exemple",
+            "value": "exemple"
+          }
+        ],
+        "default_payment_method": {},
+        "footer": "exemple",
+        "rendering_options": {
+          "amount_tax_display": "exemple",
+          "template": "exemple"
+        }
+      },
+      "livemode": false,
+      "metadata": {},
+      "name": "exemple",
+      "next_invoice_sequence": 1,
+      "object": "customer",
+      "phone": "+33612345678",
+      "preferred_locales": [
+        "exemple"
+      ],
+      "shipping": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "carrier": "exemple",
+        "name": "exemple",
+        "phone": "+33612345678",
+        "tracking_number": "exemple"
+      },
+      "sources": {
+        "data": [
+          {}
+        ],
+        "has_more": false,
+        "object": "list",
+        "url": "exemple"
+      },
+      "subscriptions": {
+        "data": [
+          {
+            "application": {},
+            "application_fee_percent": 2,
+            "automatic_tax": {
+              "enabled": false
+            },
+            "billing_cycle_anchor": 1,
+            "billing_cycle_anchor_config": {
+              "day_of_month": 1
+            },
+            "billing_mode": {
+              "type": "classic"
+            },
+            "billing_schedules": [],
+            "billing_thresholds": {},
+            "cancel_at": 1,
+            "cancel_at_period_end": false,
+            "canceled_at": 1,
+            "cancellation_details": {},
+            "collection_method": "charge_automatically",
+            "created": 1,
+            "currency": "EUR",
+            "customer": {},
+            "customer_account": "exemple",
+            "days_until_due": 1,
+            "default_payment_method": {},
+            "default_source": {},
+            "default_tax_rates": [],
+            "description": "exemple",
+            "discounts": [],
+            "ended_at": 1,
+            "id": "exemple",
+            "invoice_settings": {
+              "issuer": {
+                "type": "account"
+              }
+            },
+            "items": {
+              "data": [],
+              "has_more": false,
+              "object": "list",
+              "url": "exemple"
+            },
+            "latest_invoice": {},
+            "livemode": false,
+            "managed_payments": {
+              "enabled": false
+            },
+            "metadata": {},
+            "next_pending_invoice_item_invoice": 1,
+            "object": "subscription",
+            "on_behalf_of": {},
+            "pause_collection": {
+              "behavior": "keep_as_draft"
+            },
+            "payment_settings": {},
+            "pending_invoice_item_interval": {
+              "interval": "day",
+              "interval_count": 1
+            },
+            "pending_setup_intent": {},
+            "pending_update": {
+              "expires_at": 1
+            },
+            "presentment_details": {
+              "presentment_currency": "exemple"
+            },
+            "schedule": {},
+            "start_date": 1,
+            "status": "active",
+            "status_details": {
+              "paused": {
+                "subscription": {
+                  "type": "final_payment_failure"
+                },
+                "transitioned_at": 1,
+                "type": "subscription"
+              }
+            },
+            "test_clock": {},
+            "transfer_data": {
+              "destination": {}
+            },
+            "trial_end": 1,
+            "trial_settings": {
+              "end_behavior": {
+                "missing_payment_method": "cancel"
+              }
+            },
+            "trial_start": 1
+          }
+        ],
+        "has_more": false,
+        "object": "list",
+        "url": "exemple"
+      },
+      "tax": {
+        "automatic_tax": "failed",
+        "ip_address": "exemple",
+        "location": {
+          "country": "exemple",
+          "source": "billing_address",
+          "state": "exemple"
+        },
+        "provider": "anrok"
+      },
+      "tax_exempt": "exempt",
+      "tax_ids": {
+        "data": [
+          {
+            "country": "exemple",
+            "created": 1,
+            "customer": {},
+            "customer_account": "exemple",
+            "id": "exemple",
+            "livemode": false,
+            "object": "tax_id",
+            "owner": {
+              "type": "account"
+            },
+            "type": "ad_nrt",
+            "value": "exemple",
+            "verification": {
+              "status": "pending"
+            }
+          }
+        ],
+        "has_more": false,
+        "object": "list",
+        "url": "exemple"
+      },
+      "test_clock": {}
     }
   },
   "output": {
-    "id": "cus_2",
-    "email": "client@exemple.test",
-    "livemode": false
+    "address": {
+      "city": "exemple",
+      "country": "exemple",
+      "line1": "exemple",
+      "line2": "exemple",
+      "postal_code": "exemple",
+      "state": "exemple"
+    },
+    "balance": 1,
+    "business_name": "exemple",
+    "cash_balance": {
+      "available": {},
+      "customer": "exemple",
+      "customer_account": "exemple",
+      "livemode": false,
+      "object": "cash_balance",
+      "settings": {
+        "reconciliation_mode": "automatic",
+        "using_merchant_default": false
+      }
+    },
+    "created": 1,
+    "currency": "exemple",
+    "customer_account": "exemple",
+    "default_source": {},
+    "delinquent": false,
+    "description": "exemple",
+    "discount": {
+      "checkout_session": "exemple",
+      "customer": {},
+      "customer_account": "exemple",
+      "end": 1,
+      "id": "exemple",
+      "invoice": "exemple",
+      "invoice_item": "exemple",
+      "object": "discount",
+      "promotion_code": {},
+      "source": {
+        "coupon": {},
+        "type": "coupon"
+      },
+      "start": 1,
+      "subscription": "exemple",
+      "subscription_item": "exemple"
+    },
+    "email": "exemple",
+    "id": "exemple",
+    "individual_name": "exemple",
+    "invoice_credit_balance": {},
+    "invoice_prefix": "exemple",
+    "invoice_settings": {
+      "custom_fields": [
+        {
+          "name": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "default_payment_method": {},
+      "footer": "exemple",
+      "rendering_options": {
+        "amount_tax_display": "exemple",
+        "template": "exemple"
+      }
+    },
+    "livemode": false,
+    "metadata": {},
+    "name": "exemple",
+    "next_invoice_sequence": 1,
+    "object": "customer",
+    "phone": "+33612345678",
+    "preferred_locales": [
+      "exemple"
+    ],
+    "shipping": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      },
+      "carrier": "exemple",
+      "name": "exemple",
+      "phone": "+33612345678",
+      "tracking_number": "exemple"
+    },
+    "sources": {
+      "data": [
+        {}
+      ],
+      "has_more": false,
+      "object": "list",
+      "url": "exemple"
+    },
+    "subscriptions": {
+      "data": [
+        {
+          "application": {},
+          "application_fee_percent": 2,
+          "automatic_tax": {
+            "enabled": false
+          },
+          "billing_cycle_anchor": 1,
+          "billing_cycle_anchor_config": {
+            "day_of_month": 1
+          },
+          "billing_mode": {
+            "type": "classic"
+          },
+          "billing_schedules": [],
+          "billing_thresholds": {},
+          "cancel_at": 1,
+          "cancel_at_period_end": false,
+          "canceled_at": 1,
+          "cancellation_details": {},
+          "collection_method": "charge_automatically",
+          "created": 1,
+          "currency": "EUR",
+          "customer": {},
+          "customer_account": "exemple",
+          "days_until_due": 1,
+          "default_payment_method": {},
+          "default_source": {},
+          "default_tax_rates": [],
+          "description": "exemple",
+          "discounts": [],
+          "ended_at": 1,
+          "id": "exemple",
+          "invoice_settings": {
+            "issuer": {
+              "type": "account"
+            }
+          },
+          "items": {
+            "data": [],
+            "has_more": false,
+            "object": "list",
+            "url": "exemple"
+          },
+          "latest_invoice": {},
+          "livemode": false,
+          "managed_payments": {
+            "enabled": false
+          },
+          "metadata": {},
+          "next_pending_invoice_item_invoice": 1,
+          "object": "subscription",
+          "on_behalf_of": {},
+          "pause_collection": {
+            "behavior": "keep_as_draft"
+          },
+          "payment_settings": {},
+          "pending_invoice_item_interval": {
+            "interval": "day",
+            "interval_count": 1
+          },
+          "pending_setup_intent": {},
+          "pending_update": {
+            "expires_at": 1
+          },
+          "presentment_details": {
+            "presentment_currency": "exemple"
+          },
+          "schedule": {},
+          "start_date": 1,
+          "status": "active",
+          "status_details": {
+            "paused": {
+              "subscription": {
+                "type": "final_payment_failure"
+              },
+              "transitioned_at": 1,
+              "type": "subscription"
+            }
+          },
+          "test_clock": {},
+          "transfer_data": {
+            "destination": {}
+          },
+          "trial_end": 1,
+          "trial_settings": {
+            "end_behavior": {
+              "missing_payment_method": "cancel"
+            }
+          },
+          "trial_start": 1
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "url": "exemple"
+    },
+    "tax": {
+      "automatic_tax": "failed",
+      "ip_address": "exemple",
+      "location": {
+        "country": "exemple",
+        "source": "billing_address",
+        "state": "exemple"
+      },
+      "provider": "anrok"
+    },
+    "tax_exempt": "exempt",
+    "tax_ids": {
+      "data": [
+        {
+          "country": "exemple",
+          "created": 1,
+          "customer": {},
+          "customer_account": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "object": "tax_id",
+          "owner": {
+            "type": "account"
+          },
+          "type": "ad_nrt",
+          "value": "exemple",
+          "verification": {
+            "status": "pending"
+          }
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "url": "exemple"
+    },
+    "test_clock": {}
   }
 }

@@ -1,44 +1,1538 @@
 {
   "operations": [
     {
-      "id": "invoice_create",
+      "id": "billing_alert_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes de facturation",
+        "en": "List billing alerts"
+      },
+      "input": {
+        "fields": {
+          "alert_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "usage_threshold"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "meter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "alerts"
+        ],
+        "query": {
+          "alert_type": "input.alert_type",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "meter": "input.meter",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "alerts"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_alert_create",
       "effect": "write",
       "labels": {
-        "fr": "Créer une facture brouillon",
-        "en": "Create a draft invoice"
+        "fr": "Créer une alerte de facturation",
+        "en": "Create a billing alert"
+      },
+      "input": {
+        "fields": {
+          "alert_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "usage_threshold"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "usage_threshold": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "customer": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 5000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "customer"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "gte": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "meter": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 5000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "recurrence": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "one_time"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "alerts"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "alert_type": "input.alert_type",
+            "expand": "input.expand",
+            "title": "input.title",
+            "usage_threshold": "input.usage_threshold"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_alert_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte de facturation",
+        "en": "Retrieve a billing alert"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "alerts",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_alert_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une alerte de facturation",
+        "en": "Activate a billing alert"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "alerts",
+          "input.id",
+          "activate"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_alert_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une alerte de facturation",
+        "en": "Archive a billing alert"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "alerts",
+          "input.id",
+          "archive"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_alert_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une alerte de facturation",
+        "en": "Deactivate a billing alert"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "alerts",
+          "input.id",
+          "deactivate"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_credit_balance_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé du solde de crédits d'un client",
+        "en": "Retrieve the credit balance summary for a customer"
       },
       "input": {
         "fields": {
           "customer": {
             "pipeline": [
               {
-                "rule": "regex",
+                "rule": "required_string",
                 "options": {
-                  "pattern": "^cus_[A-Za-z0-9]{1,64}$"
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter_credit_grant": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "applicability_scope",
+                    "credit_grant"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "credit_balance_summary"
+        ],
+        "query": {
+          "customer": "input.customer",
+          "customer_account": "input.customer_account",
+          "expand[]": "input.expand",
+          "filter[credit_grant]": "input.filter_credit_grant",
+          "filter[type]": "input.filter_type"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "output": {
+        "pointer": "/balances",
+        "key": "credit_balance_summary"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_credit_balance_transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements de solde de crédits",
+        "en": "List credit balance transactions"
+      },
+      "input": {
+        "fields": {
+          "credit_grant": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "credit_balance_transactions"
+        ],
+        "query": {
+          "credit_grant": "input.credit_grant",
+          "customer": "input.customer",
+          "customer_account": "input.customer_account",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "credit_balance_transactions"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_credit_balance_transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mouvement de solde de crédits",
+        "en": "Retrieve a credit balance transaction"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "credit_balance_transactions",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_credit_grant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributions de crédits",
+        "en": "List credit grants"
+      },
+      "input": {
+        "fields": {
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "credit_grants"
+        ],
+        "query": {
+          "customer": "input.customer",
+          "customer_account": "input.customer_account",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "credit_grants"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_credit_grant_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une attribution de crédits",
+        "en": "Create a credit grant"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "monetary": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "monetary"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ],
             "required": true
           },
-          "days_until_due": {
+          "applicability_config": {
             "pipeline": [
               {
-                "rule": "integer",
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
                 "options": {
-                  "max_value": 365,
-                  "min_value": 0
+                  "schema": {
+                    "fields": {
+                      "scope": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "price_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "metered"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "prices": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "id": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 5000
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ],
-            "default": 30
+            "required": true
           },
-          "description": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid",
+                    "promotional"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
-                  "max_length": 500,
-                  "min_length": 1
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "credit_grants"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "amount": "input.amount",
+            "applicability_config": "input.applicability_config",
+            "category": "input.category",
+            "customer": "input.customer",
+            "customer_account": "input.customer_account",
+            "effective_at": "input.effective_at",
+            "expand": "input.expand",
+            "expires_at": "input.expires_at",
+            "metadata": "input.metadata",
+            "name": "input.name",
+            "priority": "input.priority"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_credit_grant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une attribution de crédits",
+        "en": "Retrieve a credit grant"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "credit_grants",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_credit_grant_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une attribution de crédits",
+        "en": "Update a credit grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
                 }
               }
             ]
@@ -51,7 +1545,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 4096
+                  "max_length": 65536
                 }
               }
             ]
@@ -59,11 +1553,1650 @@
         },
         "unknown_keys": "reject"
       },
-      "idempotency_header": "idempotency-key",
-      "functions": {
-        "request": true,
-        "response": true
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "credit_grants",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand",
+            "expires_at": "input.expires_at",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_credit_grant_expire",
+      "effect": "write",
+      "labels": {
+        "fr": "Faire expirer une attribution de crédits",
+        "en": "Expire a credit grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "credit_grants",
+          "input.id",
+          "expire"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_credit_grant_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une attribution de crédits",
+        "en": "Void a credit grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "credit_grants",
+          "input.id",
+          "void"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_feedback_option_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les options de retour d'annulation",
+        "en": "List all feedback options"
+      },
+      "input": {
+        "fields": {
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "feedback_options"
+        ],
+        "query": {
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after",
+          "status": "input.status"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "feedback_options"
+      },
+      "errors": {
+        "style": "stripe"
       }
+    },
+    {
+      "id": "billing_feedback_option_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une option de retour d'annulation",
+        "en": "Create a feedback option"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "feedback_options"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "description": "input.description",
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_feedback_option_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une option de retour d'annulation",
+        "en": "Retrieve a feedback option"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "feedback_options",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_feedback_option_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une option de retour d'annulation",
+        "en": "Update a feedback option"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "feedback_options",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "description": "input.description",
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_feedback_option_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une option de retour d'annulation",
+        "en": "Deactivate a feedback option"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "feedback_options",
+          "input.id",
+          "deactivate"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_event_adjustment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une correction d'événement de compteur de facturation",
+        "en": "Create a billing meter event adjustment"
+      },
+      "input": {
+        "fields": {
+          "cancel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cancel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meter_event_adjustments"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "cancel": "input.cancel",
+            "event_name": "input.event_name",
+            "expand": "input.expand",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_event_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un événement de compteur de facturation",
+        "en": "Create a billing meter event"
+      },
+      "input": {
+        "fields": {
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "payload": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meter_events"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "event_name": "input.event_name",
+            "expand": "input.expand",
+            "identifier": "input.identifier",
+            "payload": "input.payload",
+            "timestamp": "input.timestamp"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les compteurs de facturation",
+        "en": "List billing meters"
+      },
+      "input": {
+        "fields": {
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "meters"
+        ],
+        "query": {
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after",
+          "status": "input.status"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "meters"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_meter_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compteur de facturation",
+        "en": "Create a billing meter"
+      },
+      "input": {
+        "fields": {
+          "customer_mapping": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "event_payload_key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "by_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "default_aggregation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "formula": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "count",
+                                "last",
+                                "sum"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_time_window": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "hour"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "value_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "event_payload_key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meters"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "customer_mapping": "input.customer_mapping",
+            "default_aggregation": "input.default_aggregation",
+            "display_name": "input.display_name",
+            "event_name": "input.event_name",
+            "event_time_window": "input.event_time_window",
+            "expand": "input.expand",
+            "value_settings": "input.value_settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compteur de facturation",
+        "en": "Retrieve a billing meter"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "meters",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_meter_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compteur de facturation",
+        "en": "Update a billing meter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meters",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "display_name": "input.display_name",
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un compteur de facturation",
+        "en": "Deactivate a billing meter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meters",
+          "input.id",
+          "deactivate"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "billing_meter_event_summary_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les résumés d'événements d'un compteur de facturation",
+        "en": "List billing meter event summaries"
+      },
+      "input": {
+        "fields": {
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "value_grouping_window": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "hour"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "meters",
+          "input.id",
+          "event_summaries"
+        ],
+        "query": {
+          "customer": "input.customer",
+          "end_time": "input.end_time",
+          "ending_before": "input.ending_before",
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "start_time": "input.start_time",
+          "starting_after": "input.starting_after",
+          "value_grouping_window": "input.value_grouping_window"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "event_summaries"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "billing_meter_reactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver un compteur de facturation",
+        "en": "Reactivate a billing meter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "billing",
+          "meters",
+          "input.id",
+          "reactivate"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
     }
   ]
 }

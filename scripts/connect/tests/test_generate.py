@@ -656,6 +656,49 @@ class SeveralFiles(unittest.TestCase):
         self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), [])
         self.assertEqual(generator.alternative_scopes, {"x:readonly", "x:all"})
 
+    def test_bracket_forms_deep_objects_and_empty_bodies(self):
+        spec = copy.deepcopy(MINIMAL)
+        get = spec["paths"]["/v1/widgets"]["get"]
+        get["parameters"] += [
+            {"name": "created", "in": "query", "style": "deepObject", "explode": True, "schema": {"anyOf": [
+                {"type": "object", "properties": {"gt": {"type": "integer"}, "gte": {"type": "integer"}}},
+                {"type": "integer"}]}},
+            {"name": "expand", "in": "query", "style": "deepObject", "explode": True,
+             "schema": {"type": "array", "items": {"type": "string", "maxLength": 5000}}},
+        ]
+        # Corps vide et fermé sur une lecture (Stripe) : aucun corps
+        get["requestBody"] = {"required": False, "content": {"application/x-www-form-urlencoded": {"schema": {
+            "type": "object", "properties": {}, "additionalProperties": False}}}}
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"] = {"content": {"application/x-www-form-urlencoded": {"schema": {
+            "type": "object", "required": ["name"], "properties": {
+                "name": {"type": "string", "maxLength": 80},
+                "metadata": {"type": "object", "additionalProperties": {"type": "string"}},
+                "items": {"type": "array", "items": {"type": "object", "properties": {"price": {"type": "string"}}}}}}}}}
+        settings = SETTINGS.replace("[test]", '[body]\nform_encoder = "form_brackets"\n\n[inputs]\ndeep_object = true\n\n'
+                                    '[cases.input.widget_create]\nname = "Roue"\nmetadata = { lot = "3" }\n'
+                                    'items = [{ price = "p_1" }]\n\n[cases.input.widget_list]\ncreated_gte = 1764583200\n'
+                                    'expand = ["data.owner"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            listed = operations["widget_list"]
+            self.assertNotIn("body", listed["http"])
+            self.assertEqual({k: v for k, v in listed["http"]["query"].items() if k != "cursor"},
+                             {"created[gt]": "input.created_gt", "created[gte]": "input.created_gte",
+                              "created": "input.created", "expand[]": "input.expand"})
+            self.assertEqual(operations["widget_create"]["http"]["body"],
+                             {"encoder": "form_brackets", "value": {"name": "input.name", "metadata": "input.metadata", "items": "input.items"}})
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["request"]["headers"]["content-type"], "application/x-www-form-urlencoded")
+            self.assertEqual(case["request"]["body_form"], {"name": "Roue", "metadata[lot]": "3", "items[0][price]": "p_1"})
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["request"]["query"]["created[gte]"], "1764583200")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        self.assertEqual(generate.bracket_pairs({"a": {"b": [1, None, True]}, "c": None}), {"a[b][0]": "1", "a[b][2]": "true"})
+
 
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):

@@ -20,7 +20,8 @@ index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application M
 main, abonnements du lot B), la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
 intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B1** (connecteurs
 générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
-Business) et la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) ; la suite est dans
+Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) et la **PR V1-1**
+(Stripe complet, généré depuis sa spécification) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -29,7 +30,7 @@ Business) et la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) ;
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés), et ceux du lot B
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
@@ -296,7 +297,9 @@ en échec, l'autorisation échoue (`CONNECT_OAUTH_EXCHANGE_FAILED`).
 fabriqué par `lettre`, rendu `{ raw, threadId }` pour Gmail), `multipart_related` (téléversement
 Google Drive : métadonnées JSON sérialisées par Rust, contenu décodé du Base64) et
 `multipart_form_data` (formulaire en plusieurs parties : champs texte et un fichier) ; séparations
-tirées par `OsRng`. **En-têtes JSON** (`json_headers`) : objet sérialisé par Rust en JSON ASCII
+tirées par `OsRng` ; `form_brackets` (formulaire `application/x-www-form-urlencoded` à crochets de
+Stripe : objets en `clé[sous-clé]`, listes en `clé[0]`, valeurs vides omises ; 8 niveaux et
+4 096 champs au plus, noms sans crochet ni caractère de contrôle, PR V1-1). **En-têtes JSON** (`json_headers`) : objet sérialisé par Rust en JSON ASCII
 (caractères hors ASCII en `\uXXXX`, décision L45), contrôlé comme un en-tête.
 
 ### Mesure des allers-retours
@@ -992,6 +995,67 @@ Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.
 et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
 Rust n'a changé.
 
+## Connecteur Stripe complet (PR V1-1)
+
+Premier connecteur de la V1 porté sur la chaîne de génération (plan §8.1, ligne `stripe`) : le
+paquet écrit à la main (services `core` et `billing`, six opérations) est remplacé par toute l'API
+de Stripe, **générée** par `scripts/connect/generate.py` depuis `stripe/openapi`
+(`openapi/spec3.json`, OpenAPI 3.0.0, version d'API `2026-09-30.endive`), relue (points de
+`coverage.md` cochés), complétée par deux opérations écrites à la main (`keep` de
+`generate.toml`). Version du paquet : `0.2.0` (rupture). Spécification sous licence MIT,
+**recopiée** avec sa licence dans `specs/stripe/` (comme GitHub) : `generate.py --check` rejoue la
+génération dans la CI sans réseau.
+
+| Élément | Contenu |
+| :--- | :--- |
+| Opérations | 562 (560 générées, 2 à la main), 38 services (`accounts`, `balance`, `billing`, `billing_portal`, `charges`, `checkout`, `climate`, `coupons`, `credit_notes`, `customers`, `disputes`, `entitlements`, `events`, `files`, `financial_connections`, `forwarding`, `identity`, `invoices`, `issuing`, `payment_intents`, `payment_links`, `payment_methods`, `payment_records`, `payouts`, `products`, `quotes`, `radar`, `refunds`, `reporting`, `setup_intents`, `subscriptions`, `tax`, `terminal`, `tokens`, `transfers`, `treasury`, `webhook_endpoints`, `apps`) choisis par préfixe du chemin (`[[services.prefix]]`) |
+| Exclues (52, avec leur raison) | 44 aides de test `/v1/test_helpers/*` (plan §8.1) ; 6 dépréciées par la spécification (cartes et comptes bancaires d'un client par les anciens chemins, approbation et refus d'une autorisation Issuing) ; `POST /v1/files` et `GET /v1/quotes/{quote}/pdf` (hôte de contenu `files.stripe.com`, reportés) |
+| Moyen | Clé secrète ou restreinte (Bearer) ; essai et « qui suis-je » : `account_whoami` |
+| Requêtes | En-tête `Stripe-Version: 2026-09-30.endive` fixé (`[headers]`) ; corps des écritures en formulaire à crochets (encodeur `form_brackets`, `[body] form_encoder`) ; paramètres de requête `deepObject` dépliés (`created[gte]`, `expand[]` ; `[inputs] deep_object`) ; `Idempotency-Key` sur toutes les écritures (`[writes] idempotency_header`) |
+| Pagination | Listes : `cursor_param` sur `starting_after` (dernier identifiant de `data`, tant que `has_more`) ; recherches (`*_search`, 7) : `cursor_param` sur `page` (`next_page`, tant que `has_more`) ; 4 listes sans pagination chez Stripe |
+| Erreurs | Style `stripe` (`error.code`, sinon `error.type` ; paramètre refusé en `CONNECT_INPUT_INVALID` avec `param`) |
+| Écritures sensibles | 94 notées dans `coverage.md` (suppressions, débits, remboursements, versements, virements, paiements, moyens de paiement) : Stripe n'a pas de portée OAuth par opération ; restriction par une clé restreinte côté Stripe |
+| Déclencheurs | Inchangés : `events` (point d'arrivée `stripe_webhook_endpoint` créé par l'API, signature `Stripe-Signature`) et `events_polled` (`event_changes`) |
+| Cas enregistrés | 638 (un par opération, un `404` et un `429` par service), rejoués par `tests/it/execute.rs` (`recorded_cases_stripe`) ; fonctions propres jouées par `tests/connectors/stripe.test.surql` |
+
+Opérations écrites à la main (`connectors/stripe/functions/stripe.surql`) : `account_whoami`
+(`GET /v1/account` ; compte extérieur = compte Stripe, libellé : nom affiché, sinon nom de
+l'entreprise, sinon adresse ; pays) et `event_changes` (interrogation des événements, inchangée
+depuis la PR A5) ; aide `fn::connect_op_stripe_v0_error`.
+
+Générateur (`scripts/connect/generate.py`), changements de la PR V1-1, essayés par
+`scripts/connect/tests/test_generate.py` :
+
+* `[body] form_encoder = "form_brackets"` : corps de formulaire écrit `{ encoder: "form_brackets",
+  value }`, objets et listes gardés ; requête attendue des cas aplatie à crochets (`body_form`) ;
+* `[inputs] deep_object = true` : paramètre de requête `style: deepObject` déplié : membres
+  simples d'un objet en `nom[membre]` (entrée `nom_membre`), liste de valeurs en `nom[]`, valeur
+  simple en `nom` ;
+* corps facultatif, objet fermé sans propriété (Stripe le déclare sur ses lectures et
+  suppressions) : aucun corps (règle générale ; les autres connecteurs générés sont reproduits à
+  l'identique).
+
+Rust : encodeur `form_brackets` (`src/encoder.rs`, liste fermée `schemes::ENCODER`), dépendance
+`form_urlencoded` (déjà dans l'arbre par `lyxal_outbound`). Aucun SurrealQL du module, aucune
+table, aucune fonction publique n'a changé.
+
+## Décisions prises en PR V1-1, absentes du plan (à valider par le CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Formulaires de Stripe | Encodeur Rust `form_brackets` ajouté à la liste fermée (objets et listes imbriqués à crochets), plutôt qu'un aplatissement en SurrealQL dans chaque opération : la forme du corps reste une valeur, l'encodage est fait une fois, borné, et la requête attendue des cas reste un formulaire |
+| Paramètres `deepObject` | Dépliés par le générateur (`[inputs] deep_object`) en entrées simples ; un membre non simple d'un objet `deepObject` est noté et non repris |
+| Corps vides des lectures | Corps facultatif, objet fermé sans propriété : aucun corps, pour tous les connecteurs générés (sans effet sur ceux qui existent) |
+| Spécification | Recopiée dans `specs/stripe/` avec sa licence MIT (8,3 Mio), comme GitHub, pour une génération reproduite dans la CI sans réseau ; `[source] download` noté pour `spec_watch.py --fetch` |
+| Version d'API | `Stripe-Version` fixé à la version de la spécification (`2026-09-30.endive`) sur les opérations générées ; les deux opérations écrites à la main ne l'envoient pas (version du compte), comme avant |
+| Noms | `account_get` (essai et « qui suis-je ») renommé `account_whoami` (forme `<x>_whoami` des connecteurs générés) ; `account_get` est désormais l'opération générée `GET /v1/account` (compte entier) ; `customer_list`, `payment_intent_list`, `customer_create`, `invoice_create` gardent leur nom (générées) ; table `[names]` relue (recherches en `*_search`, réglages en `*_settings_get` / `_update`, `connected_account_get` pour `GET /v1/accounts/{account}`) |
+| `invoice_create` | Opération générée : elle ne force plus `auto_advance` faux ni `collection_method` (l'appelant les choisit ; défaut de Stripe : finalisation automatique) |
+| Idempotence | `Idempotency-Key` sur toutes les écritures, suppressions comprises (sans effet chez Stripe sur une suppression, sans risque) |
+| Devises | Règle `currency_code` de `lyxal_core` (code ISO 4217 rendu en majuscules) ; Stripe documente des codes en minuscules : acceptation des majuscules **à vérifier aux essais réels** (sinon, réglage du générateur pour une règle en minuscules) |
+| Moyens | Clé secrète ou restreinte (Bearer) seulement : Basic (clé en nom d'utilisateur) non gardé (même effet) ; OAuth de Stripe Connect hors du périmètre |
+| Reportés | Envoi d'un fichier (`POST /v1/files`) et PDF d'un devis (`GET /v1/quotes/{quote}/pdf`) : hôte de contenu `files.stripe.com` ; à écrire à la main (encodeur `multipart_form_data`, sortie binaire) |
+| Écritures sensibles | Notées dans `coverage.md`, sans portée distincte (Stripe n'en a pas) |
+
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points
@@ -1647,7 +1711,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `ConnectModule` | Descripteur conforme au manifeste ; hook `install` : planifications, enregistrement des paquets embarqués (`RELEASE_CONNECTORS` : `HTTP`, `GOOGLE`, `MICROSOFT`, `SLACK`, `STRIPE`, `WEBHOOK`), tâche `connect.catalog_install` lancée si une release change un paquet installé |
 | `ConnectClient` | `execute(&appelant, ExecuteRequest)` → `ExecuteOutput` / `ExecuteError` ; `test(&appelant, connexion, langue)` → `TestOutcome { ok, code, connection }` ; `whoami_with_token(connecteur, majeure, jeton)` → `Option<Account>` ; `ConnectClient::new` (exécutant ouvert) ou `::lazy` (exécutant ouvert au premier appel, hôte) ; `ClientParts` |
 | `Catalog` | Profils d'exécution (`Profile` : débit `RateSpec`, `RateLevel`), `list` (recherche plein texte des connecteurs installés), `packages` (catalogue publié), `search` (opérations) |
-| `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related`, `multipart_form_data` |
+| `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related`, `multipart_form_data`, `form_brackets` |
 | `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque paquet (répertoire) ; `--surql` (fichiers SurrealQL seuls, connecteur `essai`) ; `--core-allowlist` |
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |

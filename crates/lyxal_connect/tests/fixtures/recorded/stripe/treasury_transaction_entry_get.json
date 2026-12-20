@@ -1,0 +1,972 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/treasury/transaction_entries/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "balance_impact": {
+        "cash": 1,
+        "inbound_pending": 1,
+        "outbound_pending": 1
+      },
+      "created": 1,
+      "currency": "EUR",
+      "effective_at": 1,
+      "financial_account": "exemple",
+      "flow": "exemple",
+      "flow_details": {
+        "credit_reversal": {
+          "amount": 1,
+          "created": 1,
+          "currency": "EUR",
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "network": "ach",
+          "object": "treasury.credit_reversal",
+          "received_credit": "exemple",
+          "status": "canceled",
+          "status_transitions": {
+            "posted_at": 1
+          },
+          "transaction": {}
+        },
+        "debit_reversal": {
+          "amount": 1,
+          "created": 1,
+          "currency": "EUR",
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "linked_flows": {
+            "issuing_dispute": "exemple"
+          },
+          "livemode": false,
+          "metadata": {},
+          "network": "ach",
+          "object": "treasury.debit_reversal",
+          "received_debit": "exemple",
+          "status": "failed",
+          "status_transitions": {
+            "completed_at": 1
+          },
+          "transaction": {}
+        },
+        "inbound_transfer": {
+          "amount": 1,
+          "cancelable": false,
+          "created": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "failure_details": {
+            "code": "account_closed"
+          },
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "linked_flows": {
+            "received_debit": "exemple"
+          },
+          "livemode": false,
+          "metadata": {},
+          "object": "treasury.inbound_transfer",
+          "origin_payment_method": "exemple",
+          "origin_payment_method_details": {
+            "billing_details": {
+              "address": {}
+            },
+            "type": "us_bank_account",
+            "us_bank_account": {
+              "network": "ach"
+            }
+          },
+          "returned": false,
+          "statement_descriptor": "exemple",
+          "status": "canceled",
+          "status_transitions": {
+            "canceled_at": 1,
+            "failed_at": 1,
+            "succeeded_at": 1
+          },
+          "transaction": {}
+        },
+        "issuing_authorization": {
+          "amount": 1,
+          "amount_details": {
+            "atm_fee": 1,
+            "cashback_amount": 1
+          },
+          "approved": false,
+          "authorization_method": "chip",
+          "balance_transactions": [
+            {
+              "amount": 1,
+              "available_on": 1,
+              "balance_type": "issuing",
+              "created": 1,
+              "currency": "EUR",
+              "fee": 1,
+              "fee_details": [],
+              "id": "exemple",
+              "net": 1,
+              "object": "balance_transaction",
+              "reporting_category": "exemple",
+              "status": "exemple",
+              "type": "adjustment"
+            }
+          ],
+          "card": {
+            "brand": "exemple",
+            "cancellation_reason": "design_rejected",
+            "cardholder": {
+              "billing": {
+                "address": {}
+              },
+              "created": 1,
+              "id": "exemple",
+              "livemode": false,
+              "metadata": {},
+              "name": "exemple",
+              "object": "issuing.cardholder",
+              "requirements": {},
+              "status": "active",
+              "type": "company"
+            },
+            "created": 1,
+            "currency": "EUR",
+            "cvc": "exemple",
+            "exp_month": 1,
+            "exp_year": 1,
+            "financial_account": "exemple",
+            "id": "exemple",
+            "last4": "exemple",
+            "latest_fraud_warning": {},
+            "lifecycle_controls": {
+              "cancel_after": {
+                "payment_count": 1
+              }
+            },
+            "livemode": false,
+            "metadata": {},
+            "number": "exemple",
+            "object": "issuing.card",
+            "personalization_design": {},
+            "replaced_by": {},
+            "replacement_for": {},
+            "replacement_reason": "damaged",
+            "second_line": "exemple",
+            "shipping": {
+              "address": {},
+              "name": "exemple",
+              "service": "express",
+              "type": "bulk"
+            },
+            "spending_controls": {},
+            "status": "active",
+            "type": "physical",
+            "wallets": {
+              "apple_pay": {
+                "eligible": false
+              },
+              "google_pay": {
+                "eligible": false
+              }
+            }
+          },
+          "card_presence": "not_present",
+          "cardholder": {},
+          "created": 1,
+          "currency": "EUR",
+          "fleet": {
+            "cardholder_prompt_data": {},
+            "purchase_type": "fuel_and_non_fuel_purchase",
+            "reported_breakdown": {},
+            "service_type": "full_service"
+          },
+          "fraud_challenges": [
+            {
+              "channel": "sms",
+              "status": "expired"
+            }
+          ],
+          "fuel": {
+            "industry_product_code": "exemple",
+            "quantity_decimal": "exemple",
+            "type": "diesel",
+            "unit": "charging_minute",
+            "unit_cost_decimal": "exemple"
+          },
+          "id": "exemple",
+          "livemode": false,
+          "merchant_amount": 1,
+          "merchant_currency": "EUR",
+          "merchant_data": {
+            "category": "exemple",
+            "category_code": "exemple",
+            "city": "exemple",
+            "country": "exemple",
+            "name": "exemple",
+            "network_id": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple",
+            "tax_id": "exemple",
+            "terminal_id": "exemple",
+            "url": "exemple"
+          },
+          "metadata": {},
+          "network_data": {
+            "acquiring_institution_id": "exemple",
+            "system_trace_audit_number": "exemple",
+            "transaction_id": "exemple"
+          },
+          "object": "issuing.authorization",
+          "pending_request": {
+            "amount": 1,
+            "amount_details": {},
+            "currency": "EUR",
+            "is_amount_controllable": false,
+            "merchant_amount": 1,
+            "merchant_currency": "EUR",
+            "network_risk_score": 1
+          },
+          "request_history": [
+            {
+              "amount": 1,
+              "approved": false,
+              "created": 1,
+              "currency": "exemple",
+              "merchant_amount": 1,
+              "merchant_currency": "exemple",
+              "reason": "account_disabled"
+            }
+          ],
+          "status": "closed",
+          "token": {},
+          "transactions": [
+            {
+              "amount": 1,
+              "card": {},
+              "created": 1,
+              "currency": "EUR",
+              "id": "exemple",
+              "livemode": false,
+              "merchant_amount": 1,
+              "merchant_currency": "EUR",
+              "merchant_data": {
+                "category": "exemple",
+                "category_code": "exemple",
+                "network_id": "exemple"
+              },
+              "metadata": {},
+              "object": "issuing.transaction",
+              "type": "capture"
+            }
+          ],
+          "treasury": {
+            "received_credits": [],
+            "received_debits": [],
+            "transaction": "exemple"
+          },
+          "verification_data": {
+            "address_line1_check": "match",
+            "address_postal_code_check": "match",
+            "authentication_exemption": {
+              "claimed_by": "acquirer",
+              "type": "low_value_transaction"
+            },
+            "cvc_check": "match",
+            "expiry_check": "match",
+            "postal_code": "exemple",
+            "three_d_secure": {
+              "result": "attempt_acknowledged"
+            }
+          },
+          "verified_by_fraud_challenge": false,
+          "wallet": "exemple"
+        },
+        "outbound_payment": {
+          "amount": 1,
+          "cancelable": false,
+          "created": 1,
+          "currency": "EUR",
+          "customer": "exemple",
+          "description": "exemple",
+          "destination_payment_method": "exemple",
+          "destination_payment_method_details": {
+            "billing_details": {
+              "address": {}
+            },
+            "financial_account": {
+              "id": "exemple",
+              "network": "stripe"
+            },
+            "type": "financial_account",
+            "us_bank_account": {
+              "network": "ach"
+            }
+          },
+          "end_user_details": {
+            "ip_address": "exemple",
+            "present": false
+          },
+          "expected_arrival_date": 1,
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "treasury.outbound_payment",
+          "returned_details": {
+            "code": "account_closed",
+            "transaction": {}
+          },
+          "statement_descriptor": "exemple",
+          "status": "canceled",
+          "status_transitions": {
+            "canceled_at": 1,
+            "failed_at": 1,
+            "posted_at": 1,
+            "returned_at": 1
+          },
+          "tracking_details": {
+            "ach": {
+              "trace_id": "exemple"
+            },
+            "type": "ach",
+            "us_domestic_wire": {}
+          },
+          "transaction": {}
+        },
+        "outbound_transfer": {
+          "amount": 1,
+          "cancelable": false,
+          "created": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "destination_payment_method": "exemple",
+          "destination_payment_method_details": {
+            "billing_details": {
+              "address": {}
+            },
+            "financial_account": {
+              "id": "exemple",
+              "network": "stripe"
+            },
+            "type": "financial_account",
+            "us_bank_account": {
+              "network": "ach"
+            }
+          },
+          "expected_arrival_date": 1,
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "treasury.outbound_transfer",
+          "returned_details": {
+            "code": "account_closed",
+            "transaction": {}
+          },
+          "statement_descriptor": "exemple",
+          "status": "canceled",
+          "status_transitions": {
+            "canceled_at": 1,
+            "failed_at": 1,
+            "posted_at": 1,
+            "returned_at": 1
+          },
+          "tracking_details": {
+            "ach": {
+              "trace_id": "exemple"
+            },
+            "type": "ach",
+            "us_domestic_wire": {}
+          },
+          "transaction": {}
+        },
+        "received_credit": {
+          "amount": 1,
+          "created": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "failure_code": "account_closed",
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "initiating_payment_method_details": {
+            "balance": "payments",
+            "billing_details": {
+              "address": {}
+            },
+            "financial_account": {
+              "id": "exemple",
+              "network": "stripe"
+            },
+            "issuing_card": "exemple",
+            "type": "balance",
+            "us_bank_account": {}
+          },
+          "linked_flows": {
+            "credit_reversal": "exemple",
+            "issuing_authorization": "exemple",
+            "issuing_transaction": "exemple",
+            "source_flow": "exemple",
+            "source_flow_details": {
+              "type": "credit_reversal"
+            },
+            "source_flow_type": "exemple"
+          },
+          "livemode": false,
+          "network": "ach",
+          "object": "treasury.received_credit",
+          "reversal_details": {
+            "deadline": 1,
+            "restricted_reason": "already_reversed"
+          },
+          "status": "failed",
+          "transaction": {}
+        },
+        "received_debit": {
+          "amount": 1,
+          "created": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "failure_code": "account_closed",
+          "financial_account": "exemple",
+          "hosted_regulatory_receipt_url": "exemple",
+          "id": "exemple",
+          "initiating_payment_method_details": {
+            "balance": "payments",
+            "billing_details": {
+              "address": {}
+            },
+            "financial_account": {
+              "id": "exemple",
+              "network": "stripe"
+            },
+            "issuing_card": "exemple",
+            "type": "balance",
+            "us_bank_account": {}
+          },
+          "linked_flows": {
+            "debit_reversal": "exemple",
+            "inbound_transfer": "exemple",
+            "issuing_authorization": "exemple",
+            "issuing_transaction": "exemple",
+            "payout": "exemple",
+            "topup": "exemple"
+          },
+          "livemode": false,
+          "network": "ach",
+          "object": "treasury.received_debit",
+          "reversal_details": {
+            "deadline": 1,
+            "restricted_reason": "already_reversed"
+          },
+          "status": "failed",
+          "transaction": {}
+        },
+        "type": "credit_reversal"
+      },
+      "flow_type": "credit_reversal",
+      "id": "exemple",
+      "livemode": false,
+      "object": "treasury.transaction_entry",
+      "transaction": {},
+      "type": "credit_reversal"
+    }
+  },
+  "output": {
+    "balance_impact": {
+      "cash": 1,
+      "inbound_pending": 1,
+      "outbound_pending": 1
+    },
+    "created": 1,
+    "currency": "EUR",
+    "effective_at": 1,
+    "financial_account": "exemple",
+    "flow": "exemple",
+    "flow_details": {
+      "credit_reversal": {
+        "amount": 1,
+        "created": 1,
+        "currency": "EUR",
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "network": "ach",
+        "object": "treasury.credit_reversal",
+        "received_credit": "exemple",
+        "status": "canceled",
+        "status_transitions": {
+          "posted_at": 1
+        },
+        "transaction": {}
+      },
+      "debit_reversal": {
+        "amount": 1,
+        "created": 1,
+        "currency": "EUR",
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "linked_flows": {
+          "issuing_dispute": "exemple"
+        },
+        "livemode": false,
+        "metadata": {},
+        "network": "ach",
+        "object": "treasury.debit_reversal",
+        "received_debit": "exemple",
+        "status": "failed",
+        "status_transitions": {
+          "completed_at": 1
+        },
+        "transaction": {}
+      },
+      "inbound_transfer": {
+        "amount": 1,
+        "cancelable": false,
+        "created": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "failure_details": {
+          "code": "account_closed"
+        },
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "linked_flows": {
+          "received_debit": "exemple"
+        },
+        "livemode": false,
+        "metadata": {},
+        "object": "treasury.inbound_transfer",
+        "origin_payment_method": "exemple",
+        "origin_payment_method_details": {
+          "billing_details": {
+            "address": {}
+          },
+          "type": "us_bank_account",
+          "us_bank_account": {
+            "network": "ach"
+          }
+        },
+        "returned": false,
+        "statement_descriptor": "exemple",
+        "status": "canceled",
+        "status_transitions": {
+          "canceled_at": 1,
+          "failed_at": 1,
+          "succeeded_at": 1
+        },
+        "transaction": {}
+      },
+      "issuing_authorization": {
+        "amount": 1,
+        "amount_details": {
+          "atm_fee": 1,
+          "cashback_amount": 1
+        },
+        "approved": false,
+        "authorization_method": "chip",
+        "balance_transactions": [
+          {
+            "amount": 1,
+            "available_on": 1,
+            "balance_type": "issuing",
+            "created": 1,
+            "currency": "EUR",
+            "fee": 1,
+            "fee_details": [],
+            "id": "exemple",
+            "net": 1,
+            "object": "balance_transaction",
+            "reporting_category": "exemple",
+            "status": "exemple",
+            "type": "adjustment"
+          }
+        ],
+        "card": {
+          "brand": "exemple",
+          "cancellation_reason": "design_rejected",
+          "cardholder": {
+            "billing": {
+              "address": {}
+            },
+            "created": 1,
+            "id": "exemple",
+            "livemode": false,
+            "metadata": {},
+            "name": "exemple",
+            "object": "issuing.cardholder",
+            "requirements": {},
+            "status": "active",
+            "type": "company"
+          },
+          "created": 1,
+          "currency": "EUR",
+          "cvc": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "financial_account": "exemple",
+          "id": "exemple",
+          "last4": "exemple",
+          "latest_fraud_warning": {},
+          "lifecycle_controls": {
+            "cancel_after": {
+              "payment_count": 1
+            }
+          },
+          "livemode": false,
+          "metadata": {},
+          "number": "exemple",
+          "object": "issuing.card",
+          "personalization_design": {},
+          "replaced_by": {},
+          "replacement_for": {},
+          "replacement_reason": "damaged",
+          "second_line": "exemple",
+          "shipping": {
+            "address": {},
+            "name": "exemple",
+            "service": "express",
+            "type": "bulk"
+          },
+          "spending_controls": {},
+          "status": "active",
+          "type": "physical",
+          "wallets": {
+            "apple_pay": {
+              "eligible": false
+            },
+            "google_pay": {
+              "eligible": false
+            }
+          }
+        },
+        "card_presence": "not_present",
+        "cardholder": {},
+        "created": 1,
+        "currency": "EUR",
+        "fleet": {
+          "cardholder_prompt_data": {},
+          "purchase_type": "fuel_and_non_fuel_purchase",
+          "reported_breakdown": {},
+          "service_type": "full_service"
+        },
+        "fraud_challenges": [
+          {
+            "channel": "sms",
+            "status": "expired"
+          }
+        ],
+        "fuel": {
+          "industry_product_code": "exemple",
+          "quantity_decimal": "exemple",
+          "type": "diesel",
+          "unit": "charging_minute",
+          "unit_cost_decimal": "exemple"
+        },
+        "id": "exemple",
+        "livemode": false,
+        "merchant_amount": 1,
+        "merchant_currency": "EUR",
+        "merchant_data": {
+          "category": "exemple",
+          "category_code": "exemple",
+          "city": "exemple",
+          "country": "exemple",
+          "name": "exemple",
+          "network_id": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple",
+          "tax_id": "exemple",
+          "terminal_id": "exemple",
+          "url": "exemple"
+        },
+        "metadata": {},
+        "network_data": {
+          "acquiring_institution_id": "exemple",
+          "system_trace_audit_number": "exemple",
+          "transaction_id": "exemple"
+        },
+        "object": "issuing.authorization",
+        "pending_request": {
+          "amount": 1,
+          "amount_details": {},
+          "currency": "EUR",
+          "is_amount_controllable": false,
+          "merchant_amount": 1,
+          "merchant_currency": "EUR",
+          "network_risk_score": 1
+        },
+        "request_history": [
+          {
+            "amount": 1,
+            "approved": false,
+            "created": 1,
+            "currency": "exemple",
+            "merchant_amount": 1,
+            "merchant_currency": "exemple",
+            "reason": "account_disabled"
+          }
+        ],
+        "status": "closed",
+        "token": {},
+        "transactions": [
+          {
+            "amount": 1,
+            "card": {},
+            "created": 1,
+            "currency": "EUR",
+            "id": "exemple",
+            "livemode": false,
+            "merchant_amount": 1,
+            "merchant_currency": "EUR",
+            "merchant_data": {
+              "category": "exemple",
+              "category_code": "exemple",
+              "network_id": "exemple"
+            },
+            "metadata": {},
+            "object": "issuing.transaction",
+            "type": "capture"
+          }
+        ],
+        "treasury": {
+          "received_credits": [],
+          "received_debits": [],
+          "transaction": "exemple"
+        },
+        "verification_data": {
+          "address_line1_check": "match",
+          "address_postal_code_check": "match",
+          "authentication_exemption": {
+            "claimed_by": "acquirer",
+            "type": "low_value_transaction"
+          },
+          "cvc_check": "match",
+          "expiry_check": "match",
+          "postal_code": "exemple",
+          "three_d_secure": {
+            "result": "attempt_acknowledged"
+          }
+        },
+        "verified_by_fraud_challenge": false,
+        "wallet": "exemple"
+      },
+      "outbound_payment": {
+        "amount": 1,
+        "cancelable": false,
+        "created": 1,
+        "currency": "EUR",
+        "customer": "exemple",
+        "description": "exemple",
+        "destination_payment_method": "exemple",
+        "destination_payment_method_details": {
+          "billing_details": {
+            "address": {}
+          },
+          "financial_account": {
+            "id": "exemple",
+            "network": "stripe"
+          },
+          "type": "financial_account",
+          "us_bank_account": {
+            "network": "ach"
+          }
+        },
+        "end_user_details": {
+          "ip_address": "exemple",
+          "present": false
+        },
+        "expected_arrival_date": 1,
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "treasury.outbound_payment",
+        "returned_details": {
+          "code": "account_closed",
+          "transaction": {}
+        },
+        "statement_descriptor": "exemple",
+        "status": "canceled",
+        "status_transitions": {
+          "canceled_at": 1,
+          "failed_at": 1,
+          "posted_at": 1,
+          "returned_at": 1
+        },
+        "tracking_details": {
+          "ach": {
+            "trace_id": "exemple"
+          },
+          "type": "ach",
+          "us_domestic_wire": {}
+        },
+        "transaction": {}
+      },
+      "outbound_transfer": {
+        "amount": 1,
+        "cancelable": false,
+        "created": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "destination_payment_method": "exemple",
+        "destination_payment_method_details": {
+          "billing_details": {
+            "address": {}
+          },
+          "financial_account": {
+            "id": "exemple",
+            "network": "stripe"
+          },
+          "type": "financial_account",
+          "us_bank_account": {
+            "network": "ach"
+          }
+        },
+        "expected_arrival_date": 1,
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "treasury.outbound_transfer",
+        "returned_details": {
+          "code": "account_closed",
+          "transaction": {}
+        },
+        "statement_descriptor": "exemple",
+        "status": "canceled",
+        "status_transitions": {
+          "canceled_at": 1,
+          "failed_at": 1,
+          "posted_at": 1,
+          "returned_at": 1
+        },
+        "tracking_details": {
+          "ach": {
+            "trace_id": "exemple"
+          },
+          "type": "ach",
+          "us_domestic_wire": {}
+        },
+        "transaction": {}
+      },
+      "received_credit": {
+        "amount": 1,
+        "created": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "failure_code": "account_closed",
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "initiating_payment_method_details": {
+          "balance": "payments",
+          "billing_details": {
+            "address": {}
+          },
+          "financial_account": {
+            "id": "exemple",
+            "network": "stripe"
+          },
+          "issuing_card": "exemple",
+          "type": "balance",
+          "us_bank_account": {}
+        },
+        "linked_flows": {
+          "credit_reversal": "exemple",
+          "issuing_authorization": "exemple",
+          "issuing_transaction": "exemple",
+          "source_flow": "exemple",
+          "source_flow_details": {
+            "type": "credit_reversal"
+          },
+          "source_flow_type": "exemple"
+        },
+        "livemode": false,
+        "network": "ach",
+        "object": "treasury.received_credit",
+        "reversal_details": {
+          "deadline": 1,
+          "restricted_reason": "already_reversed"
+        },
+        "status": "failed",
+        "transaction": {}
+      },
+      "received_debit": {
+        "amount": 1,
+        "created": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "failure_code": "account_closed",
+        "financial_account": "exemple",
+        "hosted_regulatory_receipt_url": "exemple",
+        "id": "exemple",
+        "initiating_payment_method_details": {
+          "balance": "payments",
+          "billing_details": {
+            "address": {}
+          },
+          "financial_account": {
+            "id": "exemple",
+            "network": "stripe"
+          },
+          "issuing_card": "exemple",
+          "type": "balance",
+          "us_bank_account": {}
+        },
+        "linked_flows": {
+          "debit_reversal": "exemple",
+          "inbound_transfer": "exemple",
+          "issuing_authorization": "exemple",
+          "issuing_transaction": "exemple",
+          "payout": "exemple",
+          "topup": "exemple"
+        },
+        "livemode": false,
+        "network": "ach",
+        "object": "treasury.received_debit",
+        "reversal_details": {
+          "deadline": 1,
+          "restricted_reason": "already_reversed"
+        },
+        "status": "failed",
+        "transaction": {}
+      },
+      "type": "credit_reversal"
+    },
+    "flow_type": "credit_reversal",
+    "id": "exemple",
+    "livemode": false,
+    "object": "treasury.transaction_entry",
+    "transaction": {},
+    "type": "credit_reversal"
+  }
+}

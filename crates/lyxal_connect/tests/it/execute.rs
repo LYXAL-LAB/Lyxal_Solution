@@ -1273,12 +1273,12 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["brevo", "whatsapp"],
     &["qonto", "pennylane"],
     &["dropbox", "notion"],
+    &["stripe"],
     &[
         "http",
         "google",
         "microsoft",
         "slack",
-        "stripe",
         "test_shop",
         "test_openapi",
         "test_graphql",
@@ -1360,8 +1360,13 @@ async fn recorded_cases_dropbox_notion() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_stripe() {
     replay_group(6).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(7).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

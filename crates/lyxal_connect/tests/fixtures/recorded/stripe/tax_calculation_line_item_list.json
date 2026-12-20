@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "calculation": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/tax/calculations/exemple/line_items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "amount_tax": 1,
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "tax.calculation_line_item",
+          "performance_location": "exemple",
+          "product": "exemple",
+          "quantity": 1,
+          "reference": "exemple",
+          "tax_behavior": "exclusive",
+          "tax_breakdown": [
+            {
+              "amount": 1,
+              "jurisdiction": {
+                "country": "exemple",
+                "display_name": "exemple",
+                "level": "city"
+              },
+              "sourcing": "destination",
+              "taxability_reason": "customer_exempt",
+              "taxable_amount": 1
+            }
+          ],
+          "tax_code": "exemple"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "line_items": [
+      {
+        "amount": 1,
+        "amount_tax": 1,
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "tax.calculation_line_item",
+        "performance_location": "exemple",
+        "product": "exemple",
+        "quantity": 1,
+        "reference": "exemple",
+        "tax_behavior": "exclusive",
+        "tax_breakdown": [
+          {
+            "amount": 1,
+            "jurisdiction": {
+              "country": "exemple",
+              "display_name": "exemple",
+              "level": "city"
+            },
+            "sourcing": "destination",
+            "taxability_reason": "customer_exempt",
+            "taxable_amount": 1
+          }
+        ],
+        "tax_code": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

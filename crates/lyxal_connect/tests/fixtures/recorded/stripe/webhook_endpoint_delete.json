@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "webhook_endpoint": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/webhook_endpoints/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "deleted": true,
+      "id": "exemple",
+      "object": "webhook_endpoint"
+    }
+  },
+  "output": {
+    "deleted": true,
+    "id": "exemple",
+    "object": "webhook_endpoint"
+  }
+}

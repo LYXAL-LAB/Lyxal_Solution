@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/accounts/exemple/external_accounts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "c2"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "external_accounts": [
+      {
+        "id": "c2"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "c2"
+  }
+}

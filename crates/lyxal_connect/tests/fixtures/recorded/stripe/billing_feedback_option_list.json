@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing/feedback_options",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "description": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "object": "billing.feedback_option",
+          "status": "active",
+          "status_transitions": {
+            "deactivated_at": 1
+          }
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "feedback_options": [
+      {
+        "description": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "object": "billing.feedback_option",
+        "status": "active",
+        "status_transitions": {
+          "deactivated_at": 1
+        }
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

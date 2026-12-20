@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/application_fees/exemple/refunds",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "balance_transaction": {},
+          "created": 1,
+          "currency": "EUR",
+          "fee": {},
+          "id": "exemple",
+          "metadata": {},
+          "object": "fee_refund"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "refunds": [
+      {
+        "amount": 1,
+        "balance_transaction": {},
+        "created": 1,
+        "currency": "EUR",
+        "fee": {},
+        "id": "exemple",
+        "metadata": {},
+        "object": "fee_refund"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

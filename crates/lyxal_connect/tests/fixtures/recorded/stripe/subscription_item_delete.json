@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "item": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/subscription_items/exemple",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "deleted": true,
+      "id": "exemple",
+      "object": "subscription_item"
+    }
+  },
+  "output": {
+    "deleted": true,
+    "id": "exemple",
+    "object": "subscription_item"
+  }
+}

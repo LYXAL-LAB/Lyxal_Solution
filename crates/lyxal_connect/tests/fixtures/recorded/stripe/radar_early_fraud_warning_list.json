@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/radar/early_fraud_warnings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "actionable": false,
+          "charge": {},
+          "created": 1,
+          "fraud_type": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "object": "radar.early_fraud_warning",
+          "payment_intent": {}
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "early_fraud_warnings": [
+      {
+        "actionable": false,
+        "charge": {},
+        "created": 1,
+        "fraud_type": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "object": "radar.early_fraud_warning",
+        "payment_intent": {}
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

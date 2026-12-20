@@ -1,0 +1,280 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_details": {},
+    "payment_details": {
+      "amount": 1,
+      "currency": "EUR",
+      "payment_method_details": {
+        "payment_method": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/radar/payment_evaluations",
+    "query": {},
+    "body_form": {
+      "payment_details[amount]": "1",
+      "payment_details[currency]": "EUR",
+      "payment_details[payment_method_details][payment_method]": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "client_device_metadata_details": {
+        "radar_session": "exemple"
+      },
+      "created_at": 1,
+      "customer_details": {
+        "customer": "exemple",
+        "customer_account": "exemple",
+        "email": "exemple",
+        "name": "exemple",
+        "phone": "+33612345678"
+      },
+      "events": [
+        {
+          "dispute_opened": {
+            "amount": 1,
+            "currency": "EUR",
+            "reason": "account_not_available"
+          },
+          "early_fraud_warning_received": {
+            "fraud_type": "made_with_lost_card"
+          },
+          "occurred_at": 1,
+          "refunded": {
+            "amount": 1,
+            "currency": "EUR",
+            "reason": "duplicate"
+          },
+          "type": "dispute_opened",
+          "user_intervention_raised": {
+            "custom": {
+              "type": "exemple"
+            },
+            "key": "exemple",
+            "type": "3ds"
+          },
+          "user_intervention_resolved": {
+            "key": "exemple",
+            "outcome": "abandoned"
+          }
+        }
+      ],
+      "id": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "object": "radar.payment_evaluation",
+      "outcome": {
+        "merchant_blocked": {
+          "reason": "authentication_required"
+        },
+        "payment_intent_id": "exemple",
+        "rejected": {
+          "card": {
+            "address_line1_check": "fail",
+            "address_postal_code_check": "fail",
+            "cvc_check": "fail",
+            "reason": "authentication_failed"
+          }
+        },
+        "succeeded": {
+          "card": {
+            "address_line1_check": "fail",
+            "address_postal_code_check": "fail",
+            "cvc_check": "fail"
+          }
+        },
+        "type": "failed"
+      },
+      "payment_details": {
+        "amount": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "money_movement_details": {
+          "card": {
+            "customer_presence": "off_session",
+            "payment_type": "one_off"
+          },
+          "money_movement_type": "card"
+        },
+        "payment_method_details": {
+          "billing_details": {
+            "address": {},
+            "email": "exemple",
+            "name": "exemple",
+            "phone": "+33612345678"
+          },
+          "payment_method": {}
+        },
+        "shipping_details": {
+          "address": {
+            "city": "exemple",
+            "country": "exemple",
+            "line1": "exemple",
+            "line2": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple"
+          },
+          "name": "exemple",
+          "phone": "+33612345678"
+        },
+        "statement_descriptor": "exemple"
+      },
+      "recommended_action": "block",
+      "signals": {
+        "early_fraud_warning": {
+          "evaluated_at": 1,
+          "risk_level": "elevated",
+          "score": 2
+        },
+        "fraudulent_dispute": {
+          "evaluated_at": 1,
+          "risk_level": "elevated",
+          "score": 2
+        },
+        "fraudulent_payment": {
+          "evaluated_at": 1,
+          "risk_level": "elevated",
+          "score": 2
+        }
+      }
+    }
+  },
+  "output": {
+    "client_device_metadata_details": {
+      "radar_session": "exemple"
+    },
+    "created_at": 1,
+    "customer_details": {
+      "customer": "exemple",
+      "customer_account": "exemple",
+      "email": "exemple",
+      "name": "exemple",
+      "phone": "+33612345678"
+    },
+    "events": [
+      {
+        "dispute_opened": {
+          "amount": 1,
+          "currency": "EUR",
+          "reason": "account_not_available"
+        },
+        "early_fraud_warning_received": {
+          "fraud_type": "made_with_lost_card"
+        },
+        "occurred_at": 1,
+        "refunded": {
+          "amount": 1,
+          "currency": "EUR",
+          "reason": "duplicate"
+        },
+        "type": "dispute_opened",
+        "user_intervention_raised": {
+          "custom": {
+            "type": "exemple"
+          },
+          "key": "exemple",
+          "type": "3ds"
+        },
+        "user_intervention_resolved": {
+          "key": "exemple",
+          "outcome": "abandoned"
+        }
+      }
+    ],
+    "id": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "object": "radar.payment_evaluation",
+    "outcome": {
+      "merchant_blocked": {
+        "reason": "authentication_required"
+      },
+      "payment_intent_id": "exemple",
+      "rejected": {
+        "card": {
+          "address_line1_check": "fail",
+          "address_postal_code_check": "fail",
+          "cvc_check": "fail",
+          "reason": "authentication_failed"
+        }
+      },
+      "succeeded": {
+        "card": {
+          "address_line1_check": "fail",
+          "address_postal_code_check": "fail",
+          "cvc_check": "fail"
+        }
+      },
+      "type": "failed"
+    },
+    "payment_details": {
+      "amount": 1,
+      "currency": "EUR",
+      "description": "exemple",
+      "money_movement_details": {
+        "card": {
+          "customer_presence": "off_session",
+          "payment_type": "one_off"
+        },
+        "money_movement_type": "card"
+      },
+      "payment_method_details": {
+        "billing_details": {
+          "address": {},
+          "email": "exemple",
+          "name": "exemple",
+          "phone": "+33612345678"
+        },
+        "payment_method": {}
+      },
+      "shipping_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "name": "exemple",
+        "phone": "+33612345678"
+      },
+      "statement_descriptor": "exemple"
+    },
+    "recommended_action": "block",
+    "signals": {
+      "early_fraud_warning": {
+        "evaluated_at": 1,
+        "risk_level": "elevated",
+        "score": 2
+      },
+      "fraudulent_dispute": {
+        "evaluated_at": 1,
+        "risk_level": "elevated",
+        "score": 2
+      },
+      "fraudulent_payment": {
+        "evaluated_at": 1,
+        "risk_level": "elevated",
+        "score": 2
+      }
+    }
+  }
+}

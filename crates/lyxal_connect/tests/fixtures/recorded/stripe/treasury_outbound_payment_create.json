@@ -1,0 +1,179 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "amount": 1,
+    "currency": "EUR",
+    "financial_account": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/treasury/outbound_payments",
+    "query": {},
+    "body_form": {
+      "amount": "1",
+      "currency": "EUR",
+      "financial_account": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amount": 1,
+      "cancelable": false,
+      "created": 1,
+      "currency": "EUR",
+      "customer": "exemple",
+      "description": "exemple",
+      "destination_payment_method": "exemple",
+      "destination_payment_method_details": {
+        "billing_details": {
+          "address": {
+            "city": "exemple",
+            "country": "exemple",
+            "line1": "exemple",
+            "line2": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple"
+          },
+          "email": "exemple",
+          "name": "exemple"
+        },
+        "financial_account": {
+          "id": "exemple",
+          "network": "stripe"
+        },
+        "type": "financial_account",
+        "us_bank_account": {
+          "account_holder_type": "company",
+          "account_type": "checking",
+          "bank_name": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "mandate": {},
+          "network": "ach",
+          "routing_number": "exemple"
+        }
+      },
+      "end_user_details": {
+        "ip_address": "exemple",
+        "present": false
+      },
+      "expected_arrival_date": 1,
+      "financial_account": "exemple",
+      "hosted_regulatory_receipt_url": "exemple",
+      "id": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "object": "treasury.outbound_payment",
+      "returned_details": {
+        "code": "account_closed",
+        "transaction": {}
+      },
+      "statement_descriptor": "exemple",
+      "status": "canceled",
+      "status_transitions": {
+        "canceled_at": 1,
+        "failed_at": 1,
+        "posted_at": 1,
+        "returned_at": 1
+      },
+      "tracking_details": {
+        "ach": {
+          "trace_id": "exemple"
+        },
+        "type": "ach",
+        "us_domestic_wire": {
+          "chips": "exemple",
+          "imad": "exemple",
+          "omad": "exemple"
+        }
+      },
+      "transaction": {}
+    }
+  },
+  "output": {
+    "amount": 1,
+    "cancelable": false,
+    "created": 1,
+    "currency": "EUR",
+    "customer": "exemple",
+    "description": "exemple",
+    "destination_payment_method": "exemple",
+    "destination_payment_method_details": {
+      "billing_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "email": "exemple",
+        "name": "exemple"
+      },
+      "financial_account": {
+        "id": "exemple",
+        "network": "stripe"
+      },
+      "type": "financial_account",
+      "us_bank_account": {
+        "account_holder_type": "company",
+        "account_type": "checking",
+        "bank_name": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "mandate": {},
+        "network": "ach",
+        "routing_number": "exemple"
+      }
+    },
+    "end_user_details": {
+      "ip_address": "exemple",
+      "present": false
+    },
+    "expected_arrival_date": 1,
+    "financial_account": "exemple",
+    "hosted_regulatory_receipt_url": "exemple",
+    "id": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "object": "treasury.outbound_payment",
+    "returned_details": {
+      "code": "account_closed",
+      "transaction": {}
+    },
+    "statement_descriptor": "exemple",
+    "status": "canceled",
+    "status_transitions": {
+      "canceled_at": 1,
+      "failed_at": 1,
+      "posted_at": 1,
+      "returned_at": 1
+    },
+    "tracking_details": {
+      "ach": {
+        "trace_id": "exemple"
+      },
+      "type": "ach",
+      "us_domestic_wire": {
+        "chips": "exemple",
+        "imad": "exemple",
+        "omad": "exemple"
+      }
+    },
+    "transaction": {}
+  }
+}

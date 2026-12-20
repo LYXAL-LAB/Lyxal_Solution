@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "link_options": {},
+    "link_type": "apple_terms_and_conditions"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/terminal/onboarding_links",
+    "query": {},
+    "body_form": {
+      "link_type": "apple_terms_and_conditions"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "link_options": {
+        "apple_terms_and_conditions": {
+          "allow_relinking": false,
+          "merchant_display_name": "exemple"
+        }
+      },
+      "link_type": "apple_terms_and_conditions",
+      "object": "terminal.onboarding_link",
+      "on_behalf_of": "exemple",
+      "redirect_url": "exemple"
+    }
+  },
+  "output": {
+    "link_options": {
+      "apple_terms_and_conditions": {
+        "allow_relinking": false,
+        "merchant_display_name": "exemple"
+      }
+    },
+    "link_type": "apple_terms_and_conditions",
+    "object": "terminal.onboarding_link",
+    "on_behalf_of": "exemple",
+    "redirect_url": "exemple"
+  }
+}

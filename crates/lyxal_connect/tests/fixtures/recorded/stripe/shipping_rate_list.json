@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/shipping_rates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "active": false,
+          "created": 1,
+          "delivery_estimate": {
+            "maximum": {
+              "unit": "business_day",
+              "value": 1
+            },
+            "minimum": {
+              "unit": "business_day",
+              "value": 1
+            }
+          },
+          "display_name": "exemple",
+          "fixed_amount": {
+            "amount": 1,
+            "currency": "EUR",
+            "currency_options": {}
+          },
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "shipping_rate",
+          "tax_behavior": "exclusive",
+          "tax_code": {},
+          "type": "fixed_amount"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "shipping_rates": [
+      {
+        "active": false,
+        "created": 1,
+        "delivery_estimate": {
+          "maximum": {
+            "unit": "business_day",
+            "value": 1
+          },
+          "minimum": {
+            "unit": "business_day",
+            "value": 1
+          }
+        },
+        "display_name": "exemple",
+        "fixed_amount": {
+          "amount": 1,
+          "currency": "EUR",
+          "currency_options": {}
+        },
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "shipping_rate",
+        "tax_behavior": "exclusive",
+        "tax_code": {},
+        "type": "fixed_amount"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

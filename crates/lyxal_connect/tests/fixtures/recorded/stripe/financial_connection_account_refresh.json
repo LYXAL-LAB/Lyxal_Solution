@@ -1,0 +1,176 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple",
+    "features": [
+      "balance"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/financial_connections/accounts/exemple/refresh",
+    "query": {},
+    "body_form": {
+      "features[0]": "balance"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "account_holder": {
+        "account": {},
+        "customer": {},
+        "customer_account": "exemple",
+        "type": "account"
+      },
+      "account_numbers": [
+        {
+          "expected_expiry_date": 1,
+          "identifier_type": "account_number",
+          "status": "deactivated",
+          "supported_networks": [
+            "ach"
+          ]
+        }
+      ],
+      "balance": {
+        "as_of": 1,
+        "cash": {
+          "available": {}
+        },
+        "credit": {
+          "used": {}
+        },
+        "current": {},
+        "type": "cash"
+      },
+      "balance_refresh": {
+        "last_attempted_at": 1,
+        "next_refresh_available_at": 1,
+        "status": "failed"
+      },
+      "category": "cash",
+      "created": 1,
+      "display_name": "exemple",
+      "id": "exemple",
+      "institution_name": "exemple",
+      "last4": "exemple",
+      "livemode": false,
+      "object": "financial_connections.account",
+      "ownership": {},
+      "ownership_refresh": {
+        "last_attempted_at": 1,
+        "next_refresh_available_at": 1,
+        "status": "failed"
+      },
+      "permissions": [
+        "balances"
+      ],
+      "status": "active",
+      "status_details": {
+        "active": {
+          "action": "none",
+          "cause": "access_expired",
+          "expected_deactivation_date": 1
+        }
+      },
+      "subcategory": "checking",
+      "subscriptions": [
+        "transactions"
+      ],
+      "supported_payment_method_types": [
+        "link"
+      ],
+      "transaction_refresh": {
+        "id": "exemple",
+        "last_attempted_at": 1,
+        "next_refresh_available_at": 1,
+        "status": "failed"
+      }
+    }
+  },
+  "output": {
+    "account_holder": {
+      "account": {},
+      "customer": {},
+      "customer_account": "exemple",
+      "type": "account"
+    },
+    "account_numbers": [
+      {
+        "expected_expiry_date": 1,
+        "identifier_type": "account_number",
+        "status": "deactivated",
+        "supported_networks": [
+          "ach"
+        ]
+      }
+    ],
+    "balance": {
+      "as_of": 1,
+      "cash": {
+        "available": {}
+      },
+      "credit": {
+        "used": {}
+      },
+      "current": {},
+      "type": "cash"
+    },
+    "balance_refresh": {
+      "last_attempted_at": 1,
+      "next_refresh_available_at": 1,
+      "status": "failed"
+    },
+    "category": "cash",
+    "created": 1,
+    "display_name": "exemple",
+    "id": "exemple",
+    "institution_name": "exemple",
+    "last4": "exemple",
+    "livemode": false,
+    "object": "financial_connections.account",
+    "ownership": {},
+    "ownership_refresh": {
+      "last_attempted_at": 1,
+      "next_refresh_available_at": 1,
+      "status": "failed"
+    },
+    "permissions": [
+      "balances"
+    ],
+    "status": "active",
+    "status_details": {
+      "active": {
+        "action": "none",
+        "cause": "access_expired",
+        "expected_deactivation_date": 1
+      }
+    },
+    "subcategory": "checking",
+    "subscriptions": [
+      "transactions"
+    ],
+    "supported_payment_method_types": [
+      "link"
+    ],
+    "transaction_refresh": {
+      "id": "exemple",
+      "last_attempted_at": 1,
+      "next_refresh_available_at": 1,
+      "status": "failed"
+    }
+  }
+}

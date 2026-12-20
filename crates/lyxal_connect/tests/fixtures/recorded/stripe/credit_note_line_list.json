@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "credit_note": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/credit_notes/exemple/lines",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "description": "exemple",
+          "discount_amount": 1,
+          "discount_amounts": [
+            {
+              "amount": 1,
+              "discount": {}
+            }
+          ],
+          "id": "exemple",
+          "invoice_line_item": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "credit_note_line_item",
+          "pretax_credit_amounts": [
+            {
+              "amount": 1,
+              "type": "credit_balance_transaction"
+            }
+          ],
+          "quantity": 1,
+          "tax_rates": [
+            {
+              "active": false,
+              "created": 1,
+              "display_name": "exemple",
+              "id": "exemple",
+              "inclusive": false,
+              "livemode": false,
+              "object": "tax_rate",
+              "percentage": 2
+            }
+          ],
+          "taxes": [
+            {
+              "amount": 1,
+              "tax_behavior": "exclusive",
+              "taxability_reason": "customer_exempt",
+              "type": "tax_rate_details"
+            }
+          ],
+          "type": "custom_line_item",
+          "unit_amount": 1,
+          "unit_amount_decimal": "exemple"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "lines": [
+      {
+        "amount": 1,
+        "description": "exemple",
+        "discount_amount": 1,
+        "discount_amounts": [
+          {
+            "amount": 1,
+            "discount": {}
+          }
+        ],
+        "id": "exemple",
+        "invoice_line_item": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "credit_note_line_item",
+        "pretax_credit_amounts": [
+          {
+            "amount": 1,
+            "type": "credit_balance_transaction"
+          }
+        ],
+        "quantity": 1,
+        "tax_rates": [
+          {
+            "active": false,
+            "created": 1,
+            "display_name": "exemple",
+            "id": "exemple",
+            "inclusive": false,
+            "livemode": false,
+            "object": "tax_rate",
+            "percentage": 2
+          }
+        ],
+        "taxes": [
+          {
+            "amount": 1,
+            "tax_behavior": "exclusive",
+            "taxability_reason": "customer_exempt",
+            "type": "tax_rate_details"
+          }
+        ],
+        "type": "custom_line_item",
+        "unit_amount": 1,
+        "unit_amount_decimal": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

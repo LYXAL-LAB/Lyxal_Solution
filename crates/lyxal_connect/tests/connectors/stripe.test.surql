@@ -1,96 +1,84 @@
 -- lyxal-test: assertions
--- Connecteur stripe : cas enregistrés de chaque opération, joués sous l'identité sans droits des
--- fonctions de connecteurs : requêtes attendues (formulaires, métadonnées, pagination par
--- starting_after), réponses (succès, clé refusée, débit, paramètre refusé, indisponibilité).
+-- Connecteur stripe : fonctions propres jouées sous l'identité sans droits des fonctions de
+-- connecteurs (« qui suis-je » du compte, déclencheur par interrogation des événements, erreurs
+-- de Stripe) ; en-tête (clé secrète, version d'API fixée, abonnement de webhook) ; opérations
+-- déclarées : formulaire à crochets, paramètres deepObject, pagination par starting_after et par
+-- next_page de la recherche, erreurs au style stripe.
 -- connecteurs: stripe
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : opérations, écritures à en-tête d'idempotence, essai et « qui suis-je »
+-- test: données : en-tête, moyen, essai et « qui suis-je », déclencheur, opérations déclarées
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_stripe();
-    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "stripe" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["account_get", "customer_list", "payment_intent_list", "customer_create", "event_changes", "invoice_create"]
-        AND array::filter($data.operations, |$o| $o.effect = "write").idempotency_header == ["idempotency-key", "idempotency-key"]
-        AND $data.test.operation = "account_get" AND $data.whoami.operation = "account_get"
-        AND $data.auth == [{ kind: "bearer", apply: "bearer" }] AND $data.hosts.exact == ["api.stripe.com"];
+    LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
+    LET $writes = array::filter($pkg.operations, |$o| $o.effect = "write" AND $o.http IS NOT NONE);
+    RETURN $pkg.header.id = "stripe" AND $pkg.header.base_url = "https://api.stripe.com/v1"
+        AND $pkg.header.auth == [{ kind: "bearer", apply: "bearer" }] AND $pkg.header.hosts.exact == ["api.stripe.com"]
+        AND $pkg.header.test.operation = "account_whoami" AND $pkg.header.whoami.operation = "account_whoami"
+        AND array::len($pkg.operations) = 562
+        AND $pkg.operations.id CONTAINSALL ["account_whoami", "account_get", "event_changes", "customer_list", "customer_create", "customer_search", "payment_intent_create", "invoice_create", "refund_create"]
+        AND array::all($writes, |$o| $o.idempotency_header = "idempotency-key")
+        AND array::all(array::filter($pkg.operations, |$o| $o.http IS NOT NONE), |$o| $o.http.headers["stripe-version"] = "2026-09-30.endive" AND $o.errors == { style: "stripe" })
+        AND ($op("customer_list")).pagination == { style: "cursor_param", param: "starting_after", next: "/data/-1/id", has_more: "/has_more" }
+        AND ($op("customer_search")).pagination == { style: "cursor_param", param: "page", next: "/next_page", has_more: "/has_more" }
+        AND ($op("customer_search")).output == { pointer: "/data", key: "customers" };
 };
 
--- test: account_get : requête et compte extérieur ; clé refusée
--- en tant que: runner
-RETURN fn::connect_op_stripe_v0_account_get_request({ input: {}, config: {}, account: {}, language: "fr" }) == { method: "GET", path: ["account"], auth: "default" }
-    AND fn::connect_op_stripe_v0_account_get_response({ response: { status: 200, headers: {}, body: { id: "acct_1", country: "FR", email: "compta@dupont.fr", settings: { dashboard: { display_name: "Dupont BTP" } } } }, input: {}, language: "fr" }).data
-        == { output: { account_id: "acct_1", account_label: "Dupont BTP", country: "FR" } }
-    AND fn::connect_op_stripe_v0_account_get_response({ response: { status: 401, headers: {}, body: { error: { type: "invalid_request_error", message: "Invalid API Key" } } }, input: {}, language: "fr" }).error.details
-        == { status: 401, provider_code: "invalid_request_error" };
-
--- test: customer_list : première page, filtre, page suivante
--- en tant que: runner
-RETURN fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { input: { limit: 20 }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["customers"], query: { limit: "20" }, headers: {}, auth: "default" }
-    AND fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { input: { limit: 5, email: "client@exemple.fr" }, config: {}, account: {}, page: { starting_after: "cus_9" }, language: "fr" }).query
-        == { limit: "5", starting_after: "cus_9", email: "client@exemple.fr" };
-
--- test: customer_list : clients et page suivante (has_more), dernière page, réponse illisible, débit
+-- test: customer_list : paramètres deepObject (created[gte], expand[]), page suivante par starting_after
 -- en tant que: runner
 {
-    LET $call = |$status: int, $body: any| fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { response: { status: $status, headers: { "retry-after": "2" }, body: $body }, input: { limit: 2 }, language: "fr" });
-    RETURN ($call(200, { object: "list", data: [{ id: "cus_1" }, { id: "cus_2" }], has_more: true })).data
+    LET $list = array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list");
+    LET $request = fn::connect_declared_request($list, { input: { limit: 5, email: "client@exemple.fr", created_gte: 1764583200, expand: ["data.tax_ids"] }, config: {}, account: {}, page: { starting_after: "cus_9" }, language: "fr" });
+    LET $call = |$status: int, $body: any| fn::connect_declared_response($list, { response: { status: $status, headers: { "retry-after": "2" }, body: $body }, input: { limit: 2 }, language: "fr" });
+    RETURN $request.method = "GET" AND $request.path == ["customers"]
+        AND $request.query == { limit: "5", email: "client@exemple.fr", "created[gte]": "1764583200", "expand[]": ["data.tax_ids"], starting_after: "cus_9" }
+        AND ($call(200, { object: "list", data: [{ id: "cus_1" }, { id: "cus_2" }], has_more: true })).data
             == { output: { customers: [{ id: "cus_1" }, { id: "cus_2" }] }, next: { starting_after: "cus_2" } }
         AND ($call(200, { object: "list", data: [{ id: "cus_3" }], has_more: false })).data == { output: { customers: [{ id: "cus_3" }] } }
-        AND ($call(200, { object: "list" })).error.code == "CONNECT_RESPONSE_INVALID"
-        AND ($call(429, { error: { type: "rate_limit_error" } })).error.details == { status: 429, provider_code: "rate_limit_error", retry_after: "2" };
+        AND ($call(429, { error: { type: "rate_limit_error" } })).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($call(500, { error: { type: "api_error" } })).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
 
--- test: payment_intent_list : requête par client, paiements, panne
--- en tant que: runner
-RETURN fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { input: { limit: 10, customer: "cus_1" }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["payment_intents"], query: { limit: "10", customer: "cus_1" }, headers: {}, auth: "default" }
-    AND fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { response: { status: 200, headers: {}, body: { data: [{ id: "pi_1", amount: 1000 }], has_more: false } }, input: {}, language: "fr" }).data
-        == { output: { payment_intents: [{ id: "pi_1", amount: 1000 }] } }
-    AND fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { response: { status: 500, headers: {}, body: { error: { type: "api_error" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
-
--- test: customer_create : formulaire (champs absents retirés, métadonnées metadata[clé])
--- en tant que: runner
-RETURN fn::connect_op_stripe_v0_customer_create_request({ input: { email: "client@exemple.fr", name: "Client", metadata: { chantier: "C-12", lot: 3 } }, config: {}, account: {}, language: "fr" })
-    == {
-        method: "POST",
-        path: ["customers"],
-        body: { form: { email: "client@exemple.fr", name: "Client", "metadata[chantier]": "C-12", "metadata[lot]": "3" } },
-        auth: "default"
-    };
-
--- test: customer_create : client créé ; paramètre refusé ; carte refusée
+-- test: customer_search : page suivante par next_page tant que has_more
 -- en tant que: runner
 {
-    LET $call = |$status: int, $body: any| fn::connect_op_stripe_v0_customer_create_response({ response: { status: $status, headers: {}, body: $body }, input: { email: "client@exemple.fr" }, language: "fr" });
-    RETURN ($call(200, { id: "cus_1", email: "client@exemple.fr", livemode: false })).data == { output: { id: "cus_1", email: "client@exemple.fr", livemode: false } }
-        AND ($call(400, { error: { type: "invalid_request_error", code: "email_invalid", param: "email" } })).error
-            .details == { status: 400, provider_code: "email_invalid", param: "email" }
-        AND ($call(400, { error: { type: "invalid_request_error", code: "email_invalid", param: "email" } })).error.code == "CONNECT_INPUT_INVALID"
-        AND ($call(402, { error: { type: "card_error", code: "card_declined" } })).error.code == "CONNECT_REMOTE_REJECTED";
+    LET $search = array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_search");
+    LET $call = |$body: any| fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: $body }, input: { query: "email:'a@exemple.fr'" }, language: "fr" });
+    RETURN fn::connect_declared_request($search, { input: { query: "email:'a@exemple.fr'" }, config: {}, account: {}, page: { page: "pg_2" }, language: "fr" }).query
+            == { query: "email:'a@exemple.fr'", page: "pg_2" }
+        AND ($call({ object: "search_result", data: [{ id: "cus_1" }], has_more: true, next_page: "pg_2" })).data
+            == { output: { customers: [{ id: "cus_1" }] }, next: { page: "pg_2" } }
+        AND ($call({ object: "search_result", data: [], has_more: false, next_page: NONE })).data == { output: { customers: [] } };
 };
 
--- test: invoice_create : facture brouillon jamais finalisée (auto_advance faux) ; réponse
+-- test: customer_create : corps à crochets (encodeur form_brackets), version d'API, en-tête d'idempotence ; paramètre refusé
 -- en tant que: runner
-RETURN fn::connect_op_stripe_v0_invoice_create_request({ input: { customer: "cus_1", days_until_due: 30, description: "Situation n°3" }, config: {}, account: {}, language: "fr" })
-        == {
-            method: "POST",
-            path: ["invoices"],
-            body: { form: { customer: "cus_1", auto_advance: "false", collection_method: "send_invoice", days_until_due: "30", description: "Situation n°3" } },
-            auth: "default"
-        }
-    AND fn::connect_op_stripe_v0_invoice_create_response({ response: { status: 200, headers: {}, body: { id: "in_1", status: "draft", customer: "cus_1", livemode: false } }, input: {}, language: "fr" }).data
-        == { output: { id: "in_1", status: "draft", customer: "cus_1", livemode: false } }
-    AND fn::connect_op_stripe_v0_invoice_create_response({ response: { status: 404, headers: {}, body: { error: { type: "invalid_request_error", code: "resource_missing" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_REJECTED";
+{
+    LET $create = array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_create");
+    LET $request = fn::connect_declared_request($create, { input: { email: "client@exemple.fr", metadata: { chantier: "C-12" }, preferred_locales: ["fr"] }, config: {}, account: {}, language: "fr" });
+    LET $refused = fn::connect_declared_response($create, { response: { status: 400, headers: {}, body: { error: { type: "invalid_request_error", code: "email_invalid", param: "email" } } }, input: {}, language: "fr" });
+    RETURN $request.method = "POST" AND $request.path == ["customers"] AND $request.headers == { "stripe-version": "2026-09-30.endive" }
+        AND $request.body == { encoder: "form_brackets", value: { email: "client@exemple.fr", metadata: { chantier: "C-12" }, preferred_locales: ["fr"] } }
+        AND $create.idempotency_header = "idempotency-key"
+        AND $refused.error.code = "CONNECT_INPUT_INVALID" AND $refused.error.details == { status: 400, provider_code: "email_invalid", param: "email" };
+};
 
--- test: aides : métadonnées, erreurs
+-- test: account_whoami : requête et compte extérieur ; erreurs
 -- en tant que: runner
-RETURN fn::connect_op_stripe_v0_metadata(NONE) == {}
-    AND fn::connect_op_stripe_v0_metadata({ a: true }) == { "metadata[a]": "true" }
-    AND fn::connect_op_stripe_v0_error({ response: { status: 503, headers: {}, body: "" }, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_stripe_v0_account_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, language: "fr" });
+    RETURN fn::connect_op_stripe_v0_account_whoami_request({ input: {}, config: {}, account: {}, language: "fr" }) == { method: "GET", path: ["account"], auth: "default" }
+        AND ($call(200, {}, { id: "acct_1", country: "FR", email: "compta@dupont.fr", settings: { dashboard: { display_name: "Dupont BTP" } } })).data
+            == { output: { account_id: "acct_1", account_label: "Dupont BTP", country: "FR" } }
+        AND ($call(200, {}, { id: "acct_1", email: "compta@dupont.fr" })).data.output.account_label = "compta@dupont.fr"
+        AND ($call(401, {}, { error: { type: "invalid_request_error", message: "Invalid API Key" } })).error.details == { status: 401, provider_code: "invalid_request_error" }
+        AND ($call(429, { "retry-after": "2" }, { error: { type: "rate_limit_error" } })).error.details == { status: 429, provider_code: "rate_limit_error", retry_after: "2" }
+        AND ($call(400, {}, { error: { type: "invalid_request_error", code: "parameter_unknown", param: "x" } })).error.code == "CONNECT_INPUT_INVALID"
+        AND ($call(402, {}, { error: { type: "card_error", code: "card_declined" } })).error.code == "CONNECT_REMOTE_REJECTED"
+        AND fn::connect_op_stripe_v0_error({ response: { status: 503, headers: {}, body: "" }, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
+};
 
 -- test: déclencheur events_polled : interrogation des événements, déduplication par clé, types filtrés
 -- en tant que: runner

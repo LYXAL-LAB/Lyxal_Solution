@@ -1,0 +1,1054 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "outcome": "refunded",
+    "processor_details": {
+      "type": "custom"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/payment_records/exemple/report_refund",
+    "query": {},
+    "body_form": {
+      "outcome": "refunded",
+      "processor_details[type]": "custom"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amount": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_authorized": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_canceled": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_failed": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_guaranteed": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_refunded": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "amount_requested": {
+        "currency": "EUR",
+        "value": 1
+      },
+      "application": "exemple",
+      "created": 1,
+      "customer_details": {
+        "customer": "exemple",
+        "email": "exemple",
+        "name": "exemple",
+        "phone": "+33612345678"
+      },
+      "customer_presence": "off_session",
+      "description": "exemple",
+      "id": "exemple",
+      "latest_payment_attempt_record": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "object": "payment_record",
+      "payment_method_details": {
+        "ach_credit_transfer": {
+          "account_number": "exemple",
+          "bank_name": "exemple",
+          "routing_number": "exemple",
+          "swift_code": "BNPAFRPP"
+        },
+        "ach_debit": {
+          "account_holder_type": "company",
+          "bank_name": "exemple",
+          "country": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "routing_number": "exemple"
+        },
+        "acss_debit": {
+          "bank_name": "exemple",
+          "expected_debit_date": "exemple",
+          "fingerprint": "exemple",
+          "institution_number": "exemple",
+          "last4": "exemple",
+          "mandate": "exemple",
+          "transit_number": "exemple"
+        },
+        "affirm": {
+          "location": "exemple",
+          "reader": "exemple",
+          "transaction_id": "exemple"
+        },
+        "afterpay_clearpay": {
+          "order_id": "exemple",
+          "reference": "exemple"
+        },
+        "alipay": {
+          "buyer_id": "exemple",
+          "fingerprint": "exemple",
+          "transaction_id": "exemple"
+        },
+        "alma": {
+          "installments": {
+            "count": 1
+          },
+          "transaction_id": "exemple"
+        },
+        "amazon_pay": {
+          "funding": {
+            "card": {},
+            "type": "card"
+          },
+          "transaction_id": "exemple"
+        },
+        "au_becs_debit": {
+          "bsb_number": "exemple",
+          "expected_debit_date": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "mandate": "exemple"
+        },
+        "bacs_debit": {
+          "expected_debit_date": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "mandate": "exemple",
+          "sort_code": "exemple"
+        },
+        "bancontact": {
+          "bank_code": "exemple",
+          "bank_name": "exemple",
+          "bic": "BNPAFRPP",
+          "generated_sepa_debit": {},
+          "generated_sepa_debit_mandate": {},
+          "iban_last4": "FR7630006000011234567890189",
+          "preferred_language": "de",
+          "verified_name": "exemple"
+        },
+        "billie": {
+          "transaction_id": "exemple"
+        },
+        "billing_details": {
+          "address": {
+            "city": "exemple",
+            "country": "exemple",
+            "line1": "exemple",
+            "line2": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple"
+          },
+          "email": "exemple",
+          "name": "exemple",
+          "phone": "+33612345678"
+        },
+        "bizum": {
+          "buyer_id": "exemple",
+          "transaction_id": "exemple"
+        },
+        "blik": {
+          "buyer_id": "exemple"
+        },
+        "boleto": {
+          "tax_id": "exemple"
+        },
+        "card": {
+          "authorization_code": "exemple",
+          "brand": "amex",
+          "capture_before": 1,
+          "checks": {
+            "address_line1_check": "fail",
+            "address_postal_code_check": "fail",
+            "cvc_check": "fail"
+          },
+          "country": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "fingerprint": "exemple",
+          "funding": "credit",
+          "installments": {
+            "plan": {
+              "type": "bonus"
+            }
+          },
+          "last4": "exemple",
+          "network": "amex",
+          "network_advice_code": "exemple",
+          "network_decline_code": "exemple",
+          "network_token": {
+            "used": false
+          },
+          "network_transaction_id": "exemple",
+          "three_d_secure": {
+            "authentication_flow": "challenge",
+            "electronic_commerce_indicator": "01",
+            "exemption_indicator": "low_risk",
+            "exemption_indicator_applied": false,
+            "result": "attempt_acknowledged",
+            "result_reason": "abandoned",
+            "version": "1.0.2"
+          },
+          "wallet": {
+            "apple_pay": {
+              "type": "exemple"
+            },
+            "dynamic_last4": "exemple",
+            "google_pay": {},
+            "link": {},
+            "type": "exemple"
+          }
+        },
+        "card_present": {
+          "amount_authorized": 1,
+          "brand": "exemple",
+          "brand_product": "exemple",
+          "capture_before": 1,
+          "cardholder_name": "exemple",
+          "country": "exemple",
+          "description": "exemple",
+          "emv_auth_data": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "fingerprint": "exemple",
+          "funding": "exemple",
+          "generated_card": "exemple",
+          "incremental_authorization_supported": false,
+          "issuer": "exemple",
+          "last4": "exemple",
+          "location": "exemple",
+          "network": "exemple",
+          "network_transaction_id": "exemple",
+          "offline": {
+            "stored_at": 1,
+            "type": "deferred"
+          },
+          "overcapture_supported": false,
+          "preferred_locales": [
+            "exemple"
+          ],
+          "read_method": "contact_emv",
+          "reader": "exemple",
+          "receipt": {
+            "account_type": "checking",
+            "application_cryptogram": "exemple",
+            "application_preferred_name": "exemple",
+            "authorization_code": "exemple",
+            "authorization_response_code": "exemple",
+            "cardholder_verification_method": "exemple",
+            "dedicated_file_name": "exemple",
+            "terminal_verification_results": "exemple",
+            "transaction_status_information": "exemple"
+          },
+          "wallet": {
+            "type": "apple_pay"
+          }
+        },
+        "cashapp": {
+          "buyer_id": "exemple",
+          "cashtag": "exemple",
+          "transaction_id": "exemple"
+        },
+        "crypto": {
+          "buyer_address": "exemple",
+          "network": "base",
+          "token_currency": "phantom_cash",
+          "transaction_hash": "exemple"
+        },
+        "custom": {
+          "display_name": "exemple",
+          "type": "exemple"
+        },
+        "customer_balance": {},
+        "eps": {
+          "bank": "arzte_und_apotheker_bank",
+          "verified_name": "exemple"
+        },
+        "fpx": {
+          "bank": "affin_bank",
+          "transaction_id": "exemple"
+        },
+        "giropay": {
+          "bank_code": "exemple",
+          "bank_name": "exemple",
+          "bic": "BNPAFRPP",
+          "verified_name": "exemple"
+        },
+        "grabpay": {
+          "transaction_id": "exemple"
+        },
+        "ideal": {
+          "bank": "abn_amro",
+          "bic": "ABNANL2A",
+          "generated_sepa_debit": {},
+          "generated_sepa_debit_mandate": {},
+          "iban_last4": "FR7630006000011234567890189",
+          "transaction_id": "exemple",
+          "verified_name": "exemple"
+        },
+        "interac_present": {
+          "brand": "exemple",
+          "cardholder_name": "exemple",
+          "country": "exemple",
+          "description": "exemple",
+          "emv_auth_data": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "fingerprint": "exemple",
+          "funding": "exemple",
+          "generated_card": "exemple",
+          "issuer": "exemple",
+          "last4": "exemple",
+          "location": "exemple",
+          "network": "exemple",
+          "network_transaction_id": "exemple",
+          "preferred_locales": [
+            "exemple"
+          ],
+          "read_method": "contact_emv",
+          "reader": "exemple",
+          "receipt": {
+            "account_type": "checking",
+            "application_cryptogram": "exemple",
+            "application_preferred_name": "exemple",
+            "authorization_code": "exemple",
+            "authorization_response_code": "exemple",
+            "cardholder_verification_method": "exemple",
+            "dedicated_file_name": "exemple",
+            "terminal_verification_results": "exemple",
+            "transaction_status_information": "exemple"
+          }
+        },
+        "kakao_pay": {
+          "buyer_id": "exemple",
+          "transaction_id": "exemple"
+        },
+        "klarna": {
+          "location": "exemple",
+          "payer_details": {
+            "address": {}
+          },
+          "payment_method_category": "exemple",
+          "preferred_locale": "exemple",
+          "reader": "exemple"
+        },
+        "konbini": {
+          "store": {
+            "chain": "familymart"
+          }
+        },
+        "kr_card": {
+          "brand": "bc",
+          "buyer_id": "exemple",
+          "last4": "x",
+          "transaction_id": "exemple"
+        },
+        "link": {
+          "country": "exemple",
+          "funding_source_group": "exemple"
+        },
+        "mb_way": {},
+        "mobilepay": {
+          "card": {
+            "brand": "exemple",
+            "country": "exemple",
+            "exp_month": 1,
+            "exp_year": 1,
+            "last4": "exemple"
+          }
+        },
+        "momo": {
+          "fingerprint": "exemple",
+          "mandate": "exemple"
+        },
+        "multibanco": {
+          "entity": "exemple",
+          "reference": "exemple"
+        },
+        "naver_pay": {
+          "buyer_id": "exemple",
+          "transaction_id": "exemple"
+        },
+        "nz_bank_account": {
+          "account_holder_name": "exemple",
+          "bank_code": "exemple",
+          "bank_name": "exemple",
+          "branch_code": "exemple",
+          "expected_debit_date": "exemple",
+          "last4": "exemple",
+          "suffix": "exemple"
+        },
+        "oxxo": {
+          "number": "exemple"
+        },
+        "p24": {
+          "bank": "alior_bank",
+          "reference": "exemple",
+          "verified_name": "exemple"
+        },
+        "pay_by_bank": {},
+        "payco": {
+          "buyer_id": "exemple",
+          "transaction_id": "exemple"
+        },
+        "payment_method": "exemple",
+        "paynow": {
+          "location": "exemple",
+          "reader": "exemple",
+          "reference": "exemple"
+        },
+        "paypal": {
+          "country": "exemple",
+          "payer_email": "exemple",
+          "payer_id": "exemple",
+          "payer_name": "exemple",
+          "seller_protection": {
+            "dispute_categories": [],
+            "status": "eligible"
+          },
+          "transaction_id": "exemple"
+        },
+        "paypay": {},
+        "payto": {
+          "bsb_number": "exemple",
+          "last4": "exemple",
+          "mandate": "exemple",
+          "pay_id": "exemple"
+        },
+        "pix": {
+          "bank_transaction_id": "exemple",
+          "mandate": "exemple"
+        },
+        "promptpay": {
+          "reference": "exemple"
+        },
+        "revolut_pay": {
+          "funding": {
+            "card": {},
+            "type": "card"
+          },
+          "transaction_id": "exemple"
+        },
+        "samsung_pay": {
+          "buyer_id": "exemple",
+          "transaction_id": "exemple"
+        },
+        "satispay": {
+          "transaction_id": "exemple"
+        },
+        "scalapay": {
+          "transaction_id": "exemple"
+        },
+        "sepa_debit": {
+          "bank_code": "exemple",
+          "branch_code": "exemple",
+          "country": "exemple",
+          "expected_debit_date": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "mandate": "exemple"
+        },
+        "sequra": {
+          "transaction_id": "exemple"
+        },
+        "sofort": {
+          "bank_code": "exemple",
+          "bank_name": "exemple",
+          "bic": "BNPAFRPP",
+          "country": "exemple",
+          "generated_sepa_debit": {},
+          "generated_sepa_debit_mandate": {},
+          "iban_last4": "FR7630006000011234567890189",
+          "preferred_language": "de",
+          "verified_name": "exemple"
+        },
+        "stripe_account": {},
+        "sunbit": {
+          "transaction_id": "exemple"
+        },
+        "swish": {
+          "fingerprint": "exemple",
+          "payment_reference": "exemple",
+          "verified_phone_last4": "+33612345678"
+        },
+        "twint": {
+          "mandate": "exemple"
+        },
+        "type": "exemple",
+        "upi": {
+          "vpa": "exemple"
+        },
+        "us_bank_account": {
+          "account_holder_type": "company",
+          "account_type": "checking",
+          "bank_name": "exemple",
+          "expected_debit_date": "exemple",
+          "fingerprint": "exemple",
+          "last4": "exemple",
+          "mandate": {},
+          "payment_reference": "exemple",
+          "routing_number": "exemple"
+        },
+        "wechat": {},
+        "wechat_pay": {
+          "fingerprint": "exemple",
+          "location": "exemple",
+          "reader": "exemple",
+          "transaction_id": "exemple"
+        },
+        "zip": {}
+      },
+      "processor_details": {
+        "custom": {
+          "payment_reference": "exemple"
+        },
+        "type": "custom"
+      },
+      "reported_by": "self",
+      "shipping_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "name": "exemple",
+        "phone": "+33612345678"
+      }
+    }
+  },
+  "output": {
+    "amount": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_authorized": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_canceled": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_failed": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_guaranteed": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_refunded": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "amount_requested": {
+      "currency": "EUR",
+      "value": 1
+    },
+    "application": "exemple",
+    "created": 1,
+    "customer_details": {
+      "customer": "exemple",
+      "email": "exemple",
+      "name": "exemple",
+      "phone": "+33612345678"
+    },
+    "customer_presence": "off_session",
+    "description": "exemple",
+    "id": "exemple",
+    "latest_payment_attempt_record": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "object": "payment_record",
+    "payment_method_details": {
+      "ach_credit_transfer": {
+        "account_number": "exemple",
+        "bank_name": "exemple",
+        "routing_number": "exemple",
+        "swift_code": "BNPAFRPP"
+      },
+      "ach_debit": {
+        "account_holder_type": "company",
+        "bank_name": "exemple",
+        "country": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "routing_number": "exemple"
+      },
+      "acss_debit": {
+        "bank_name": "exemple",
+        "expected_debit_date": "exemple",
+        "fingerprint": "exemple",
+        "institution_number": "exemple",
+        "last4": "exemple",
+        "mandate": "exemple",
+        "transit_number": "exemple"
+      },
+      "affirm": {
+        "location": "exemple",
+        "reader": "exemple",
+        "transaction_id": "exemple"
+      },
+      "afterpay_clearpay": {
+        "order_id": "exemple",
+        "reference": "exemple"
+      },
+      "alipay": {
+        "buyer_id": "exemple",
+        "fingerprint": "exemple",
+        "transaction_id": "exemple"
+      },
+      "alma": {
+        "installments": {
+          "count": 1
+        },
+        "transaction_id": "exemple"
+      },
+      "amazon_pay": {
+        "funding": {
+          "card": {},
+          "type": "card"
+        },
+        "transaction_id": "exemple"
+      },
+      "au_becs_debit": {
+        "bsb_number": "exemple",
+        "expected_debit_date": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "mandate": "exemple"
+      },
+      "bacs_debit": {
+        "expected_debit_date": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "mandate": "exemple",
+        "sort_code": "exemple"
+      },
+      "bancontact": {
+        "bank_code": "exemple",
+        "bank_name": "exemple",
+        "bic": "BNPAFRPP",
+        "generated_sepa_debit": {},
+        "generated_sepa_debit_mandate": {},
+        "iban_last4": "FR7630006000011234567890189",
+        "preferred_language": "de",
+        "verified_name": "exemple"
+      },
+      "billie": {
+        "transaction_id": "exemple"
+      },
+      "billing_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "email": "exemple",
+        "name": "exemple",
+        "phone": "+33612345678"
+      },
+      "bizum": {
+        "buyer_id": "exemple",
+        "transaction_id": "exemple"
+      },
+      "blik": {
+        "buyer_id": "exemple"
+      },
+      "boleto": {
+        "tax_id": "exemple"
+      },
+      "card": {
+        "authorization_code": "exemple",
+        "brand": "amex",
+        "capture_before": 1,
+        "checks": {
+          "address_line1_check": "fail",
+          "address_postal_code_check": "fail",
+          "cvc_check": "fail"
+        },
+        "country": "exemple",
+        "exp_month": 1,
+        "exp_year": 1,
+        "fingerprint": "exemple",
+        "funding": "credit",
+        "installments": {
+          "plan": {
+            "type": "bonus"
+          }
+        },
+        "last4": "exemple",
+        "network": "amex",
+        "network_advice_code": "exemple",
+        "network_decline_code": "exemple",
+        "network_token": {
+          "used": false
+        },
+        "network_transaction_id": "exemple",
+        "three_d_secure": {
+          "authentication_flow": "challenge",
+          "electronic_commerce_indicator": "01",
+          "exemption_indicator": "low_risk",
+          "exemption_indicator_applied": false,
+          "result": "attempt_acknowledged",
+          "result_reason": "abandoned",
+          "version": "1.0.2"
+        },
+        "wallet": {
+          "apple_pay": {
+            "type": "exemple"
+          },
+          "dynamic_last4": "exemple",
+          "google_pay": {},
+          "link": {},
+          "type": "exemple"
+        }
+      },
+      "card_present": {
+        "amount_authorized": 1,
+        "brand": "exemple",
+        "brand_product": "exemple",
+        "capture_before": 1,
+        "cardholder_name": "exemple",
+        "country": "exemple",
+        "description": "exemple",
+        "emv_auth_data": "exemple",
+        "exp_month": 1,
+        "exp_year": 1,
+        "fingerprint": "exemple",
+        "funding": "exemple",
+        "generated_card": "exemple",
+        "incremental_authorization_supported": false,
+        "issuer": "exemple",
+        "last4": "exemple",
+        "location": "exemple",
+        "network": "exemple",
+        "network_transaction_id": "exemple",
+        "offline": {
+          "stored_at": 1,
+          "type": "deferred"
+        },
+        "overcapture_supported": false,
+        "preferred_locales": [
+          "exemple"
+        ],
+        "read_method": "contact_emv",
+        "reader": "exemple",
+        "receipt": {
+          "account_type": "checking",
+          "application_cryptogram": "exemple",
+          "application_preferred_name": "exemple",
+          "authorization_code": "exemple",
+          "authorization_response_code": "exemple",
+          "cardholder_verification_method": "exemple",
+          "dedicated_file_name": "exemple",
+          "terminal_verification_results": "exemple",
+          "transaction_status_information": "exemple"
+        },
+        "wallet": {
+          "type": "apple_pay"
+        }
+      },
+      "cashapp": {
+        "buyer_id": "exemple",
+        "cashtag": "exemple",
+        "transaction_id": "exemple"
+      },
+      "crypto": {
+        "buyer_address": "exemple",
+        "network": "base",
+        "token_currency": "phantom_cash",
+        "transaction_hash": "exemple"
+      },
+      "custom": {
+        "display_name": "exemple",
+        "type": "exemple"
+      },
+      "customer_balance": {},
+      "eps": {
+        "bank": "arzte_und_apotheker_bank",
+        "verified_name": "exemple"
+      },
+      "fpx": {
+        "bank": "affin_bank",
+        "transaction_id": "exemple"
+      },
+      "giropay": {
+        "bank_code": "exemple",
+        "bank_name": "exemple",
+        "bic": "BNPAFRPP",
+        "verified_name": "exemple"
+      },
+      "grabpay": {
+        "transaction_id": "exemple"
+      },
+      "ideal": {
+        "bank": "abn_amro",
+        "bic": "ABNANL2A",
+        "generated_sepa_debit": {},
+        "generated_sepa_debit_mandate": {},
+        "iban_last4": "FR7630006000011234567890189",
+        "transaction_id": "exemple",
+        "verified_name": "exemple"
+      },
+      "interac_present": {
+        "brand": "exemple",
+        "cardholder_name": "exemple",
+        "country": "exemple",
+        "description": "exemple",
+        "emv_auth_data": "exemple",
+        "exp_month": 1,
+        "exp_year": 1,
+        "fingerprint": "exemple",
+        "funding": "exemple",
+        "generated_card": "exemple",
+        "issuer": "exemple",
+        "last4": "exemple",
+        "location": "exemple",
+        "network": "exemple",
+        "network_transaction_id": "exemple",
+        "preferred_locales": [
+          "exemple"
+        ],
+        "read_method": "contact_emv",
+        "reader": "exemple",
+        "receipt": {
+          "account_type": "checking",
+          "application_cryptogram": "exemple",
+          "application_preferred_name": "exemple",
+          "authorization_code": "exemple",
+          "authorization_response_code": "exemple",
+          "cardholder_verification_method": "exemple",
+          "dedicated_file_name": "exemple",
+          "terminal_verification_results": "exemple",
+          "transaction_status_information": "exemple"
+        }
+      },
+      "kakao_pay": {
+        "buyer_id": "exemple",
+        "transaction_id": "exemple"
+      },
+      "klarna": {
+        "location": "exemple",
+        "payer_details": {
+          "address": {}
+        },
+        "payment_method_category": "exemple",
+        "preferred_locale": "exemple",
+        "reader": "exemple"
+      },
+      "konbini": {
+        "store": {
+          "chain": "familymart"
+        }
+      },
+      "kr_card": {
+        "brand": "bc",
+        "buyer_id": "exemple",
+        "last4": "x",
+        "transaction_id": "exemple"
+      },
+      "link": {
+        "country": "exemple",
+        "funding_source_group": "exemple"
+      },
+      "mb_way": {},
+      "mobilepay": {
+        "card": {
+          "brand": "exemple",
+          "country": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "last4": "exemple"
+        }
+      },
+      "momo": {
+        "fingerprint": "exemple",
+        "mandate": "exemple"
+      },
+      "multibanco": {
+        "entity": "exemple",
+        "reference": "exemple"
+      },
+      "naver_pay": {
+        "buyer_id": "exemple",
+        "transaction_id": "exemple"
+      },
+      "nz_bank_account": {
+        "account_holder_name": "exemple",
+        "bank_code": "exemple",
+        "bank_name": "exemple",
+        "branch_code": "exemple",
+        "expected_debit_date": "exemple",
+        "last4": "exemple",
+        "suffix": "exemple"
+      },
+      "oxxo": {
+        "number": "exemple"
+      },
+      "p24": {
+        "bank": "alior_bank",
+        "reference": "exemple",
+        "verified_name": "exemple"
+      },
+      "pay_by_bank": {},
+      "payco": {
+        "buyer_id": "exemple",
+        "transaction_id": "exemple"
+      },
+      "payment_method": "exemple",
+      "paynow": {
+        "location": "exemple",
+        "reader": "exemple",
+        "reference": "exemple"
+      },
+      "paypal": {
+        "country": "exemple",
+        "payer_email": "exemple",
+        "payer_id": "exemple",
+        "payer_name": "exemple",
+        "seller_protection": {
+          "dispute_categories": [],
+          "status": "eligible"
+        },
+        "transaction_id": "exemple"
+      },
+      "paypay": {},
+      "payto": {
+        "bsb_number": "exemple",
+        "last4": "exemple",
+        "mandate": "exemple",
+        "pay_id": "exemple"
+      },
+      "pix": {
+        "bank_transaction_id": "exemple",
+        "mandate": "exemple"
+      },
+      "promptpay": {
+        "reference": "exemple"
+      },
+      "revolut_pay": {
+        "funding": {
+          "card": {},
+          "type": "card"
+        },
+        "transaction_id": "exemple"
+      },
+      "samsung_pay": {
+        "buyer_id": "exemple",
+        "transaction_id": "exemple"
+      },
+      "satispay": {
+        "transaction_id": "exemple"
+      },
+      "scalapay": {
+        "transaction_id": "exemple"
+      },
+      "sepa_debit": {
+        "bank_code": "exemple",
+        "branch_code": "exemple",
+        "country": "exemple",
+        "expected_debit_date": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "mandate": "exemple"
+      },
+      "sequra": {
+        "transaction_id": "exemple"
+      },
+      "sofort": {
+        "bank_code": "exemple",
+        "bank_name": "exemple",
+        "bic": "BNPAFRPP",
+        "country": "exemple",
+        "generated_sepa_debit": {},
+        "generated_sepa_debit_mandate": {},
+        "iban_last4": "FR7630006000011234567890189",
+        "preferred_language": "de",
+        "verified_name": "exemple"
+      },
+      "stripe_account": {},
+      "sunbit": {
+        "transaction_id": "exemple"
+      },
+      "swish": {
+        "fingerprint": "exemple",
+        "payment_reference": "exemple",
+        "verified_phone_last4": "+33612345678"
+      },
+      "twint": {
+        "mandate": "exemple"
+      },
+      "type": "exemple",
+      "upi": {
+        "vpa": "exemple"
+      },
+      "us_bank_account": {
+        "account_holder_type": "company",
+        "account_type": "checking",
+        "bank_name": "exemple",
+        "expected_debit_date": "exemple",
+        "fingerprint": "exemple",
+        "last4": "exemple",
+        "mandate": {},
+        "payment_reference": "exemple",
+        "routing_number": "exemple"
+      },
+      "wechat": {},
+      "wechat_pay": {
+        "fingerprint": "exemple",
+        "location": "exemple",
+        "reader": "exemple",
+        "transaction_id": "exemple"
+      },
+      "zip": {}
+    },
+    "processor_details": {
+      "custom": {
+        "payment_reference": "exemple"
+      },
+      "type": "custom"
+    },
+    "reported_by": "self",
+    "shipping_details": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      },
+      "name": "exemple",
+      "phone": "+33612345678"
+    }
+  }
+}

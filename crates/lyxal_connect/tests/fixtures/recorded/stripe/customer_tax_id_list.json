@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/exemple/tax_ids",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "country": "exemple",
+          "created": 1,
+          "customer": {},
+          "customer_account": "exemple",
+          "id": "exemple",
+          "livemode": false,
+          "object": "tax_id",
+          "owner": {
+            "account": {},
+            "application": {},
+            "customer": {},
+            "customer_account": "exemple",
+            "type": "account"
+          },
+          "type": "ad_nrt",
+          "value": "exemple",
+          "verification": {
+            "status": "pending",
+            "verified_address": "exemple",
+            "verified_name": "exemple"
+          }
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "tax_ids": [
+      {
+        "country": "exemple",
+        "created": 1,
+        "customer": {},
+        "customer_account": "exemple",
+        "id": "exemple",
+        "livemode": false,
+        "object": "tax_id",
+        "owner": {
+          "account": {},
+          "application": {},
+          "customer": {},
+          "customer_account": "exemple",
+          "type": "account"
+        },
+        "type": "ad_nrt",
+        "value": "exemple",
+        "verification": {
+          "status": "pending",
+          "verified_address": "exemple",
+          "verified_name": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

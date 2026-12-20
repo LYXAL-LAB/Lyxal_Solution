@@ -1,6 +1,6 @@
 {
   "id": "stripe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "labels": {
     "name": "connect.stripe.name",
     "description": "connect.stripe.description"
@@ -9,10 +9,10 @@
     "payment"
   ],
   "stability": "beta",
+  "documentation": "https://docs.stripe.com/api",
   "maintainers": [
     "équipe noyau"
   ],
-  "documentation": "https://docs.stripe.com/api",
   "hosts": {
     "exact": [
       "api.stripe.com"
@@ -31,24 +31,276 @@
     "per_second": 25
   },
   "test": {
-    "operation": "account_get"
+    "operation": "account_whoami"
   },
   "whoami": {
-    "operation": "account_get"
+    "operation": "account_whoami"
   },
   "services": [
     {
-      "id": "core",
+      "id": "billing_portal",
       "labels": {
-        "fr": "Ressources de base",
-        "en": "Core resources"
+        "fr": "Portail client de facturation",
+        "en": "Billing customer portal"
       }
     },
     {
       "id": "billing",
       "labels": {
-        "fr": "Facturation",
-        "en": "Billing"
+        "fr": "Facturation à l'usage et crédits",
+        "en": "Billing meters, alerts and credits"
+      }
+    },
+    {
+      "id": "balance",
+      "labels": {
+        "fr": "Solde et mouvements",
+        "en": "Balance and transactions"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes connectés (Connect)",
+        "en": "Connected accounts (Connect)"
+      }
+    },
+    {
+      "id": "transfers",
+      "labels": {
+        "fr": "Virements et commissions (Connect)",
+        "en": "Transfers and application fees (Connect)"
+      }
+    },
+    {
+      "id": "charges",
+      "labels": {
+        "fr": "Débits",
+        "en": "Charges"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "disputes",
+      "labels": {
+        "fr": "Litiges",
+        "en": "Disputes"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    },
+    {
+      "id": "webhook_endpoints",
+      "labels": {
+        "fr": "Points d'arrivée des webhooks",
+        "en": "Webhook endpoints"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "payment_intents",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payment intents"
+      }
+    },
+    {
+      "id": "setup_intents",
+      "labels": {
+        "fr": "Enregistrements de moyens de paiement et mandats",
+        "en": "Setup intents and mandates"
+      }
+    },
+    {
+      "id": "payouts",
+      "labels": {
+        "fr": "Versements",
+        "en": "Payouts"
+      }
+    },
+    {
+      "id": "refunds",
+      "labels": {
+        "fr": "Remboursements",
+        "en": "Refunds"
+      }
+    },
+    {
+      "id": "tokens",
+      "labels": {
+        "fr": "Jetons",
+        "en": "Tokens"
+      }
+    },
+    {
+      "id": "payment_methods",
+      "labels": {
+        "fr": "Moyens de paiement",
+        "en": "Payment methods"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits et tarifs",
+        "en": "Products and prices"
+      }
+    },
+    {
+      "id": "coupons",
+      "labels": {
+        "fr": "Bons de réduction et codes promotionnels",
+        "en": "Coupons and promotion codes"
+      }
+    },
+    {
+      "id": "tax",
+      "labels": {
+        "fr": "Taxes",
+        "en": "Tax"
+      }
+    },
+    {
+      "id": "checkout",
+      "labels": {
+        "fr": "Checkout (page de paiement)",
+        "en": "Checkout"
+      }
+    },
+    {
+      "id": "payment_links",
+      "labels": {
+        "fr": "Liens de paiement",
+        "en": "Payment links"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures",
+        "en": "Invoices"
+      }
+    },
+    {
+      "id": "credit_notes",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Credit notes"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements",
+        "en": "Subscriptions"
+      }
+    },
+    {
+      "id": "quotes",
+      "labels": {
+        "fr": "Devis",
+        "en": "Quotes"
+      }
+    },
+    {
+      "id": "issuing",
+      "labels": {
+        "fr": "Émission de cartes (Issuing)",
+        "en": "Issuing"
+      }
+    },
+    {
+      "id": "terminal",
+      "labels": {
+        "fr": "Terminaux de paiement (Terminal)",
+        "en": "Terminal"
+      }
+    },
+    {
+      "id": "treasury",
+      "labels": {
+        "fr": "Comptes financiers (Treasury)",
+        "en": "Treasury"
+      }
+    },
+    {
+      "id": "radar",
+      "labels": {
+        "fr": "Lutte contre la fraude (Radar)",
+        "en": "Radar"
+      }
+    },
+    {
+      "id": "identity",
+      "labels": {
+        "fr": "Vérification d'identité (Identity)",
+        "en": "Identity"
+      }
+    },
+    {
+      "id": "financial_connections",
+      "labels": {
+        "fr": "Comptes bancaires liés (Financial Connections)",
+        "en": "Financial Connections"
+      }
+    },
+    {
+      "id": "reporting",
+      "labels": {
+        "fr": "Rapports et Sigma",
+        "en": "Reporting and Sigma"
+      }
+    },
+    {
+      "id": "climate",
+      "labels": {
+        "fr": "Climat (Climate)",
+        "en": "Climate"
+      }
+    },
+    {
+      "id": "entitlements",
+      "labels": {
+        "fr": "Droits d'accès aux fonctionnalités",
+        "en": "Entitlements"
+      }
+    },
+    {
+      "id": "apps",
+      "labels": {
+        "fr": "Secrets des applications Stripe",
+        "en": "Apps secrets"
+      }
+    },
+    {
+      "id": "forwarding",
+      "labels": {
+        "fr": "Transfert de données de carte (Forwarding)",
+        "en": "Forwarding"
+      }
+    },
+    {
+      "id": "payment_records",
+      "labels": {
+        "fr": "Paiements enregistrés hors Stripe",
+        "en": "Payment records"
       }
     }
   ],

@@ -74,7 +74,11 @@ Shopify) sont faites : voir le `README.md` (« Connecteurs du lot B, PR B1 », �
 
 ## Complétion des connecteurs de la V1
 
-Stripe (toute l'API), Slack (Web API), Google (35 services), Microsoft (29 services de Graph).
+Slack (Web API), Google (35 services), Microsoft (29 services de Graph). Stripe (toute l'API) est
+fait (PR V1-1 : voir le `README.md`) ; restent pour Stripe l'envoi d'un fichier
+(`POST /v1/files`) et le PDF d'un devis (`GET /v1/quotes/{quote}/pdf`), servis par l'hôte de
+contenu `files.stripe.com`, à écrire à la main (encodeur `multipart_form_data`, sortie binaire),
+et le choix de la casse des codes de devise, à trancher aux essais réels.
 
 ## Lots C
 

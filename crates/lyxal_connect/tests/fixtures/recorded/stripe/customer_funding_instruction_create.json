@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple",
+    "bank_transfer": {
+      "type": "eu_bank_transfer"
+    },
+    "currency": "EUR",
+    "funding_type": "bank_transfer"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customers/exemple/funding_instructions",
+    "query": {},
+    "body_form": {
+      "bank_transfer[type]": "eu_bank_transfer",
+      "currency": "EUR",
+      "funding_type": "bank_transfer"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_transfer": {
+        "country": "exemple",
+        "financial_addresses": [
+          {
+            "aba": {
+              "account_holder_address": {},
+              "account_holder_name": "exemple",
+              "account_number": "exemple",
+              "account_type": "exemple",
+              "bank_address": {},
+              "bank_name": "exemple",
+              "routing_number": "exemple"
+            },
+            "iban": {
+              "account_holder_address": {},
+              "account_holder_name": "exemple",
+              "bank_address": {},
+              "bic": "BNPAFRPP",
+              "country": "exemple",
+              "iban": "FR7630006000011234567890189"
+            },
+            "sort_code": {
+              "account_holder_address": {},
+              "account_holder_name": "exemple",
+              "account_number": "exemple",
+              "bank_address": {},
+              "sort_code": "exemple"
+            },
+            "spei": {
+              "account_holder_address": {},
+              "account_holder_name": "exemple",
+              "bank_address": {},
+              "bank_code": "exemple",
+              "bank_name": "exemple",
+              "clabe": "exemple"
+            },
+            "supported_networks": [],
+            "swift": {
+              "account_holder_address": {},
+              "account_holder_name": "exemple",
+              "account_number": "exemple",
+              "account_type": "exemple",
+              "bank_address": {},
+              "bank_name": "exemple",
+              "swift_code": "BNPAFRPP"
+            },
+            "type": "aba",
+            "zengin": {
+              "account_holder_address": {},
+              "bank_address": {}
+            }
+          }
+        ],
+        "type": "eu_bank_transfer"
+      },
+      "currency": "exemple",
+      "funding_type": "bank_transfer",
+      "livemode": false,
+      "object": "funding_instructions"
+    }
+  },
+  "output": {
+    "bank_transfer": {
+      "country": "exemple",
+      "financial_addresses": [
+        {
+          "aba": {
+            "account_holder_address": {},
+            "account_holder_name": "exemple",
+            "account_number": "exemple",
+            "account_type": "exemple",
+            "bank_address": {},
+            "bank_name": "exemple",
+            "routing_number": "exemple"
+          },
+          "iban": {
+            "account_holder_address": {},
+            "account_holder_name": "exemple",
+            "bank_address": {},
+            "bic": "BNPAFRPP",
+            "country": "exemple",
+            "iban": "FR7630006000011234567890189"
+          },
+          "sort_code": {
+            "account_holder_address": {},
+            "account_holder_name": "exemple",
+            "account_number": "exemple",
+            "bank_address": {},
+            "sort_code": "exemple"
+          },
+          "spei": {
+            "account_holder_address": {},
+            "account_holder_name": "exemple",
+            "bank_address": {},
+            "bank_code": "exemple",
+            "bank_name": "exemple",
+            "clabe": "exemple"
+          },
+          "supported_networks": [],
+          "swift": {
+            "account_holder_address": {},
+            "account_holder_name": "exemple",
+            "account_number": "exemple",
+            "account_type": "exemple",
+            "bank_address": {},
+            "bank_name": "exemple",
+            "swift_code": "BNPAFRPP"
+          },
+          "type": "aba",
+          "zengin": {
+            "account_holder_address": {},
+            "bank_address": {}
+          }
+        }
+      ],
+      "type": "eu_bank_transfer"
+    },
+    "currency": "exemple",
+    "funding_type": "bank_transfer",
+    "livemode": false,
+    "object": "funding_instructions"
+  }
+}

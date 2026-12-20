@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing/credit_balance_transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "created": 1,
+          "credit": {
+            "amount": {
+              "type": "monetary"
+            },
+            "credits_application_invoice_voided": {
+              "invoice": {},
+              "invoice_line_item": "exemple"
+            },
+            "type": "credits_application_invoice_voided"
+          },
+          "credit_grant": {},
+          "debit": {
+            "amount": {
+              "type": "monetary"
+            },
+            "credits_applied": {
+              "invoice": {},
+              "invoice_line_item": "exemple"
+            },
+            "type": "credits_applied"
+          },
+          "effective_at": 1,
+          "id": "exemple",
+          "livemode": false,
+          "object": "billing.credit_balance_transaction",
+          "test_clock": {},
+          "type": "credit"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "credit_balance_transactions": [
+      {
+        "created": 1,
+        "credit": {
+          "amount": {
+            "type": "monetary"
+          },
+          "credits_application_invoice_voided": {
+            "invoice": {},
+            "invoice_line_item": "exemple"
+          },
+          "type": "credits_application_invoice_voided"
+        },
+        "credit_grant": {},
+        "debit": {
+          "amount": {
+            "type": "monetary"
+          },
+          "credits_applied": {
+            "invoice": {},
+            "invoice_line_item": "exemple"
+          },
+          "type": "credits_applied"
+        },
+        "effective_at": 1,
+        "id": "exemple",
+        "livemode": false,
+        "object": "billing.credit_balance_transaction",
+        "test_clock": {},
+        "type": "credit"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

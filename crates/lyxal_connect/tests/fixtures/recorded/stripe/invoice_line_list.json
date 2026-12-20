@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invoice": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/invoices/exemple/lines",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "discount_amounts": [
+            {
+              "amount": 1,
+              "discount": {}
+            }
+          ],
+          "discountable": false,
+          "discounts": [
+            {}
+          ],
+          "id": "exemple",
+          "invoice": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "line_item",
+          "parent": {
+            "invoice_item_details": {
+              "invoice_item": "exemple",
+              "proration": false
+            },
+            "subscription_item_details": {
+              "proration": false,
+              "subscription_item": "exemple"
+            },
+            "type": "invoice_item_details"
+          },
+          "period": {
+            "end": 1,
+            "start": 1
+          },
+          "pretax_credit_amounts": [
+            {
+              "amount": 1,
+              "type": "credit_balance_transaction"
+            }
+          ],
+          "pricing": {
+            "price_details": {
+              "price": {},
+              "product": "exemple"
+            },
+            "type": "price_details",
+            "unit_amount_decimal": "exemple"
+          },
+          "quantity": 1,
+          "quantity_decimal": "exemple",
+          "subscription": {},
+          "subtotal": 1,
+          "taxes": [
+            {
+              "amount": 1,
+              "tax_behavior": "exclusive",
+              "taxability_reason": "customer_exempt",
+              "type": "tax_rate_details"
+            }
+          ]
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "lines": [
+      {
+        "amount": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "discount_amounts": [
+          {
+            "amount": 1,
+            "discount": {}
+          }
+        ],
+        "discountable": false,
+        "discounts": [
+          {}
+        ],
+        "id": "exemple",
+        "invoice": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "line_item",
+        "parent": {
+          "invoice_item_details": {
+            "invoice_item": "exemple",
+            "proration": false
+          },
+          "subscription_item_details": {
+            "proration": false,
+            "subscription_item": "exemple"
+          },
+          "type": "invoice_item_details"
+        },
+        "period": {
+          "end": 1,
+          "start": 1
+        },
+        "pretax_credit_amounts": [
+          {
+            "amount": 1,
+            "type": "credit_balance_transaction"
+          }
+        ],
+        "pricing": {
+          "price_details": {
+            "price": {},
+            "product": "exemple"
+          },
+          "type": "price_details",
+          "unit_amount_decimal": "exemple"
+        },
+        "quantity": 1,
+        "quantity_decimal": "exemple",
+        "subscription": {},
+        "subtotal": 1,
+        "taxes": [
+          {
+            "amount": 1,
+            "tax_behavior": "exclusive",
+            "taxability_reason": "customer_exempt",
+            "type": "tax_rate_details"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}
