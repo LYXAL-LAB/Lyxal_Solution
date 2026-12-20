@@ -1039,7 +1039,7 @@ Rust : encodeur `form_brackets` (`src/encoder.rs`, liste fermée `schemes::ENCOD
 `form_urlencoded` (déjà dans l'arbre par `lyxal_outbound`). Aucun SurrealQL du module, aucune
 table, aucune fonction publique n'a changé.
 
-## Décisions prises en PR V1-1, absentes du plan (à valider par le CTO)
+## Décisions prises en PR V1-1, absentes du plan (validées par le CTO le 2026-12-20, délégation)
 
 | Point | Décision |
 | :--- | :--- |
