@@ -1243,7 +1243,7 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
   description YAML lue par le lecteur en C de PyYAML quand il est compilé ; sans PyYAML, la
   génération n'est pas rejouée (comme une spécification absente, `--check` rend 3).
 
-## Décisions prises en PR V1-4, absentes du plan (soumises au CTO)
+## Décisions prises en PR V1-4, absentes du plan (validées par le CTO le 2026-12-20, délégation)
 
 | Point | Décision |
 | :--- | :--- |
