@@ -55,17 +55,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -140,7 +129,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "payment_intent": "input.payment_intent",
@@ -184,9 +172,8 @@
           "charge": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -202,9 +189,8 @@
           "customer": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -243,9 +229,8 @@
           "instructions_email": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -280,9 +265,8 @@
           "payment_intent": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }

@@ -9,17 +9,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -77,7 +66,6 @@
           "webhook_endpoints"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after"
@@ -260,9 +248,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -748,9 +735,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1109,9 +1095,8 @@
           "url": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }

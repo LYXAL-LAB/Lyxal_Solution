@@ -42,17 +42,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -125,7 +114,6 @@
           "account_holder[account]": "input.account_holder_account",
           "account_holder[customer]": "input.account_holder_customer",
           "account_holder[customer_account]": "input.account_holder_customer_account",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "session": "input.session",
@@ -320,17 +308,6 @@
             ],
             "required": true
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -403,7 +380,6 @@
           "owners"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "ownership": "input.ownership",
@@ -917,9 +893,8 @@
                       "country": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -1082,9 +1057,8 @@
           "return_url": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1214,17 +1188,6 @@
             ],
             "required": true
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -1330,7 +1293,6 @@
         ],
         "query": {
           "account": "input.account",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -1586,9 +1548,8 @@
                       "country": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -1751,9 +1712,8 @@
           "return_url": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1902,17 +1862,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -1984,7 +1933,6 @@
           "account_holder[account]": "input.account_holder_account",
           "account_holder[customer]": "input.account_holder_customer",
           "account_holder[customer_account]": "input.account_holder_customer_account",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "session": "input.session",
@@ -2177,17 +2125,6 @@
             ],
             "required": true
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -2259,7 +2196,6 @@
           "owners"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "ownership": "input.ownership",

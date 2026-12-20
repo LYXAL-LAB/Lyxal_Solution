@@ -1721,6 +1721,11 @@ class Context:
         self.spec = spec
         self.notes: dict[str, set[str]] = {}
         self.missing_core: set[str] = set()
+        # Texte vide accepté dans un champ facultatif d'un corps d'écriture ([inputs]
+        # empty_strings, Stripe : « "" » efface la valeur) ; in_body vrai pendant la lecture d'un
+        # tel champ seulement
+        self.empty_strings = False
+        self.in_body = False
 
     def note(self, key: str, text: str) -> None:
         self.notes.setdefault(key, set()).add(text)
@@ -1738,7 +1743,13 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         # longueur
         ctx.note("inputs", f"{where} : format {fmt} contredit par l'exemple, écarté")
         fmt = None
-    if fmt == "email":
+    if fmt is None and not low and ctx.empty_strings and ctx.in_body and not where.endswith("[]"):
+        # Champ facultatif d'un corps d'écriture sans longueur minimale ([inputs]
+        # empty_strings) : « "" » efface la valeur chez le fournisseur ; seule la longueur
+        # maximale est contrôlée (aucune règle déduite du nom, qui refuserait le texte vide)
+        steps = [{"rule": "max_length", "options": {"max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}}]
+        ctx.note("inputs", "texte vide accepté dans les champs facultatifs des corps d'écriture (réglages [inputs] empty_strings)")
+    elif fmt == "email":
         steps = [{"rule": "email", "options": {"max_length": min(int(high or 254), 254)}}]
     elif fmt in ("uri", "url"):
         steps = [{"rule": "url", "options": {"max_length": min(int(high or 2048), 8192)}}]
@@ -2604,6 +2615,9 @@ class Generator:
         # En-têtes écartés par les réglages ([inputs] headers_omitted : jeton du bac à sable,
         # session d'authentification forte) : jamais une entrée de l'opération
         omitted = {str(h).lower() for h in (self.settings.get("inputs") or {}).get("headers_omitted", [])}
+        # Paramètres de requête écartés ([inputs] query_omitted : curseur arrière ending_before de
+        # Stripe, la suite des pages n'allant qu'en avant) : jamais une entrée de l'opération
+        query_omitted = {str(q) for q in (self.settings.get("inputs") or {}).get("query_omitted", [])}
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
@@ -2617,6 +2631,9 @@ class Generator:
             lower = original.lower()
             if where == "header" and lower in fixed:
                 # En-tête fixé par les réglages ([headers]) : jamais une entrée de l'opération
+                continue
+            if where == "query" and original in query_omitted:
+                self.ctx.note("inputs", f"paramètre {original} non repris (réglages [inputs] query_omitted)")
                 continue
             if where == "header" and lower in omitted:
                 self.ctx.note("inputs", f"en-tête {original} non repris (réglages [inputs] headers_omitted)")
@@ -2679,6 +2696,7 @@ class Generator:
             brackets = form and (self.settings.get("body") or {}).get("form_encoder") == "form_brackets"
             model["body_kind"] = "graphql" if operation.graphql else "form_brackets" if brackets else "form" if form else "json"
             template: dict | str = {}
+            self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
             if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
                 for key, sub in (schema.get("properties") or {}).items():
                     if self.spec.resolve(sub).get("readOnly"):
@@ -2688,7 +2706,9 @@ class Generator:
                     if form and not brackets and (sub_flat.get("type") == "object" or "properties" in sub_flat):
                         self.ctx.note("inputs", f"{where_label}.{key} : objet dans un formulaire non repris (fonction propre)")
                         continue
+                    self.ctx.in_body = operation.effect == "write" and key not in required
                     steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
+                    self.ctx.in_body = False
                     entry = {"pipeline": steps}
                     if key in required:
                         entry["required"] = True

@@ -109,17 +109,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -217,7 +206,6 @@
           "created[lte]": "input.created_lte",
           "created": "input.created",
           "currency": "input.currency",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "payout": "input.payout",
@@ -551,9 +539,8 @@
                                   "statement_descriptor": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 22
                                         }
                                       }
@@ -691,17 +678,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -798,7 +774,6 @@
           "created[lte]": "input.created_lte",
           "created": "input.created",
           "currency": "input.currency",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "payout": "input.payout",
@@ -905,17 +880,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -973,7 +937,6 @@
           "exchange_rates"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after"

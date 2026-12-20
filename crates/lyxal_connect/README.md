@@ -1012,7 +1012,7 @@ génération dans la CI sans réseau.
 | Exclues (52, avec leur raison) | 44 aides de test `/v1/test_helpers/*` (plan §8.1) ; 6 dépréciées par la spécification (cartes et comptes bancaires d'un client par les anciens chemins, approbation et refus d'une autorisation Issuing) ; `POST /v1/files` et `GET /v1/quotes/{quote}/pdf` (hôte de contenu `files.stripe.com`, reportés) |
 | Moyen | Clé secrète ou restreinte (Bearer) ; essai et « qui suis-je » : `account_whoami` |
 | Requêtes | En-tête `Stripe-Version: 2026-09-30.endive` fixé (`[headers]`) ; corps des écritures en formulaire à crochets (encodeur `form_brackets`, `[body] form_encoder`) ; paramètres de requête `deepObject` dépliés (`created[gte]`, `expand[]` ; `[inputs] deep_object`) ; `Idempotency-Key` sur toutes les écritures (`[writes] idempotency_header`) |
-| Pagination | Listes : `cursor_param` sur `starting_after` (dernier identifiant de `data`, tant que `has_more`) ; recherches (`*_search`, 7) : `cursor_param` sur `page` (`next_page`, tant que `has_more`) ; 4 listes sans pagination chez Stripe |
+| Pagination | Listes : `cursor_param` sur `starting_after` (dernier identifiant de `data`, tant que `has_more`), en avant seulement : curseur arrière `ending_before` non repris (`[inputs] query_omitted`) ; recherches (`*_search`, 7) : `cursor_param` sur `page` (`next_page`, tant que `has_more`) ; 4 listes sans pagination chez Stripe |
 | Erreurs | Style `stripe` (`error.code`, sinon `error.type` ; paramètre refusé en `CONNECT_INPUT_INVALID` avec `param`) |
 | Écritures sensibles | 94 notées dans `coverage.md` (suppressions, débits, remboursements, versements, virements, paiements, moyens de paiement) : Stripe n'a pas de portée OAuth par opération ; restriction par une clé restreinte côté Stripe |
 | Déclencheurs | Inchangés : `events` (point d'arrivée `stripe_webhook_endpoint` créé par l'API, signature `Stripe-Signature`) et `events_polled` (`event_changes`) |
@@ -1031,6 +1031,11 @@ Générateur (`scripts/connect/generate.py`), changements de la PR V1-1, essayé
 * `[inputs] deep_object = true` : paramètre de requête `style: deepObject` déplié : membres
   simples d'un objet en `nom[membre]` (entrée `nom_membre`), liste de valeurs en `nom[]`, valeur
   simple en `nom` ;
+* `[inputs] empty_strings = true` : texte vide accepté dans les champs facultatifs sans longueur
+  minimale des corps d'écriture (règle `max_length` du Core seule ; `""` efface la valeur chez
+  Stripe : description, adresse, `metadata[clé]`) ; jamais dans un champ exigé ni un élément de
+  liste ;
+* `[inputs] query_omitted` : paramètres de requête jamais repris comme entrées (`ending_before`) ;
 * corps facultatif, objet fermé sans propriété (Stripe le déclare sur ses lectures et
   suppressions) : aucun corps (règle générale ; les autres connecteurs générés sont reproduits à
   l'identique).
@@ -1050,6 +1055,8 @@ table, aucune fonction publique n'a changé.
 | Version d'API | `Stripe-Version` fixé à la version de la spécification (`2026-09-30.endive`) sur les opérations générées ; les deux opérations écrites à la main ne l'envoient pas (version du compte), comme avant |
 | Noms | `account_get` (essai et « qui suis-je ») renommé `account_whoami` (forme `<x>_whoami` des connecteurs générés) ; `account_get` est désormais l'opération générée `GET /v1/account` (compte entier) ; `customer_list`, `payment_intent_list`, `customer_create`, `invoice_create` gardent leur nom (générées) ; table `[names]` relue (recherches en `*_search`, réglages en `*_settings_get` / `_update`, `connected_account_get` pour `GET /v1/accounts/{account}`) |
 | `invoice_create` | Opération générée : elle ne force plus `auto_advance` faux ni `collection_method` (l'appelant les choisit ; défaut de Stripe : finalisation automatique) |
+| Texte vide | Accepté dans les champs facultatifs des écritures (`[inputs] empty_strings`), pour effacer une valeur comme le permet Stripe ; sans règle déduite du nom (une adresse effacée n'est pas une adresse) |
+| Curseur arrière | `ending_before` retiré des entrées des listes (`[inputs] query_omitted`) : la suite des pages ne va qu'en avant, les deux curseurs ensemble seraient refusés |
 | Idempotence | `Idempotency-Key` sur toutes les écritures, suppressions comprises (sans effet chez Stripe sur une suppression, sans risque) |
 | Devises | Règle `currency_code` de `lyxal_core` (code ISO 4217 rendu en majuscules) ; Stripe documente des codes en minuscules : acceptation des majuscules **à vérifier aux essais réels** (sinon, réglage du générateur pour une règle en minuscules) |
 | Moyens | Clé secrète ou restreinte (Bearer) seulement : Basic (clé en nom d'utilisateur) non gardé (même effet) ; OAuth de Stripe Connect hors du périmètre |

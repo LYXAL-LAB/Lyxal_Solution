@@ -9,17 +9,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -116,7 +105,6 @@
           "credit_reversals"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -314,17 +302,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -435,7 +412,6 @@
           "debit_reversals"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -669,17 +645,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -757,7 +722,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -1147,9 +1111,8 @@
           "nickname": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1706,9 +1669,8 @@
                       "financial_account": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -1717,9 +1679,8 @@
                       "payment_method": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -1763,9 +1724,8 @@
           "nickname": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1910,9 +1870,8 @@
                       "financial_account": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -1921,9 +1880,8 @@
                       "payment_method": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -2437,17 +2395,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -2534,7 +2481,6 @@
           "inbound_transfers"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -2588,9 +2534,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -2666,9 +2611,8 @@
           "statement_descriptor": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 10
                 }
               }
@@ -2909,17 +2853,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -3013,7 +2946,6 @@
           "created[lte]": "input.created_lte",
           "created": "input.created",
           "customer": "input.customer",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -3067,9 +2999,8 @@
           "customer": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3078,9 +3009,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3089,9 +3019,8 @@
           "destination_payment_method": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3133,9 +3062,8 @@
                                   "email": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 4096
                                         }
                                       }
@@ -3144,9 +3072,8 @@
                                   "name": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -3155,7 +3082,10 @@
                                   "phone": {
                                     "pipeline": [
                                       {
-                                        "rule": "phone"
+                                        "rule": "max_length",
+                                        "options": {
+                                          "max_length": 5000
+                                        }
                                       }
                                     ]
                                   }
@@ -3169,9 +3099,8 @@
                       "financial_account": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -3232,9 +3161,8 @@
                                   "account_number": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -3257,9 +3185,8 @@
                                   "financial_connections_account": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -3268,9 +3195,8 @@
                                   "routing_number": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -3333,9 +3259,8 @@
                       "ip_address": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -3414,9 +3339,8 @@
           "statement_descriptor": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3615,17 +3539,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -3713,7 +3626,6 @@
           "outbound_transfers"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -3767,9 +3679,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3778,9 +3689,8 @@
           "destination_payment_method": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -3799,9 +3709,8 @@
                       "financial_account": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -3916,9 +3825,8 @@
           "statement_descriptor": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -4115,17 +4023,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4227,7 +4124,6 @@
           "received_credits"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -4335,17 +4231,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4430,7 +4315,6 @@
           "received_debits"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -4607,17 +4491,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4723,7 +4596,6 @@
           "effective_at[lt]": "input.effective_at_lt",
           "effective_at[lte]": "input.effective_at_lte",
           "effective_at": "input.effective_at",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",
@@ -4866,17 +4738,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4981,7 +4842,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "financial_account": "input.financial_account",
           "limit": "input.limit",

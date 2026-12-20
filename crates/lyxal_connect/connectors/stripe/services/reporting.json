@@ -44,17 +44,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -118,7 +107,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after"
@@ -224,9 +212,8 @@
                       "connected_account": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -256,9 +243,8 @@
                       "payout": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -1230,9 +1216,8 @@
           "name": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1241,9 +1226,8 @@
           "sql": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 100000
                 }
               }
@@ -1285,17 +1269,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -1354,7 +1327,6 @@
           "scheduled_query_runs"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after"

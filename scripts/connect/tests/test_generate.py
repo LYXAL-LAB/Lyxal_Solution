@@ -641,6 +641,34 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_empty_strings_and_query_omitted(self):
+        # [inputs] empty_strings : texte vide accepté dans un champ facultatif d'un corps
+        # d'écriture (jamais dans un champ exigé, un élément de liste ni hors d'un corps)
+        ctx = generate.Context(None)
+        ctx.empty_strings = ctx.in_body = True
+        self.assertEqual(generate.string_pipeline(ctx, {"type": "string", "maxLength": 5000}, "email", "op.email"),
+                         [{"rule": "max_length", "options": {"max_length": 5000}}])
+        self.assertEqual(generate.string_pipeline(ctx, {"type": "string", "minLength": 1}, "name", "op.name")[0]["rule"], "required_string")
+        self.assertEqual(generate.string_pipeline(ctx, {"type": "string"}, "tag", "op.tags[]")[0]["rule"], "required_string")
+        ctx.in_body = False
+        self.assertEqual(generate.string_pipeline(ctx, {"type": "string"}, "email", "op.email")[0]["rule"], "required_string")
+        # [inputs] query_omitted : paramètre de requête jamais repris (curseur arrière)
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "ending_before", "in": "query", "schema": {"type": "string"}},
+        ]
+        settings = SETTINGS.replace("[test]", '[inputs]\nempty_strings = true\nquery_omitted = ["ending_before"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertNotIn("ending_before", operation["input"]["fields"])
+            self.assertNotIn("ending_before", operation["http"].get("query", {}))
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("paramètre ending_before non repris (réglages [inputs] query_omitted)", coverage)
+        finally:
+            workspace.close()
+
     def test_service_patterns_and_scopes_any(self):
         generator = types.SimpleNamespace(settings={"services": {"default": "admin", "pattern": [
             {"pattern": "^(query|mutation) (orderEdit)", "service": "order_edits"},

@@ -9,17 +9,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -89,7 +78,6 @@
           "subscription_items"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -149,9 +137,8 @@
                       "trial_offer": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -240,9 +227,8 @@
           "price": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -269,9 +255,8 @@
                       "product": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -567,9 +552,8 @@
                       "trial_offer": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -665,9 +649,8 @@
           "price": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -694,9 +677,8 @@
                       "product": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -1092,17 +1074,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -1219,7 +1190,6 @@
           "created": "input.created",
           "customer": "input.customer",
           "customer_account": "input.customer_account",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "released_at[gt]": "input.released_at_gt",
@@ -1324,9 +1294,8 @@
           "customer": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1335,9 +1304,8 @@
           "customer_account": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1391,9 +1359,8 @@
                                               "account": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -1472,9 +1439,8 @@
                       "default_payment_method": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -1483,9 +1449,8 @@
                       "description": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 500
                             }
                           }
@@ -1537,9 +1502,8 @@
                                   "description": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 1500
                                         }
                                       }
@@ -1548,9 +1512,8 @@
                                   "footer": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -1569,9 +1532,8 @@
                                               "account": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -1609,9 +1571,8 @@
                       "on_behalf_of": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -1686,9 +1647,8 @@
           "from_subscription": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -1736,9 +1696,8 @@
                             "key": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 40
                                   }
                                 }
@@ -2119,9 +2078,8 @@
                                               "price": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -2208,9 +2166,8 @@
                                                     "account": {
                                                       "pipeline": [
                                                         {
-                                                          "rule": "required_string",
+                                                          "rule": "max_length",
                                                           "options": {
-                                                            "min_length": 1,
                                                             "max_length": 4096
                                                           }
                                                         }
@@ -2296,9 +2253,8 @@
                             "default_payment_method": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -2320,9 +2276,8 @@
                             "description": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 500
                                   }
                                 }
@@ -2435,9 +2390,8 @@
                                         "description": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 1500
                                               }
                                             }
@@ -2446,9 +2400,8 @@
                                         "footer": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -2467,9 +2420,8 @@
                                                     "account": {
                                                       "pipeline": [
                                                         {
-                                                          "rule": "required_string",
+                                                          "rule": "max_length",
                                                           "options": {
-                                                            "min_length": 1,
                                                             "max_length": 4096
                                                           }
                                                         }
@@ -2572,9 +2524,8 @@
                                               "price": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -2640,9 +2591,8 @@
                             "on_behalf_of": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 4096
                                   }
                                 }
@@ -2683,9 +2633,8 @@
                                         "destination": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 4096
                                               }
                                             }
@@ -2909,9 +2858,8 @@
                                               "account": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -2990,9 +2938,8 @@
                       "default_payment_method": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -3001,9 +2948,8 @@
                       "description": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 500
                             }
                           }
@@ -3055,9 +3001,8 @@
                                   "description": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 1500
                                         }
                                       }
@@ -3066,9 +3011,8 @@
                                   "footer": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -3087,9 +3031,8 @@
                                               "account": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -3127,9 +3070,8 @@
                       "on_behalf_of": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -3347,9 +3289,8 @@
                                               "price": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -3436,9 +3377,8 @@
                                                     "account": {
                                                       "pipeline": [
                                                         {
-                                                          "rule": "required_string",
+                                                          "rule": "max_length",
                                                           "options": {
-                                                            "min_length": 1,
                                                             "max_length": 4096
                                                           }
                                                         }
@@ -3517,9 +3457,8 @@
                             "default_payment_method": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -3541,9 +3480,8 @@
                             "description": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 500
                                   }
                                 }
@@ -3662,9 +3600,8 @@
                                         "description": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 1500
                                               }
                                             }
@@ -3673,9 +3610,8 @@
                                         "footer": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -3694,9 +3630,8 @@
                                                     "account": {
                                                       "pipeline": [
                                                         {
-                                                          "rule": "required_string",
+                                                          "rule": "max_length",
                                                           "options": {
-                                                            "min_length": 1,
                                                             "max_length": 4096
                                                           }
                                                         }
@@ -3799,9 +3734,8 @@
                                               "price": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -3867,9 +3801,8 @@
                             "on_behalf_of": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 4096
                                   }
                                 }
@@ -3923,9 +3856,8 @@
                                         "destination": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 4096
                                               }
                                             }
@@ -4347,17 +4279,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4478,7 +4399,6 @@
           "current_period_start": "input.current_period_start",
           "customer": "input.customer",
           "customer_account": "input.customer_account",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "price": "input.price",
@@ -4576,9 +4496,8 @@
                                               "coupon": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -4587,9 +4506,8 @@
                                               "discount": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -4598,9 +4516,8 @@
                                               "promotion_code": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -4730,9 +4647,8 @@
                             "price": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -4759,9 +4675,8 @@
                                         "product": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -4884,9 +4799,8 @@
                                   "account": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 4096
                                         }
                                       }
@@ -5106,9 +5020,8 @@
                                               "price": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -5222,9 +5135,8 @@
                             "key": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 200
                                   }
                                 }
@@ -5297,9 +5209,8 @@
           "customer": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -5308,9 +5219,8 @@
           "customer_account": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -5326,9 +5236,8 @@
           "default_payment_method": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -5337,9 +5246,8 @@
           "default_source": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -5361,9 +5269,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 500
                 }
               }
@@ -5451,9 +5358,8 @@
                       "description": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 1500
                             }
                           }
@@ -5462,9 +5368,8 @@
                       "footer": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -5483,9 +5388,8 @@
                                   "account": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 4096
                                         }
                                       }
@@ -5572,9 +5476,8 @@
                                         "trial_offer": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -5617,9 +5520,8 @@
                             "price": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -5646,9 +5548,8 @@
                                         "product": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -5790,9 +5691,8 @@
           "on_behalf_of": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -6079,9 +5979,8 @@
                       "destination": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -6501,9 +6400,8 @@
                                               "coupon": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -6512,9 +6410,8 @@
                                               "discount": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -6523,9 +6420,8 @@
                                               "promotion_code": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -6655,9 +6551,8 @@
                             "price": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -6684,9 +6579,8 @@
                                         "product": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -6809,9 +6703,8 @@
                                   "account": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 4096
                                         }
                                       }
@@ -6937,9 +6830,8 @@
                       "comment": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -6969,9 +6861,8 @@
                       "feedback_option": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -7008,9 +6899,8 @@
           "default_payment_method": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -7019,9 +6909,8 @@
           "default_source": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -7043,9 +6932,8 @@
           "description": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 500
                 }
               }
@@ -7133,9 +7021,8 @@
                       "description": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 1500
                             }
                           }
@@ -7144,9 +7031,8 @@
                       "footer": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -7165,9 +7051,8 @@
                                   "account": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 4096
                                         }
                                       }
@@ -7261,9 +7146,8 @@
                                         "trial_offer": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -7300,9 +7184,8 @@
                             "id": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -7324,9 +7207,8 @@
                             "price": {
                               "pipeline": [
                                 {
-                                  "rule": "required_string",
+                                  "rule": "max_length",
                                   "options": {
-                                    "min_length": 1,
                                     "max_length": 5000
                                   }
                                 }
@@ -7353,9 +7235,8 @@
                                         "product": {
                                           "pipeline": [
                                             {
-                                              "rule": "required_string",
+                                              "rule": "max_length",
                                               "options": {
-                                                "min_length": 1,
                                                 "max_length": 5000
                                               }
                                             }
@@ -7497,9 +7378,8 @@
           "on_behalf_of": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -7972,9 +7852,8 @@
                       "comment": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -8004,9 +7883,8 @@
                       "feedback_option": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }

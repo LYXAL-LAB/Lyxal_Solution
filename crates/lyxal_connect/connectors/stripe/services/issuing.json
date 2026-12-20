@@ -66,17 +66,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -158,7 +147,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -400,17 +388,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -511,7 +488,6 @@
           "created[lte]": "input.created_lte",
           "created": "input.created",
           "email": "input.email",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "phone_number": "input.phone_number",
@@ -666,9 +642,8 @@
                       "tax_id": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -684,9 +659,8 @@
           "email": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -762,9 +736,8 @@
                                               "ip": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -773,9 +746,8 @@
                                               "user_agent": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -839,9 +811,8 @@
                       "first_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -850,9 +821,8 @@
                       "last_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -881,9 +851,8 @@
                                               "back": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -892,9 +861,8 @@
                                               "front": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -949,7 +917,10 @@
           "phone_number": {
             "pipeline": [
               {
-                "rule": "phone"
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -2169,7 +2140,10 @@
                       "spending_limits_currency": {
                         "pipeline": [
                           {
-                            "rule": "currency_code"
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
                           }
                         ]
                       }
@@ -2359,9 +2333,8 @@
                                   "city": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2371,9 +2344,8 @@
                                   "country": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2383,9 +2355,8 @@
                                   "line1": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2395,9 +2366,8 @@
                                   "line2": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2406,9 +2376,8 @@
                                   "postal_code": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2418,9 +2387,8 @@
                                   "state": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -2454,9 +2422,8 @@
                       "tax_id": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -2472,9 +2439,8 @@
           "email": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -2550,9 +2516,8 @@
                                               "ip": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 4096
                                                     }
                                                   }
@@ -2561,9 +2526,8 @@
                                               "user_agent": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -2627,9 +2591,8 @@
                       "first_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -2638,9 +2601,8 @@
                       "last_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 4096
                             }
                           }
@@ -2669,9 +2631,8 @@
                                               "back": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -2680,9 +2641,8 @@
                                               "front": {
                                                 "pipeline": [
                                                   {
-                                                    "rule": "required_string",
+                                                    "rule": "max_length",
                                                     "options": {
-                                                      "min_length": 1,
                                                       "max_length": 5000
                                                     }
                                                   }
@@ -2725,7 +2685,10 @@
           "phone_number": {
             "pipeline": [
               {
-                "rule": "phone"
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -3945,7 +3908,10 @@
                       "spending_limits_currency": {
                         "pipeline": [
                           {
-                            "rule": "currency_code"
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
                           }
                         ]
                       }
@@ -4056,17 +4022,6 @@
             "pipeline": [
               {
                 "rule": "integer"
-              }
-            ]
-          },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
               }
             ]
           },
@@ -4199,7 +4154,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "exp_month": "input.exp_month",
           "exp_year": "input.exp_year",
           "expand[]": "input.expand",
@@ -4241,9 +4195,8 @@
           "cardholder": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -4304,9 +4257,8 @@
           "financial_account": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -4371,9 +4323,8 @@
           "personalization_design": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -4392,9 +4343,8 @@
                       "encrypted_number": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -4410,9 +4360,8 @@
           "replacement_for": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -4437,9 +4386,8 @@
           "second_line": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -4468,9 +4416,8 @@
                                   "city": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4480,9 +4427,8 @@
                                   "country": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4492,9 +4438,8 @@
                                   "line1": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4504,9 +4449,8 @@
                                   "line2": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4515,9 +4459,8 @@
                                   "postal_code": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4527,9 +4470,8 @@
                                   "state": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4579,9 +4521,8 @@
                       "business_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 50
                             }
                           }
@@ -4600,9 +4541,8 @@
                                   "eori_number": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -4618,9 +4558,8 @@
                       "name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -4630,7 +4569,10 @@
                       "phone_number": {
                         "pipeline": [
                           {
-                            "rule": "phone"
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
                           }
                         ]
                       },
@@ -6083,9 +6025,8 @@
           "personalization_design": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -6104,9 +6045,8 @@
                       "encrypted_number": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -6142,9 +6082,8 @@
                                   "city": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6154,9 +6093,8 @@
                                   "country": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6166,9 +6104,8 @@
                                   "line1": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6178,9 +6115,8 @@
                                   "line2": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6189,9 +6125,8 @@
                                   "postal_code": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6201,9 +6136,8 @@
                                   "state": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6253,9 +6187,8 @@
                       "business_name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 50
                             }
                           }
@@ -6274,9 +6207,8 @@
                                   "eori_number": {
                                     "pipeline": [
                                       {
-                                        "rule": "required_string",
+                                        "rule": "max_length",
                                         "options": {
-                                          "min_length": 1,
                                           "max_length": 5000
                                         }
                                       }
@@ -6292,9 +6224,8 @@
                       "name": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -6304,7 +6235,10 @@
                       "phone_number": {
                         "pipeline": [
                           {
-                            "rule": "phone"
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
                           }
                         ]
                       },
@@ -7626,17 +7560,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -7728,7 +7651,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -7957,9 +7879,8 @@
           "transaction": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -7978,9 +7899,8 @@
                       "received_debit": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 5000
                             }
                           }
@@ -8435,17 +8355,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -8564,7 +8473,6 @@
           "personalization_designs"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "lookup_keys[]": "input.lookup_keys",
@@ -8604,9 +8512,8 @@
           "card_logo": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -8625,9 +8532,8 @@
                       "footer_body": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 200
                             }
                           }
@@ -8636,9 +8542,8 @@
                       "footer_title": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 30
                             }
                           }
@@ -8647,9 +8552,8 @@
                       "header_body": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 200
                             }
                           }
@@ -8658,9 +8562,8 @@
                       "header_title": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "max_length",
                             "options": {
-                              "min_length": 1,
                               "max_length": 30
                             }
                           }
@@ -8706,9 +8609,8 @@
           "lookup_key": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 200
                 }
               }
@@ -8730,9 +8632,8 @@
           "name": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 200
                 }
               }
@@ -8910,9 +8811,8 @@
           "card_logo": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 4096
                 }
               }
@@ -8964,9 +8864,8 @@
           "lookup_key": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 200
                 }
               }
@@ -8988,9 +8887,8 @@
           "name": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 200
                 }
               }
@@ -8999,9 +8897,8 @@
           "physical_bundle": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "max_length",
                 "options": {
-                  "min_length": 1,
                   "max_length": 5000
                 }
               }
@@ -9081,17 +8978,6 @@
       },
       "input": {
         "fields": {
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -9179,7 +9065,6 @@
           "physical_bundles"
         ],
         "query": {
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -9495,17 +9380,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -9586,7 +9460,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",
@@ -9842,17 +9715,6 @@
               }
             ]
           },
-          "ending_before": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -9932,7 +9794,6 @@
           "created[lt]": "input.created_lt",
           "created[lte]": "input.created_lte",
           "created": "input.created",
-          "ending_before": "input.ending_before",
           "expand[]": "input.expand",
           "limit": "input.limit",
           "starting_after": "input.starting_after",

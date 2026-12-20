@@ -516,7 +516,11 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   sans étiquette), `[paths.fixed]` (paramètre de chemin fixé à un segment
   littéral, ex. version `{Version}` de Meta : jamais une entrée), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
   `[labels_fr]` (opération → libellé français), `[auth] entries` (moyens écrits à la main),
-  `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `integers` :
+  `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `query_omitted` :
+  paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
+  pages n'allant qu'en avant) ; `empty_strings` : texte vide accepté dans les champs facultatifs
+  sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
+  `""` efface la valeur) ; `integers` :
   paramètres de requête déclarés en texte lus comme entiers ; `deep_object` : paramètre de
   requête `style: deepObject` déplié, membres simples d'un objet en `nom[membre]`, liste en
   `nom[]`), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par

@@ -38,6 +38,11 @@ form_encoder = "form_brackets"
 
 [inputs]
 deep_object = true
+# Texte vide accepté dans les corps d'écriture : « "" » efface la valeur chez Stripe
+# (description, email, metadata[clé]…), la spécification ne fixant aucune longueur minimale
+empty_strings = true
+# Curseur arrière non repris : la suite des pages (starting_after) ne va qu'en avant
+query_omitted = ["ending_before"]
 
 # Clé secrète ou, de préférence, clé restreinte (Bearer) ; la spécification déclare aussi Basic
 # (même clé en nom d'utilisateur), non repris. OAuth de Stripe Connect hors de ce connecteur.
