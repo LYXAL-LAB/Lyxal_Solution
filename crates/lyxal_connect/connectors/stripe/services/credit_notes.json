@@ -1,0 +1,1337 @@
+{
+  "operations": [
+    {
+      "id": "credit_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avoirs",
+        "en": "List all credit notes"
+      },
+      "input": {
+        "fields": {
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "customer_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "credit_notes"
+        ],
+        "query": {
+          "created[gt]": "input.created_gt",
+          "created[gte]": "input.created_gte",
+          "created[lt]": "input.created_lt",
+          "created[lte]": "input.created_lte",
+          "created": "input.created",
+          "customer": "input.customer",
+          "customer_account": "input.customer_account",
+          "expand[]": "input.expand",
+          "invoice": "input.invoice",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "credit_notes"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "credit_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avoir",
+        "en": "Create a credit note"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "credit_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit_note",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 5000
+                                  }
+                                }
+                              ]
+                            },
+                            "invoice_line_item": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 5000
+                                  }
+                                }
+                              ]
+                            },
+                            "metadata": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "tax_amounts": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "tax_rates": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "custom_line_item",
+                                      "invoice_line_item"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unit_amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "unit_amount_decimal": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "memo": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "out_of_band_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicate",
+                    "fraudulent",
+                    "order_change",
+                    "product_unsatisfactory"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "refund_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "refunds": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amount_refunded": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "payment_record_refund": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "payment_record": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 5000
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "refund_group": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 5000
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "refund": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "payment_record_refund",
+                                      "refund"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "shipping_cost": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "shipping_rate": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 5000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "credit_notes"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "amount": "input.amount",
+            "credit_amount": "input.credit_amount",
+            "effective_at": "input.effective_at",
+            "email_type": "input.email_type",
+            "expand": "input.expand",
+            "invoice": "input.invoice",
+            "lines": "input.lines",
+            "memo": "input.memo",
+            "metadata": "input.metadata",
+            "out_of_band_amount": "input.out_of_band_amount",
+            "reason": "input.reason",
+            "refund_amount": "input.refund_amount",
+            "refunds": "input.refunds",
+            "shipping_cost": "input.shipping_cost"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "credit_note_preview_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'aperçu d'un avoir",
+        "en": "Preview a credit note"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "credit_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit_note",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "memo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "out_of_band_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicate",
+                    "fraudulent",
+                    "order_change",
+                    "product_unsatisfactory"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "refund_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "shipping_cost_shipping_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "credit_notes",
+          "preview"
+        ],
+        "query": {
+          "amount": "input.amount",
+          "credit_amount": "input.credit_amount",
+          "effective_at": "input.effective_at",
+          "email_type": "input.email_type",
+          "expand[]": "input.expand",
+          "invoice": "input.invoice",
+          "memo": "input.memo",
+          "out_of_band_amount": "input.out_of_band_amount",
+          "reason": "input.reason",
+          "refund_amount": "input.refund_amount",
+          "shipping_cost[shipping_rate]": "input.shipping_cost_shipping_rate"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "credit_note_preview_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de l'aperçu d'un avoir",
+        "en": "Retrieve a credit note preview's line items"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "credit_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit_note",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "memo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "out_of_band_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicate",
+                    "fraudulent",
+                    "order_change",
+                    "product_unsatisfactory"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "refund_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "shipping_cost_shipping_rate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "credit_notes",
+          "preview",
+          "lines"
+        ],
+        "query": {
+          "amount": "input.amount",
+          "credit_amount": "input.credit_amount",
+          "effective_at": "input.effective_at",
+          "email_type": "input.email_type",
+          "expand[]": "input.expand",
+          "invoice": "input.invoice",
+          "limit": "input.limit",
+          "memo": "input.memo",
+          "out_of_band_amount": "input.out_of_band_amount",
+          "reason": "input.reason",
+          "refund_amount": "input.refund_amount",
+          "shipping_cost[shipping_rate]": "input.shipping_cost_shipping_rate",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "lines"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "credit_note_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'un avoir",
+        "en": "Retrieve a credit note's line items"
+      },
+      "input": {
+        "fields": {
+          "credit_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "credit_notes",
+          "input.credit_note",
+          "lines"
+        ],
+        "query": {
+          "expand[]": "input.expand",
+          "limit": "input.limit",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "lines"
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "credit_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avoir",
+        "en": "Retrieve a credit note"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "credit_notes",
+          "input.id"
+        ],
+        "query": {
+          "expand[]": "input.expand"
+        },
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      }
+    },
+    {
+      "id": "credit_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un avoir",
+        "en": "Update a credit note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "memo": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "credit_notes",
+          "input.id"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand",
+            "memo": "input.memo",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "credit_note_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un avoir",
+        "en": "Void a credit note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 5000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "credit_notes",
+          "input.id",
+          "void"
+        ],
+        "headers": {
+          "stripe-version": "2026-09-30.endive"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "expand": "input.expand"
+          }
+        }
+      },
+      "errors": {
+        "style": "stripe"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

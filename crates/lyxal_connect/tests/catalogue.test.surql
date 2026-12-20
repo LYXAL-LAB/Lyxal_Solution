@@ -30,7 +30,7 @@
         auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"],
         verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
-        encoder: ["mime_base64url", "multipart_related", "multipart_form_data"],
+        encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"],
         subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"]
     };
     CREATE passe:pkg CONTENT fn::test_connector_test_echo();

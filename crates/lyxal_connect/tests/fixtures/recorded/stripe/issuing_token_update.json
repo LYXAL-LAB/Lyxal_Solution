@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "token": "exemple",
+    "status": "active"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/issuing/tokens/exemple",
+    "query": {},
+    "body_form": {
+      "status": "active"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "card": {},
+      "created": 1,
+      "device_fingerprint": "exemple",
+      "id": "exemple",
+      "last4": "exemple",
+      "livemode": false,
+      "network": "mastercard",
+      "network_data": {
+        "device": {
+          "device_fingerprint": "exemple",
+          "ip_address": "exemple",
+          "location": "exemple",
+          "name": "exemple",
+          "phone_number": "+33612345678",
+          "type": "other"
+        },
+        "mastercard": {
+          "card_reference_id": "exemple",
+          "token_reference_id": "exemple",
+          "token_requestor_id": "exemple",
+          "token_requestor_name": "exemple"
+        },
+        "type": "mastercard",
+        "visa": {
+          "card_reference_id": "exemple",
+          "token_reference_id": "exemple",
+          "token_requestor_id": "exemple",
+          "token_risk_score": "exemple"
+        },
+        "wallet_provider": {
+          "account_id": "exemple",
+          "account_trust_score": 1,
+          "card_number_source": "app",
+          "cardholder_address": {
+            "line1": "exemple",
+            "postal_code": "exemple"
+          },
+          "cardholder_name": "exemple",
+          "device_trust_score": 1,
+          "hashed_account_email_address": "exemple",
+          "reason_codes": [
+            "account_card_too_new"
+          ],
+          "suggested_decision": "approve",
+          "suggested_decision_version": "exemple"
+        }
+      },
+      "network_updated_at": 1,
+      "object": "issuing.token",
+      "status": "active",
+      "wallet_provider": "apple_pay"
+    }
+  },
+  "output": {
+    "card": {},
+    "created": 1,
+    "device_fingerprint": "exemple",
+    "id": "exemple",
+    "last4": "exemple",
+    "livemode": false,
+    "network": "mastercard",
+    "network_data": {
+      "device": {
+        "device_fingerprint": "exemple",
+        "ip_address": "exemple",
+        "location": "exemple",
+        "name": "exemple",
+        "phone_number": "+33612345678",
+        "type": "other"
+      },
+      "mastercard": {
+        "card_reference_id": "exemple",
+        "token_reference_id": "exemple",
+        "token_requestor_id": "exemple",
+        "token_requestor_name": "exemple"
+      },
+      "type": "mastercard",
+      "visa": {
+        "card_reference_id": "exemple",
+        "token_reference_id": "exemple",
+        "token_requestor_id": "exemple",
+        "token_risk_score": "exemple"
+      },
+      "wallet_provider": {
+        "account_id": "exemple",
+        "account_trust_score": 1,
+        "card_number_source": "app",
+        "cardholder_address": {
+          "line1": "exemple",
+          "postal_code": "exemple"
+        },
+        "cardholder_name": "exemple",
+        "device_trust_score": 1,
+        "hashed_account_email_address": "exemple",
+        "reason_codes": [
+          "account_card_too_new"
+        ],
+        "suggested_decision": "approve",
+        "suggested_decision_version": "exemple"
+      }
+    },
+    "network_updated_at": 1,
+    "object": "issuing.token",
+    "status": "active",
+    "wallet_provider": "apple_pay"
+  }
+}

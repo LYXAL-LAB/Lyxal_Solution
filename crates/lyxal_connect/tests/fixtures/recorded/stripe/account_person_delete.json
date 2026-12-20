@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple",
+    "person": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/accounts/exemple/persons/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "deleted": true,
+      "id": "exemple",
+      "object": "person"
+    }
+  },
+  "output": {
+    "deleted": true,
+    "id": "exemple",
+    "object": "person"
+  }
+}

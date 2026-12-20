@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_name": "exemple",
+    "type": "cancel"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/billing/meter_event_adjustments",
+    "query": {},
+    "body_form": {
+      "event_name": "exemple",
+      "type": "cancel"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cancel": {
+        "identifier": "exemple"
+      },
+      "event_name": "exemple",
+      "livemode": false,
+      "object": "billing.meter_event_adjustment",
+      "status": "complete",
+      "type": "cancel"
+    }
+  },
+  "output": {
+    "cancel": {
+      "identifier": "exemple"
+    },
+    "event_name": "exemple",
+    "livemode": false,
+    "object": "billing.meter_event_adjustment",
+    "status": "complete",
+    "type": "cancel"
+  }
+}

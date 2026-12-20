@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v1/tax/settings",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "defaults": {
+        "provider": "anrok",
+        "tax_behavior": "exclusive",
+        "tax_code": "exemple"
+      },
+      "head_office": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        }
+      },
+      "livemode": false,
+      "object": "tax.settings",
+      "status": "active",
+      "status_details": {
+        "active": {},
+        "pending": {
+          "missing_fields": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "defaults": {
+      "provider": "anrok",
+      "tax_behavior": "exclusive",
+      "tax_code": "exemple"
+    },
+    "head_office": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      }
+    },
+    "livemode": false,
+    "object": "tax.settings",
+    "status": "active",
+    "status_details": {
+      "active": {},
+      "pending": {
+        "missing_fields": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

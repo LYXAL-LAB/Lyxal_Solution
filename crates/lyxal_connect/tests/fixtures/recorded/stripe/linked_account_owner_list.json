@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple",
+    "ownership": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/linked_accounts/exemple/owners",
+    "query": {
+      "ownership": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "email": "exemple",
+          "id": "exemple",
+          "name": "exemple",
+          "object": "financial_connections.account_owner",
+          "ownership": "exemple",
+          "phone": "+33612345678",
+          "raw_address": "exemple",
+          "refreshed_at": 1
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "owners": [
+      {
+        "email": "exemple",
+        "id": "exemple",
+        "name": "exemple",
+        "object": "financial_connections.account_owner",
+        "ownership": "exemple",
+        "phone": "+33612345678",
+        "raw_address": "exemple",
+        "refreshed_at": 1
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

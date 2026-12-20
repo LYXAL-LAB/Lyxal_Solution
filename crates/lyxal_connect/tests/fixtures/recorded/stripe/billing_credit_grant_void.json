@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/billing/credit_grants/exemple/void",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amount": {
+        "monetary": {
+          "currency": "exemple",
+          "value": 1
+        },
+        "type": "monetary"
+      },
+      "applicability_config": {
+        "scope": {
+          "price_type": "metered",
+          "prices": [
+            {}
+          ]
+        }
+      },
+      "category": "paid",
+      "created": 1,
+      "customer": {},
+      "customer_account": "exemple",
+      "effective_at": 1,
+      "expires_at": 1,
+      "id": "exemple",
+      "livemode": false,
+      "metadata": {},
+      "name": "exemple",
+      "object": "billing.credit_grant",
+      "priority": 1,
+      "test_clock": {},
+      "updated": 1,
+      "voided_at": 1
+    }
+  },
+  "output": {
+    "amount": {
+      "monetary": {
+        "currency": "exemple",
+        "value": 1
+      },
+      "type": "monetary"
+    },
+    "applicability_config": {
+      "scope": {
+        "price_type": "metered",
+        "prices": [
+          {}
+        ]
+      }
+    },
+    "category": "paid",
+    "created": 1,
+    "customer": {},
+    "customer_account": "exemple",
+    "effective_at": 1,
+    "expires_at": 1,
+    "id": "exemple",
+    "livemode": false,
+    "metadata": {},
+    "name": "exemple",
+    "object": "billing.credit_grant",
+    "priority": 1,
+    "test_clock": {},
+    "updated": 1,
+    "voided_at": 1
+  }
+}

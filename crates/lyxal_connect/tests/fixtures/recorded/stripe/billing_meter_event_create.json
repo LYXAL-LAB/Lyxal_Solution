@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_name": "exemple",
+    "payload": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/billing/meter_events",
+    "query": {},
+    "body_form": {
+      "event_name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "created": 1,
+      "event_name": "exemple",
+      "identifier": "exemple",
+      "livemode": false,
+      "object": "billing.meter_event",
+      "payload": {},
+      "timestamp": 1
+    }
+  },
+  "output": {
+    "created": 1,
+    "event_name": "exemple",
+    "identifier": "exemple",
+    "livemode": false,
+    "object": "billing.meter_event",
+    "payload": {},
+    "timestamp": 1
+  }
+}

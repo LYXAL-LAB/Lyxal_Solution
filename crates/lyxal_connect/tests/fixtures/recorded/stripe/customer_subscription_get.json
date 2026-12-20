@@ -1,0 +1,635 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple",
+    "subscription_exposed_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/exemple/subscriptions/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "application": {},
+      "application_fee_percent": 2,
+      "automatic_tax": {
+        "disabled_reason": "requires_location_inputs",
+        "enabled": false,
+        "liability": {
+          "account": {},
+          "type": "account"
+        }
+      },
+      "billing_cycle_anchor": 1,
+      "billing_cycle_anchor_config": {
+        "day_of_month": 1,
+        "hour": 1,
+        "minute": 1,
+        "month": 1,
+        "second": 1
+      },
+      "billing_mode": {
+        "flexible": {
+          "proration_discounts": "included"
+        },
+        "type": "classic",
+        "updated_at": 1
+      },
+      "billing_schedules": [
+        {
+          "applies_to": [
+            {
+              "type": "price"
+            }
+          ],
+          "bill_until": {
+            "computed_timestamp": 1,
+            "duration": {
+              "interval": "day"
+            },
+            "timestamp": 1,
+            "type": "duration"
+          },
+          "key": "exemple"
+        }
+      ],
+      "billing_thresholds": {
+        "amount_gte": 1,
+        "reset_billing_cycle_anchor": false
+      },
+      "cancel_at": 1,
+      "cancel_at_period_end": false,
+      "canceled_at": 1,
+      "cancellation_details": {
+        "comment": "exemple",
+        "feedback": "customer_service",
+        "feedback_option": {},
+        "reason": "canceled_by_retention_policy"
+      },
+      "collection_method": "charge_automatically",
+      "created": 1,
+      "currency": "EUR",
+      "customer": {},
+      "customer_account": "exemple",
+      "days_until_due": 1,
+      "default_payment_method": {},
+      "default_source": {},
+      "default_tax_rates": [
+        {
+          "active": false,
+          "country": "exemple",
+          "created": 1,
+          "description": "exemple",
+          "display_name": "exemple",
+          "effective_percentage": 2,
+          "flat_amount": {
+            "amount": 1,
+            "currency": "exemple"
+          },
+          "id": "exemple",
+          "inclusive": false,
+          "jurisdiction": "exemple",
+          "jurisdiction_level": "city",
+          "livemode": false,
+          "metadata": {},
+          "object": "tax_rate",
+          "percentage": 2,
+          "rate_type": "flat_amount",
+          "state": "exemple",
+          "tax_type": "amusement_tax"
+        }
+      ],
+      "description": "exemple",
+      "discounts": [
+        {}
+      ],
+      "ended_at": 1,
+      "id": "exemple",
+      "invoice_settings": {
+        "account_tax_ids": [
+          {}
+        ],
+        "custom_fields": [
+          {
+            "name": "exemple",
+            "value": "exemple"
+          }
+        ],
+        "description": "exemple",
+        "footer": "exemple",
+        "issuer": {
+          "account": {},
+          "type": "account"
+        }
+      },
+      "items": {
+        "data": [
+          {
+            "billed_until": 1,
+            "billing_thresholds": {},
+            "created": 1,
+            "current_period_end": 1,
+            "current_period_start": 1,
+            "current_trial": {
+              "end_date": 1,
+              "start_date": 1,
+              "trial_offer": "exemple"
+            },
+            "discounts": [],
+            "id": "exemple",
+            "metadata": {},
+            "object": "subscription_item",
+            "price": {
+              "active": false,
+              "billing_scheme": "per_unit",
+              "created": 1,
+              "currency": "EUR",
+              "id": "exemple",
+              "livemode": false,
+              "metadata": {},
+              "object": "price",
+              "product": {},
+              "type": "one_time"
+            },
+            "quantity": 1,
+            "subscription": "exemple",
+            "tax_rates": []
+          }
+        ],
+        "has_more": false,
+        "object": "list",
+        "url": "exemple"
+      },
+      "latest_invoice": {},
+      "livemode": false,
+      "managed_payments": {
+        "enabled": false
+      },
+      "metadata": {},
+      "next_pending_invoice_item_invoice": 1,
+      "object": "subscription",
+      "on_behalf_of": {},
+      "pause_collection": {
+        "behavior": "keep_as_draft",
+        "resumes_at": 1
+      },
+      "payment_settings": {
+        "payment_method_options": {
+          "acss_debit": {
+            "mandate_options": {},
+            "verification_method": "automatic"
+          },
+          "bancontact": {
+            "preferred_language": "de"
+          },
+          "billie": {
+            "company_details": {}
+          },
+          "blik": {
+            "mandate_options": {}
+          },
+          "card": {
+            "mandate_options": {},
+            "network": "amex",
+            "request_three_d_secure": "any"
+          },
+          "customer_balance": {
+            "bank_transfer": {},
+            "funding_type": "bank_transfer"
+          },
+          "konbini": {},
+          "payto": {
+            "mandate_options": {}
+          },
+          "pix": {
+            "expires_after_seconds": 1,
+            "mandate_options": {}
+          },
+          "sepa_debit": {},
+          "upi": {
+            "mandate_options": {}
+          },
+          "us_bank_account": {
+            "financial_connections": {},
+            "verification_method": "automatic"
+          }
+        },
+        "payment_method_types": [
+          "ach_credit_transfer"
+        ],
+        "save_default_payment_method": "off"
+      },
+      "pending_invoice_item_interval": {
+        "interval": "day",
+        "interval_count": 1
+      },
+      "pending_setup_intent": {},
+      "pending_update": {
+        "billing_cycle_anchor": 1,
+        "cancel_at_period_end": false,
+        "discount": {
+          "checkout_session": "exemple",
+          "customer": {},
+          "customer_account": "exemple",
+          "end": 1,
+          "id": "exemple",
+          "invoice": "exemple",
+          "invoice_item": "exemple",
+          "object": "discount",
+          "promotion_code": {},
+          "source": {
+            "coupon": {},
+            "type": "coupon"
+          },
+          "start": 1,
+          "subscription": "exemple",
+          "subscription_item": "exemple"
+        },
+        "discounts": [
+          {}
+        ],
+        "expires_at": 1,
+        "metadata": {},
+        "subscription_items": [
+          {
+            "billed_until": 1,
+            "billing_thresholds": {},
+            "created": 1,
+            "current_period_end": 1,
+            "current_period_start": 1,
+            "current_trial": {
+              "end_date": 1,
+              "start_date": 1,
+              "trial_offer": "exemple"
+            },
+            "discounts": [],
+            "id": "exemple",
+            "metadata": {},
+            "object": "subscription_item",
+            "price": {
+              "active": false,
+              "billing_scheme": "per_unit",
+              "created": 1,
+              "currency": "EUR",
+              "id": "exemple",
+              "livemode": false,
+              "metadata": {},
+              "object": "price",
+              "product": {},
+              "type": "one_time"
+            },
+            "quantity": 1,
+            "subscription": "exemple",
+            "tax_rates": []
+          }
+        ],
+        "trial_end": 1,
+        "trial_from_plan": false
+      },
+      "presentment_details": {
+        "presentment_currency": "exemple"
+      },
+      "schedule": {},
+      "start_date": 1,
+      "status": "active",
+      "status_details": {
+        "paused": {
+          "subscription": {
+            "type": "final_payment_failure"
+          },
+          "transitioned_at": 1,
+          "type": "subscription"
+        }
+      },
+      "test_clock": {},
+      "transfer_data": {
+        "amount_percent": 2,
+        "destination": {}
+      },
+      "trial_end": 1,
+      "trial_settings": {
+        "end_behavior": {
+          "billing_cycle_anchor": "now",
+          "missing_payment_method": "cancel"
+        }
+      },
+      "trial_start": 1
+    }
+  },
+  "output": {
+    "application": {},
+    "application_fee_percent": 2,
+    "automatic_tax": {
+      "disabled_reason": "requires_location_inputs",
+      "enabled": false,
+      "liability": {
+        "account": {},
+        "type": "account"
+      }
+    },
+    "billing_cycle_anchor": 1,
+    "billing_cycle_anchor_config": {
+      "day_of_month": 1,
+      "hour": 1,
+      "minute": 1,
+      "month": 1,
+      "second": 1
+    },
+    "billing_mode": {
+      "flexible": {
+        "proration_discounts": "included"
+      },
+      "type": "classic",
+      "updated_at": 1
+    },
+    "billing_schedules": [
+      {
+        "applies_to": [
+          {
+            "type": "price"
+          }
+        ],
+        "bill_until": {
+          "computed_timestamp": 1,
+          "duration": {
+            "interval": "day"
+          },
+          "timestamp": 1,
+          "type": "duration"
+        },
+        "key": "exemple"
+      }
+    ],
+    "billing_thresholds": {
+      "amount_gte": 1,
+      "reset_billing_cycle_anchor": false
+    },
+    "cancel_at": 1,
+    "cancel_at_period_end": false,
+    "canceled_at": 1,
+    "cancellation_details": {
+      "comment": "exemple",
+      "feedback": "customer_service",
+      "feedback_option": {},
+      "reason": "canceled_by_retention_policy"
+    },
+    "collection_method": "charge_automatically",
+    "created": 1,
+    "currency": "EUR",
+    "customer": {},
+    "customer_account": "exemple",
+    "days_until_due": 1,
+    "default_payment_method": {},
+    "default_source": {},
+    "default_tax_rates": [
+      {
+        "active": false,
+        "country": "exemple",
+        "created": 1,
+        "description": "exemple",
+        "display_name": "exemple",
+        "effective_percentage": 2,
+        "flat_amount": {
+          "amount": 1,
+          "currency": "exemple"
+        },
+        "id": "exemple",
+        "inclusive": false,
+        "jurisdiction": "exemple",
+        "jurisdiction_level": "city",
+        "livemode": false,
+        "metadata": {},
+        "object": "tax_rate",
+        "percentage": 2,
+        "rate_type": "flat_amount",
+        "state": "exemple",
+        "tax_type": "amusement_tax"
+      }
+    ],
+    "description": "exemple",
+    "discounts": [
+      {}
+    ],
+    "ended_at": 1,
+    "id": "exemple",
+    "invoice_settings": {
+      "account_tax_ids": [
+        {}
+      ],
+      "custom_fields": [
+        {
+          "name": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "description": "exemple",
+      "footer": "exemple",
+      "issuer": {
+        "account": {},
+        "type": "account"
+      }
+    },
+    "items": {
+      "data": [
+        {
+          "billed_until": 1,
+          "billing_thresholds": {},
+          "created": 1,
+          "current_period_end": 1,
+          "current_period_start": 1,
+          "current_trial": {
+            "end_date": 1,
+            "start_date": 1,
+            "trial_offer": "exemple"
+          },
+          "discounts": [],
+          "id": "exemple",
+          "metadata": {},
+          "object": "subscription_item",
+          "price": {
+            "active": false,
+            "billing_scheme": "per_unit",
+            "created": 1,
+            "currency": "EUR",
+            "id": "exemple",
+            "livemode": false,
+            "metadata": {},
+            "object": "price",
+            "product": {},
+            "type": "one_time"
+          },
+          "quantity": 1,
+          "subscription": "exemple",
+          "tax_rates": []
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "url": "exemple"
+    },
+    "latest_invoice": {},
+    "livemode": false,
+    "managed_payments": {
+      "enabled": false
+    },
+    "metadata": {},
+    "next_pending_invoice_item_invoice": 1,
+    "object": "subscription",
+    "on_behalf_of": {},
+    "pause_collection": {
+      "behavior": "keep_as_draft",
+      "resumes_at": 1
+    },
+    "payment_settings": {
+      "payment_method_options": {
+        "acss_debit": {
+          "mandate_options": {},
+          "verification_method": "automatic"
+        },
+        "bancontact": {
+          "preferred_language": "de"
+        },
+        "billie": {
+          "company_details": {}
+        },
+        "blik": {
+          "mandate_options": {}
+        },
+        "card": {
+          "mandate_options": {},
+          "network": "amex",
+          "request_three_d_secure": "any"
+        },
+        "customer_balance": {
+          "bank_transfer": {},
+          "funding_type": "bank_transfer"
+        },
+        "konbini": {},
+        "payto": {
+          "mandate_options": {}
+        },
+        "pix": {
+          "expires_after_seconds": 1,
+          "mandate_options": {}
+        },
+        "sepa_debit": {},
+        "upi": {
+          "mandate_options": {}
+        },
+        "us_bank_account": {
+          "financial_connections": {},
+          "verification_method": "automatic"
+        }
+      },
+      "payment_method_types": [
+        "ach_credit_transfer"
+      ],
+      "save_default_payment_method": "off"
+    },
+    "pending_invoice_item_interval": {
+      "interval": "day",
+      "interval_count": 1
+    },
+    "pending_setup_intent": {},
+    "pending_update": {
+      "billing_cycle_anchor": 1,
+      "cancel_at_period_end": false,
+      "discount": {
+        "checkout_session": "exemple",
+        "customer": {},
+        "customer_account": "exemple",
+        "end": 1,
+        "id": "exemple",
+        "invoice": "exemple",
+        "invoice_item": "exemple",
+        "object": "discount",
+        "promotion_code": {},
+        "source": {
+          "coupon": {},
+          "type": "coupon"
+        },
+        "start": 1,
+        "subscription": "exemple",
+        "subscription_item": "exemple"
+      },
+      "discounts": [
+        {}
+      ],
+      "expires_at": 1,
+      "metadata": {},
+      "subscription_items": [
+        {
+          "billed_until": 1,
+          "billing_thresholds": {},
+          "created": 1,
+          "current_period_end": 1,
+          "current_period_start": 1,
+          "current_trial": {
+            "end_date": 1,
+            "start_date": 1,
+            "trial_offer": "exemple"
+          },
+          "discounts": [],
+          "id": "exemple",
+          "metadata": {},
+          "object": "subscription_item",
+          "price": {
+            "active": false,
+            "billing_scheme": "per_unit",
+            "created": 1,
+            "currency": "EUR",
+            "id": "exemple",
+            "livemode": false,
+            "metadata": {},
+            "object": "price",
+            "product": {},
+            "type": "one_time"
+          },
+          "quantity": 1,
+          "subscription": "exemple",
+          "tax_rates": []
+        }
+      ],
+      "trial_end": 1,
+      "trial_from_plan": false
+    },
+    "presentment_details": {
+      "presentment_currency": "exemple"
+    },
+    "schedule": {},
+    "start_date": 1,
+    "status": "active",
+    "status_details": {
+      "paused": {
+        "subscription": {
+          "type": "final_payment_failure"
+        },
+        "transitioned_at": 1,
+        "type": "subscription"
+      }
+    },
+    "test_clock": {},
+    "transfer_data": {
+      "amount_percent": 2,
+      "destination": {}
+    },
+    "trial_end": 1,
+    "trial_settings": {
+      "end_behavior": {
+        "billing_cycle_anchor": "now",
+        "missing_payment_method": "cancel"
+      }
+    },
+    "trial_start": 1
+  }
+}

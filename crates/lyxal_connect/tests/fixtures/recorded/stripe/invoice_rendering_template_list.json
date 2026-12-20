@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/invoice_rendering_templates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "created": 1,
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "nickname": "exemple",
+          "object": "invoice_rendering_template",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "invoice_rendering_templates": [
+      {
+        "created": 1,
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "nickname": "exemple",
+        "object": "invoice_rendering_template",
+        "status": "active",
+        "version": 1
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

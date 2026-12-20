@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/billing/alerts/exemple/activate",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "alert_type": "usage_threshold",
+      "id": "exemple",
+      "livemode": false,
+      "object": "billing.alert",
+      "status": "active",
+      "title": "exemple",
+      "usage_threshold": {
+        "filters": [
+          {
+            "customer": {},
+            "type": "customer"
+          }
+        ],
+        "gte": 1,
+        "meter": {},
+        "recurrence": "one_time"
+      }
+    }
+  },
+  "output": {
+    "alert_type": "usage_threshold",
+    "id": "exemple",
+    "livemode": false,
+    "object": "billing.alert",
+    "status": "active",
+    "title": "exemple",
+    "usage_threshold": {
+      "filters": [
+        {
+          "customer": {},
+          "type": "customer"
+        }
+      ],
+      "gte": 1,
+      "meter": {},
+      "recurrence": "one_time"
+    }
+  }
+}

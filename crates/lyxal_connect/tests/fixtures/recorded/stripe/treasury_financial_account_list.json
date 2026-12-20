@@ -1,0 +1,162 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/treasury/financial_accounts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "active_features": [
+            "card_issuing"
+          ],
+          "balance": {
+            "cash": {},
+            "inbound_pending": {},
+            "outbound_pending": {}
+          },
+          "country": "exemple",
+          "created": 1,
+          "features": {
+            "card_issuing": {
+              "requested": false,
+              "status": "active",
+              "status_details": []
+            },
+            "deposit_insurance": {
+              "requested": false,
+              "status": "active",
+              "status_details": []
+            },
+            "financial_addresses": {},
+            "inbound_transfers": {},
+            "intra_stripe_flows": {
+              "requested": false,
+              "status": "active",
+              "status_details": []
+            },
+            "object": "treasury.financial_account_features",
+            "outbound_payments": {},
+            "outbound_transfers": {}
+          },
+          "financial_addresses": [
+            {
+              "type": "aba"
+            }
+          ],
+          "id": "exemple",
+          "is_default": false,
+          "livemode": false,
+          "metadata": {},
+          "nickname": "exemple",
+          "object": "treasury.financial_account",
+          "pending_features": [
+            "card_issuing"
+          ],
+          "platform_restrictions": {
+            "inbound_flows": "restricted",
+            "outbound_flows": "restricted"
+          },
+          "restricted_features": [
+            "card_issuing"
+          ],
+          "status": "closed",
+          "status_details": {
+            "closed": {
+              "reasons": []
+            }
+          },
+          "supported_currencies": [
+            "exemple"
+          ]
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "financial_accounts": [
+      {
+        "active_features": [
+          "card_issuing"
+        ],
+        "balance": {
+          "cash": {},
+          "inbound_pending": {},
+          "outbound_pending": {}
+        },
+        "country": "exemple",
+        "created": 1,
+        "features": {
+          "card_issuing": {
+            "requested": false,
+            "status": "active",
+            "status_details": []
+          },
+          "deposit_insurance": {
+            "requested": false,
+            "status": "active",
+            "status_details": []
+          },
+          "financial_addresses": {},
+          "inbound_transfers": {},
+          "intra_stripe_flows": {
+            "requested": false,
+            "status": "active",
+            "status_details": []
+          },
+          "object": "treasury.financial_account_features",
+          "outbound_payments": {},
+          "outbound_transfers": {}
+        },
+        "financial_addresses": [
+          {
+            "type": "aba"
+          }
+        ],
+        "id": "exemple",
+        "is_default": false,
+        "livemode": false,
+        "metadata": {},
+        "nickname": "exemple",
+        "object": "treasury.financial_account",
+        "pending_features": [
+          "card_issuing"
+        ],
+        "platform_restrictions": {
+          "inbound_flows": "restricted",
+          "outbound_flows": "restricted"
+        },
+        "restricted_features": [
+          "card_issuing"
+        ],
+        "status": "closed",
+        "status_details": {
+          "closed": {
+            "reasons": []
+          }
+        },
+        "supported_currencies": [
+          "exemple"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

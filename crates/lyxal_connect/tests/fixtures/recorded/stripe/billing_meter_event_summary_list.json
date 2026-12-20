@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple",
+    "end_time": 1,
+    "id": "exemple",
+    "start_time": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing/meters/exemple/event_summaries",
+    "query": {
+      "customer": "exemple",
+      "end_time": "1",
+      "start_time": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "aggregated_value": 2,
+          "end_time": 1,
+          "id": "exemple",
+          "livemode": false,
+          "meter": "exemple",
+          "object": "billing.meter_event_summary",
+          "start_time": 1
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "event_summaries": [
+      {
+        "aggregated_value": 2,
+        "end_time": 1,
+        "id": "exemple",
+        "livemode": false,
+        "meter": "exemple",
+        "object": "billing.meter_event_summary",
+        "start_time": 1
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

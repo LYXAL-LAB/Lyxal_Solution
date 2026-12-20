@@ -1,0 +1,271 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "dispute": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/disputes/exemple/close",
+    "query": {},
+    "body_form": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amount": 1,
+      "balance_transactions": [
+        {
+          "amount": 1,
+          "available_on": 1,
+          "balance_type": "issuing",
+          "created": 1,
+          "currency": "EUR",
+          "description": "exemple",
+          "exchange_rate": 2,
+          "fee": 1,
+          "fee_details": [
+            {
+              "amount": 1,
+              "currency": "EUR",
+              "type": "exemple"
+            }
+          ],
+          "id": "exemple",
+          "net": 1,
+          "object": "balance_transaction",
+          "reporting_category": "exemple",
+          "source": {},
+          "status": "exemple",
+          "type": "adjustment"
+        }
+      ],
+      "charge": {},
+      "created": 1,
+      "currency": "EUR",
+      "enhanced_eligibility_types": [
+        "mastercard_compliance"
+      ],
+      "evidence": {
+        "access_activity_log": "exemple",
+        "billing_address": "exemple",
+        "cancellation_policy": {},
+        "cancellation_policy_disclosure": "exemple",
+        "cancellation_rebuttal": "exemple",
+        "customer_communication": {},
+        "customer_email_address": "exemple",
+        "customer_name": "exemple",
+        "customer_purchase_ip": "exemple",
+        "customer_signature": {},
+        "duplicate_charge_documentation": {},
+        "duplicate_charge_explanation": "exemple",
+        "duplicate_charge_id": "exemple",
+        "enhanced_evidence": {
+          "mastercard_compliance": {
+            "fee_acknowledged": false
+          },
+          "visa_compelling_evidence_3": {
+            "disputed_transaction": {},
+            "prior_undisputed_transactions": []
+          },
+          "visa_compliance": {
+            "fee_acknowledged": false
+          }
+        },
+        "product_description": "exemple",
+        "receipt": {},
+        "refund_policy": {},
+        "refund_policy_disclosure": "exemple",
+        "refund_refusal_explanation": "exemple",
+        "service_date": "exemple",
+        "service_documentation": {},
+        "shipping_address": "exemple",
+        "shipping_carrier": "exemple",
+        "shipping_date": "exemple",
+        "shipping_documentation": {},
+        "shipping_tracking_number": "exemple",
+        "uncategorized_file": {},
+        "uncategorized_text": "exemple"
+      },
+      "evidence_details": {
+        "due_by": 1,
+        "enhanced_eligibility": {
+          "mastercard_compliance": {
+            "status": "fee_acknowledged"
+          },
+          "visa_compelling_evidence_3": {
+            "required_actions": [],
+            "status": "not_qualified"
+          },
+          "visa_compliance": {
+            "status": "fee_acknowledged"
+          }
+        },
+        "has_evidence": false,
+        "past_due": false,
+        "submission_count": 1
+      },
+      "id": "exemple",
+      "is_charge_refundable": false,
+      "livemode": false,
+      "metadata": {},
+      "object": "dispute",
+      "payment_intent": {},
+      "payment_method_details": {
+        "amazon_pay": {
+          "dispute_type": "chargeback"
+        },
+        "card": {
+          "brand": "exemple",
+          "case_type": "block",
+          "network": "exemple",
+          "network_reason_code": "exemple"
+        },
+        "klarna": {
+          "chargeback_loss_reason_code": "exemple",
+          "reason_code": "exemple"
+        },
+        "paypal": {
+          "case_id": "exemple",
+          "reason_code": "exemple"
+        },
+        "type": "amazon_pay"
+      },
+      "reason": "exemple",
+      "status": "lost"
+    }
+  },
+  "output": {
+    "amount": 1,
+    "balance_transactions": [
+      {
+        "amount": 1,
+        "available_on": 1,
+        "balance_type": "issuing",
+        "created": 1,
+        "currency": "EUR",
+        "description": "exemple",
+        "exchange_rate": 2,
+        "fee": 1,
+        "fee_details": [
+          {
+            "amount": 1,
+            "currency": "EUR",
+            "type": "exemple"
+          }
+        ],
+        "id": "exemple",
+        "net": 1,
+        "object": "balance_transaction",
+        "reporting_category": "exemple",
+        "source": {},
+        "status": "exemple",
+        "type": "adjustment"
+      }
+    ],
+    "charge": {},
+    "created": 1,
+    "currency": "EUR",
+    "enhanced_eligibility_types": [
+      "mastercard_compliance"
+    ],
+    "evidence": {
+      "access_activity_log": "exemple",
+      "billing_address": "exemple",
+      "cancellation_policy": {},
+      "cancellation_policy_disclosure": "exemple",
+      "cancellation_rebuttal": "exemple",
+      "customer_communication": {},
+      "customer_email_address": "exemple",
+      "customer_name": "exemple",
+      "customer_purchase_ip": "exemple",
+      "customer_signature": {},
+      "duplicate_charge_documentation": {},
+      "duplicate_charge_explanation": "exemple",
+      "duplicate_charge_id": "exemple",
+      "enhanced_evidence": {
+        "mastercard_compliance": {
+          "fee_acknowledged": false
+        },
+        "visa_compelling_evidence_3": {
+          "disputed_transaction": {},
+          "prior_undisputed_transactions": []
+        },
+        "visa_compliance": {
+          "fee_acknowledged": false
+        }
+      },
+      "product_description": "exemple",
+      "receipt": {},
+      "refund_policy": {},
+      "refund_policy_disclosure": "exemple",
+      "refund_refusal_explanation": "exemple",
+      "service_date": "exemple",
+      "service_documentation": {},
+      "shipping_address": "exemple",
+      "shipping_carrier": "exemple",
+      "shipping_date": "exemple",
+      "shipping_documentation": {},
+      "shipping_tracking_number": "exemple",
+      "uncategorized_file": {},
+      "uncategorized_text": "exemple"
+    },
+    "evidence_details": {
+      "due_by": 1,
+      "enhanced_eligibility": {
+        "mastercard_compliance": {
+          "status": "fee_acknowledged"
+        },
+        "visa_compelling_evidence_3": {
+          "required_actions": [],
+          "status": "not_qualified"
+        },
+        "visa_compliance": {
+          "status": "fee_acknowledged"
+        }
+      },
+      "has_evidence": false,
+      "past_due": false,
+      "submission_count": 1
+    },
+    "id": "exemple",
+    "is_charge_refundable": false,
+    "livemode": false,
+    "metadata": {},
+    "object": "dispute",
+    "payment_intent": {},
+    "payment_method_details": {
+      "amazon_pay": {
+        "dispute_type": "chargeback"
+      },
+      "card": {
+        "brand": "exemple",
+        "case_type": "block",
+        "network": "exemple",
+        "network_reason_code": "exemple"
+      },
+      "klarna": {
+        "chargeback_loss_reason_code": "exemple",
+        "reason_code": "exemple"
+      },
+      "paypal": {
+        "case_id": "exemple",
+        "reason_code": "exemple"
+      },
+      "type": "amazon_pay"
+    },
+    "reason": "exemple",
+    "status": "lost"
+  }
+}

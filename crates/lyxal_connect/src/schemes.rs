@@ -59,7 +59,12 @@ pub const HANDSHAKE: &[&str] = &[
 /// Poignées de main servies en `GET` (la réception accepte `GET` pour elles seulement).
 pub const GET_HANDSHAKE: &[&str] = &["meta_hub_challenge", "dropbox_challenge", "twitter_crc"];
 /// Encodeurs de corps nommés (`{ encoder, value }` d'une description de requête).
-pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related", "multipart_form_data"];
+pub const ENCODER: &[&str] = &[
+    "mime_base64url",
+    "multipart_related",
+    "multipart_form_data",
+    "form_brackets",
+];
 /// Cycles de vie d'un abonnement chez le fournisseur (`subscription`,
 /// [`crate::subscriptions`]) : canal `watch` de Google, abonnement de Microsoft Graph, point
 /// d'arrivée Stripe créé par l'API (secret rendu une seule fois) ; pour le lot B (forme écrite

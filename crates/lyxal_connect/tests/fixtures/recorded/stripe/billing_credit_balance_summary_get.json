@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing/credit_balance_summary",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "balances": [
+        {
+          "available_balance": {
+            "monetary": {
+              "currency": "exemple",
+              "value": 1
+            },
+            "type": "monetary"
+          },
+          "ledger_balance": {
+            "monetary": {
+              "currency": "exemple",
+              "value": 1
+            },
+            "type": "monetary"
+          }
+        }
+      ],
+      "customer": {},
+      "customer_account": "exemple",
+      "livemode": false,
+      "object": "billing.credit_balance_summary"
+    }
+  },
+  "output": {
+    "credit_balance_summary": [
+      {
+        "available_balance": {
+          "monetary": {
+            "currency": "exemple",
+            "value": 1
+          },
+          "type": "monetary"
+        },
+        "ledger_balance": {
+          "monetary": {
+            "currency": "exemple",
+            "value": 1
+          },
+          "type": "monetary"
+        }
+      }
+    ]
+  }
+}

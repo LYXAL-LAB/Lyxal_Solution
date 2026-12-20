@@ -2,16 +2,29 @@
   "connection": "static",
   "auth_mode": "bearer",
   "input": {
-    "limit": 1
+    "email": "client@exemple.test",
+    "created_gte": 1764583200,
+    "limit": 20,
+    "expand": [
+      "data.default_source",
+      "data.tax_ids"
+    ]
   },
   "request": {
     "method": "GET",
     "path": "/v1/customers",
     "query": {
-      "limit": "1"
+      "created[gte]": "1764583200",
+      "email": "client@exemple.test",
+      "expand[]": [
+        "data.default_source",
+        "data.tax_ids"
+      ],
+      "limit": "20"
     },
     "headers": {
-      "authorization": "Bearer jeton-essai"
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
     }
   },
   "response": {
@@ -20,23 +33,222 @@
       "content-type": "application/json"
     },
     "body": {
-      "object": "list",
       "data": [
         {
-          "id": "cus_1"
+          "address": {
+            "city": "exemple",
+            "country": "exemple",
+            "line1": "exemple",
+            "line2": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple"
+          },
+          "balance": 1,
+          "business_name": "exemple",
+          "cash_balance": {
+            "available": {},
+            "customer": "exemple",
+            "customer_account": "exemple",
+            "livemode": false,
+            "object": "cash_balance",
+            "settings": {
+              "reconciliation_mode": "automatic",
+              "using_merchant_default": false
+            }
+          },
+          "created": 1,
+          "currency": "exemple",
+          "customer_account": "exemple",
+          "default_source": {},
+          "delinquent": false,
+          "description": "exemple",
+          "discount": {
+            "checkout_session": "exemple",
+            "customer": {},
+            "customer_account": "exemple",
+            "end": 1,
+            "id": "exemple",
+            "invoice": "exemple",
+            "invoice_item": "exemple",
+            "object": "discount",
+            "promotion_code": {},
+            "source": {
+              "type": "coupon"
+            },
+            "start": 1,
+            "subscription": "exemple",
+            "subscription_item": "exemple"
+          },
+          "email": "exemple",
+          "id": "exemple",
+          "individual_name": "exemple",
+          "invoice_credit_balance": {},
+          "invoice_prefix": "exemple",
+          "invoice_settings": {
+            "custom_fields": [],
+            "default_payment_method": {},
+            "footer": "exemple",
+            "rendering_options": {}
+          },
+          "livemode": false,
+          "metadata": {},
+          "name": "exemple",
+          "next_invoice_sequence": 1,
+          "object": "customer",
+          "phone": "+33612345678",
+          "preferred_locales": [
+            "exemple"
+          ],
+          "shipping": {
+            "address": {},
+            "carrier": "exemple",
+            "name": "exemple",
+            "phone": "+33612345678",
+            "tracking_number": "exemple"
+          },
+          "sources": {
+            "data": [],
+            "has_more": false,
+            "object": "list",
+            "url": "exemple"
+          },
+          "subscriptions": {
+            "data": [],
+            "has_more": false,
+            "object": "list",
+            "url": "exemple"
+          },
+          "tax": {
+            "automatic_tax": "failed",
+            "ip_address": "exemple",
+            "location": {
+              "country": "exemple",
+              "source": "billing_address"
+            },
+            "provider": "anrok"
+          },
+          "tax_exempt": "exempt",
+          "tax_ids": {
+            "data": [],
+            "has_more": false,
+            "object": "list",
+            "url": "exemple"
+          },
+          "test_clock": {}
         }
       ],
-      "has_more": true
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
     }
   },
   "output": {
     "customers": [
       {
-        "id": "cus_1"
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "balance": 1,
+        "business_name": "exemple",
+        "cash_balance": {
+          "available": {},
+          "customer": "exemple",
+          "customer_account": "exemple",
+          "livemode": false,
+          "object": "cash_balance",
+          "settings": {
+            "reconciliation_mode": "automatic",
+            "using_merchant_default": false
+          }
+        },
+        "created": 1,
+        "currency": "exemple",
+        "customer_account": "exemple",
+        "default_source": {},
+        "delinquent": false,
+        "description": "exemple",
+        "discount": {
+          "checkout_session": "exemple",
+          "customer": {},
+          "customer_account": "exemple",
+          "end": 1,
+          "id": "exemple",
+          "invoice": "exemple",
+          "invoice_item": "exemple",
+          "object": "discount",
+          "promotion_code": {},
+          "source": {
+            "type": "coupon"
+          },
+          "start": 1,
+          "subscription": "exemple",
+          "subscription_item": "exemple"
+        },
+        "email": "exemple",
+        "id": "exemple",
+        "individual_name": "exemple",
+        "invoice_credit_balance": {},
+        "invoice_prefix": "exemple",
+        "invoice_settings": {
+          "custom_fields": [],
+          "default_payment_method": {},
+          "footer": "exemple",
+          "rendering_options": {}
+        },
+        "livemode": false,
+        "metadata": {},
+        "name": "exemple",
+        "next_invoice_sequence": 1,
+        "object": "customer",
+        "phone": "+33612345678",
+        "preferred_locales": [
+          "exemple"
+        ],
+        "shipping": {
+          "address": {},
+          "carrier": "exemple",
+          "name": "exemple",
+          "phone": "+33612345678",
+          "tracking_number": "exemple"
+        },
+        "sources": {
+          "data": [],
+          "has_more": false,
+          "object": "list",
+          "url": "exemple"
+        },
+        "subscriptions": {
+          "data": [],
+          "has_more": false,
+          "object": "list",
+          "url": "exemple"
+        },
+        "tax": {
+          "automatic_tax": "failed",
+          "ip_address": "exemple",
+          "location": {
+            "country": "exemple",
+            "source": "billing_address"
+          },
+          "provider": "anrok"
+        },
+        "tax_exempt": "exempt",
+        "tax_ids": {
+          "data": [],
+          "has_more": false,
+          "object": "list",
+          "url": "exemple"
+        },
+        "test_clock": {}
       }
     ]
   },
   "next": {
-    "starting_after": "cus_1"
+    "starting_after": "exemple"
   }
 }

@@ -1,0 +1,209 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "postal_code": "exemple"
+      }
+    },
+    "name": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/issuing/cardholders",
+    "query": {},
+    "body_form": {
+      "billing[address][city]": "exemple",
+      "billing[address][country]": "exemple",
+      "billing[address][line1]": "exemple",
+      "billing[address][postal_code]": "exemple",
+      "name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "billing": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        }
+      },
+      "company": {
+        "tax_id_provided": false
+      },
+      "created": 1,
+      "email": "exemple",
+      "id": "exemple",
+      "individual": {
+        "card_issuing": {
+          "user_terms_acceptance": {
+            "date": 1,
+            "ip": "exemple",
+            "user_agent": "exemple"
+          }
+        },
+        "dob": {
+          "day": 1,
+          "month": 1,
+          "year": 1
+        },
+        "first_name": "exemple",
+        "last_name": "exemple",
+        "verification": {
+          "document": {
+            "back": {},
+            "front": {}
+          }
+        }
+      },
+      "livemode": false,
+      "metadata": {},
+      "name": "exemple",
+      "object": "issuing.cardholder",
+      "phone_number": "+33612345678",
+      "preferred_locales": [
+        "de"
+      ],
+      "requirements": {
+        "disabled_reason": "listed",
+        "past_due": [
+          "company.tax_id"
+        ]
+      },
+      "spending_controls": {
+        "allowed_card_presences": [
+          "not_present"
+        ],
+        "allowed_categories": [
+          "ac_refrigeration_repair"
+        ],
+        "allowed_merchant_countries": [
+          "exemple"
+        ],
+        "blocked_card_presences": [
+          "not_present"
+        ],
+        "blocked_categories": [
+          "ac_refrigeration_repair"
+        ],
+        "blocked_merchant_countries": [
+          "exemple"
+        ],
+        "spending_limits": [
+          {
+            "amount": 1,
+            "categories": [],
+            "interval": "all_time"
+          }
+        ],
+        "spending_limits_currency": "EUR"
+      },
+      "status": "active",
+      "type": "company"
+    }
+  },
+  "output": {
+    "billing": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      }
+    },
+    "company": {
+      "tax_id_provided": false
+    },
+    "created": 1,
+    "email": "exemple",
+    "id": "exemple",
+    "individual": {
+      "card_issuing": {
+        "user_terms_acceptance": {
+          "date": 1,
+          "ip": "exemple",
+          "user_agent": "exemple"
+        }
+      },
+      "dob": {
+        "day": 1,
+        "month": 1,
+        "year": 1
+      },
+      "first_name": "exemple",
+      "last_name": "exemple",
+      "verification": {
+        "document": {
+          "back": {},
+          "front": {}
+        }
+      }
+    },
+    "livemode": false,
+    "metadata": {},
+    "name": "exemple",
+    "object": "issuing.cardholder",
+    "phone_number": "+33612345678",
+    "preferred_locales": [
+      "de"
+    ],
+    "requirements": {
+      "disabled_reason": "listed",
+      "past_due": [
+        "company.tax_id"
+      ]
+    },
+    "spending_controls": {
+      "allowed_card_presences": [
+        "not_present"
+      ],
+      "allowed_categories": [
+        "ac_refrigeration_repair"
+      ],
+      "allowed_merchant_countries": [
+        "exemple"
+      ],
+      "blocked_card_presences": [
+        "not_present"
+      ],
+      "blocked_categories": [
+        "ac_refrigeration_repair"
+      ],
+      "blocked_merchant_countries": [
+        "exemple"
+      ],
+      "spending_limits": [
+        {
+          "amount": 1,
+          "categories": [],
+          "interval": "all_time"
+        }
+      ],
+      "spending_limits_currency": "EUR"
+    },
+    "status": "active",
+    "type": "company"
+  }
+}

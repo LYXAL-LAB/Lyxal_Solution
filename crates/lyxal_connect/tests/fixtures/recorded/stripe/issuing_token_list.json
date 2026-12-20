@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "card": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/issuing/tokens",
+    "query": {
+      "card": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "card": {},
+          "created": 1,
+          "device_fingerprint": "exemple",
+          "id": "exemple",
+          "last4": "exemple",
+          "livemode": false,
+          "network": "mastercard",
+          "network_data": {
+            "device": {},
+            "mastercard": {
+              "token_reference_id": "exemple",
+              "token_requestor_id": "exemple"
+            },
+            "type": "mastercard",
+            "visa": {
+              "token_reference_id": "exemple",
+              "token_requestor_id": "exemple"
+            },
+            "wallet_provider": {}
+          },
+          "network_updated_at": 1,
+          "object": "issuing.token",
+          "status": "active",
+          "wallet_provider": "apple_pay"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "tokens": [
+      {
+        "card": {},
+        "created": 1,
+        "device_fingerprint": "exemple",
+        "id": "exemple",
+        "last4": "exemple",
+        "livemode": false,
+        "network": "mastercard",
+        "network_data": {
+          "device": {},
+          "mastercard": {
+            "token_reference_id": "exemple",
+            "token_requestor_id": "exemple"
+          },
+          "type": "mastercard",
+          "visa": {
+            "token_reference_id": "exemple",
+            "token_requestor_id": "exemple"
+          },
+          "wallet_provider": {}
+        },
+        "network_updated_at": 1,
+        "object": "issuing.token",
+        "status": "active",
+        "wallet_provider": "apple_pay"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

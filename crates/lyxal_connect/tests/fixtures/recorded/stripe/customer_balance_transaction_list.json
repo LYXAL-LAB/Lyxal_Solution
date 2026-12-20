@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/exemple/balance_transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "checkout_session": {},
+          "created": 1,
+          "credit_note": {},
+          "currency": "EUR",
+          "customer": {},
+          "customer_account": "exemple",
+          "description": "exemple",
+          "ending_balance": 1,
+          "id": "exemple",
+          "invoice": {},
+          "livemode": false,
+          "metadata": {},
+          "object": "customer_balance_transaction",
+          "type": "adjustment"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "balance_transactions": [
+      {
+        "amount": 1,
+        "checkout_session": {},
+        "created": 1,
+        "credit_note": {},
+        "currency": "EUR",
+        "customer": {},
+        "customer_account": "exemple",
+        "description": "exemple",
+        "ending_balance": 1,
+        "id": "exemple",
+        "invoice": {},
+        "livemode": false,
+        "metadata": {},
+        "object": "customer_balance_transaction",
+        "type": "adjustment"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

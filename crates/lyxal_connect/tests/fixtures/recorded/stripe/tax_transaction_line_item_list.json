@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "transaction": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/tax/transactions/exemple/line_items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "amount_tax": 1,
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "tax.transaction_line_item",
+          "product": "exemple",
+          "quantity": 1,
+          "reference": "exemple",
+          "reversal": {
+            "original_line_item": "exemple"
+          },
+          "tax_behavior": "exclusive",
+          "tax_code": "exemple",
+          "type": "reversal"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "line_items": [
+      {
+        "amount": 1,
+        "amount_tax": 1,
+        "id": "exemple",
+        "livemode": false,
+        "metadata": {},
+        "object": "tax.transaction_line_item",
+        "product": "exemple",
+        "quantity": 1,
+        "reference": "exemple",
+        "reversal": {
+          "original_line_item": "exemple"
+        },
+        "tax_behavior": "exclusive",
+        "tax_code": "exemple",
+        "type": "reversal"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

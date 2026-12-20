@@ -18,6 +18,11 @@
 //!   puis un fichier facultatif décodé du Base64. Valeur attendue : `{ fields: { <nom>: texte },
 //!   file: { field, filename, content_type, content_base64 } }`. Noms de champ et de fichier sans
 //!   guillemet, barre oblique inverse ni caractère de contrôle ; séparation tirée par `OsRng`.
+//! * `form_brackets` : formulaire `application/x-www-form-urlencoded` à clés imbriquées (API de
+//!   Stripe, PR V1-1) : un objet JSON dont chaque membre devient un champ ; objet imbriqué en
+//!   `clé[membre]`, liste en `clé[rang]` (`items[0][price]`), texte tel quel, booléen
+//!   `true` / `false`, nombre en texte ; `null`, objet ou liste vides omis. 8 niveaux et
+//!   4 096 champs au plus ; noms de membre sans crochet ni caractère de contrôle.
 
 use base64::engine::general_purpose::{STANDARD_NO_PAD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -55,6 +60,7 @@ pub fn encode(encoder: &str, value: &Value) -> ConnectResult<Encoded> {
         }),
         "multipart_related" => multipart_related(value),
         "multipart_form_data" => multipart_form_data(value),
+        "form_brackets" => form_brackets(value),
         _ => Err(invalid("encodeur inconnu du binaire")),
     }
 }
@@ -253,6 +259,79 @@ pub fn multipart_form_data(value: &Value) -> ConnectResult<Encoded> {
     })
 }
 
+/// Niveaux d'imbrication au plus d'un formulaire `form_brackets`.
+const MAX_BRACKET_DEPTH: usize = 8;
+/// Champs au plus d'un formulaire `form_brackets`.
+const MAX_BRACKET_FIELDS: usize = 4096;
+
+/// Ajoute les champs de `value` sous la clé `key` (clés à crochets).
+fn bracket_fields(
+    key: &str,
+    value: &Value,
+    depth: usize,
+    out: &mut Vec<(String, String)>,
+) -> ConnectResult<()> {
+    if depth > MAX_BRACKET_DEPTH {
+        return Err(invalid("formulaire : imbrication trop profonde"));
+    }
+    match value {
+        Value::Null => {}
+        Value::Bool(flag) => out.push((key.to_string(), flag.to_string())),
+        Value::Number(number) => out.push((key.to_string(), number.to_string())),
+        Value::String(text) => out.push((key.to_string(), text.clone())),
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                bracket_fields(&format!("{key}[{index}]"), item, depth + 1, out)?;
+            }
+        }
+        Value::Object(members) => {
+            for (name, item) in members {
+                if !bracket_name_valid(name) {
+                    return Err(invalid("formulaire : nom de membre refusé"));
+                }
+                bracket_fields(&format!("{key}[{name}]"), item, depth + 1, out)?;
+            }
+        }
+    }
+    if out.len() > MAX_BRACKET_FIELDS {
+        return Err(invalid("formulaire : trop de champs"));
+    }
+    Ok(())
+}
+
+/// Nom d'un membre d'un formulaire à crochets : 1 à 255 octets, sans crochet ni caractère de
+/// contrôle.
+fn bracket_name_valid(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 255
+        && !name.chars().any(|c| c == '[' || c == ']' || c.is_control())
+}
+
+/// Champs d'un formulaire à clés imbriquées, dans l'ordre des membres.
+pub fn bracket_pairs(value: &Value) -> ConnectResult<Vec<(String, String)>> {
+    let members = value.as_object().ok_or_else(|| invalid("objet attendu"))?;
+    let mut out = Vec::new();
+    for (name, item) in members {
+        if !bracket_name_valid(name) {
+            return Err(invalid("formulaire : nom de membre refusé"));
+        }
+        bracket_fields(name, item, 1, &mut out)?;
+    }
+    Ok(out)
+}
+
+/// Corps `application/x-www-form-urlencoded` à clés imbriquées (Stripe).
+pub fn form_brackets(value: &Value) -> ConnectResult<Encoded> {
+    let mut serializer = form_urlencoded::Serializer::new(String::new());
+    for (name, text) in bracket_pairs(value)? {
+        serializer.append_pair(&name, &text);
+    }
+    Ok(Encoded {
+        content_type: "application/x-www-form-urlencoded".to_string(),
+        bytes: serializer.finish().into_bytes(),
+    })
+}
+
 /// Corps `multipart/related` : métadonnées JSON puis contenu décodé du Base64.
 pub fn multipart_related(value: &Value) -> ConnectResult<Encoded> {
     let metadata = value
@@ -382,6 +461,60 @@ mod tests {
         ] {
             assert!(encode("multipart_form_data", &value).is_err(), "{value}");
         }
+    }
+
+    #[test]
+    fn a_bracket_form_flattens_objects_and_lists() {
+        let pairs = bracket_pairs(&json!({
+            "customer": "cus_1",
+            "metadata": { "chantier": "C-12", "lot": 3 },
+            "items": [{ "price": "price_1", "quantity": 2 }],
+            "expand": ["customer"],
+            "off_session": true,
+            "description": "",
+            "absent": null,
+            "empty": {}
+        }))
+        .expect("champs");
+        let found: Vec<(&str, &str)> = pairs
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            found,
+            vec![
+                ("customer", "cus_1"),
+                ("description", ""),
+                ("expand[0]", "customer"),
+                ("items[0][price]", "price_1"),
+                ("items[0][quantity]", "2"),
+                ("metadata[chantier]", "C-12"),
+                ("metadata[lot]", "3"),
+                ("off_session", "true"),
+            ]
+        );
+        let encoded =
+            encode("form_brackets", &json!({ "metadata": { "a b": "é&=" } })).expect("corps");
+        assert_eq!(encoded.content_type, "application/x-www-form-urlencoded");
+        assert_eq!(
+            String::from_utf8(encoded.bytes).expect("texte"),
+            "metadata%5Ba+b%5D=%C3%A9%26%3D"
+        );
+        let mut deep = json!("x");
+        for _ in 0..9 {
+            deep = json!({ "a": deep });
+        }
+        for value in [
+            json!("texte"),
+            json!({ "a[b]": "x" }),
+            json!({ "a": { "b]": "x" } }),
+            deep,
+        ] {
+            assert!(encode("form_brackets", &value).is_err(), "{value}");
+        }
+        let many: serde_json::Map<String, Value> =
+            (0..5000).map(|i| (format!("k{i}"), json!("v"))).collect();
+        assert!(encode("form_brackets", &Value::Object(many)).is_err());
     }
 
     #[test]

@@ -1,0 +1,422 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/issuing/authorizations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 1,
+          "amount_details": {
+            "atm_fee": 1,
+            "cashback_amount": 1
+          },
+          "approved": false,
+          "authorization_method": "chip",
+          "balance_transactions": [
+            {
+              "amount": 1,
+              "available_on": 1,
+              "balance_type": "issuing",
+              "created": 1,
+              "currency": "EUR",
+              "fee": 1,
+              "fee_details": [],
+              "id": "exemple",
+              "net": 1,
+              "object": "balance_transaction",
+              "reporting_category": "exemple",
+              "status": "exemple",
+              "type": "adjustment"
+            }
+          ],
+          "card": {
+            "brand": "exemple",
+            "cancellation_reason": "design_rejected",
+            "cardholder": {
+              "billing": {
+                "address": {}
+              },
+              "created": 1,
+              "id": "exemple",
+              "livemode": false,
+              "metadata": {},
+              "name": "exemple",
+              "object": "issuing.cardholder",
+              "requirements": {},
+              "status": "active",
+              "type": "company"
+            },
+            "created": 1,
+            "currency": "EUR",
+            "cvc": "exemple",
+            "exp_month": 1,
+            "exp_year": 1,
+            "financial_account": "exemple",
+            "id": "exemple",
+            "last4": "exemple",
+            "latest_fraud_warning": {},
+            "lifecycle_controls": {
+              "cancel_after": {
+                "payment_count": 1
+              }
+            },
+            "livemode": false,
+            "metadata": {},
+            "number": "exemple",
+            "object": "issuing.card",
+            "personalization_design": {},
+            "replaced_by": {},
+            "replacement_for": {},
+            "replacement_reason": "damaged",
+            "second_line": "exemple",
+            "shipping": {
+              "address": {},
+              "name": "exemple",
+              "service": "express",
+              "type": "bulk"
+            },
+            "spending_controls": {},
+            "status": "active",
+            "type": "physical",
+            "wallets": {
+              "apple_pay": {
+                "eligible": false
+              },
+              "google_pay": {
+                "eligible": false
+              }
+            }
+          },
+          "card_presence": "not_present",
+          "cardholder": {},
+          "created": 1,
+          "currency": "EUR",
+          "fleet": {
+            "cardholder_prompt_data": {},
+            "purchase_type": "fuel_and_non_fuel_purchase",
+            "reported_breakdown": {},
+            "service_type": "full_service"
+          },
+          "fraud_challenges": [
+            {
+              "channel": "sms",
+              "status": "expired"
+            }
+          ],
+          "fuel": {
+            "industry_product_code": "exemple",
+            "quantity_decimal": "exemple",
+            "type": "diesel",
+            "unit": "charging_minute",
+            "unit_cost_decimal": "exemple"
+          },
+          "id": "exemple",
+          "livemode": false,
+          "merchant_amount": 1,
+          "merchant_currency": "EUR",
+          "merchant_data": {
+            "category": "exemple",
+            "category_code": "exemple",
+            "city": "exemple",
+            "country": "exemple",
+            "name": "exemple",
+            "network_id": "exemple",
+            "postal_code": "exemple",
+            "state": "exemple",
+            "tax_id": "exemple",
+            "terminal_id": "exemple",
+            "url": "exemple"
+          },
+          "metadata": {},
+          "network_data": {
+            "acquiring_institution_id": "exemple",
+            "system_trace_audit_number": "exemple",
+            "transaction_id": "exemple"
+          },
+          "object": "issuing.authorization",
+          "pending_request": {
+            "amount": 1,
+            "amount_details": {},
+            "currency": "EUR",
+            "is_amount_controllable": false,
+            "merchant_amount": 1,
+            "merchant_currency": "EUR",
+            "network_risk_score": 1
+          },
+          "request_history": [
+            {
+              "amount": 1,
+              "approved": false,
+              "created": 1,
+              "currency": "exemple",
+              "merchant_amount": 1,
+              "merchant_currency": "exemple",
+              "reason": "account_disabled"
+            }
+          ],
+          "status": "closed",
+          "token": {},
+          "transactions": [
+            {
+              "amount": 1,
+              "card": {},
+              "created": 1,
+              "currency": "EUR",
+              "id": "exemple",
+              "livemode": false,
+              "merchant_amount": 1,
+              "merchant_currency": "EUR",
+              "merchant_data": {
+                "category": "exemple",
+                "category_code": "exemple",
+                "network_id": "exemple"
+              },
+              "metadata": {},
+              "object": "issuing.transaction",
+              "type": "capture"
+            }
+          ],
+          "treasury": {
+            "received_credits": [],
+            "received_debits": [],
+            "transaction": "exemple"
+          },
+          "verification_data": {
+            "address_line1_check": "match",
+            "address_postal_code_check": "match",
+            "authentication_exemption": {
+              "claimed_by": "acquirer",
+              "type": "low_value_transaction"
+            },
+            "cvc_check": "match",
+            "expiry_check": "match",
+            "postal_code": "exemple",
+            "three_d_secure": {
+              "result": "attempt_acknowledged"
+            }
+          },
+          "verified_by_fraud_challenge": false,
+          "wallet": "exemple"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "authorizations": [
+      {
+        "amount": 1,
+        "amount_details": {
+          "atm_fee": 1,
+          "cashback_amount": 1
+        },
+        "approved": false,
+        "authorization_method": "chip",
+        "balance_transactions": [
+          {
+            "amount": 1,
+            "available_on": 1,
+            "balance_type": "issuing",
+            "created": 1,
+            "currency": "EUR",
+            "fee": 1,
+            "fee_details": [],
+            "id": "exemple",
+            "net": 1,
+            "object": "balance_transaction",
+            "reporting_category": "exemple",
+            "status": "exemple",
+            "type": "adjustment"
+          }
+        ],
+        "card": {
+          "brand": "exemple",
+          "cancellation_reason": "design_rejected",
+          "cardholder": {
+            "billing": {
+              "address": {}
+            },
+            "created": 1,
+            "id": "exemple",
+            "livemode": false,
+            "metadata": {},
+            "name": "exemple",
+            "object": "issuing.cardholder",
+            "requirements": {},
+            "status": "active",
+            "type": "company"
+          },
+          "created": 1,
+          "currency": "EUR",
+          "cvc": "exemple",
+          "exp_month": 1,
+          "exp_year": 1,
+          "financial_account": "exemple",
+          "id": "exemple",
+          "last4": "exemple",
+          "latest_fraud_warning": {},
+          "lifecycle_controls": {
+            "cancel_after": {
+              "payment_count": 1
+            }
+          },
+          "livemode": false,
+          "metadata": {},
+          "number": "exemple",
+          "object": "issuing.card",
+          "personalization_design": {},
+          "replaced_by": {},
+          "replacement_for": {},
+          "replacement_reason": "damaged",
+          "second_line": "exemple",
+          "shipping": {
+            "address": {},
+            "name": "exemple",
+            "service": "express",
+            "type": "bulk"
+          },
+          "spending_controls": {},
+          "status": "active",
+          "type": "physical",
+          "wallets": {
+            "apple_pay": {
+              "eligible": false
+            },
+            "google_pay": {
+              "eligible": false
+            }
+          }
+        },
+        "card_presence": "not_present",
+        "cardholder": {},
+        "created": 1,
+        "currency": "EUR",
+        "fleet": {
+          "cardholder_prompt_data": {},
+          "purchase_type": "fuel_and_non_fuel_purchase",
+          "reported_breakdown": {},
+          "service_type": "full_service"
+        },
+        "fraud_challenges": [
+          {
+            "channel": "sms",
+            "status": "expired"
+          }
+        ],
+        "fuel": {
+          "industry_product_code": "exemple",
+          "quantity_decimal": "exemple",
+          "type": "diesel",
+          "unit": "charging_minute",
+          "unit_cost_decimal": "exemple"
+        },
+        "id": "exemple",
+        "livemode": false,
+        "merchant_amount": 1,
+        "merchant_currency": "EUR",
+        "merchant_data": {
+          "category": "exemple",
+          "category_code": "exemple",
+          "city": "exemple",
+          "country": "exemple",
+          "name": "exemple",
+          "network_id": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple",
+          "tax_id": "exemple",
+          "terminal_id": "exemple",
+          "url": "exemple"
+        },
+        "metadata": {},
+        "network_data": {
+          "acquiring_institution_id": "exemple",
+          "system_trace_audit_number": "exemple",
+          "transaction_id": "exemple"
+        },
+        "object": "issuing.authorization",
+        "pending_request": {
+          "amount": 1,
+          "amount_details": {},
+          "currency": "EUR",
+          "is_amount_controllable": false,
+          "merchant_amount": 1,
+          "merchant_currency": "EUR",
+          "network_risk_score": 1
+        },
+        "request_history": [
+          {
+            "amount": 1,
+            "approved": false,
+            "created": 1,
+            "currency": "exemple",
+            "merchant_amount": 1,
+            "merchant_currency": "exemple",
+            "reason": "account_disabled"
+          }
+        ],
+        "status": "closed",
+        "token": {},
+        "transactions": [
+          {
+            "amount": 1,
+            "card": {},
+            "created": 1,
+            "currency": "EUR",
+            "id": "exemple",
+            "livemode": false,
+            "merchant_amount": 1,
+            "merchant_currency": "EUR",
+            "merchant_data": {
+              "category": "exemple",
+              "category_code": "exemple",
+              "network_id": "exemple"
+            },
+            "metadata": {},
+            "object": "issuing.transaction",
+            "type": "capture"
+          }
+        ],
+        "treasury": {
+          "received_credits": [],
+          "received_debits": [],
+          "transaction": "exemple"
+        },
+        "verification_data": {
+          "address_line1_check": "match",
+          "address_postal_code_check": "match",
+          "authentication_exemption": {
+            "claimed_by": "acquirer",
+            "type": "low_value_transaction"
+          },
+          "cvc_check": "match",
+          "expiry_check": "match",
+          "postal_code": "exemple",
+          "three_d_secure": {
+            "result": "attempt_acknowledged"
+          }
+        },
+        "verified_by_fraud_challenge": false,
+        "wallet": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

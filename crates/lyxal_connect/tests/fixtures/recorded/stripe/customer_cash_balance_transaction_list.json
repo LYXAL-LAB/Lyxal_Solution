@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/exemple/cash_balance_transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "adjusted_for_overdraft": {
+            "balance_transaction": {},
+            "linked_transaction": {}
+          },
+          "applied_to_payment": {
+            "payment_intent": {}
+          },
+          "created": 1,
+          "currency": "exemple",
+          "customer": {},
+          "customer_account": "exemple",
+          "ending_balance": 1,
+          "funded": {
+            "bank_transfer": {
+              "type": "eu_bank_transfer"
+            }
+          },
+          "id": "exemple",
+          "livemode": false,
+          "net_amount": 1,
+          "object": "customer_cash_balance_transaction",
+          "refunded_from_payment": {
+            "refund": {}
+          },
+          "transferred_to_balance": {
+            "balance_transaction": {}
+          },
+          "type": "adjusted_for_overdraft",
+          "unapplied_from_payment": {
+            "payment_intent": {}
+          }
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "cash_balance_transactions": [
+      {
+        "adjusted_for_overdraft": {
+          "balance_transaction": {},
+          "linked_transaction": {}
+        },
+        "applied_to_payment": {
+          "payment_intent": {}
+        },
+        "created": 1,
+        "currency": "exemple",
+        "customer": {},
+        "customer_account": "exemple",
+        "ending_balance": 1,
+        "funded": {
+          "bank_transfer": {
+            "type": "eu_bank_transfer"
+          }
+        },
+        "id": "exemple",
+        "livemode": false,
+        "net_amount": 1,
+        "object": "customer_cash_balance_transaction",
+        "refunded_from_payment": {
+          "refund": {}
+        },
+        "transferred_to_balance": {
+          "balance_transaction": {}
+        },
+        "type": "adjusted_for_overdraft",
+        "unapplied_from_payment": {
+          "payment_intent": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

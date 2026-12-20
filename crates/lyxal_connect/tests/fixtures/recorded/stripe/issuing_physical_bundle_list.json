@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/issuing/physical_bundles",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "features": {
+            "card_logo": "optional",
+            "carrier_text": "optional",
+            "second_line": "optional"
+          },
+          "id": "exemple",
+          "livemode": false,
+          "name": "exemple",
+          "object": "issuing.physical_bundle",
+          "status": "active",
+          "type": "custom"
+        }
+      ],
+      "has_more": true,
+      "object": "list",
+      "url": "exemple"
+    }
+  },
+  "output": {
+    "physical_bundles": [
+      {
+        "features": {
+          "card_logo": "optional",
+          "carrier_text": "optional",
+          "second_line": "optional"
+        },
+        "id": "exemple",
+        "livemode": false,
+        "name": "exemple",
+        "object": "issuing.physical_bundle",
+        "status": "active",
+        "type": "custom"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "exemple"
+  }
+}

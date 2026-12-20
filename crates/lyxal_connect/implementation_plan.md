@@ -1607,6 +1607,37 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
 | `google` | 35 services de l'inventaire : Agenda, Drive, Gmail, Sheets, Docs, Slides, Forms, Contacts (People), Tasks, Chat, Meet, Keep, Groupes, Administration de l'espace, Business Profile, Search Console, Analytics, Ads, BigQuery, Cloud Storage, YouTube, Traduction, Maps… | Google Discovery |
 | `microsoft` | 29 services : Outlook (courrier, agenda, contacts), OneDrive et SharePoint, Teams, Planner, To Do, Excel, OneNote, utilisateurs et groupes (Entra), Intune, Business Central, Dynamics 365, Power BI… (Graph : 18 094 opérations, découpage par service et exclusions motivées) | `msgraph-metadata` |
 
+### 8.1 bis. Exécution de la PR V1-1 (faite)
+
+* **Connecteur** `stripe` (`connectors/stripe`, enregistré par la release) : paquet écrit à la
+  main (services `core` et `billing`, six opérations) remplacé par toute l'API, générée depuis
+  `stripe/openapi` (`openapi/spec3.json`, OpenAPI 3.0.0, version `2026-09-30.endive` ; licence
+  MIT, spécification recopiée avec sa licence dans `specs/stripe/`) ; 560 opérations générées,
+  2 écrites à la main (`account_whoami`, ex-`account_get`, et `event_changes`), 52 exclues avec
+  leur raison (44 aides de test, 6 dépréciées, envoi de fichier et PDF de devis sur
+  `files.stripe.com`) ; 38 services par préfixe du chemin ; clé secrète ou restreinte (Bearer) ;
+  `Stripe-Version` fixé ; `Idempotency-Key` sur toutes les écritures ; listes par
+  `starting_after`, recherches par `next_page` ; style d'erreur `stripe` ; 94 écritures sensibles
+  notées ; déclencheurs `events` (webhook) et `events_polled` inchangés ; version `0.2.0`.
+* **Générateur** : `[body] form_encoder = "form_brackets"`, `[inputs] deep_object`, corps
+  facultatif vide et fermé ignoré (règle générale, connecteurs générés reproduits à
+  l'identique) ; essai dans `scripts/connect/tests/test_generate.py` ; glossaire `[paiement]`.
+* **Rust** : encodeur `form_brackets` (`src/encoder.rs`, `schemes::ENCODER`), dépendance
+  `form_urlencoded` ; cas de Stripe rejoués dans leur propre groupe
+  (`recorded_cases_stripe`, `tests/it/execute.rs`).
+* **SurrealQL** : fonctions propres de Stripe réduites à `account_whoami`, `event_changes` et
+  l'aide d'erreur ; aucune table ni fonction publique du module changée ; listes des encodeurs
+  des essais complétées ; la table « Possibilités SurrealDB évaluées » est sans objet (aucun
+  schéma changé).
+* **Essais** : `tests/connectors/stripe.test.surql` réécrit ; 638 cas enregistrés (un par
+  opération, un `404` et un `429` par service).
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
+* **Non fait** : envoi d'un fichier et PDF d'un devis (`files.stripe.com`) ; OAuth de Stripe
+  Connect ; casse des codes de devise à vérifier aux essais réels.
+* **Écarts au plan, à valider par le CTO** : README, « Décisions prises en PR V1-1, absentes du
+  plan » (encodeur `form_brackets`, `deepObject`, corps vides, spécification recopiée, version
+  d'API, noms, `invoice_create`, idempotence, devises, moyens, reportés).
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

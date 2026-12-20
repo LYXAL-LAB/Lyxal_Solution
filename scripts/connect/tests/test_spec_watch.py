@@ -214,9 +214,9 @@ class LocalWatchTest(unittest.TestCase):
     def test_connector_without_settings(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = spec_watch.main([str(CONNECT / "connectors" / "stripe")])
+            code = spec_watch.main([str(CONNECT / "connectors" / "http")])
         self.assertEqual(code, 2)
-        self.assertIn("stripe : erreur (generate.toml absent", out.getvalue())
+        self.assertIn("http : erreur (generate.toml absent", out.getvalue())
 
 
 class FetchTest(unittest.TestCase):

@@ -1,0 +1,185 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mode": "full",
+    "original_transaction": "exemple",
+    "reference": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/tax/transactions/create_reversal",
+    "query": {},
+    "body_form": {
+      "mode": "full",
+      "original_transaction": "exemple",
+      "reference": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "stripe-version": "2026-09-30.endive",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "created": 1,
+      "currency": "exemple",
+      "customer": "exemple",
+      "customer_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        },
+        "address_source": "billing",
+        "ip_address": "exemple",
+        "tax_ids": [
+          {
+            "type": "ad_nrt",
+            "value": "exemple"
+          }
+        ],
+        "taxability_override": "customer_exempt"
+      },
+      "id": "exemple",
+      "line_items": {
+        "data": [
+          {
+            "amount": 1,
+            "amount_tax": 1,
+            "id": "exemple",
+            "livemode": false,
+            "metadata": {},
+            "object": "tax.transaction_line_item",
+            "product": "exemple",
+            "quantity": 1,
+            "reference": "exemple",
+            "reversal": {
+              "original_line_item": "exemple"
+            },
+            "tax_behavior": "exclusive",
+            "tax_code": "exemple",
+            "type": "reversal"
+          }
+        ],
+        "has_more": false,
+        "object": "list",
+        "url": "exemple"
+      },
+      "livemode": false,
+      "metadata": {},
+      "object": "tax.transaction",
+      "posted_at": 1,
+      "reference": "exemple",
+      "reversal": {
+        "original_transaction": "exemple"
+      },
+      "ship_from_details": {
+        "address": {
+          "city": "exemple",
+          "country": "exemple",
+          "line1": "exemple",
+          "line2": "exemple",
+          "postal_code": "exemple",
+          "state": "exemple"
+        }
+      },
+      "shipping_cost": {
+        "amount": 1,
+        "amount_tax": 1,
+        "shipping_rate": "exemple",
+        "tax_behavior": "exclusive",
+        "tax_code": "exemple"
+      },
+      "tax_date": 1,
+      "type": "reversal"
+    }
+  },
+  "output": {
+    "created": 1,
+    "currency": "exemple",
+    "customer": "exemple",
+    "customer_details": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      },
+      "address_source": "billing",
+      "ip_address": "exemple",
+      "tax_ids": [
+        {
+          "type": "ad_nrt",
+          "value": "exemple"
+        }
+      ],
+      "taxability_override": "customer_exempt"
+    },
+    "id": "exemple",
+    "line_items": {
+      "data": [
+        {
+          "amount": 1,
+          "amount_tax": 1,
+          "id": "exemple",
+          "livemode": false,
+          "metadata": {},
+          "object": "tax.transaction_line_item",
+          "product": "exemple",
+          "quantity": 1,
+          "reference": "exemple",
+          "reversal": {
+            "original_line_item": "exemple"
+          },
+          "tax_behavior": "exclusive",
+          "tax_code": "exemple",
+          "type": "reversal"
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "url": "exemple"
+    },
+    "livemode": false,
+    "metadata": {},
+    "object": "tax.transaction",
+    "posted_at": 1,
+    "reference": "exemple",
+    "reversal": {
+      "original_transaction": "exemple"
+    },
+    "ship_from_details": {
+      "address": {
+        "city": "exemple",
+        "country": "exemple",
+        "line1": "exemple",
+        "line2": "exemple",
+        "postal_code": "exemple",
+        "state": "exemple"
+      }
+    },
+    "shipping_cost": {
+      "amount": 1,
+      "amount_tax": 1,
+      "shipping_rate": "exemple",
+      "tax_behavior": "exclusive",
+      "tax_code": "exemple"
+    },
+    "tax_date": 1,
+    "type": "reversal"
+  }
+}
