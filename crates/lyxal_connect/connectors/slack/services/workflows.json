@@ -1,0 +1,215 @@
+{
+  "operations": [
+    {
+      "id": "workflows_featured_add",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Mettre en avant des flux de travail dans un canal",
+        "en": "Add featured workflows to a channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "trigger_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows.featured.add"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "trigger_ids": "input.trigger_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "workflows_featured_list",
+      "effect": "read",
+      "scopes": [
+        "bookmarks:read"
+      ],
+      "labels": {
+        "fr": "Lister les flux de travail mis en avant de canaux",
+        "en": "List the featured workflows for specified channels."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows.featured.list"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/featured_workflows",
+        "key": "featured_workflows"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "workflows_featured_remove",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Retirer des flux de travail mis en avant d'un canal",
+        "en": "Remove featured workflows from a channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "trigger_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows.featured.remove"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "trigger_ids": "input.trigger_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "workflows_featured_set",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Choisir les flux de travail mis en avant d'un canal",
+        "en": "Set featured workflows for a channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "trigger_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows.featured.set"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "trigger_ids": "input.trigger_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

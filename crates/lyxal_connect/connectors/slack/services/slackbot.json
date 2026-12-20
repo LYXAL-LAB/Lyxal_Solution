@@ -1,0 +1,1210 @@
+{
+  "operations": [
+    {
+      "id": "slackbot_feedback_list",
+      "effect": "read",
+      "scopes": [
+        "slackbot.metrics:read"
+      ],
+      "labels": {
+        "fr": "Lister les retours donnés à Slackbot dans l'organisation",
+        "en": "List the feedback people gave Slackbot in this org, newest first."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9999999999
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9999999999
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.feedback.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "since": "input.since",
+            "until": "input.until"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/feedback",
+        "key": "feedback"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_create",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Créer un ensemble de compétences de Slackbot",
+        "en": "Creates an empty, private Slackbot skill set and attempts to add it to the caller's library."
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.create"
+        ],
+        "body": {
+          "form": {
+            "description": "input.description",
+            "display_name": "input.display_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_delete",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un ensemble de compétences de Slackbot",
+        "en": "Deletes a Slackbot skill set. The skills in it, and their library entries, are kept."
+      },
+      "input": {
+        "fields": {
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.delete"
+        ],
+        "body": {
+          "form": {
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_info",
+      "effect": "read",
+      "scopes": [
+        "skills:read"
+      ],
+      "labels": {
+        "fr": "Lire un ensemble de compétences de Slackbot",
+        "en": "Returns one Slackbot skill set and the skills in it, in display order."
+      },
+      "input": {
+        "fields": {
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.info"
+        ],
+        "body": {
+          "form": {
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_items_add",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Ajouter des compétences à un ensemble de Slackbot",
+        "en": "Adds skills to a Slackbot skill set."
+      },
+      "input": {
+        "fields": {
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.items.add"
+        ],
+        "body": {
+          "form": {
+            "skill_ids": "input.skill_ids",
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_items_remove",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Retirer des compétences d'un ensemble de Slackbot",
+        "en": "Removes skills from a Slackbot skill set."
+      },
+      "input": {
+        "fields": {
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.items.remove"
+        ],
+        "body": {
+          "form": {
+            "skill_ids": "input.skill_ids",
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_library_add",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un ensemble de compétences à sa bibliothèque Slackbot",
+        "en": "Adds a Slackbot skill set to the caller's library."
+      },
+      "input": {
+        "fields": {
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.library.add"
+        ],
+        "body": {
+          "form": {
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_library_remove",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Retirer un ensemble de compétences de sa bibliothèque Slackbot",
+        "en": "Removes a Slackbot skill set from the caller's library."
+      },
+      "input": {
+        "fields": {
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.library.remove"
+        ],
+        "body": {
+          "form": {
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_list",
+      "effect": "read",
+      "scopes": [
+        "skills:read"
+      ],
+      "labels": {
+        "fr": "Lister les ensembles de compétences de Slackbot",
+        "en": "Lists Slackbot skill sets from the caller's point of view. The skills in each set are not included."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "filter": "input.filter",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/skill_sets",
+        "key": "skill_sets"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skill_sets_update",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Modifier un ensemble de compétences de Slackbot",
+        "en": "Changes a Slackbot skill set's display name or description."
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skill_set_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skillSets.update"
+        ],
+        "body": {
+          "form": {
+            "description": "input.description",
+            "display_name": "input.display_name",
+            "skill_set_id": "input.skill_set_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_create",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Créer une compétence de Slackbot",
+        "en": "Creates a skill from markdown instructions, or turns an existing canvas the caller owns into a skill."
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "example_prompt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "mcp_servers": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.create"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id",
+            "category": "input.category",
+            "custom_category_id": "input.custom_category_id",
+            "description": "input.description",
+            "display_name": "input.display_name",
+            "example_prompt": "input.example_prompt",
+            "instructions": "input.instructions",
+            "mcp_servers": "input.mcp_servers"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_delete",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une compétence de Slackbot",
+        "en": "Deletes a Slackbot skill and its canvas, and removes it from every library, skill set, and the org catalog."
+      },
+      "input": {
+        "fields": {
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.delete"
+        ],
+        "body": {
+          "form": {
+            "skill_id": "input.skill_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_info",
+      "effect": "read",
+      "scopes": [
+        "skills:read"
+      ],
+      "labels": {
+        "fr": "Lire une compétence de Slackbot",
+        "en": "Returns one Slackbot skill, including its instructions."
+      },
+      "input": {
+        "fields": {
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.info"
+        ],
+        "body": {
+          "form": {
+            "skill_id": "input.skill_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_library_add",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Activer une compétence dans sa bibliothèque Slackbot",
+        "en": "Turns a skill on in the caller's Slackbot library."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.library.add"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "skill_id": "input.skill_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_library_remove",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Désactiver une compétence dans sa bibliothèque Slackbot",
+        "en": "Turns a skill off in the caller's Slackbot library."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.library.remove"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "skill_id": "input.skill_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_list",
+      "effect": "read",
+      "scopes": [
+        "skills:read"
+      ],
+      "labels": {
+        "fr": "Lister les compétences de Slackbot",
+        "en": "Lists Slackbot skills from the caller's point of view. Instructions are not included."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.list"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "category": "input.category",
+            "cursor": "input.cursor",
+            "custom_category_id": "input.custom_category_id",
+            "filter": "input.filter",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/skills",
+        "key": "skills"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_skills_update",
+      "effect": "write",
+      "scopes": [
+        "skills:write"
+      ],
+      "labels": {
+        "fr": "Modifier une compétence de Slackbot",
+        "en": "Changes a Slackbot skill's instructions or metadata."
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "example_prompt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "mcp_servers": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.skills.update"
+        ],
+        "body": {
+          "form": {
+            "category": "input.category",
+            "custom_category_id": "input.custom_category_id",
+            "description": "input.description",
+            "display_name": "input.display_name",
+            "example_prompt": "input.example_prompt",
+            "instructions": "input.instructions",
+            "mcp_servers": "input.mcp_servers",
+            "skill_id": "input.skill_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slackbot_traces_list",
+      "effect": "read",
+      "scopes": [
+        "slackbot.metrics:read"
+      ],
+      "labels": {
+        "fr": "Lister les traces de Slackbot de l'organisation (OTLP JSON)",
+        "en": "List Slackbot traces in this org as OTLP JSON, oldest first."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9999999999
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9999999999
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackbot.traces.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "since": "input.since",
+            "until": "input.until"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

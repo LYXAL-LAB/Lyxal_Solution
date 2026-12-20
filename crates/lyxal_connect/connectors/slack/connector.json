@@ -1,6 +1,6 @@
 {
   "id": "slack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "labels": {
     "name": "connect.slack.name",
     "description": "connect.slack.description"
@@ -9,10 +9,10 @@
     "communication"
   ],
   "stability": "beta",
+  "documentation": "https://docs.slack.dev/reference/methods",
   "maintainers": [
     "équipe noyau"
   ],
-  "documentation": "https://api.slack.com/methods",
   "hosts": {
     "exact": [
       "slack.com"
@@ -36,7 +36,29 @@
       "token_fields": {
         "account_id": "/team/id",
         "account_label": "/team/name"
-      }
+      },
+      "offered_scopes": [
+        "channels:history",
+        "channels:manage",
+        "channels:write",
+        "channels:write.invites",
+        "channels:write.topic",
+        "groups:history",
+        "groups:read",
+        "groups:write",
+        "groups:write.invites",
+        "groups:write.topic",
+        "im:history",
+        "im:read",
+        "im:write",
+        "im:write.topic",
+        "mpim:history",
+        "mpim:read",
+        "mpim:write",
+        "mpim:write.topic",
+        "search:read.files",
+        "search:read.users"
+      ]
     },
     {
       "kind": "bearer",
@@ -55,10 +77,248 @@
   },
   "services": [
     {
-      "id": "web_api",
+      "id": "admin_analytics",
       "labels": {
-        "fr": "API Web de Slack",
-        "en": "Slack Web API"
+        "fr": "Administration : statistiques d'usage",
+        "en": "Admin: analytics"
+      }
+    },
+    {
+      "id": "admin_apps",
+      "labels": {
+        "fr": "Administration : applications",
+        "en": "Admin: apps"
+      }
+    },
+    {
+      "id": "admin_audit",
+      "labels": {
+        "fr": "Administration : détection d'anomalies",
+        "en": "Admin: anomaly detection"
+      }
+    },
+    {
+      "id": "admin_auth",
+      "labels": {
+        "fr": "Administration : politiques d'authentification",
+        "en": "Admin: authentication policies"
+      }
+    },
+    {
+      "id": "admin_barriers",
+      "labels": {
+        "fr": "Administration : barrières d'information",
+        "en": "Admin: information barriers"
+      }
+    },
+    {
+      "id": "admin_conversations",
+      "labels": {
+        "fr": "Administration : canaux",
+        "en": "Admin: conversations"
+      }
+    },
+    {
+      "id": "admin_emoji",
+      "labels": {
+        "fr": "Administration : émojis",
+        "en": "Admin: emoji"
+      }
+    },
+    {
+      "id": "admin_functions",
+      "labels": {
+        "fr": "Administration : fonctions",
+        "en": "Admin: functions"
+      }
+    },
+    {
+      "id": "admin_invite_requests",
+      "labels": {
+        "fr": "Administration : demandes d'invitation",
+        "en": "Admin: invite requests"
+      }
+    },
+    {
+      "id": "admin_roles",
+      "labels": {
+        "fr": "Administration : rôles",
+        "en": "Admin: roles"
+      }
+    },
+    {
+      "id": "admin_slackbot",
+      "labels": {
+        "fr": "Administration : compétences de Slackbot",
+        "en": "Admin: Slackbot skills"
+      }
+    },
+    {
+      "id": "admin_teams",
+      "labels": {
+        "fr": "Administration : espaces de travail",
+        "en": "Admin: workspaces"
+      }
+    },
+    {
+      "id": "admin_usergroups",
+      "labels": {
+        "fr": "Administration : groupes d'utilisateurs",
+        "en": "Admin: user groups"
+      }
+    },
+    {
+      "id": "admin_users",
+      "labels": {
+        "fr": "Administration : utilisateurs et sessions",
+        "en": "Admin: users and sessions"
+      }
+    },
+    {
+      "id": "admin_workflows",
+      "labels": {
+        "fr": "Administration : flux de travail",
+        "en": "Admin: workflows"
+      }
+    },
+    {
+      "id": "assistant",
+      "labels": {
+        "fr": "Assistants et agents",
+        "en": "Assistants and agents"
+      }
+    },
+    {
+      "id": "auth",
+      "labels": {
+        "fr": "Authentification et autorisations",
+        "en": "Authentication and authorizations"
+      }
+    },
+    {
+      "id": "bookmarks",
+      "labels": {
+        "fr": "Signets",
+        "en": "Bookmarks"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels",
+        "en": "Calls"
+      }
+    },
+    {
+      "id": "canvases",
+      "labels": {
+        "fr": "Canevas",
+        "en": "Canvases"
+      }
+    },
+    {
+      "id": "chat",
+      "labels": {
+        "fr": "Messages",
+        "en": "Chat"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Canaux et conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "dnd",
+      "labels": {
+        "fr": "Ne pas déranger",
+        "en": "Do Not Disturb"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "pins",
+      "labels": {
+        "fr": "Éléments épinglés",
+        "en": "Pins"
+      }
+    },
+    {
+      "id": "reactions",
+      "labels": {
+        "fr": "Réactions",
+        "en": "Reactions"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "slack_lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "slackbot",
+      "labels": {
+        "fr": "Slackbot : compétences et retours",
+        "en": "Slackbot"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Espace de travail",
+        "en": "Team"
+      }
+    },
+    {
+      "id": "todos",
+      "labels": {
+        "fr": "À faire",
+        "en": "To-dos"
+      }
+    },
+    {
+      "id": "usergroups",
+      "labels": {
+        "fr": "Groupes d'utilisateurs",
+        "en": "User groups"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "views",
+      "labels": {
+        "fr": "Vues et dialogues",
+        "en": "Views"
+      }
+    },
+    {
+      "id": "workflows",
+      "labels": {
+        "fr": "Flux de travail mis en avant",
+        "en": "Workflows"
       }
     }
   ],

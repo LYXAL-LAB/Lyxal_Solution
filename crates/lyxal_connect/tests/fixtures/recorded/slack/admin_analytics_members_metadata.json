@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "include_deactivated_since": "2026-09-01",
+    "team_id": "T1234567890",
+    "member_types": "single_channel_guests,multi_channel_guests",
+    "query": "jane doe",
+    "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.members.metadata",
+    "query": {
+      "include_deactivated_since": "2026-09-01",
+      "team_id": "T1234567890",
+      "member_types": "single_channel_guests,multi_channel_guests",
+      "query": "jane doe",
+      "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "members": [
+        {
+          "cost_center": "CC-1234",
+          "country": "US",
+          "date_created": 1600000000,
+          "department": "Platform",
+          "display_name": "jane",
+          "email": "jane.doe@example.com",
+          "enterprise_id": "E0123ABCD",
+          "real_name": "Jane Doe",
+          "team_id": "E0123ABCD",
+          "user_id": "U0123ABCD",
+          "user_title": "Staff Engineer",
+          "username": "jane.doe",
+          "workspaces": {
+            "T0123ABCD": "Engineering",
+            "T0456EFGH": "Design"
+          }
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+      },
+      "total_count": 1250
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "cost_center": "CC-1234",
+        "country": "US",
+        "date_created": 1600000000,
+        "department": "Platform",
+        "display_name": "jane",
+        "email": "jane.doe@example.com",
+        "enterprise_id": "E0123ABCD",
+        "real_name": "Jane Doe",
+        "team_id": "E0123ABCD",
+        "user_id": "U0123ABCD",
+        "user_title": "Staff Engineer",
+        "username": "jane.doe",
+        "workspaces": {
+          "T0123ABCD": "Engineering",
+          "T0456EFGH": "Design"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+  }
+}

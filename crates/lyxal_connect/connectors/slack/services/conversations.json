@@ -1,0 +1,1793 @@
+{
+  "operations": [
+    {
+      "id": "conversations_accept_shared_invite",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:write"
+      ],
+      "labels": {
+        "fr": "Accepter une invitation à un canal Slack Connect",
+        "en": "Accepts an invitation to a Slack Connect channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "free_trial_accepted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.acceptSharedInvite"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "channel_name": "input.channel_name",
+            "free_trial_accepted": "input.free_trial_accepted",
+            "invite_id": "input.invite_id",
+            "is_private": "input.is_private",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_approve_shared_invite",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Approuver une invitation à un canal Slack Connect",
+        "en": "Approves an invitation to a Slack Connect channel"
+      },
+      "input": {
+        "fields": {
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.approveSharedInvite"
+        ],
+        "body": {
+          "form": {
+            "invite_id": "input.invite_id",
+            "target_team": "input.target_team"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une conversation",
+        "en": "Archives a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.archive"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_canvases_create",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Créer le canevas d'un canal",
+        "en": "Create a channel canvas for a channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.canvases.create"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "document_content": "input.document_content",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Fermer un message direct ou de groupe",
+        "en": "Closes a direct message or multi-person direct message."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.close"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un canal public ou privé",
+        "en": "Initiates a public or private channel-based conversation"
+      },
+      "input": {
+        "fields": {
+          "is_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.create"
+        ],
+        "body": {
+          "form": {
+            "is_private": "input.is_private",
+            "name": "input.name",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_decline_shared_invite",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Refuser une invitation à un canal Slack Connect",
+        "en": "Declines a Slack Connect channel invite."
+      },
+      "input": {
+        "fields": {
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.declineSharedInvite"
+        ],
+        "query": {
+          "invite_id": "input.invite_id",
+          "target_team": "input.target_team"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_external_invite_permissions_set",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Modifier les droits d'un canal Slack Connect (publier seulement ou publier et inviter)",
+        "en": "Upgrade or downgrade Slack Connect channel permissions between 'can post only' and 'can post and invite'."
+      },
+      "input": {
+        "fields": {
+          "action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.externalInvitePermissions.set"
+        ],
+        "body": {
+          "form": {
+            "action": "input.action",
+            "channel": "input.channel",
+            "target_team": "input.target_team"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique des messages d'une conversation",
+        "en": "Fetches a conversation's history of messages and events."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_all_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "inclusive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "latest": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "oldest": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.history"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "cursor": "input.cursor",
+          "include_all_metadata": "input.include_all_metadata",
+          "inclusive": "input.inclusive",
+          "latest": "input.latest",
+          "limit": "input.limit",
+          "oldest": "input.oldest"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_info",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation",
+        "en": "Retrieve information about a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_locale": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_num_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.info"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "include_locale": "input.include_locale",
+          "include_num_members": "input.include_num_members"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_invite",
+      "effect": "write",
+      "labels": {
+        "fr": "Inviter des utilisateurs dans un canal",
+        "en": "Invites users to a channel."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.invite"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "force": "input.force",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_invite_shared",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:write"
+      ],
+      "labels": {
+        "fr": "Envoyer une invitation à un canal Slack Connect",
+        "en": "Sends an invitation to a Slack Connect channel"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "external_limited": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.inviteShared"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "emails": "input.emails",
+            "external_limited": "input.external_limited",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_join",
+      "effect": "write",
+      "scopes": [
+        "channels:join"
+      ],
+      "labels": {
+        "fr": "Rejoindre une conversation",
+        "en": "Joins an existing conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.join"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_kick",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un utilisateur d'une conversation",
+        "en": "Removes a user from a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.kick"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_leave",
+      "effect": "write",
+      "labels": {
+        "fr": "Quitter une conversation",
+        "en": "Leaves a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.leave"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux de l'espace de travail",
+        "en": "Lists all channels in a Slack team."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.list"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "exclude_archived": "input.exclude_archived",
+          "limit": "input.limit",
+          "team_id": "input.team_id",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_list_connect_invites",
+      "effect": "read",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Lister les invitations aux canaux partagés en attente",
+        "en": "Lists shared channel invites that have been generated or received but have not been approved by all parties"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.listConnectInvites"
+        ],
+        "body": {
+          "form": {
+            "count": "input.count",
+            "cursor": "input.cursor",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_mark",
+      "effect": "write",
+      "labels": {
+        "fr": "Placer le curseur de lecture d'un canal",
+        "en": "Sets the read cursor in a channel."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.mark"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "ts": "input.ts"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_members",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une conversation",
+        "en": "Retrieve members of a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.members"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_open",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir ou reprendre un message direct ou de groupe",
+        "en": "Opens or resumes a direct message or multi-person direct message."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prevent_creation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "return_im": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.open"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "prevent_creation": "input.prevent_creation",
+            "return_im": "input.return_im",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_rename",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer une conversation",
+        "en": "Renames a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.rename"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_replies",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'un fil de discussion",
+        "en": "Retrieve a thread of messages posted to a conversation"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_all_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "inclusive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "latest": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1.0,
+                  "max_value": 1000.0
+                }
+              }
+            ]
+          },
+          "oldest": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.replies"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "ts": "input.ts",
+          "cursor": "input.cursor",
+          "include_all_metadata": "input.include_all_metadata",
+          "inclusive": "input.inclusive",
+          "latest": "input.latest",
+          "limit": "input.limit",
+          "oldest": "input.oldest"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_request_shared_invite_approve",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Approuver la demande d'ajout d'un utilisateur externe à un canal",
+        "en": "Approves a request to add an external user to a channel and sends them a Slack Connect invite"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_external_limited": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.requestSharedInvite.approve"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "invite_id": "input.invite_id",
+            "is_external_limited": "input.is_external_limited",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_request_shared_invite_deny",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Refuser la demande d'ajout d'un utilisateur externe à un canal",
+        "en": "Denies a request to invite an external user to a channel"
+      },
+      "input": {
+        "fields": {
+          "invite_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.requestSharedInvite.deny"
+        ],
+        "body": {
+          "form": {
+            "invite_id": "input.invite_id",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_request_shared_invite_list",
+      "effect": "read",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'ajout d'utilisateurs externes aux canaux",
+        "en": "Lists requests to add external users to channels with ability to filter."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_approved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_denied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_expired": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "invite_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.requestSharedInvite.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "include_approved": "input.include_approved",
+            "include_denied": "input.include_denied",
+            "include_expired": "input.include_expired",
+            "invite_ids": "input.invite_ids",
+            "limit": "input.limit",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/invite_requests",
+        "key": "invite_requests"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_set_purpose",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la description d'un canal",
+        "en": "Sets the channel description."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.setPurpose"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "purpose": "input.purpose"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_set_topic",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le sujet d'une conversation",
+        "en": "Sets the topic for a conversation."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.setTopic"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "topic": "input.topic"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "conversations_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Désarchiver une conversation",
+        "en": "Reverses conversation archival."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations.unarchive"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

@@ -1634,9 +1634,23 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
 * **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
 * **Non fait** : envoi d'un fichier et PDF d'un devis (`files.stripe.com`) ; OAuth de Stripe
   Connect ; casse des codes de devise à vérifier aux essais réels.
-* **Écarts au plan, à valider par le CTO** : README, « Décisions prises en PR V1-1, absentes du
+* **Écarts au plan, validés par le CTO le 2026-12-20 (délégation)** : README, « Décisions prises en PR V1-1, absentes du
   plan » (encodeur `form_brackets`, `deepObject`, corps vides, spécification recopiée, version
   d'API, noms, `invoice_create`, idempotence, devises, moyens, reportés).
+### 8.1 ter. Exécution de la PR V1-2 (faite)
+
+Slack, Web API complète : 306 opérations dans 35 services (305 générées, `auth_test` gardée),
+79 méthodes exclues avec leur raison, 376 cas enregistrés rejoués, version `0.1.1`. Détail et
+décisions hors plan : `README.md`, sections « Complétion des connecteurs de la V1, PR V1-2 :
+Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
+
+* source : la documentation actuelle (`docs.slack.dev`, fiches Markdown des 384 méthodes) fait
+  foi ; `slack-api-specs` ne fournit que des exemples de réponse ; description construite non
+  recopiée (documentation sans licence), régénération par `--spec` ;
+* `reminders.*` **exclus** (dépréciés en mars 2023, sans effet), comme `stars.*` ;
+* `search.*` et `admin.*` (portées d'Enterprise) : jeton d'utilisateur saisi seulement, le
+  parcours OAuth ne rendant que le jeton de robot ;
+* générateur commun inchangé.
 
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
@@ -1817,7 +1831,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |
 | | B2 | HubSpot, Brevo, WhatsApp Business | grande (≈ 1 860) |
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
-| V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets | grandes |
+| V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 

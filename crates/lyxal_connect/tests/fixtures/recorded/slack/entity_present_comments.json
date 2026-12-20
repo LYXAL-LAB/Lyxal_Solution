@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "comments": "exemple",
+    "trigger_id": "A0123456789",
+    "user_auth_url": "https://example.com/onboarding?user_id=xxx"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/entity.presentComments",
+    "query": {},
+    "body_form": {
+      "comments": "exemple",
+      "trigger_id": "A0123456789",
+      "user_auth_url": "https://example.com/onboarding?user_id=xxx"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "ok": true,
+    "response_metadata": {
+      "next_cursor": "c2"
+    }
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

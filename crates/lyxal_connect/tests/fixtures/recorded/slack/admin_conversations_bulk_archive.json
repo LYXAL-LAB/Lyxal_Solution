@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_ids": "C0123456789"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.bulkArchive",
+    "query": {},
+    "body_form": {
+      "channel_ids": "C0123456789"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bulk_action_id": "Ab123456",
+      "not_added": [
+        {
+          "channel_id": "C12346",
+          "error": "invalid_channel"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "bulk_action_id": "Ab123456",
+    "not_added": [
+      {
+        "channel_id": "C12346",
+        "error": "invalid_channel"
+      }
+    ],
+    "ok": true
+  }
+}

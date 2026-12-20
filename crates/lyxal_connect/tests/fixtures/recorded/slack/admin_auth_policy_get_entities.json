@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "5c3e53d5",
+    "limit": 100,
+    "policy_name": "email_password"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.auth.policy.getEntities",
+    "query": {},
+    "body_form": {
+      "cursor": "5c3e53d5",
+      "limit": "100",
+      "policy_name": "email_password"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entities": [
+        {
+          "date_added": 1620836993,
+          "entity_id": "U1234",
+          "entity_type": "USER"
+        }
+      ],
+      "entity_total_count": 1,
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "entities": [
+      {
+        "date_added": 1620836993,
+        "entity_id": "U1234",
+        "entity_type": "USER"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

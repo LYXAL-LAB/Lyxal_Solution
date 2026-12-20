@@ -1,0 +1,302 @@
+{
+  "operations": [
+    {
+      "id": "admin_slackbot_skills_list",
+      "effect": "read",
+      "scopes": [
+        "admin.skills:read"
+      ],
+      "labels": {
+        "fr": "Lister les compétences de Slackbot de l'organisation",
+        "en": "Lists metadata for Slackbot skills owned by an organization."
+      },
+      "input": {
+        "fields": {
+          "auto_enabled_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creator_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "publish_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.slackbot.skills.list"
+        ],
+        "body": {
+          "form": {
+            "auto_enabled_status": "input.auto_enabled_status",
+            "category": "input.category",
+            "creator_ids": "input.creator_ids",
+            "cursor": "input.cursor",
+            "custom_category_id": "input.custom_category_id",
+            "limit": "input.limit",
+            "publish_status": "input.publish_status",
+            "sort": "input.sort",
+            "sort_dir": "input.sort_dir"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/skills",
+        "key": "skills"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_slackbot_skills_publish",
+      "effect": "write",
+      "scopes": [
+        "admin.skills:write"
+      ],
+      "labels": {
+        "fr": "Publier des compétences de Slackbot au catalogue de l'organisation",
+        "en": "Publishes Slackbot skills to an organization's catalog."
+      },
+      "input": {
+        "fields": {
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.slackbot.skills.publish"
+        ],
+        "body": {
+          "form": {
+            "skill_ids": "input.skill_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_slackbot_skills_set_auto_enabled",
+      "effect": "write",
+      "scopes": [
+        "admin.skills:write"
+      ],
+      "labels": {
+        "fr": "Choisir pour qui une compétence de Slackbot est activée d'office",
+        "en": "Sets who a Slackbot skill is automatically turned on for."
+      },
+      "input": {
+        "fields": {
+          "permission_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.slackbot.skills.setAutoEnabled"
+        ],
+        "body": {
+          "form": {
+            "permission_type": "input.permission_type",
+            "skill_id": "input.skill_id",
+            "usergroup_ids": "input.usergroup_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_slackbot_skills_unpublish",
+      "effect": "write",
+      "scopes": [
+        "admin.skills:write"
+      ],
+      "labels": {
+        "fr": "Retirer des compétences de Slackbot du catalogue de l'organisation",
+        "en": "Removes Slackbot skills from the org catalog, preserving access, libraries, and deployments."
+      },
+      "input": {
+        "fields": {
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.slackbot.skills.unpublish"
+        ],
+        "body": {
+          "form": {
+            "skill_ids": "input.skill_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_ids": "A02,A1234",
+    "cursor": "dXNlcjpVMDYxTkZUVDI=",
+    "limit": 20,
+    "team_id": "T00000001"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.functions.list",
+    "query": {},
+    "body_form": {
+      "app_ids": "A02,A1234",
+      "cursor": "dXNlcjpVMDYxTkZUVDI=",
+      "limit": "20",
+      "team_id": "T00000001"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "ok": false,
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

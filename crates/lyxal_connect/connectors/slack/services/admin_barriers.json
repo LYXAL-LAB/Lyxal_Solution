@@ -1,0 +1,256 @@
+{
+  "operations": [
+    {
+      "id": "admin_barriers_create",
+      "effect": "write",
+      "scopes": [
+        "admin.barriers:write"
+      ],
+      "labels": {
+        "fr": "Créer une barrière d'information",
+        "en": "Create an Information Barrier"
+      },
+      "input": {
+        "fields": {
+          "barriered_from_usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "primary_usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "restricted_subjects": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.barriers.create"
+        ],
+        "body": {
+          "form": {
+            "barriered_from_usergroup_ids": "input.barriered_from_usergroup_ids",
+            "primary_usergroup_id": "input.primary_usergroup_id",
+            "restricted_subjects": "input.restricted_subjects"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_barriers_delete",
+      "effect": "write",
+      "scopes": [
+        "admin.barriers:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une barrière d'information",
+        "en": "Delete an existing Information Barrier"
+      },
+      "input": {
+        "fields": {
+          "barrier_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.barriers.delete"
+        ],
+        "body": {
+          "form": {
+            "barrier_id": "input.barrier_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_barriers_list",
+      "effect": "read",
+      "scopes": [
+        "admin.barriers:read"
+      ],
+      "labels": {
+        "fr": "Lister les barrières d'information de l'organisation",
+        "en": "Get all Information Barriers for your organization"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.barriers.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/barriers",
+        "key": "barriers"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_barriers_update",
+      "effect": "write",
+      "scopes": [
+        "admin.barriers:write"
+      ],
+      "labels": {
+        "fr": "Modifier une barrière d'information",
+        "en": "Update an existing Information Barrier"
+      },
+      "input": {
+        "fields": {
+          "barrier_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "barriered_from_usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "primary_usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "restricted_subjects": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.barriers.update"
+        ],
+        "body": {
+          "form": {
+            "barrier_id": "input.barrier_id",
+            "barriered_from_usergroup_ids": "input.barriered_from_usergroup_ids",
+            "primary_usergroup_id": "input.primary_usergroup_id",
+            "restricted_subjects": "input.restricted_subjects"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

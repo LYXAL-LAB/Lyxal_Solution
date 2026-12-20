@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_context": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/apps.event.authorizations.list",
+    "query": {},
+    "body_form": {
+      "event_context": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "authorizations": [
+        {
+          "enterprise_id": "string",
+          "is_bot": "string",
+          "team_id": "string",
+          "user_id": "string"
+        },
+        {
+          "enterprise_id": "string2",
+          "is_bot": "string2",
+          "team_id": "string2",
+          "user_id": "string2"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "authorizations": [
+      {
+        "enterprise_id": "string",
+        "is_bot": "string",
+        "team_id": "string",
+        "user_id": "string"
+      },
+      {
+        "enterprise_id": "string2",
+        "is_bot": "string2",
+        "team_id": "string2",
+        "user_id": "string2"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

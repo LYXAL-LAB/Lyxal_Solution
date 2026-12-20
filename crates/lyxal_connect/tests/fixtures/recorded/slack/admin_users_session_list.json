@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "5c3e53d5",
+    "limit": 100,
+    "team_id": "T1234",
+    "user_id": "U1234"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.users.session.list",
+    "query": {},
+    "body_form": {
+      "cursor": "5c3e53d5",
+      "limit": "100",
+      "team_id": "T1234",
+      "user_id": "U1234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "active_sessions": [
+        {
+          "created": {
+            "device_hardware": "Intel",
+            "ip": "24.6.145.138",
+            "os": "OS X",
+            "os_version": "10.15.7",
+            "slack_client_version": "91.0.4472.77"
+          },
+          "recent": {
+            "device_hardware": "Intel",
+            "ip": "24.6.145.138",
+            "os": "OS X",
+            "os_version": "10.15.7",
+            "slack_client_version": "91.0.4472.77"
+          },
+          "session_id": 1112275520242,
+          "team_id": "E011E2SBBFC",
+          "user_id": "U012S9M77JP"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "active_sessions": [
+      {
+        "created": {
+          "device_hardware": "Intel",
+          "ip": "24.6.145.138",
+          "os": "OS X",
+          "os_version": "10.15.7",
+          "slack_client_version": "91.0.4472.77"
+        },
+        "recent": {
+          "device_hardware": "Intel",
+          "ip": "24.6.145.138",
+          "os": "OS X",
+          "os_version": "10.15.7",
+          "slack_client_version": "91.0.4472.77"
+        },
+        "session_id": 1112275520242,
+        "team_id": "E011E2SBBFC",
+        "user_id": "U012S9M77JP"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

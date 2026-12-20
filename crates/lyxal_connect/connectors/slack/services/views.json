@@ -1,0 +1,333 @@
+{
+  "operations": [
+    {
+      "id": "dialog_open",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un dialogue avec un utilisateur",
+        "en": "Open a dialog with a user"
+      },
+      "input": {
+        "fields": {
+          "dialog": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dialog.open"
+        ],
+        "body": {
+          "form": {
+            "dialog": "input.dialog",
+            "trigger_id": "input.trigger_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "views_open",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir une vue modale pour un utilisateur",
+        "en": "Open a view for a user."
+      },
+      "input": {
+        "fields": {
+          "interactivity_pointer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "views.open"
+        ],
+        "body": {
+          "form": {
+            "interactivity_pointer": "input.interactivity_pointer",
+            "trigger_id": "input.trigger_id",
+            "view": "input.view"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "views_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier la vue d'accueil d'un utilisateur",
+        "en": "Publish a static view for a User."
+      },
+      "input": {
+        "fields": {
+          "hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "interactivity_pointer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "views.publish"
+        ],
+        "body": {
+          "form": {
+            "hash": "input.hash",
+            "interactivity_pointer": "input.interactivity_pointer",
+            "user_id": "input.user_id",
+            "view": "input.view"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "views_push",
+      "effect": "write",
+      "labels": {
+        "fr": "Empiler une vue sur une vue modale ouverte",
+        "en": "Push a view onto the stack of a root view."
+      },
+      "input": {
+        "fields": {
+          "interactivity_pointer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "views.push"
+        ],
+        "body": {
+          "form": {
+            "interactivity_pointer": "input.interactivity_pointer",
+            "trigger_id": "input.trigger_id",
+            "view": "input.view"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "views_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une vue",
+        "en": "Update an existing view."
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "views.update"
+        ],
+        "body": {
+          "form": {
+            "external_id": "input.external_id",
+            "hash": "input.hash",
+            "view": "input.view",
+            "view_id": "input.view_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

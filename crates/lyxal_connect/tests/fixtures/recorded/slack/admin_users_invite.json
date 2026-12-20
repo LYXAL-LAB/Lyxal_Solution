@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_ids": "C1A2B3C4D,C26Z25Y24",
+    "custom_message": "Come and join our team!",
+    "email": "joe@email.com",
+    "email_password_policy_enabled": true,
+    "guest_expiration_ts": "0123456789.012345",
+    "real_name": "{\"full_name\":\"Joe Smith\"}",
+    "resend": true,
+    "team_id": "T0123456789"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.users.invite",
+    "query": {},
+    "body_form": {
+      "channel_ids": "C1A2B3C4D,C26Z25Y24",
+      "custom_message": "Come and join our team!",
+      "email": "joe@email.com",
+      "email_password_policy_enabled": "true",
+      "guest_expiration_ts": "0123456789.012345",
+      "real_name": "{\"full_name\":\"Joe Smith\"}",
+      "resend": "true",
+      "team_id": "T0123456789"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true
+    }
+  },
+  "output": {
+    "ok": true
+  }
+}

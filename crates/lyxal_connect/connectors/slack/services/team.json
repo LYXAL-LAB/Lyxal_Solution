@@ -1,0 +1,632 @@
+{
+  "operations": [
+    {
+      "id": "emoji_list",
+      "effect": "read",
+      "scopes": [
+        "emoji:read"
+      ],
+      "labels": {
+        "fr": "Lister les émojis personnalisés de l'espace de travail",
+        "en": "Lists custom emoji for a team."
+      },
+      "input": {
+        "fields": {
+          "include_categories": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emoji.list"
+        ],
+        "query": {
+          "include_categories": "input.include_categories"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_access_logs",
+      "effect": "read",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Lire le journal des accès de l'espace de travail",
+        "en": "Gets the access logs for the current team."
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.accessLogs"
+        ],
+        "query": {
+          "before": "input.before",
+          "count": "input.count",
+          "page": "input.page",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/logins",
+        "key": "logins"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_billable_info",
+      "effect": "read",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Lire les utilisateurs facturés de l'espace de travail",
+        "en": "Gets billable users information for the current team."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.billableInfo"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "user": "input.user",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_billing_info",
+      "effect": "read",
+      "scopes": [
+        "team.billing:read"
+      ],
+      "labels": {
+        "fr": "Lire la formule de facturation de l'espace de travail",
+        "en": "Reads a workspace's billing plan information."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team.billing.info"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_external_teams_disconnect",
+      "effect": "write",
+      "scopes": [
+        "conversations.connect:manage"
+      ],
+      "labels": {
+        "fr": "Déconnecter une organisation externe",
+        "en": "Disconnect an external organization."
+      },
+      "input": {
+        "fields": {
+          "target_team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team.externalTeams.disconnect"
+        ],
+        "body": {
+          "form": {
+            "target_team": "input.target_team"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_external_teams_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations externes connectées",
+        "en": "Returns a list of all the external teams connected and details about the connection."
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 25
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slack_connect_pref_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workspace_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "connection_status_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.externalTeams.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "sort_field": "input.sort_field",
+          "sort_direction": "input.sort_direction",
+          "slack_connect_pref_filter": "input.slack_connect_pref_filter",
+          "workspace_filter": "input.workspace_filter",
+          "connection_status_filter": "input.connection_status_filter"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/organizations",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_info",
+      "effect": "read",
+      "scopes": [
+        "team:read"
+      ],
+      "labels": {
+        "fr": "Lire l'espace de travail",
+        "en": "Gets information about the current team."
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_slackbot_availability": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.info"
+        ],
+        "query": {
+          "domain": "input.domain",
+          "team": "input.team",
+          "include_slackbot_availability": "input.include_slackbot_availability"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_integration_logs",
+      "effect": "read",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Lire le journal des intégrations de l'espace de travail",
+        "en": "Gets the integration logs for the current team."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "change_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "service_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.integrationLogs"
+        ],
+        "query": {
+          "app_id": "input.app_id",
+          "change_type": "input.change_type",
+          "count": "input.count",
+          "page": "input.page",
+          "service_id": "input.service_id",
+          "team_id": "input.team_id",
+          "user": "input.user"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_preferences_list",
+      "effect": "read",
+      "scopes": [
+        "team.preferences:read"
+      ],
+      "labels": {
+        "fr": "Lister les préférences de l'espace de travail",
+        "en": "Retrieve a list of a workspace's team preferences."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team.preferences.list"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "team_profile_get",
+      "effect": "read",
+      "scopes": [
+        "users.profile:read"
+      ],
+      "labels": {
+        "fr": "Lire le profil de l'espace de travail",
+        "en": "Retrieve a team's profile."
+      },
+      "input": {
+        "fields": {
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team.profile.get"
+        ],
+        "query": {
+          "visibility": "input.visibility"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

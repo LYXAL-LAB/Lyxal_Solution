@@ -1,0 +1,602 @@
+{
+  "operations": [
+    {
+      "id": "usergroups_create",
+      "effect": "write",
+      "scopes": [
+        "usergroups:write"
+      ],
+      "labels": {
+        "fr": "Créer un groupe d'utilisateurs",
+        "en": "Create a User Group."
+      },
+      "input": {
+        "fields": {
+          "additional_channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_section": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "usergroups.create"
+        ],
+        "body": {
+          "form": {
+            "additional_channels": "input.additional_channels",
+            "channels": "input.channels",
+            "description": "input.description",
+            "enable_section": "input.enable_section",
+            "handle": "input.handle",
+            "include_count": "input.include_count",
+            "name": "input.name",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_disable",
+      "effect": "write",
+      "scopes": [
+        "usergroups:write"
+      ],
+      "labels": {
+        "fr": "Désactiver un groupe d'utilisateurs",
+        "en": "Disable an existing User Group."
+      },
+      "input": {
+        "fields": {
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "usergroups.disable"
+        ],
+        "body": {
+          "form": {
+            "include_count": "input.include_count",
+            "team_id": "input.team_id",
+            "usergroup": "input.usergroup"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_enable",
+      "effect": "write",
+      "scopes": [
+        "usergroups:write"
+      ],
+      "labels": {
+        "fr": "Activer un groupe d'utilisateurs",
+        "en": "Enable a User Group."
+      },
+      "input": {
+        "fields": {
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "usergroups.enable"
+        ],
+        "body": {
+          "form": {
+            "include_count": "input.include_count",
+            "team_id": "input.team_id",
+            "usergroup": "input.usergroup"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_list",
+      "effect": "read",
+      "scopes": [
+        "usergroups:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'utilisateurs",
+        "en": "List all User Groups for a team."
+      },
+      "input": {
+        "fields": {
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "usergroups.list"
+        ],
+        "query": {
+          "include_count": "input.include_count",
+          "include_disabled": "input.include_disabled",
+          "include_users": "input.include_users",
+          "team_id": "input.team_id"
+        }
+      },
+      "output": {
+        "pointer": "/usergroups",
+        "key": "usergroups"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_update",
+      "effect": "write",
+      "scopes": [
+        "usergroups:write"
+      ],
+      "labels": {
+        "fr": "Modifier un groupe d'utilisateurs",
+        "en": "Update an existing User Group."
+      },
+      "input": {
+        "fields": {
+          "additional_channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_section": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "usergroups.update"
+        ],
+        "body": {
+          "form": {
+            "additional_channels": "input.additional_channels",
+            "channels": "input.channels",
+            "description": "input.description",
+            "enable_section": "input.enable_section",
+            "handle": "input.handle",
+            "include_count": "input.include_count",
+            "name": "input.name",
+            "team_id": "input.team_id",
+            "usergroup": "input.usergroup"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_users_list",
+      "effect": "read",
+      "scopes": [
+        "usergroups:read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un groupe d'utilisateurs",
+        "en": "List all users in a User Group."
+      },
+      "input": {
+        "fields": {
+          "usergroup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "usergroups.users.list"
+        ],
+        "query": {
+          "usergroup": "input.usergroup",
+          "include_disabled": "input.include_disabled",
+          "team_id": "input.team_id"
+        }
+      },
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "usergroups_users_update",
+      "effect": "write",
+      "scopes": [
+        "usergroups:write"
+      ],
+      "labels": {
+        "fr": "Remplacer les membres d'un groupe d'utilisateurs",
+        "en": "Update the list of users for a user group."
+      },
+      "input": {
+        "fields": {
+          "additional_channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "usergroups.users.update"
+        ],
+        "body": {
+          "form": {
+            "additional_channels": "input.additional_channels",
+            "include_count": "input.include_count",
+            "is_shared": "input.is_shared",
+            "team_id": "input.team_id",
+            "usergroup": "input.usergroup",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

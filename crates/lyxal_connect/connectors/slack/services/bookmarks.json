@@ -1,0 +1,338 @@
+{
+  "operations": [
+    {
+      "id": "bookmarks_add",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un signet à un canal",
+        "en": "Add bookmark to a channel."
+      },
+      "input": {
+        "fields": {
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "link": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bookmarks.add"
+        ],
+        "body": {
+          "form": {
+            "access_level": "input.access_level",
+            "channel_id": "input.channel_id",
+            "emoji": "input.emoji",
+            "entity_id": "input.entity_id",
+            "link": "input.link",
+            "parent_id": "input.parent_id",
+            "title": "input.title",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "bookmarks_edit",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Modifier un signet",
+        "en": "Edit bookmark."
+      },
+      "input": {
+        "fields": {
+          "bookmark_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "link": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bookmarks.edit"
+        ],
+        "body": {
+          "form": {
+            "bookmark_id": "input.bookmark_id",
+            "channel_id": "input.channel_id",
+            "emoji": "input.emoji",
+            "link": "input.link",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "bookmarks_list",
+      "effect": "read",
+      "scopes": [
+        "bookmarks:read"
+      ],
+      "labels": {
+        "fr": "Lister les signets d'un canal",
+        "en": "List bookmark for the channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_folders": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bookmarks.list"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "include_folders": "input.include_folders"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/bookmarks",
+        "key": "bookmarks"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "bookmarks_remove",
+      "effect": "write",
+      "scopes": [
+        "bookmarks:write"
+      ],
+      "labels": {
+        "fr": "Retirer un signet d'un canal",
+        "en": "Remove bookmark from the channel."
+      },
+      "input": {
+        "fields": {
+          "bookmark_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quip_section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bookmarks.remove"
+        ],
+        "body": {
+          "form": {
+            "bookmark_id": "input.bookmark_id",
+            "channel_id": "input.channel_id",
+            "quip_section_id": "input.quip_section_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

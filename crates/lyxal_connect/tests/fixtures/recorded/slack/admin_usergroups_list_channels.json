@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "include_num_members": true,
+    "team_id": "T00000000",
+    "usergroup_id": "S00000000"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.usergroups.listChannels",
+    "query": {},
+    "body_form": {
+      "include_num_members": "true",
+      "team_id": "T00000000",
+      "usergroup_id": "S00000000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channels": [
+        {
+          "id": "C024BE91L",
+          "name": "fun",
+          "num_members": 34,
+          "team_id": "T024BE911"
+        },
+        {
+          "id": "C024BE91K",
+          "name": "more fun",
+          "team_id": "T024BE912"
+        },
+        {
+          "id": "C024BE91M",
+          "is_redacted": true,
+          "name": "public-channel",
+          "num_members": 34,
+          "team_id": "T024BE911"
+        },
+        {
+          "id": "C024BE91N",
+          "name": "some more fun",
+          "team_id": "T024BE921"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "id": "C024BE91L",
+        "name": "fun",
+        "num_members": 34,
+        "team_id": "T024BE911"
+      },
+      {
+        "id": "C024BE91K",
+        "name": "more fun",
+        "team_id": "T024BE912"
+      },
+      {
+        "id": "C024BE91M",
+        "is_redacted": true,
+        "name": "public-channel",
+        "num_members": 34,
+        "team_id": "T024BE911"
+      },
+      {
+        "id": "C024BE91N",
+        "name": "some more fun",
+        "team_id": "T024BE921"
+      }
+    ]
+  }
+}

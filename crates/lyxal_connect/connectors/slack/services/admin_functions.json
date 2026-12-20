@@ -1,0 +1,220 @@
+{
+  "operations": [
+    {
+      "id": "admin_functions_list",
+      "effect": "read",
+      "scopes": [
+        "admin.workflows:read"
+      ],
+      "labels": {
+        "fr": "Lister les fonctions d'un ensemble d'applications",
+        "en": "Look up functions by a set of apps."
+      },
+      "input": {
+        "fields": {
+          "app_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_non_distributed_functions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.functions.list"
+        ],
+        "body": {
+          "form": {
+            "app_ids": "input.app_ids",
+            "cursor": "input.cursor",
+            "include_non_distributed_functions": "input.include_non_distributed_functions",
+            "limit": "input.limit",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/functions",
+        "key": "functions"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_functions_permissions_lookup",
+      "effect": "read",
+      "scopes": [
+        "admin.workflows:read"
+      ],
+      "labels": {
+        "fr": "Lire la visibilité de plusieurs fonctions Slack",
+        "en": "Lookup the visibility of multiple Slack functions and include the users if it is limited to particular named entities."
+      },
+      "input": {
+        "fields": {
+          "function_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.functions.permissions.lookup"
+        ],
+        "body": {
+          "form": {
+            "function_ids": "input.function_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_functions_permissions_set",
+      "effect": "write",
+      "scopes": [
+        "admin.workflows:read"
+      ],
+      "labels": {
+        "fr": "Modifier la visibilité d'une fonction Slack",
+        "en": "Set the visibility of a Slack function and define the users or workspaces if it is set to named_entities."
+      },
+      "input": {
+        "fields": {
+          "function_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.functions.permissions.set"
+        ],
+        "body": {
+          "form": {
+            "function_id": "input.function_id",
+            "permissions": "input.permissions",
+            "user_ids": "input.user_ids",
+            "visibility": "input.visibility"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

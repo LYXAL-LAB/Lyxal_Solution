@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_name": "puppies-r-us",
+    "is_private": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/conversations.acceptSharedInvite",
+    "query": {},
+    "body_form": {
+      "channel_name": "puppies-r-us",
+      "is_private": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "ok": false,
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

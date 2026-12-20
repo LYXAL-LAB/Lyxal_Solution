@@ -1,0 +1,424 @@
+{
+  "operations": [
+    {
+      "id": "canvases_access_delete",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Retirer l'accès d'entités à un canevas",
+        "en": "Remove access to a canvas for specified entities"
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.access.delete"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id",
+            "channel_ids": "input.channel_ids",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_access_set",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Modifier le niveau d'accès d'entités à un canevas",
+        "en": "Sets the access level to a canvas for specified entities"
+      },
+      "input": {
+        "fields": {
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.access.set"
+        ],
+        "body": {
+          "form": {
+            "access_level": "input.access_level",
+            "canvas_id": "input.canvas_id",
+            "channel_ids": "input.channel_ids",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_create",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Créer un canevas",
+        "en": "Create canvas for a user"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.create"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "document_content": "input.document_content",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_delete",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un canevas",
+        "en": "Deletes a canvas"
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.delete"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_edit",
+      "effect": "write",
+      "scopes": [
+        "canvases:write"
+      ],
+      "labels": {
+        "fr": "Modifier un canevas",
+        "en": "Update an existing canvas"
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.edit"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id",
+            "changes": "input.changes"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_get_content",
+      "effect": "read",
+      "scopes": [
+        "canvases:read"
+      ],
+      "labels": {
+        "fr": "Lire le contenu d'un canevas (Markdown ou HTML)",
+        "en": "Get the content of a canvas as markdown (default) or HTML."
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.getContent"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id",
+            "content_type": "input.content_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "canvases_sections_lookup",
+      "effect": "read",
+      "scopes": [
+        "canvases:read"
+      ],
+      "labels": {
+        "fr": "Rechercher les sections d'un canevas",
+        "en": "Find sections matching the provided criteria"
+      },
+      "input": {
+        "fields": {
+          "canvas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "criteria": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "canvases.sections.lookup"
+        ],
+        "body": {
+          "form": {
+            "canvas_id": "input.canvas_id",
+            "criteria": "input.criteria"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/sections",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

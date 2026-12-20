@@ -1,0 +1,1098 @@
+{
+  "operations": [
+    {
+      "id": "files_comments_delete",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire d'un fichier",
+        "en": "Deletes an existing comment on a file."
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.comments.delete"
+        ],
+        "body": {
+          "form": {
+            "file": "input.file",
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_complete_upload_external",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Terminer un envoi de fichier commencé par files_get_upload_url_external",
+        "en": "Finishes an upload started with files.getUploadURLExternal"
+      },
+      "input": {
+        "fields": {
+          "blocks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "icon_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "initial_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "thread_ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.completeUploadExternal"
+        ],
+        "body": {
+          "form": {
+            "blocks": "input.blocks",
+            "channel_id": "input.channel_id",
+            "channels": "input.channels",
+            "files": "input.files",
+            "icon_emoji": "input.icon_emoji",
+            "icon_url": "input.icon_url",
+            "initial_comment": "input.initial_comment",
+            "thread_ts": "input.thread_ts",
+            "username": "input.username"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_delete",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier",
+        "en": "Deletes a file."
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.delete"
+        ],
+        "body": {
+          "form": {
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_get_upload_url_external",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Obtenir l'adresse d'envoi d'un fichier",
+        "en": "Gets a URL for an edge external file upload"
+      },
+      "input": {
+        "fields": {
+          "alt_txt": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "length": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "snippet_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.getUploadURLExternal"
+        ],
+        "body": {
+          "form": {
+            "alt_txt": "input.alt_txt",
+            "filename": "input.filename",
+            "length": "input.length",
+            "snippet_type": "input.snippet_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_info",
+      "effect": "read",
+      "scopes": [
+        "files:read"
+      ],
+      "labels": {
+        "fr": "Lire un fichier",
+        "en": "Gets information about a file."
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.info"
+        ],
+        "query": {
+          "file": "input.file",
+          "count": "input.count",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_list",
+      "effect": "read",
+      "scopes": [
+        "files:read"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers (espace, canal ou utilisateur, filtres)",
+        "en": "List for a team, in a channel, or from a user with applied filters."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "show_files_hidden_by_limit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ts_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ts_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.list"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "count": "input.count",
+          "page": "input.page",
+          "show_files_hidden_by_limit": "input.show_files_hidden_by_limit",
+          "team_id": "input.team_id",
+          "ts_from": "input.ts_from",
+          "ts_to": "input.ts_to",
+          "types": "input.types",
+          "user": "input.user"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/files",
+        "key": "files"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_add",
+      "effect": "write",
+      "scopes": [
+        "remote_files:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un fichier d'un service distant",
+        "en": "Adds a file from a remote service"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filetype": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "indexable_file_contents": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "preview_image": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.remote.add"
+        ],
+        "body": {
+          "form": {
+            "external_id": "input.external_id",
+            "external_url": "input.external_url",
+            "filetype": "input.filetype",
+            "indexable_file_contents": "input.indexable_file_contents",
+            "preview_image": "input.preview_image",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_info",
+      "effect": "read",
+      "scopes": [
+        "remote_files:read"
+      ],
+      "labels": {
+        "fr": "Lire un fichier distant ajouté à Slack",
+        "en": "Retrieve information about a remote file added to Slack"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.remote.info"
+        ],
+        "query": {
+          "external_id": "input.external_id",
+          "file": "input.file"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_list",
+      "effect": "read",
+      "scopes": [
+        "remote_files:read"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers distants ajoutés à Slack",
+        "en": "Retrieve information about a remote file added to Slack"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ts_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ts_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.remote.list"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "ts_from": "input.ts_from",
+          "ts_to": "input.ts_to"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/files",
+        "key": "files"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_remove",
+      "effect": "write",
+      "scopes": [
+        "remote_files:write"
+      ],
+      "labels": {
+        "fr": "Retirer un fichier distant",
+        "en": "Remove a remote file."
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.remote.remove"
+        ],
+        "body": {
+          "form": {
+            "external_id": "input.external_id",
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_share",
+      "effect": "write",
+      "scopes": [
+        "remote_files:share"
+      ],
+      "labels": {
+        "fr": "Partager un fichier distant dans un canal",
+        "en": "Share a remote file into a channel."
+      },
+      "input": {
+        "fields": {
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.remote.share"
+        ],
+        "query": {
+          "channels": "input.channels",
+          "external_id": "input.external_id",
+          "file": "input.file"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_remote_update",
+      "effect": "write",
+      "scopes": [
+        "remote_files:write"
+      ],
+      "labels": {
+        "fr": "Modifier un fichier distant",
+        "en": "Updates an existing remote file."
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filetype": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "indexable_file_contents": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "preview_image": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.remote.update"
+        ],
+        "body": {
+          "form": {
+            "external_id": "input.external_id",
+            "external_url": "input.external_url",
+            "file": "input.file",
+            "filetype": "input.filetype",
+            "indexable_file_contents": "input.indexable_file_contents",
+            "preview_image": "input.preview_image",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_revoke_public_url",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Révoquer le partage public d'un fichier",
+        "en": "Revokes public/external sharing access for a file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.revokePublicURL"
+        ],
+        "body": {
+          "form": {
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "files_shared_public_url",
+      "effect": "write",
+      "scopes": [
+        "files:write"
+      ],
+      "labels": {
+        "fr": "Activer le partage public d'un fichier",
+        "en": "Enables a file for public/external sharing."
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.sharedPublicURL"
+        ],
+        "body": {
+          "form": {
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "C0123456789",
+    "cursor": "cGFnZTo0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.messages.metadata",
+    "query": {
+      "channel": "C0123456789",
+      "cursor": "cGFnZTo0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messages": [
+        {
+          "files": [
+            {
+              "created": 1234567890,
+              "filetype": "png",
+              "id": "F123ABC456",
+              "mimetype": "image/png",
+              "pretty_type": "PNG",
+              "timestamp": 1234567890
+            }
+          ],
+          "reactions": [
+            {
+              "count": 5,
+              "name": "thumbsup"
+            }
+          ],
+          "subtype": "bot_message",
+          "text_character_count": 42,
+          "thread_ts": "1234567890.123456",
+          "ts": "1234567890.123456",
+          "type": "message",
+          "user_id": "U123ABC456"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "abcd..."
+      }
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "files": [
+          {
+            "created": 1234567890,
+            "filetype": "png",
+            "id": "F123ABC456",
+            "mimetype": "image/png",
+            "pretty_type": "PNG",
+            "timestamp": 1234567890
+          }
+        ],
+        "reactions": [
+          {
+            "count": 5,
+            "name": "thumbsup"
+          }
+        ],
+        "subtype": "bot_message",
+        "text_character_count": 42,
+        "thread_ts": "1234567890.123456",
+        "ts": "1234567890.123456",
+        "type": "message",
+        "user_id": "U123ABC456"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "abcd..."
+  }
+}

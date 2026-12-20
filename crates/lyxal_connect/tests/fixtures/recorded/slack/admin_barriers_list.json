@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 100,
+    "cursor": "5c3e53d5"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.barriers.list",
+    "query": {
+      "limit": "100",
+      "cursor": "5c3e53d5"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "barriers": [
+        {
+          "barriered_from_usergroups": [
+            {
+              "id": "S03TNHF56UR",
+              "name": "External Contracting Team"
+            },
+            {
+              "id": "S03TNHGAUGZ",
+              "name": "Another External Contracting Team"
+            }
+          ],
+          "date_update": 1660224825,
+          "enterprise_id": "E03055H6DAS",
+          "id": "Ba03T70KB2H3",
+          "primary_usergroup": {
+            "id": "S03TZK4A9H6",
+            "name": "Company That Pays Contracting Teams"
+          },
+          "restricted_subjects": [
+            "im",
+            "mpim",
+            "call"
+          ]
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "barriers": [
+      {
+        "barriered_from_usergroups": [
+          {
+            "id": "S03TNHF56UR",
+            "name": "External Contracting Team"
+          },
+          {
+            "id": "S03TNHGAUGZ",
+            "name": "Another External Contracting Team"
+          }
+        ],
+        "date_update": 1660224825,
+        "enterprise_id": "E03055H6DAS",
+        "id": "Ba03T70KB2H3",
+        "primary_usergroup": {
+          "id": "S03TZK4A9H6",
+          "name": "Company That Pays Contracting Teams"
+        },
+        "restricted_subjects": [
+          "im",
+          "mpim",
+          "call"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

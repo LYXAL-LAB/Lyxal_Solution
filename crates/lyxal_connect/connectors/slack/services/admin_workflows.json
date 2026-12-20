@@ -1,0 +1,408 @@
+{
+  "operations": [
+    {
+      "id": "admin_workflows_collaborators_add",
+      "effect": "write",
+      "scopes": [
+        "admin.workflows:write"
+      ],
+      "labels": {
+        "fr": "Ajouter des collaborateurs à des flux de travail",
+        "en": "Add collaborators to workflows within the team or enterprise"
+      },
+      "input": {
+        "fields": {
+          "collaborator_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workflow_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.workflows.collaborators.add"
+        ],
+        "body": {
+          "form": {
+            "collaborator_ids": "input.collaborator_ids",
+            "workflow_ids": "input.workflow_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_workflows_collaborators_remove",
+      "effect": "write",
+      "scopes": [
+        "admin.workflows:write"
+      ],
+      "labels": {
+        "fr": "Retirer des collaborateurs de flux de travail",
+        "en": "Remove collaborators from workflows within the team or enterprise"
+      },
+      "input": {
+        "fields": {
+          "collaborator_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "workflow_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.workflows.collaborators.remove"
+        ],
+        "body": {
+          "form": {
+            "collaborator_ids": "input.collaborator_ids",
+            "workflow_ids": "input.workflow_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_workflows_permissions_lookup",
+      "effect": "read",
+      "scopes": [
+        "admin.workflows:read"
+      ],
+      "labels": {
+        "fr": "Lire les droits d'un ensemble de flux de travail",
+        "en": "Look up the permissions for a set of workflows"
+      },
+      "input": {
+        "fields": {
+          "max_workflow_triggers": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "workflow_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.workflows.permissions.lookup"
+        ],
+        "body": {
+          "form": {
+            "max_workflow_triggers": "input.max_workflow_triggers",
+            "workflow_ids": "input.workflow_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_workflows_search",
+      "effect": "read",
+      "scopes": [
+        "admin.workflows:read"
+      ],
+      "labels": {
+        "fr": "Rechercher des flux de travail",
+        "en": "Search workflows within the team or enterprise"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "collaborator_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_sales_elevate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "no_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "num_trigger_ids": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "publish_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "step_function_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "trigger_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.workflows.search"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "collaborator_ids": "input.collaborator_ids",
+            "cursor": "input.cursor",
+            "is_sales_elevate": "input.is_sales_elevate",
+            "limit": "input.limit",
+            "no_collaborators": "input.no_collaborators",
+            "num_trigger_ids": "input.num_trigger_ids",
+            "publish_status": "input.publish_status",
+            "query": "input.query",
+            "sort": "input.sort",
+            "sort_dir": "input.sort_dir",
+            "source": "input.source",
+            "step_function_ids": "input.step_function_ids",
+            "trigger_type_id": "input.trigger_type_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/workflows",
+        "key": "workflows"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_workflows_unpublish",
+      "effect": "write",
+      "scopes": [
+        "admin.workflows:write"
+      ],
+      "labels": {
+        "fr": "Dépublier des flux de travail",
+        "en": "Unpublish workflows within the team or enterprise"
+      },
+      "input": {
+        "fields": {
+          "workflow_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.workflows.unpublish"
+        ],
+        "body": {
+          "form": {
+            "workflow_ids": "input.workflow_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "dialog": "exemple",
+    "trigger_id": "12345.98765.abcd2358fdea"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/dialog.open",
+    "query": {},
+    "body_form": {
+      "dialog": "exemple",
+      "trigger_id": "12345.98765.abcd2358fdea"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "ok": false,
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

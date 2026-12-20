@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_ids": "[\"C12345\", \"C98765\"]",
+    "exclude": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.conversations.bulkSetExcludeFromSlackAi",
+    "query": {
+      "channel_ids": "[\"C12345\", \"C98765\"]",
+      "exclude": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bulk_action_id": "Ab123456",
+      "not_added": [
+        {
+          "channel_id": "C12346",
+          "error": "invalid_channel"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "bulk_action_id": "Ab123456",
+    "not_added": [
+      {
+        "channel_id": "C12346",
+        "error": "invalid_channel"
+      }
+    ],
+    "ok": true
+  }
+}

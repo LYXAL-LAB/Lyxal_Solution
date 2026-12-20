@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "5c3e53d5",
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.ekm.listOriginalConnectedChannelInfo",
+    "query": {},
+    "body_form": {
+      "cursor": "5c3e53d5",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channels": [
+        {
+          "id": "string",
+          "internal_team_ids": "array",
+          "original_connected_channel_id": "string",
+          "original_connected_host_id": "string"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "id": "string",
+        "internal_team_ids": "array",
+        "original_connected_channel_id": "string",
+        "original_connected_host_id": "string"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

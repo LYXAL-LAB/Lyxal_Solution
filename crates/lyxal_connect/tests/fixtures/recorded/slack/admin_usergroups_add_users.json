@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "S0123ABC456",
+    "users": "U1111AAA111,U222BBB222"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.usergroups.addUsers",
+    "query": {},
+    "body_form": {
+      "id": "S0123ABC456",
+      "users": "U1111AAA111,U222BBB222"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "invalid_users": [
+        {
+          "reason": "guest_user",
+          "user_id": "U222BBB222"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "invalid_users": [
+      {
+        "reason": "guest_user",
+        "user_id": "U222BBB222"
+      }
+    ],
+    "ok": true
+  }
+}

@@ -30,7 +30,7 @@ Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) et 
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
@@ -1062,6 +1062,52 @@ table, aucune fonction publique n'a changé.
 | Moyens | Clé secrète ou restreinte (Bearer) seulement : Basic (clé en nom d'utilisateur) non gardé (même effet) ; OAuth de Stripe Connect hors du périmètre |
 | Reportés | Envoi d'un fichier (`POST /v1/files`) et PDF d'un devis (`GET /v1/quotes/{quote}/pdf`) : hôte de contenu `files.stripe.com` ; à écrire à la main (encodeur `multipart_form_data`, sortie binaire) |
 | Écritures sensibles | Notées dans `coverage.md`, sans portée distincte (Stripe n'en a pas) |
+
+## Complétion des connecteurs de la V1, PR V1-2 : Slack
+
+Le connecteur `slack` couvre la **Web API complète**, **générée** par `scripts/connect/generate.py`
+(réglages `connectors/slack/generate.toml`, rapport `connectors/slack/coverage.md` hors du
+paquet), relue (points de `coverage.md` cochés), en version `0.1.1`. Un cas enregistré par
+opération (et un `404` et un `429` par service : 376 cas), rejoué par `tests/it/execute.rs`
+(`recorded_cases_slack`, groupe propre) ; fonctions propres et opérations déclarées jouées par
+`tests/connectors/slack.test.surql`.
+
+| Point | Contenu |
+| :--- | :--- |
+| Spécification | Description OpenAPI 3.0.3 **construite** à partir des fiches Markdown des 384 méthodes de la documentation actuelle (`docs.slack.dev/reference/methods/<méthode>.md` : méthode HTTP, arguments, portées des jetons de robot et d'utilisateur, palier de débit, méthodes dépréciées, exemples) et des exemples de réponse de `slackapi/slack-api-specs` (`web-api/slack_web_openapi_v2.json` 1.7.0, MIT) quand la documentation n'en donne pas. Ni l'une ni l'autre n'est recopiée (documentation sans licence) : empreinte notée dans `coverage.md`, régénération par `--spec` (`check_connectors.py` : « génération non rejouée ») |
+| Opérations | 306 dans 35 services (305 générées, `auth_test` gardée à la main) ; 79 méthodes exclues avec leur raison (`[exclude]`) ; 195 écritures |
+| Services | Famille de la méthode (`chat`, `conversations`, `users`, `files`, `reactions`, `pins`, `bookmarks`, `usergroups`, `views`, `team`, `search`, `canvases`, `slack_lists`, `calls`, `dnd`, `assistant`, `slackbot`, `workflows`, `todos`, `auth`) ; `admin.*` découpé par sous-famille (`admin_users`, `admin_conversations`, `admin_teams`… 15 services) ; petites familles regroupées (`api`, `apps`, `openid` → `auth` ; `bots`, `migration` → `users` ; `dialog` → `views` ; `blocks`, `entity` → `chat` ; `emoji` → `team` ; `agents` → `assistant`) |
+| Requêtes | Méthode HTTP de la documentation : `GET` en paramètres de requête ; `POST` toujours en **formulaire** (`application/x-www-form-urlencoded`, accepté par toutes les méthodes) ; listes et objets (blocs, pièces jointes, vues, métadonnées) passés en texte (liste à virgules ou JSON encodé, comme le demande Slack), bornés à 100 000 caractères (`text` 40 000, `markdown_text` 12 000) ; argument `token` jamais repris |
+| Pagination | `cursor_param` sur `cursor`, page suivante à `/response_metadata/next_cursor` (chaîne vide : fin) ; `files.list` en `page_number` (`page`, `count`) ; 12 listes sans pagination (rendues entières par Slack) |
+| Erreurs | Style déclaré `slack_ok` : `ok: false` en HTTP 200 lu comme une erreur (`ratelimited` → débit, repris pour une lecture ; `invalid_auth`, `token_revoked`… → identifiants refusés ; `missing_scope` → portée manquante) ; aide `fn::connect_op_slack_v0_error` gardée pour `auth_test` |
+| Portées | Portées du jeton de robot, sinon celles du jeton d'utilisateur ; plusieurs portées d'une méthode lues comme des alternatives (`scopes_any` : `channels:read` ou `groups:read`…) : seules les portées communes sont exigées, les autres offertes à l'autorisation |
+| Débit | Paliers de Slack (1 à 4 et « spécial ») notés par méthode dans la description construite ; débit déclaré de la connexion : 1 appel par seconde (limite de `chat.postMessage` par canal, la plus stricte des écritures courantes), `Retry-After` honoré |
+| Moyens, essai, webhooks | Inchangés : OAuth 2.0 v2 (portées à virgules, sans PKCE, jeton de robot), jeton saisi (Bearer) ; `auth_test` (essai et « qui suis-je » : espace de travail) ; déclencheur `events` (webhook d'application, signature `v0`, défi `url_verification`, routage par `team_id`) |
+| Envoi de fichiers | `files.upload` (retirée par Slack le 2025-11-12) remplacée par `files_get_upload_url_external` puis `files_complete_upload_external` ; l'envoi des octets à l'adresse rendue (`files.slack.com`, hors des hôtes déclarés) n'est pas fait par le connecteur |
+
+Libellés français des 305 opérations générées écrits un à un (`[labels_fr]`, glossaire
+`scripts/connect/glossaire.toml`), libellés des 35 services en français et en anglais. Les
+anciennes fonctions propres `chat_post_message` (requête et réponse) et `conversations_list`
+(réponse) sont remplacées par les opérations déclarées : même nom, sortie désormais rendue telle
+que Slack la donne (`conversations_list` : `{ channels }` sans projection ; `chat_post_message` :
+réponse entière).
+
+## Décisions prises en PR V1-2, absentes du plan (validées par le CTO le 2026-12-20, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Source | La documentation actuelle de Slack fait foi : `slack-api-specs` est figée (portées historiques, écritures déclarées en `GET`, argument `token`, méthodes retirées) et ne couvre que 174 méthodes ; 220 méthodes de la documentation y manquent. Description construite par un script hors du dépôt (non commis : lecture de pages sans licence) ; à commettre sous `scripts/connect/` si le CTO veut la régénération automatique |
+| Méthodes retirées | Absentes de la documentation, donc non générées : `apps.permissions.*` (6), `oauth.token`, `workflows.stepCompleted`, `workflows.stepFailed`, `workflows.updateStep` ; `files.upload` (retirée le 2025-11-12) exclue |
+| Rappels (`reminders.*`) | **Exclus**, contrairement au plan §8.1 : dépréciés par Slack en mars 2023 et sans effet aujourd'hui (fonction retirée du produit) ; de même `stars.*` (dépréciés en mars 2023) et `users.setActive` (sans effet) |
+| Autres exclusions | Parcours OAuth et OpenID (`oauth.*`, `openid.connect.token` : faits par `lyxal_connect`), `auth.revoke` et `apps.uninstall` (révocation par la suppression de la connexion), `rtm.*` et `apps.connections.open` (WebSocket), méthodes du jeton de configuration (`apps.manifest.*`, `apps.collaborators.*`, `apps.icon.set`, gestion d'applications, `tooling.tokens.rotate`), plateforme Deno (`apps.datastore.*`, `apps.auth.external.*`, `functions.*`, permissions des déclencheurs de flux), méthodes en aperçu (`agents.conversations.*`, `apps.user.connection.*`), `admin.analytics.getFile` (fichier gzip), envois `multipart` (`admin.usergroups.uploadUsers`, `users.setPhoto`), permissions de types de déclencheurs (portée `client`) |
+| Formulaire seulement | Tous les `POST` en formulaire, jamais en JSON : un seul format pour toutes les méthodes (le JSON n'est pas accepté par toutes) ; curseur de page passé en paramètre de requête aussi en `POST` (accepté par Slack ; à confirmer aux essais réels) |
+| Effets | Lectures envoyées en `POST` marquées `read` (listes, `info`, `get*`, `lookup`, recherches ; 56 méthodes) ; écritures envoyées en `GET` par Slack marquées `write` (12 : `admin.emoji.*`, `users.deletePhoto`, `files.remote.share`, `conversations.declineSharedInvite`…) ; `files.getUploadURLExternal` reste une écriture |
+| Jetons d'utilisateur | `search.*`, `admin.*` et quelques autres méthodes n'acceptent qu'un jeton d'utilisateur (`xoxp-`), avec des portées d'Enterprise pour `admin.*` : le parcours OAuth ne rend que le jeton de robot ; ces méthodes passent par une connexion à jeton saisi (Bearer). Jeton d'utilisateur par OAuth (`authed_user.access_token`) non fait |
+| Écritures sensibles | Suppressions et retraits listés dans `coverage.md` (35) ; s'y ajoutent, à surveiller, les écritures d'administration sans « delete » dans le nom (`admin_users_deactivate`, `admin_users_set_owner`, `admin_users_session_reset`, `admin_users_session_invalidate`, `admin_conversations_bulk_archive`, `admin_teams_settings_*`). Désactivation par organisation : n'existe pas encore (même point que la PR B3) |
+| Portée manquante | Le style `slack_ok` ne rend pas la liste `needed` que donnait l'ancienne fonction propre |
+| Exemples | Argument obligatoire sans exemple dans la documentation : valeur fictive (`C0123456789`, `U0123456789`, `marie@example.com`…) ; argument sans type dont la valeur par défaut est un entier lu comme entier (`count`, `page`) ; chaînes à l'allure de jetons remplacées par `jeton-exemple` |
+| Essais | Groupe de rejeu propre à Slack (`recorded_cases_slack`) pour garder chaque test sous quelques minutes |
+| Version | `0.1.1` (opérations ajoutées et modifiées) |
 
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 

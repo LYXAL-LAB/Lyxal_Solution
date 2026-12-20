@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "T0123456789",
+    "limit": 200,
+    "cursor": "dXNlcjpVMEc5V0ZYTlo="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.teams.admins.list",
+    "query": {
+      "team_id": "T0123456789",
+      "limit": "200",
+      "cursor": "dXNlcjpVMEc5V0ZYTlo="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "ok": false,
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

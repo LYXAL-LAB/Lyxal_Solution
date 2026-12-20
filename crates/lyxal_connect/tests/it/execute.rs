@@ -728,7 +728,7 @@ async fn a_rate_limit_read_by_the_connector_is_retried_for_a_read_only() {
             json!({}),
         )
         .await;
-    // Lecture : débit rendu en HTTP 200 par Slack, lu par la fonction de réponse, repris
+    // Lecture : débit rendu en HTTP 200 par Slack, lu par le style d'erreur slack_ok, repris
     world.provider.reply(
         "/api/conversations.list",
         Reply::json(200, json!({ "ok": false, "error": "ratelimited" })).header("retry-after", "0"),
@@ -747,7 +747,7 @@ async fn a_rate_limit_read_by_the_connector_is_retried_for_a_read_only() {
         .expect("reprise");
     assert_eq!(
         listed.output,
-        json!({ "channels": [{ "id": "C1", "name": "chantier", "is_private": false }] })
+        json!({ "channels": [{ "id": "C1", "name": "chantier" }] })
     );
     assert_eq!(world.provider.received("/api/conversations.list").len(), 2);
 
@@ -1274,11 +1274,11 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["qonto", "pennylane"],
     &["dropbox", "notion"],
     &["stripe"],
+    &["slack"],
     &[
         "http",
         "google",
         "microsoft",
-        "slack",
         "test_shop",
         "test_openapi",
         "test_graphql",
@@ -1365,8 +1365,13 @@ async fn recorded_cases_stripe() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_slack() {
     replay_group(7).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(8).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

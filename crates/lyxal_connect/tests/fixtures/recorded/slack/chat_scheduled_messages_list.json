@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "C123456789",
+    "cursor": "dXNlcjpVMDYxTkZUVDI=",
+    "latest": "1562137200",
+    "limit": 100,
+    "oldest": "1562137200"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/chat.scheduledMessages.list",
+    "query": {},
+    "body_form": {
+      "channel": "C123456789",
+      "cursor": "dXNlcjpVMDYxTkZUVDI=",
+      "latest": "1562137200",
+      "limit": "100",
+      "oldest": "1562137200"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      },
+      "scheduled_messages": [
+        {
+          "channel_id": "C1H9RESGL",
+          "date_created": 1551891734,
+          "id": 1298393284,
+          "post_at": 1551991428,
+          "text": "Here's a message for you in the future"
+        }
+      ]
+    }
+  },
+  "output": {
+    "scheduled_messages": [
+      {
+        "channel_id": "C1H9RESGL",
+        "date_created": 1551891734,
+        "id": 1298393284,
+        "post_at": 1551991428,
+        "text": "Here's a message for you in the future"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "operations": [
+    {
+      "id": "todos_create",
+      "effect": "write",
+      "scopes": [
+        "todos:write"
+      ],
+      "labels": {
+        "fr": "Créer une tâche à faire pour l'utilisateur",
+        "en": "Creates a to-do for the calling user, either a free-text to-do or one sourced from a Slack message."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_due": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 2,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "message_ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "todos.create"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "date_due": "input.date_due",
+            "message_ts": "input.message_ts",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "todos_list",
+      "effect": "read",
+      "scopes": [
+        "todos:read"
+      ],
+      "labels": {
+        "fr": "Lister les tâches à faire de l'utilisateur",
+        "en": "Returns the user's to-dos: saved messages and files, manually created to-dos, and Salesforce task to-dos."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "todos.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "sort_by": "input.sort_by",
+            "sort_direction": "input.sort_direction",
+            "status": "input.status"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "todos_update",
+      "effect": "write",
+      "scopes": [
+        "todos:write"
+      ],
+      "labels": {
+        "fr": "Modifier une tâche à faire de l'utilisateur",
+        "en": "Updates one of the user's to-dos: mark it complete, reschedule it, snooze it, or retitle a manual to-do."
+      },
+      "input": {
+        "fields": {
+          "date_due": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "date_snoozed_until": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "todo_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "todos.update"
+        ],
+        "body": {
+          "form": {
+            "date_due": "input.date_due",
+            "date_snoozed_until": "input.date_snoozed_until",
+            "status": "input.status",
+            "title": "input.title",
+            "todo_id": "input.todo_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

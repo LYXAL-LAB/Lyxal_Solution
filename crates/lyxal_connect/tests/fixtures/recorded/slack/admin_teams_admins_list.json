@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "T0123456789",
+    "limit": 200,
+    "cursor": "dXNlcjpVMEc5V0ZYTlo="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.teams.admins.list",
+    "query": {
+      "team_id": "T0123456789",
+      "limit": "200",
+      "cursor": "dXNlcjpVMEc5V0ZYTlo="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "admin_ids": [
+        "U1234"
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "admin_ids": [
+      "U1234"
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

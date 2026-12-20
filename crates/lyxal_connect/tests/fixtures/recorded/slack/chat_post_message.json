@@ -2,19 +2,52 @@
   "connection": "static",
   "auth_mode": "bearer",
   "input": {
-    "channel": "C1",
-    "text": "Bonjour"
+    "as_user": true,
+    "attachments": "[{\"pretext\": \"pre-hello\", \"text\": \"text-world\"}]",
+    "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+    "channel": "C0123456789",
+    "current_draft_last_updated_ts": "1524523204.000192",
+    "icon_emoji": ":chart_with_upwards_trend:",
+    "icon_url": "http://lorempixel.com/48/48",
+    "link_names": true,
+    "markdown_text": "**This is bold text**",
+    "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+    "mrkdwn": false,
+    "parse": "full",
+    "reply_broadcast": true,
+    "text": "Hello world",
+    "unfurl_app_links": true,
+    "unfurl_links": true,
+    "unfurl_media": false,
+    "username": "My Bot"
   },
   "request": {
     "method": "POST",
     "path": "/api/chat.postMessage",
+    "query": {},
+    "body_form": {
+      "as_user": "true",
+      "attachments": "[{\"pretext\": \"pre-hello\", \"text\": \"text-world\"}]",
+      "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+      "channel": "C0123456789",
+      "current_draft_last_updated_ts": "1524523204.000192",
+      "icon_emoji": ":chart_with_upwards_trend:",
+      "icon_url": "http://lorempixel.com/48/48",
+      "link_names": "true",
+      "markdown_text": "**This is bold text**",
+      "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+      "mrkdwn": "false",
+      "parse": "full",
+      "reply_broadcast": "true",
+      "text": "Hello world",
+      "unfurl_app_links": "true",
+      "unfurl_links": "true",
+      "unfurl_media": "false",
+      "username": "My Bot"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
-      "content-type": "application/json; charset=utf-8"
-    },
-    "body_json": {
-      "channel": "C1",
-      "text": "Bonjour"
+      "content-type": "application/x-www-form-urlencoded"
     }
   },
   "response": {
@@ -23,9 +56,44 @@
       "content-type": "application/json"
     },
     "body": {
-      "ok": false,
-      "error": "channel_not_found"
+      "channel": "C123ABC456",
+      "message": {
+        "attachments": [
+          {
+            "fallback": "This is an attachment's fallback",
+            "id": 1,
+            "text": "This is an attachment"
+          }
+        ],
+        "bot_id": "B123ABC456",
+        "subtype": "bot_message",
+        "text": "Here's a message for you",
+        "ts": "1503435956.000247",
+        "type": "message",
+        "username": "ecto1"
+      },
+      "ok": true,
+      "ts": "1503435956.000247"
     }
   },
-  "error": "CONNECT_REMOTE_REJECTED"
+  "output": {
+    "channel": "C123ABC456",
+    "message": {
+      "attachments": [
+        {
+          "fallback": "This is an attachment's fallback",
+          "id": 1,
+          "text": "This is an attachment"
+        }
+      ],
+      "bot_id": "B123ABC456",
+      "subtype": "bot_message",
+      "text": "Here's a message for you",
+      "ts": "1503435956.000247",
+      "type": "message",
+      "username": "ecto1"
+    },
+    "ok": true,
+    "ts": "1503435956.000247"
+  }
 }

@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "date": "2026-09-30",
+    "team_id": "T1234567890",
+    "privacy": "all",
+    "channel_ids": "C0123ABCD,C0456EFGH",
+    "cursor": "Y2hhbm5lbHNfYWN0aXZpdHk6QW9JSUtqWTA="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.channels.activity",
+    "query": {
+      "date": "2026-09-30",
+      "team_id": "T1234567890",
+      "privacy": "all",
+      "channel_ids": "C0123ABCD,C0456EFGH",
+      "cursor": "Y2hhbm5lbHNfYWN0aXZpdHk6QW9JSUtqWTA="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "available_date_range": {
+        "end_date": "2026-09-30",
+        "start_date": "2025-11-01"
+      },
+      "channels": [
+        {
+          "channel_id": "C0123ABCD",
+          "member_message_count": 40,
+          "members_who_posted_count": 15,
+          "members_who_reacted_count": 12,
+          "members_who_viewed_count": 80,
+          "message_count": 42,
+          "reaction_count": 30,
+          "team_id": "T0123ABCD"
+        }
+      ],
+      "date": "2026-09-30",
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "Y2hhbm5lbHNfYWN0aXZpdHk6QW9JSUtqWTA="
+      },
+      "total_count": 860
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "channel_id": "C0123ABCD",
+        "member_message_count": 40,
+        "members_who_posted_count": 15,
+        "members_who_reacted_count": 12,
+        "members_who_viewed_count": 80,
+        "message_count": 42,
+        "reaction_count": 30,
+        "team_id": "T0123ABCD"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "Y2hhbm5lbHNfYWN0aXZpdHk6QW9JSUtqWTA="
+  }
+}

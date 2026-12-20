@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "5c3e53d5",
+    "include_icon": false,
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/auth.teams.list",
+    "query": {},
+    "body_form": {
+      "cursor": "5c3e53d5",
+      "include_icon": "false",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "dXNlcl9pZDo5MTQyOTI5Mzkz"
+      },
+      "teams": [
+        {
+          "id": "T12345678",
+          "name": "Shinichi's workspace"
+        },
+        {
+          "id": "T12345679",
+          "name": "Migi's workspace"
+        }
+      ]
+    }
+  },
+  "output": {
+    "teams": [
+      {
+        "id": "T12345678",
+        "name": "Shinichi's workspace"
+      },
+      {
+        "id": "T12345679",
+        "name": "Migi's workspace"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dXNlcl9pZDo5MTQyOTI5Mzkz"
+  }
+}

@@ -1,0 +1,509 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_id": "A12345",
+    "cursor": "dXNlcjpVMDYxTkZUVDI=",
+    "limit": 20,
+    "query": "Time off"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.workflows.search",
+    "query": {},
+    "body_form": {
+      "app_id": "A12345",
+      "cursor": "dXNlcjpVMDYxTkZUVDI=",
+      "limit": "20",
+      "query": "Time off"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "aWQ6MTE1MzU3ODU2NjMyMg=="
+      },
+      "total_found": 2,
+      "workflows": [
+        {
+          "app_id": "A014EPW7S3U",
+          "billing_type": "simple",
+          "callback_id": "untitled_workflow",
+          "collaborators": [
+            "U014FM2DQF5"
+          ],
+          "creation_source_id": "Wt06DWT50W57",
+          "creation_source_type": 1,
+          "date_updated": 1715661162,
+          "description": "A brand new workflow",
+          "icons": {
+            "image_192": "https://slack-pantry.dev.slack.com/11d89af/img/apps/workflows_192.png",
+            "image_96": "https://slack-pantry.dev.slack.com/11d89af/img/apps/workflows_96.png"
+          },
+          "id": "Wf014FQ97ZT5",
+          "input_parameters": {
+            "Ft014FQ980RZ__message_context": {
+              "description": "Reference to the message that was reacted to",
+              "is_required": true,
+              "name": "Ft014FQ980RZ__message_context",
+              "title": "Reference to the message that was reacted to",
+              "type": "slack#/types/message_context"
+            },
+            "Ft014FQ980RZ__user_id": {
+              "description": "User who reacted to the message",
+              "is_required": false,
+              "name": "Ft014FQ980RZ__user_id",
+              "title": "User who reacted to the message",
+              "type": "slack#/reference/objects/user-object_id"
+            }
+          },
+          "is_billable": false,
+          "is_published": true,
+          "is_sales_elevate": false,
+          "is_sales_home_workflow": false,
+          "last_published_date": "1674675746",
+          "last_published_version_id": "Wfv014FQ9NHCK",
+          "last_updated_by": "U014FM2DQF5",
+          "source": "workflow_builder",
+          "steps": [
+            {
+              "function_id": "Fn010P",
+              "id": "a1468ed7-82a2-4d3a-8598-d67194a10148",
+              "inputs": {
+                "message": {
+                  "locked": false,
+                  "value": [
+                    {
+                      "elements": [
+                        {
+                          "elements": [
+                            {
+                              "text": "Hello ",
+                              "type": "text"
+                            },
+                            {
+                              "data_type": "slack#/reference/objects/user-object_id",
+                              "id": "{{inputs.Ft014FQ980RZ__user_id}}",
+                              "property": "",
+                              "type": "workflowtoken"
+                            }
+                          ],
+                          "type": "rich_text_section"
+                        }
+                      ],
+                      "type": "rich_text"
+                    }
+                  ]
+                },
+                "message_context": {
+                  "locked": false,
+                  "value": "{{inputs.Ft014FQ980RZ__message_context}}"
+                },
+                "reply_broadcast": {
+                  "locked": false,
+                  "value": "false"
+                }
+              }
+            }
+          ],
+          "title": "Hello there",
+          "trigger_ids": [
+            "Ft050QQ638NS"
+          ],
+          "trigger_types": [
+            {
+              "id": "Ftt0102",
+              "subtype": "slack#/events/reaction_added",
+              "type": "event"
+            }
+          ],
+          "unpublished_change_count": 0,
+          "workflow_function_id": "Fn014EPW7SBU"
+        },
+        {
+          "app_id": "A014HH0GN7L",
+          "billing_type": "complex",
+          "callback_id": "give_kudos_workflow",
+          "collaborators": [
+            "U014ELP4Z9Q"
+          ],
+          "creation_source_id": "Wt06DWT50W57",
+          "creation_source_type": 1,
+          "date_updated": 1715661162,
+          "description": "Acknowledge the impact someone had on you",
+          "icons": {
+            "image_192": "https://example.com/avatars/2023-03-01/1153578567186_dd65b1ee58919c5d8665_192.png",
+            "image_96": "https://example.com/avatars/2023-03-01/1153578567186_dd65b1ee58919c5d8665_96.png"
+          },
+          "id": "Wf014HH0GN9G",
+          "input_parameters": {
+            "interactivity": {
+              "is_required": true,
+              "name": "interactivity",
+              "title": "Interactivity",
+              "type": "slack#/types/interactivity"
+            }
+          },
+          "is_billable": true,
+          "is_published": true,
+          "is_sales_elevate": false,
+          "is_sales_home_workflow": false,
+          "last_published_date": "1677682235",
+          "last_published_version_id": "Wfv014JHDUP4K",
+          "last_updated_by": "U014ELP4Z9Q",
+          "source": "app",
+          "steps": [
+            {
+              "function_id": "Fn010N",
+              "id": "0",
+              "inputs": {
+                "description": {
+                  "locked": false,
+                  "value": "Continue the positive energy through your written word"
+                },
+                "fields": {
+                  "locked": false,
+                  "value": {
+                    "elements": [
+                      {
+                        "description": "Recognizing such deeds is dazzlingly desirable of you!",
+                        "name": "doer_of_good_deeds",
+                        "title": "Whose deeds are deemed worthy of a kudo?",
+                        "type": "slack#/reference/objects/user-object_id"
+                      },
+                      {
+                        "name": "kudo_channel",
+                        "title": "Where should this message be shared?",
+                        "type": "slack#/reference/objects/channel-object_id"
+                      },
+                      {
+                        "long": true,
+                        "name": "kudo_message",
+                        "title": "What would you like to say?",
+                        "type": "string"
+                      },
+                      {
+                        "description": "What sorts of energy is given off?",
+                        "enum": [
+                          "Appreciation for someone 🫂",
+                          "Celebrating a victory 🏆",
+                          "Thankful for great teamwork ⚽️",
+                          "Amazed at awesome work ☄️",
+                          "Excited for the future 🎉",
+                          "No vibes, just plants 🪴"
+                        ],
+                        "name": "kudo_vibe",
+                        "title": "What is this kudo's \"vibe\"?",
+                        "type": "string"
+                      }
+                    ],
+                    "required": [
+                      "doer_of_good_deeds",
+                      "kudo_channel",
+                      "kudo_message"
+                    ]
+                  }
+                },
+                "interactivity": {
+                  "locked": false,
+                  "value": "{{inputs.interactivity}}"
+                },
+                "submit_label": {
+                  "locked": false,
+                  "value": "Share"
+                },
+                "title": {
+                  "locked": false,
+                  "value": "Give someone kudos"
+                }
+              }
+            },
+            {
+              "function_id": "Fn014JHDUP3M",
+              "id": "1",
+              "inputs": {
+                "vibe": {
+                  "locked": false,
+                  "value": "{{steps.0.fields.kudo_vibe}}"
+                }
+              }
+            },
+            {
+              "function_id": "Fn0102",
+              "id": "2",
+              "inputs": {
+                "channel_id": {
+                  "locked": false,
+                  "value": "{{steps.0.fields.kudo_channel}}"
+                },
+                "message": {
+                  "locked": false,
+                  "value": "*Hey <@{{steps.0.fields.doer_of_good_deeds}}>!* Someone wanted to share some kind words with you :otter:\n> {{steps.0.fields.kudo_message}}\n{{steps.1.URL}}"
+                }
+              }
+            }
+          ],
+          "title": "Give kudos",
+          "trigger_ids": [
+            "Ft0481M8V85R"
+          ],
+          "trigger_types": [
+            {
+              "id": "Ftt0101",
+              "type": "shortcut"
+            }
+          ],
+          "unpublished_change_count": 0,
+          "workflow_function_id": "Fn014HH0GN82"
+        }
+      ]
+    }
+  },
+  "output": {
+    "workflows": [
+      {
+        "app_id": "A014EPW7S3U",
+        "billing_type": "simple",
+        "callback_id": "untitled_workflow",
+        "collaborators": [
+          "U014FM2DQF5"
+        ],
+        "creation_source_id": "Wt06DWT50W57",
+        "creation_source_type": 1,
+        "date_updated": 1715661162,
+        "description": "A brand new workflow",
+        "icons": {
+          "image_192": "https://slack-pantry.dev.slack.com/11d89af/img/apps/workflows_192.png",
+          "image_96": "https://slack-pantry.dev.slack.com/11d89af/img/apps/workflows_96.png"
+        },
+        "id": "Wf014FQ97ZT5",
+        "input_parameters": {
+          "Ft014FQ980RZ__message_context": {
+            "description": "Reference to the message that was reacted to",
+            "is_required": true,
+            "name": "Ft014FQ980RZ__message_context",
+            "title": "Reference to the message that was reacted to",
+            "type": "slack#/types/message_context"
+          },
+          "Ft014FQ980RZ__user_id": {
+            "description": "User who reacted to the message",
+            "is_required": false,
+            "name": "Ft014FQ980RZ__user_id",
+            "title": "User who reacted to the message",
+            "type": "slack#/reference/objects/user-object_id"
+          }
+        },
+        "is_billable": false,
+        "is_published": true,
+        "is_sales_elevate": false,
+        "is_sales_home_workflow": false,
+        "last_published_date": "1674675746",
+        "last_published_version_id": "Wfv014FQ9NHCK",
+        "last_updated_by": "U014FM2DQF5",
+        "source": "workflow_builder",
+        "steps": [
+          {
+            "function_id": "Fn010P",
+            "id": "a1468ed7-82a2-4d3a-8598-d67194a10148",
+            "inputs": {
+              "message": {
+                "locked": false,
+                "value": [
+                  {
+                    "elements": [
+                      {
+                        "elements": [
+                          {
+                            "text": "Hello ",
+                            "type": "text"
+                          },
+                          {
+                            "data_type": "slack#/reference/objects/user-object_id",
+                            "id": "{{inputs.Ft014FQ980RZ__user_id}}",
+                            "property": "",
+                            "type": "workflowtoken"
+                          }
+                        ],
+                        "type": "rich_text_section"
+                      }
+                    ],
+                    "type": "rich_text"
+                  }
+                ]
+              },
+              "message_context": {
+                "locked": false,
+                "value": "{{inputs.Ft014FQ980RZ__message_context}}"
+              },
+              "reply_broadcast": {
+                "locked": false,
+                "value": "false"
+              }
+            }
+          }
+        ],
+        "title": "Hello there",
+        "trigger_ids": [
+          "Ft050QQ638NS"
+        ],
+        "trigger_types": [
+          {
+            "id": "Ftt0102",
+            "subtype": "slack#/events/reaction_added",
+            "type": "event"
+          }
+        ],
+        "unpublished_change_count": 0,
+        "workflow_function_id": "Fn014EPW7SBU"
+      },
+      {
+        "app_id": "A014HH0GN7L",
+        "billing_type": "complex",
+        "callback_id": "give_kudos_workflow",
+        "collaborators": [
+          "U014ELP4Z9Q"
+        ],
+        "creation_source_id": "Wt06DWT50W57",
+        "creation_source_type": 1,
+        "date_updated": 1715661162,
+        "description": "Acknowledge the impact someone had on you",
+        "icons": {
+          "image_192": "https://example.com/avatars/2023-03-01/1153578567186_dd65b1ee58919c5d8665_192.png",
+          "image_96": "https://example.com/avatars/2023-03-01/1153578567186_dd65b1ee58919c5d8665_96.png"
+        },
+        "id": "Wf014HH0GN9G",
+        "input_parameters": {
+          "interactivity": {
+            "is_required": true,
+            "name": "interactivity",
+            "title": "Interactivity",
+            "type": "slack#/types/interactivity"
+          }
+        },
+        "is_billable": true,
+        "is_published": true,
+        "is_sales_elevate": false,
+        "is_sales_home_workflow": false,
+        "last_published_date": "1677682235",
+        "last_published_version_id": "Wfv014JHDUP4K",
+        "last_updated_by": "U014ELP4Z9Q",
+        "source": "app",
+        "steps": [
+          {
+            "function_id": "Fn010N",
+            "id": "0",
+            "inputs": {
+              "description": {
+                "locked": false,
+                "value": "Continue the positive energy through your written word"
+              },
+              "fields": {
+                "locked": false,
+                "value": {
+                  "elements": [
+                    {
+                      "description": "Recognizing such deeds is dazzlingly desirable of you!",
+                      "name": "doer_of_good_deeds",
+                      "title": "Whose deeds are deemed worthy of a kudo?",
+                      "type": "slack#/reference/objects/user-object_id"
+                    },
+                    {
+                      "name": "kudo_channel",
+                      "title": "Where should this message be shared?",
+                      "type": "slack#/reference/objects/channel-object_id"
+                    },
+                    {
+                      "long": true,
+                      "name": "kudo_message",
+                      "title": "What would you like to say?",
+                      "type": "string"
+                    },
+                    {
+                      "description": "What sorts of energy is given off?",
+                      "enum": [
+                        "Appreciation for someone 🫂",
+                        "Celebrating a victory 🏆",
+                        "Thankful for great teamwork ⚽️",
+                        "Amazed at awesome work ☄️",
+                        "Excited for the future 🎉",
+                        "No vibes, just plants 🪴"
+                      ],
+                      "name": "kudo_vibe",
+                      "title": "What is this kudo's \"vibe\"?",
+                      "type": "string"
+                    }
+                  ],
+                  "required": [
+                    "doer_of_good_deeds",
+                    "kudo_channel",
+                    "kudo_message"
+                  ]
+                }
+              },
+              "interactivity": {
+                "locked": false,
+                "value": "{{inputs.interactivity}}"
+              },
+              "submit_label": {
+                "locked": false,
+                "value": "Share"
+              },
+              "title": {
+                "locked": false,
+                "value": "Give someone kudos"
+              }
+            }
+          },
+          {
+            "function_id": "Fn014JHDUP3M",
+            "id": "1",
+            "inputs": {
+              "vibe": {
+                "locked": false,
+                "value": "{{steps.0.fields.kudo_vibe}}"
+              }
+            }
+          },
+          {
+            "function_id": "Fn0102",
+            "id": "2",
+            "inputs": {
+              "channel_id": {
+                "locked": false,
+                "value": "{{steps.0.fields.kudo_channel}}"
+              },
+              "message": {
+                "locked": false,
+                "value": "*Hey <@{{steps.0.fields.doer_of_good_deeds}}>!* Someone wanted to share some kind words with you :otter:\n> {{steps.0.fields.kudo_message}}\n{{steps.1.URL}}"
+              }
+            }
+          }
+        ],
+        "title": "Give kudos",
+        "trigger_ids": [
+          "Ft0481M8V85R"
+        ],
+        "trigger_types": [
+          {
+            "id": "Ftt0101",
+            "type": "shortcut"
+          }
+        ],
+        "unpublished_change_count": 0,
+        "workflow_function_id": "Fn014HH0GN82"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "aWQ6MTE1MzU3ODU2NjMyMg=="
+  }
+}

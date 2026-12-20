@@ -74,11 +74,17 @@ Shopify) sont faites : voir le `README.md` (« Connecteurs du lot B, PR B1 », �
 
 ## Complétion des connecteurs de la V1
 
-Slack (Web API), Google (35 services), Microsoft (29 services de Graph). Stripe (toute l'API) est
+Google (35 services), Microsoft (29 services de Graph). Stripe (toute l'API) est
 fait (PR V1-1 : voir le `README.md`) ; restent pour Stripe l'envoi d'un fichier
 (`POST /v1/files`) et le PDF d'un devis (`GET /v1/quotes/{quote}/pdf`), servis par l'hôte de
 contenu `files.stripe.com`, à écrire à la main (encodeur `multipart_form_data`, sortie binaire),
 et le choix de la casse des codes de devise, à trancher aux essais réels.
+Slack (Web API) est fait (PR V1-2) ; restent l'envoi des octets d'un fichier à l'adresse rendue
+par `files_get_upload_url_external`, le jeton d'utilisateur obtenu par OAuth
+(`authed_user.access_token`, exigé par `search.*` et `admin.*`) et la désactivation par
+organisation des écritures sensibles d'administration, et le script qui construit la description
+de la Web API depuis la documentation de Slack, à commettre sous `scripts/connect/` pour une
+régénération reproductible (`spec_watch.py`).
 
 ## Lots C
 

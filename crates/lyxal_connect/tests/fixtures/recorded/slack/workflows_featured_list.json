@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_ids": "[\"C012345678\", \"C987654321\"]"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/workflows.featured.list",
+    "query": {},
+    "body_form": {
+      "channel_ids": "[\"C012345678\", \"C987654321\"]"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "featured_workflows": [
+        {
+          "channel_id": "C012345678",
+          "triggers": [
+            {
+              "id": "Ft1234",
+              "title": "Tabby workflow"
+            },
+            {
+              "id": "Ft5678",
+              "title": "Tortoise workflow"
+            }
+          ]
+        },
+        {
+          "channel_id": "C987654321",
+          "triggers": [
+            {
+              "id": "Ft1234",
+              "title": "Ragdoll workflow"
+            },
+            {
+              "id": "Ft5678",
+              "title": "Calico workflow"
+            }
+          ]
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "featured_workflows": [
+      {
+        "channel_id": "C012345678",
+        "triggers": [
+          {
+            "id": "Ft1234",
+            "title": "Tabby workflow"
+          },
+          {
+            "id": "Ft5678",
+            "title": "Tortoise workflow"
+          }
+        ]
+      },
+      {
+        "channel_id": "C987654321",
+        "triggers": [
+          {
+            "id": "Ft1234",
+            "title": "Ragdoll workflow"
+          },
+          {
+            "id": "Ft5678",
+            "title": "Calico workflow"
+          }
+        ]
+      }
+    ]
+  }
+}

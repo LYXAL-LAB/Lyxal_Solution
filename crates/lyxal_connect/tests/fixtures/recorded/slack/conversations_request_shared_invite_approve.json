@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invite_id": "A0123456789",
+    "message": "{\"text\": \"hello\", \"is_override\": true}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/conversations.requestSharedInvite.approve",
+    "query": {},
+    "body_form": {
+      "invite_id": "A0123456789",
+      "message": "{\"text\": \"hello\", \"is_override\": true}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "invite_id": "I012345ABCD",
+      "ok": true
+    }
+  },
+  "output": {
+    "invite_id": "I012345ABCD",
+    "ok": true
+  }
+}

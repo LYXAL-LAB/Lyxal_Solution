@@ -1,0 +1,81 @@
+{
+  "operations": [
+    {
+      "id": "admin_audit_anomaly_allow_get_item",
+      "effect": "read",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Lire la liste des blocs d'adresses IP et des ASN autorisés de l'organisation",
+        "en": "API to allow Enterprise org admins to read the allow list of IP blocks and ASNs from the enterprise configuration."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.audit.anomaly.allow.getItem"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_audit_anomaly_allow_update_item",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Remplacer la liste des blocs d'adresses IP et des ASN autorisés de l'organisation",
+        "en": "API to allow Enterprise org admins to write/overwrite the allow list of IP blocks and ASNs from the enterprise configuration."
+      },
+      "input": {
+        "fields": {
+          "trusted_asns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "trusted_cidr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.audit.anomaly.allow.updateItem"
+        ],
+        "body": {
+          "form": {
+            "trusted_asns": "input.trusted_asns",
+            "trusted_cidr": "input.trusted_cidr"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}
