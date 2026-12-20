@@ -238,9 +238,34 @@ RETURN fn::mail_report_due({}).error.code == "MAIL_PERMISSION_DENIED"
     LET $bad = fn::mail_report_tally_item_check("tls", object::extend(fn::essai_succes(2), { count: 0 }));
     RETURN fn::mail_report_job_key("dmarc", d"2026-12-05T13:45:00Z", "exemple.test") == "dmarc_20261205_exemple.test"
         AND $check.valid == true AND $check.value.count == 2
-        AND $bad.valid == false AND $bad.by_field.count IS NOT NONE
+        AND $bad.valid == false AND $bad.by_field == { count: ["CORE_VALIDATION_TOO_SMALL"] }
         AND fn::mail_report_emitted_purge(100) == { tallies: 0, batches: 0, jobs: 0, forbidden: NONE }
         AND array::len(SELECT * FROM mail_report_tally) == 5 AND array::len(SELECT * FROM mail_report_job) == 4;
+};
+
+-- test: contrôle d'un compte par les primitives de lyxal_core : champ en erreur nommé sous son chemin, champs facultatifs absents, valeurs normalisées
+-- en tant que: worker
+{
+    LET $tls = fn::essai_echec(1);
+    LET $dmarc = { day: fn::essai_day(), domain: "expediteur.test", count: 1,
+        key: { source_ip: "192.0.2.7", header_from: "expediteur.test", envelope_from: NONE, disposition: "none", dkim: "pass", spf: "pass", auth: { spf: NONE }, reason: NONE },
+        policy: { p: "none", sp: NONE, pct: 100, adkim: "r", aspf: "r", rua: ["mailto:dmarc@expediteur.test"] } };
+    LET $bare = fn::mail_report_tally_item_check("dmarc", $dmarc);
+    LET $refused = fn::essai_flush("e0000000000000000000000000000001", "tls", [fn::essai_succes(1), object::extend($tls, { key: object::extend($tls.key, { receiving_ip: "x" }) })]);
+    RETURN fn::mail_report_tally_item_check("tls", object::extend($tls, { key: object::extend($tls.key, { policy_id: "ab-c", receiving_mx: "*.exemple.test" }) })).by_field
+            == { "key.policy_id": ["CORE_VALIDATION_FORMAT"], "key.receiving_mx": ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND fn::mail_report_tally_item_check("tls", object::extend($tls, { key: object::extend($tls.key, { policy_id: string::repeat("a", 33) }) })).by_field == { "key.policy_id": ["CORE_VALIDATION_TOO_LONG"] }
+        AND fn::mail_report_tally_item_check("tls", object::extend($tls, { policy: NULL, key: object::extend($tls.key, { sending_ip: NONE }) })).by_field == { policy: ["CORE_VALIDATION_NULL"] }
+        AND fn::mail_report_tally_item_check("tls", object::extend($tls, { domain: "Exemple.TEST", key: object::extend($tls.key, { receiving_mx: "MX.Exemple.test." }) })).value.{ domain, mx: key.receiving_mx }
+            == { domain: "exemple.test", mx: "mx.exemple.test" }
+        AND $bare.valid AND $bare.value.key == { source_ip: "192.0.2.7", header_from: "expediteur.test", disposition: "none", dkim: "pass", spf: "pass", auth: { dkim: [] } }
+        AND $bare.value.policy == { p: "none", pct: 100, adkim: "r", aspf: "r", rua: ["mailto:dmarc@expediteur.test"] }
+        AND fn::mail_report_tally_item_check("dmarc", object::extend($dmarc, { key: object::extend($dmarc.key, { auth: { dkim: [{ domain: "a.test", selector: "", result: "pass" }], spf: { domain: "a.test", scope: "x", result: "pass" } } }) })).by_field
+            == { "key.auth.dkim[0].selector": ["CORE_VALIDATION_BLANK"], "key.auth.spf.scope": ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND fn::mail_report_tally_item_check("dmarc", object::extend($dmarc, { policy: object::extend($dmarc.policy, { rua: [""], pct: 101 }) })).by_field
+            == { "policy.rua": ["CORE_VALIDATION_BLANK"], "policy.pct": ["CORE_VALIDATION_TOO_LARGE"] }
+        AND $refused.error.details.fields == { "items[1].key.receiving_ip": ["CORE_VALIDATION_FORMAT"] }
+        AND !record::exists(mail_report_batch:⟨e0000000000000000000000000000001⟩);
 };
 
 -- test: purge interne sous un membre : rien de visible, rien retiré

@@ -308,7 +308,7 @@ au-delà de la limite quotidienne du domaine (`reports_per_domain_per_day`, 500 
 | Fonction | Droit | Rôle |
 | :--- | :--- | :--- |
 | `mail_report_open` | session système, `mail.worker` | ouvre un rapport (`state` : `open`, `duplicate` ou `limited`) ; période d'une heure à sept jours, sinon `MAIL_REPORT_INVALID` |
-| `mail_report_rows` | idem | 1 à 500 lignes contrôlées par `lyxal_core` (`fn::mail_report_row_check`), à partir d'un `offset` ; rapport absent ou clos : `MAIL_REPORT_NOT_FOUND` |
+| `mail_report_rows` | idem | 1 à 500 lignes contrôlées par `lyxal_core` (`fn::mail_report_row_check` : primitives appelées directement et `fn::validation_checks_report`, éléments d'un lot du worker), écrites en un seul `INSERT IGNORE`, à partir d'un `offset` ; première ligne refusée rendue avec son rang et ses champs en erreur ; rapport absent ou clos : `MAIL_REPORT_NOT_FOUND` |
 | `mail_report_close` | idem | clôt, somme `messages` et `failures` depuis les lignes, publie l'événement |
 | `mail_report_list` | `mail.report.read` | rapports clos d'un domaine par sorte et période (400 jours au plus, sinon `MAIL_REPORT_RANGE_INVALID`), page par curseur |
 | `mail_report_get` | `mail.report.read` | un rapport clos et ses lignes par rang (500 par page, 2 000 au plus) |
@@ -316,7 +316,9 @@ au-delà de la limite quotidienne du domaine (`reports_per_domain_per_day`, 500 
 | `mail_report_purge` | session système, `mail.worker` | rapports clos au-delà de `report_retention_days` (installation, 180 jours, 30 à 400) et rapports restés ouverts plus d'une heure, avec leurs lignes ; étape 6 de `mail.maintenance` |
 
 Fonctions internes : `fn::mail_report_key`, `fn::mail_report_limits`, `fn::mail_report_refusal`,
-`fn::mail_report_row_check`, `fn::mail__dns_report_records`. Un rapport ouvert est introuvable à
+`fn::mail_report_row_check` (avec `fn::mail_report_auth_check`, résultats DKIM et SPF d'une ligne
+DMARC, et `fn::mail_report_detail_check`, détails d'échec d'une ligne TLS),
+`fn::mail__dns_report_records`. Un rapport ouvert est introuvable à
 la consultation. Les lignes DMARC portent des adresses IP de serveurs d'envoi : visibles du seul
 droit `mail.report.read` (la lecture de `mail_domain` l'admet aussi), jamais dans un événement ni
 au journal.
@@ -504,8 +506,10 @@ ni événement `mail.submission.*` ni avis de non-remise.
 | `mail_report_rows_read` | idem | comptes d'un travail par pages |
 | `mail_report_sent` | idem | issue d'un essai ; travail absent ou clos : `MAIL_REPORT_NOT_FOUND` |
 
-Fonctions internes : `fn::mail_report_tally_item_check` (entrées par
-`fn::validation_fields_execute` de `lyxal_core`), `fn::mail_report_job_key`,
+Fonctions internes : `fn::mail_report_tally_item_check` (un compte d'un lot, contrôlé par les
+primitives de `lyxal_core` appelées directement et `fn::validation_checks_report` : éléments d'un
+lot du worker, décision du CTO du 2026-12-07 ; comptes d'un lot écrits en un seul
+`INSERT … ON DUPLICATE KEY UPDATE`), `fn::mail_report_job_key`,
 `fn::mail_report_emitted_purge` (appelée par la maintenance : comptes retirés 7 jours après la
 clôture du travail, ou 30 jours après leur jour ; lots après 2 jours ; travaux clos depuis 30
 jours ou restés en attente 36 jours). Aucune adresse de destination n'est gardée dans un travail :
@@ -2595,27 +2599,44 @@ measures_lot7`) ; remesure sur la machine de référence du CTO à faire avec le
 | Surcoût d'un envoi quand la politique MTA-STS est en cache | ≤ 1 ms | cache mémoire du nœud : p99 0,2 µs (10 000 lectures) ; mémoire du nœud vide, politique lue dans le cache partagé en base après le TXT : p50 4,4 ms, p95 5,9 ms (300 lectures ; une fois par domaine et par nœud toutes les 5 minutes) | oui (cache du nœud) ; cache partagé au-delà |
 | Construction d'une configuration TLS DANE (deux TLSA) | ≤ 100 µs | p50 0,4 µs, p99 0,6 µs, max 22 µs (`WebPki` en référence : p50 0,9 µs) | oui |
 | Collecte DMARC à la réception | ≤ 20 µs par message, sans base | 0,51 µs par message (clé et politique construites comprises, 200 000 messages sur 1 000 clés), aucun accès à la base | oui |
-| Écriture d'un lot de 500 comptes (`fn::mail_report_tally_flush`) | ≤ 250 ms | DMARC : p50 9,2 s, p95 9,8 s ; TLS : p50 4,0 s, p95 4,2 s (10 lots de chaque) | **non** |
-| Lecture d'un rapport DMARC de 10 000 lignes (gzip, 67 Kio) et inscription | ≤ 3 s, mémoire ≤ 64 Mio | 140 à 144 s (trois passages) ; pointe de mémoire résidente + 40 à + 58 Mio | **non** (durée) ; oui (mémoire) |
+| Écriture d'un lot de 500 comptes (`fn::mail_report_tally_flush`) | ≤ 250 ms | DMARC : p50 2,4 s, p95 2,5 s ; TLS : p50 1,4 s, p95 1,6 s (10 lots de chaque ; avant le contrôle par `fn::validation_checks_report` : 9,2 s et 4,0 s) | **non** |
+| Lecture d'un rapport DMARC de 10 000 lignes (gzip, 67 Kio) et inscription | ≤ 3 s, mémoire ≤ 64 Mio | 55 à 59 s (trois passages ; avant : 140 à 144 s) ; pointe de mémoire résidente + 39 à + 89 Mio (première passe, base embarquée vide qui se remplit ; + 39 à + 48 Mio ensuite) | **non** (durée) ; non à la première passe (mémoire) |
 | Composition d'un rapport de 10 000 lignes | ≤ 2 s | document XML, gzip et message : p50 36 ms ; de bout en bout (comptes relus en 10 pages, composé, déposé dans la file) : 1,1 s | oui |
 
-**Cause des deux objectifs manqués** (profil sur la même base) : le contrôle par `lyxal_core` de
-chaque élément d'un lot. `fn::mail_report_row_check` (une ligne DMARC, `fn::validation_fields_execute`
-imbriqué pour les résultats DKIM et SPF) coûte 8,5 à 10 ms par ligne, soit 4 à 5 s par lot de
-500 lignes, 20 lots pour 10 000 lignes ; l'écriture elle-même (`INSERT IGNORE`) et la lecture
-du rapport (`quick-xml`, gzip) sont négligeables à côté. `fn::mail_report_tally_flush` contrôle
-de même chaque compte (clé DMARC imbriquée). Une primitive du Core coûte environ 0,15 ms par
-appel sur cette machine ; un `fn::validation_fields_execute` à un champ 0,6 ms. **Non corrigé** :
-la seule voie permise, primitives appelées directement et rapport par
-`fn::validation_checks_report` pour les éléments d'un lot du worker (`.agents/AGENTS.md` §5.7.8),
-exige une décision du CTO ; mesurée sur une ligne DMARC sans le détail des résultats, elle coûte
-1,9 ms par ligne (5 fois moins), soit encore environ 19 s pour 10 000 lignes : l'objectif de 3 s
-ne serait pas tenu non plus sur cette machine. Décision du CTO du 2026-12-07 (délégation) :
-passage à `fn::validation_checks_report` pour les lignes et les comptes, puis profil du coût
-restant et remesure (`ROADMAP.md`). Effet en service : un rapport reçu de
-10 000 lignes tient la session SMTP environ 2 minutes 30 (les gros fournisseurs envoient des
-rapports bien plus petits) ; une écriture du registre par minute de plus de quelques lots
-déborde sur la minute suivante sans perte (lots rejoués sans double compte).
+**Cause des deux objectifs manqués** (profil par étape sur un serveur `surreal` 3.3.4 en
+mémoire, environ 2,7 fois plus rapide que la base embarquée du banc ; un lot de 500) :
+
+| Étape | Avant | Après |
+| :--- | --: | --: |
+| `fn::mail_report_rows` (DMARC) : contrôle des paramètres | 30 ms | 30 ms |
+| contrôle des 500 lignes | 1 930 ms | 730 ms |
+| construction des fiches | 790 ms | 80 ms |
+| écriture (`INSERT IGNORE`, garde `fn::mail_write_refusal`, assertions du schéma, 3 index, vérification) | 310 ms | 310 ms |
+| total | 2 950 ms | 1 090 ms |
+| `fn::mail_report_tally_flush` DMARC : contrôle des comptes | 1 940 ms | 610 ms |
+| total DMARC | 3 670 ms | 890 ms |
+| `fn::mail_report_tally_flush` TLS : contrôle des comptes | 1 030 ms | 380 ms |
+| total TLS | 1 770 ms | 530 à 680 ms |
+
+Décision du CTO du 2026-12-07 (délégation), appliquée : lignes de `mail_report_row` et comptes
+du registre contrôlés par les primitives de `lyxal_core` appelées directement, un appel par
+champ, et rapport par `fn::validation_checks_report` (éléments d'un lot du worker, §5.7.8 des
+règles ; mêmes rapports `valid`, `value`, `by_field` qu'avant, vérifiés sur une centaine de
+cas). Coût restant réduit dans les règles : résultats des primitives rangés dans des `LET` avant
+d'être remis au rapport (un appel imbriqué dans les arguments d'une fonction coûte deux fois
+plus), lot parcouru par `array::map` sans lecture indexée ni grande variable dans les fermetures
+(chaque lecture recopiait le lot), champs communs des fiches construits une fois, registre écrit
+en un seul `INSERT … ON DUPLICATE KEY UPDATE` et politiques des travaux indexées par jour et
+domaine au lieu d'un filtre par travail. Aucun contrôle de champ retiré.
+
+Coût restant, hors d'atteinte des objectifs sur cette machine : le contrôle d'une ligne DMARC
+(environ 15 appels de primitives à 0,03 à 0,05 ms et un rapport à 0,08 ms, soit 1,5 ms par
+ligne) et l'écriture d'une ligne (garde, assertions et index : environ 0,6 ms par ligne), soit
+environ 2 ms par ligne au serveur et 5,5 ms dans la base embarquée. L'écriture seule de
+10 000 lignes dépasse déjà 3 s. Effet en service : un rapport reçu de 10 000 lignes tient la
+session SMTP environ une minute (les gros fournisseurs envoient des rapports bien plus petits) ;
+une écriture du registre par minute de plus de quelques lots déborde sur la minute suivante
+sans perte (lots rejoués sans double compte). Suite à décider (`ROADMAP.md`).
 
 **Écart corrigé par les mesures** : un rapport émis d'exactement 10 000 lignes était déclaré
 tronqué (`truncated`) parce que `fn::mail_report_rows_read` rend une page suivante dès qu'une page

@@ -12,8 +12,10 @@
 -- (lignes réécrites sur les mêmes identifiants), sinon retiré par la purge après une heure.
 -- Consultation : droit mail.report.read de l'organisation du domaine (question Q15). Contrôle des
 -- paramètres par lyxal_core : fn::validation_fields_execute (fonctions appelées à chaque rapport
--- reçu, et pour chaque ligne par fn::mail_report_row_check), fn::validation_object_execute
--- (consultation, purge). Rien n'est jamais déduit d'un rapport (aucune action automatique).
+-- reçu), primitives appelées directement et fn::validation_checks_report pour les lots de lignes
+-- (fn::mail_report_rows, fn::mail_report_row_check : éléments d'un lot du worker, décision du CTO
+-- du 2026-12-07), fn::validation_object_execute (consultation, purge). Rien n'est jamais déduit
+-- d'un rapport (aucune action automatique).
 -- Rapports émis (sous-lots 7b, 7c) : comptes, travaux d'envoi et purge dans
 -- functions/mail_report_send.surql ; la purge ci-dessous les appelle.
 
@@ -45,57 +47,83 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_refusal($domain: option<record<mail_do
 } COMMENT "Interne : refus des parties locales des adresses de rapport d'un domaine ($domain : NONE pour un domaine pas encore créé ; $locals : rapports DMARC et TLS ; $module_senders : expéditeurs des modules du domaine) : MAIL_ADDRESS_RESERVED (préfixe rp=), MAIL_REPORT_ADDRESS_CONFLICT (deux fois la même, expéditeur des modules, adresse ou alias inscrit) ; NONE sinon";
 
 -- ----------------------------------------------------------------------------
+-- fn::mail_report_auth_check, fn::mail_report_detail_check (internes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_report_auth_check($method: string, $result: any) -> object {
+    LET $checks = IF $method = "dkim" {
+        {
+            domain: fn::validation_optional_string($result.domain, 1, 255),
+            selector: fn::validation_optional_string($result.selector, 1, 255),
+            result: fn::validation_enum($result.result, ["none", "pass", "fail", "policy", "neutral", "temperror", "permerror"], true)
+        }
+    } ELSE {
+        {
+            domain: fn::validation_optional_string($result.domain, 1, 255),
+            scope: fn::validation_enum($result.scope, ["helo", "mfrom", "unspecified"], true),
+            result: fn::validation_enum($result.result, ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"], true)
+        }
+    };
+    RETURN fn::validation_checks_report($result, $checks);
+} COMMENT "Interne : contrôle par les primitives de lyxal_core d'un résultat d'authentification d'une ligne de rapport DMARC reçu ($method : dkim { domain, selector, result } ou spf { domain, scope, result } ; domaine et sélecteur facultatifs, 255 caractères) ; clés inconnues refusées ; rapport de fn::validation_checks_report";
+
+DEFINE FUNCTION OVERWRITE fn::mail_report_detail_check($detail: any) -> object {
+    LET $missing = IF type::is_object($detail) { array::filter(["sending_ip", "receiving_ip"], |$f| $detail[$f] IS NONE) } ELSE { [] };
+    LET $checks = {
+        result_type: fn::validation_enum($detail.result_type, ["starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "tlsa-invalid", "dnssec-invalid", "dane-required", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid", "other"], true),
+        receiving_mx: fn::validation_optional_string($detail.receiving_mx, 1, 255),
+        count: fn::validation_integer($detail.count, 0, 2147483647)
+    };
+    LET $sending = IF "sending_ip" IN $missing { {} } ELSE { { sending_ip: fn::validation_ip($detail.sending_ip, NONE) } };
+    LET $receiving = IF "receiving_ip" IN $missing { {} } ELSE { { receiving_ip: fn::validation_ip($detail.receiving_ip, NONE) } };
+    LET $detail_value = IF array::is_empty($missing) { $detail } ELSE { object::remove($detail, $missing) };
+    LET $all = object::extend(object::extend($checks, $sending), $receiving);
+    RETURN fn::validation_checks_report($detail_value, $all);
+} COMMENT "Interne : contrôle par les primitives de lyxal_core d'un détail d'échec d'une ligne de rapport TLS reçu ({ result_type, sending_ip, receiving_mx, receiving_ip, count } ; adresses facultatives) ; clés inconnues refusées ; rapport de fn::validation_checks_report";
+
+-- ----------------------------------------------------------------------------
 -- fn::mail_report_row_check (interne)
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::mail_report_row_check($kind: string, $row: any) -> object {
+    -- Élément d'un lot du worker : primitives du Core appelées directement, un appel par champ,
+    -- rapport par fn::validation_checks_report (décision du CTO du 2026-12-07). Un champ facultatif
+    -- absent (NONE : option vide rendue par Rust) est retiré de l'objet contrôlé ; un champ à valeur
+    -- par défaut est contrôlé sur elle ; un contrôle enchaîné ne porte que sur la valeur admise par
+    -- le précédent. Résultats rangés dans des variables avant le rapport : un appel de fonction
+    -- écrit dans les arguments d'un autre coûte deux fois plus (mesuré, base 3.3.4)
     IF $kind = "dmarc" {
-        RETURN fn::validation_fields_execute($row, {
-            source_ip: { checks: [|$v: any| fn::validation_ip($v, NONE)] },
-            count: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)], required: true },
-            disposition: { checks: [|$v: any| fn::validation_enum($v, ["none", "pass", "quarantine", "reject", "unspecified"], true)], required: true },
-            dkim: { checks: [|$v: any| fn::validation_enum($v, ["pass", "fail", "unspecified"], true)], required: true },
-            spf: { checks: [|$v: any| fn::validation_enum($v, ["pass", "fail", "unspecified"], true)], required: true },
-            header_from: { checks: [|$v: any| fn::validation_optional_string($v, 1, 255)] },
-            envelope_from: { checks: [|$v: any| fn::validation_optional_string($v, 1, 255)] },
-            auth: { checks: [|$v: any| fn::validation_fields_execute($v, {
-                dkim: { checks: [
-                    |$w: any| fn::validation_array_length($w, 0, 5),
-                    |$w: any| array::map($w, |$x: any| fn::validation_fields_execute($x, {
-                        domain: { checks: [|$y: any| fn::validation_optional_string($y, 1, 255)] },
-                        selector: { checks: [|$y: any| fn::validation_optional_string($y, 1, 255)] },
-                        result: { checks: [|$y: any| fn::validation_enum($y, ["none", "pass", "fail", "policy", "neutral", "temperror", "permerror"], true)], required: true }
-                    }, "reject"))
-                ], required: true },
-                spf: { checks: [
-                    |$w: any| fn::validation_array_length($w, 0, 1),
-                    |$w: any| array::map($w, |$x: any| fn::validation_fields_execute($x, {
-                        domain: { checks: [|$y: any| fn::validation_optional_string($y, 1, 255)] },
-                        scope: { checks: [|$y: any| fn::validation_enum($y, ["helo", "mfrom", "unspecified"], true)], required: true },
-                        result: { checks: [|$y: any| fn::validation_enum($y, ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"], true)], required: true }
-                    }, "reject"))
-                ], required: true }
-            }, "reject")], required: true }
-        }, "reject");
+        LET $missing = IF type::is_object($row) AND $row.source_ip IS NONE { ["source_ip"] } ELSE { [] };
+        LET $results = $row.auth;
+        LET $dkim = fn::validation_array_length($results.dkim, 0, 5);
+        LET $spf = fn::validation_array_length($results.spf, 0, 1);
+        LET $methods = { dkim: IF $dkim.valid { array::map($dkim.value, |$x: any| fn::mail_report_auth_check("dkim", $x)) } ELSE { $dkim },
+            spf: IF $spf.valid { array::map($spf.value, |$x: any| fn::mail_report_auth_check("spf", $x)) } ELSE { $spf } };
+        LET $checks = {
+            count: fn::validation_integer($row.count, 0, 2147483647),
+            disposition: fn::validation_enum($row.disposition, ["none", "pass", "quarantine", "reject", "unspecified"], true),
+            dkim: fn::validation_enum($row.dkim, ["pass", "fail", "unspecified"], true),
+            spf: fn::validation_enum($row.spf, ["pass", "fail", "unspecified"], true),
+            header_from: fn::validation_optional_string($row.header_from, 1, 255),
+            envelope_from: fn::validation_optional_string($row.envelope_from, 1, 255),
+            auth: fn::validation_checks_report($results, $methods)
+        };
+        LET $row_value = IF array::is_empty($missing) { $row } ELSE { object::remove($row, $missing) };
+        LET $all = IF array::is_empty($missing) { object::extend($checks, { source_ip: fn::validation_ip($row.source_ip, NONE) }) } ELSE { $checks };
+        RETURN fn::validation_checks_report($row_value, $all);
     };
-    RETURN fn::validation_fields_execute($row, {
-        policy_type: { checks: [|$v: any| fn::validation_enum($v, ["tlsa", "sts", "no-policy-found", "other"], true)], required: true },
-        policy_domain: { checks: [|$v: any| fn::validation_optional_string($v, 1, 255)] },
-        mx_host: { checks: [|$v: any| fn::validation_array_of_strings($v, true, 1, 255), |$v: any| fn::validation_array_length($v, 0, 32)], default: [] },
-        success: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)], required: true },
-        failure: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)], required: true },
-        details: { checks: [
-            |$v: any| fn::validation_array_length($v, 0, 1000),
-            |$v: any| array::map($v, |$x: any| fn::validation_fields_execute($x, {
-                result_type: { checks: [|$y: any| fn::validation_enum($y, ["starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "tlsa-invalid", "dnssec-invalid", "dane-required", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid", "other"], true)], required: true },
-                sending_ip: { checks: [|$y: any| fn::validation_ip($y, NONE)] },
-                receiving_mx: { checks: [|$y: any| fn::validation_optional_string($y, 1, 255)] },
-                receiving_ip: { checks: [|$y: any| fn::validation_ip($y, NONE)] },
-                count: { checks: [|$y: any| fn::validation_integer($y, 0, 2147483647)], required: true }
-            }, "reject"))
-        ], default: [] }
-    }, "reject");
-} COMMENT "Interne : rapport de lyxal_core sur une ligne de rapport ($kind : dmarc ou tls) : DMARC { source_ip (adresse IP), count, disposition (none, pass, quarantine, reject, unspecified), dkim et spf (pass, fail, unspecified), header_from, envelope_from (255 caractères), auth : { dkim : 5 au plus × { domain, selector, result }, spf : 1 au plus × { domain, scope, result } } (domaines et sélecteur facultatifs) } ; TLS { policy_type (tlsa, sts, no-policy-found, other), policy_domain, mx_host (32 au plus), success, failure, details : 1 000 au plus × { result_type, sending_ip, receiving_mx, receiving_ip, count } } ; clés inconnues refusées";
+    LET $mx_host = fn::validation_array_of_strings(IF $row.mx_host IS NONE { [] } ELSE { $row.mx_host }, true, 1, 255);
+    LET $details = fn::validation_array_length(IF $row.details IS NONE { [] } ELSE { $row.details }, 0, 1000);
+    LET $checks = {
+        policy_type: fn::validation_enum($row.policy_type, ["tlsa", "sts", "no-policy-found", "other"], true),
+        policy_domain: fn::validation_optional_string($row.policy_domain, 1, 255),
+        mx_host: IF $mx_host.valid { fn::validation_array_length($mx_host.value, 0, 32) } ELSE { $mx_host },
+        success: fn::validation_integer($row.success, 0, 2147483647),
+        failure: fn::validation_integer($row.failure, 0, 2147483647),
+        details: IF $details.valid { array::map($details.value, |$x: any| fn::mail_report_detail_check($x)) } ELSE { $details }
+    };
+    RETURN fn::validation_checks_report($row, $checks);
+} COMMENT "Interne : contrôle d'une ligne de rapport par appels directs des primitives de lyxal_core et fn::validation_checks_report (élément d'un lot du worker, décision du CTO du 2026-12-07) ($kind : dmarc ou tls) : DMARC { source_ip (adresse IP), count, disposition (none, pass, quarantine, reject, unspecified), dkim et spf (pass, fail, unspecified), header_from, envelope_from (255 caractères), auth : { dkim : 5 au plus × { domain, selector, result }, spf : 1 au plus × { domain, scope, result } } (domaines et sélecteur facultatifs) } ; TLS { policy_type (tlsa, sts, no-policy-found, other), policy_domain, mx_host (32 au plus, [] par défaut), success, failure, details : 1 000 au plus × { result_type, sending_ip, receiving_mx, receiving_ip, count } ([] par défaut) } ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_report_open
@@ -160,40 +188,49 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_open($params: object) {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::mail_report_rows($params: object) {
-    LET $report = fn::validation_fields_execute($params, {
-        report: { checks: [|$v: any| fn::validation_record($v, "mail_report")], required: true },
-        offset: { checks: [|$v: any| fn::validation_integer($v, 0, 99999)], required: true },
-        rows: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 1, 500)], required: true },
-        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
-    }, "reject");
+    -- Lot du worker (décision du CTO du 2026-12-07) : primitives du Core appelées directement et
+    -- rapport par fn::validation_checks_report, pour les paramètres comme pour chaque ligne
+    LET $objects = fn::validation_array_objects($params.rows, false);
+    LET $checks = {
+        report: fn::validation_record($params.report, "mail_report"),
+        offset: fn::validation_integer($params.offset, 0, 99999),
+        rows: IF $objects.valid { fn::validation_array_length($objects.value, 1, 500) } ELSE { $objects },
+        language: fn::validation_language_code(IF $params.language IS NONE { "fr" } ELSE { $params.language }, false, NONE)
+    };
+    LET $report = fn::validation_checks_report($params, $checks);
     IF !$report.valid {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    -- Rapport lu une fois pour tout le lot (état, organisation, domaine, sorte, jour)
     LET $open = (SELECT id, tenant, domain, kind, day, state, rows, rows_expected FROM ONLY $p.report);
     IF $open == NONE OR $open.state != "open" { RETURN fn::error_result("MAIL_REPORT_NOT_FOUND", $p.language, { report: <string> $p.report }); };
     LET $count = array::len($p.rows);
-    IF $p.offset + $count > $open.rows_expected OR $p.offset > $open.rows { RETURN fn::error_result("MAIL_REPORT_INVALID", $p.language, { reason: "rows" }); };
-    -- Chaque ligne contrôlée par lyxal_core ; la première refusée est rendue avec son rang
-    LET $checked = array::map($p.rows, |$row| fn::mail_report_row_check($open.kind, $row));
+    LET $offset = $p.offset;
+    IF $offset + $count > $open.rows_expected OR $offset > $open.rows { RETURN fn::error_result("MAIL_REPORT_INVALID", $p.language, { reason: "rows" }); };
+    -- Chaque ligne contrôlée par lyxal_core ; la première refusée est rendue avec son rang. Les
+    -- fermetures ne lisent que des valeurs simples ou leur élément : lire le lot dans une fermeture
+    -- le recopierait à chaque ligne
+    LET $kind = $open.kind;
+    LET $checked = array::map($p.rows, |$row| fn::mail_report_row_check($kind, $row));
     LET $bad = array::find_index($checked, |$c| !$c.valid);
-    IF $bad IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { rows: [{ rank: $p.offset + $bad, fields: $checked[$bad].by_field }] } }); };
+    IF $bad IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { rows: [{ rank: $offset + $bad, fields: $checked[$bad].by_field }] } }); };
     LET $base = <string> record::id($open.id);
-    LET $docs = array::map(array::range(0, $count), |$i| {
-        LET $row = $checked[$i].value;
-        LET $common = {
-            id: type::record("mail_report_row", string::concat($base, "_", <string> (1000000 + $p.offset + $i))),
-            report: $open.id, tenant: $open.tenant, domain: $open.domain, kind: $open.kind, day: $open.day, rank: $p.offset + $i
-        };
-        RETURN IF $open.kind = "dmarc" {
-            object::extend($common, {
+    LET $common = { report: $open.id, tenant: $open.tenant, domain: $open.domain, kind: $kind, day: $open.day };
+    LET $docs = array::map($checked, |$c, $i| {
+        LET $row = $c.value;
+        LET $placed = object::extend($common, {
+            id: type::record("mail_report_row", string::concat($base, "_", <string> (1000000 + $offset + $i))), rank: $offset + $i
+        });
+        RETURN IF $kind = "dmarc" {
+            object::extend($placed, {
                 messages: $row.count, failures: IF $row.dkim != "pass" AND $row.spf != "pass" { $row.count } ELSE { 0 },
                 source_ip: $row.source_ip, disposition: $row.disposition, dkim: $row.dkim, spf: $row.spf,
                 header_from: $row.header_from, envelope_from: $row.envelope_from, auth: $row.auth
             })
         } ELSE {
-            object::extend($common, {
+            object::extend($placed, {
                 messages: $row.success + $row.failure, failures: $row.failure,
                 policy_type: $row.policy_type, policy_domain: $row.policy_domain, mx_host: $row.mx_host,
                 success: $row.success, failure: $row.failure, details: $row.details
@@ -204,7 +241,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_rows($params: object) {
     INSERT IGNORE INTO mail_report_row $docs;
     LET $written = (SELECT VALUE id FROM $docs.id);
     IF array::len($written) != $count { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report_row" }); };
-    LET $updated = (UPDATE ONLY $open.id SET rows = math::max([rows, $p.offset + $count]));
+    LET $updated = (UPDATE ONLY $open.id SET rows = math::max([rows, $offset + $count]));
     IF $updated == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report" }); };
     RETURN fn::result_ok({ added: $count });
 } COMMENT "Écrit un lot de lignes d'un rapport ouvert ({ report, offset (rang de la première ligne, au plus le nombre déjà écrit), rows : 1 à 500 lignes contrôlées par fn::mail_report_row_check selon la sorte du rapport }) : { added } ; une ligne déjà écrite (lecture reprise) est gardée ; MAIL_REPORT_NOT_FOUND (rapport absent ou clos), MAIL_REPORT_INVALID (au-delà des lignes annoncées, ou trou), MAIL_INVALID_PARAMETERS (première ligne refusée : { rows : [{ rank, fields }] }). Droit : session système, compte de service";

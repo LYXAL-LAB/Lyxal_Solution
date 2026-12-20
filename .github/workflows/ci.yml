@@ -97,7 +97,9 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Suite complète ≈ 50 min avec le cache, ≈ 60 min sans (compilation complète) : marge pour
+    # qu'un passage sans cache aille au bout et réécrive le cache.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Libérer de l'espace disque si nécessaire
