@@ -14,7 +14,7 @@
 {
     LET $pkg = fn::test_connector_google();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "google" AND $data.version = "0.1.1"
+    RETURN $data.id = "google" AND $data.version = "0.1.2"
         AND array::len($data.operations) = 1769
         AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
         AND $data.auth[0].pkce = "S256" AND $data.auth[0].authorize_params.access_type = "offline"

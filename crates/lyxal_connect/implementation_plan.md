@@ -1660,7 +1660,7 @@ Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
   réunis, Google+ sans API) plus `account` ; 1 769 opérations : 1 755 générées, 14 écrites à la
   main gardées (`keep`), 1 175 exclues avec leur raison (Vertex AI hors inférence, Cloud Identity
   hors groupes, dépréciées, `teamdrives`, téléversements `{+…}`, passerelles, méthode retirée,
-  méthode d'essai, doublon de l'Agenda) ; version `0.1.1`. OAuth 2.0 PKCE et compte de service
+  méthode d'essai, doublon de l'Agenda) ; version `0.1.2`. OAuth 2.0 PKCE et compte de service
   inchangés, clé d'API `x-goog-api-key` ajoutée ; une portée exigée par opération
   (`scope_order`), les autres offertes ; pagination `page_token`, erreurs `google` ;
   téléversements `multipart_related` et téléchargements `alt=media` en variantes, 4 Mio au plus.

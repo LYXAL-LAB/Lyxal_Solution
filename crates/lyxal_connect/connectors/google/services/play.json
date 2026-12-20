@@ -877,7 +877,12 @@
           "applications",
           "input.applications_id",
           "externalTransactions",
-          "{externalTransactionsId}:refund"
+          {
+            "join": [
+              "input.external_transactions_id",
+              ":refund"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -1881,7 +1886,12 @@
           "applications",
           "input.package_name",
           "appRecoveries",
-          "{appRecoveryId}:addTargeting"
+          {
+            "join": [
+              "input.app_recovery_id",
+              ":addTargeting"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -1975,7 +1985,12 @@
           "applications",
           "input.package_name",
           "appRecoveries",
-          "{appRecoveryId}:cancel"
+          {
+            "join": [
+              "input.app_recovery_id",
+              ":cancel"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -2067,7 +2082,12 @@
           "applications",
           "input.package_name",
           "appRecoveries",
-          "{appRecoveryId}:deploy"
+          {
+            "join": [
+              "input.app_recovery_id",
+              ":deploy"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -6532,7 +6552,12 @@
           "applications",
           "input.package_name",
           "edits",
-          "{editId}:commit"
+          {
+            "join": [
+              "input.edit_id",
+              ":commit"
+            ]
+          }
         ],
         "query": {
           "changesNotSentForReview": "input.changes_not_sent_for_review",
@@ -6603,7 +6628,12 @@
           "applications",
           "input.package_name",
           "edits",
-          "{editId}:validate"
+          {
+            "join": [
+              "input.edit_id",
+              ":validate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -6747,7 +6777,12 @@
           "generatedApks",
           "input.version_code",
           "downloads",
-          "{downloadId}:download"
+          {
+            "join": [
+              "input.download_id",
+              ":download"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -9221,7 +9256,12 @@
           "purchaseOptions",
           "input.purchase_option_id",
           "offers",
-          "{offerId}:activate"
+          {
+            "join": [
+              "input.offer_id",
+              ":activate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -9386,7 +9426,12 @@
           "purchaseOptions",
           "input.purchase_option_id",
           "offers",
-          "{offerId}:cancel"
+          {
+            "join": [
+              "input.offer_id",
+              ":cancel"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -9551,7 +9596,12 @@
           "purchaseOptions",
           "input.purchase_option_id",
           "offers",
-          "{offerId}:deactivate"
+          {
+            "join": [
+              "input.offer_id",
+              ":deactivate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -11666,7 +11716,12 @@
           "applications",
           "input.package_name",
           "orders",
-          "{orderId}:refund"
+          {
+            "join": [
+              "input.order_id",
+              ":refund"
+            ]
+          }
         ],
         "query": {
           "revoke": "input.revoke",
@@ -11880,7 +11935,12 @@
           "applications",
           "input.package_name",
           "orders",
-          "{orderId}:reviewrefund"
+          {
+            "join": [
+              "input.order_id",
+              ":reviewrefund"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12270,7 +12330,12 @@
           "products",
           "input.product_id",
           "tokens",
-          "{token}:acknowledge"
+          {
+            "join": [
+              "input.token",
+              ":acknowledge"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12359,7 +12424,12 @@
           "products",
           "input.product_id",
           "tokens",
-          "{token}:consume"
+          {
+            "join": [
+              "input.token",
+              ":consume"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12564,7 +12634,12 @@
           "subscriptions",
           "input.subscription_id",
           "tokens",
-          "{token}:acknowledge"
+          {
+            "join": [
+              "input.token",
+              ":acknowledge"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12652,7 +12727,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{purchaseToken}:activateOfferTargeting"
+          {
+            "join": [
+              "input.purchase_token",
+              ":activateOfferTargeting"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12739,7 +12819,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{purchaseToken}:deactivateOfferTargeting"
+          {
+            "join": [
+              "input.purchase_token",
+              ":deactivateOfferTargeting"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -12929,7 +13014,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{token}:cancel"
+          {
+            "join": [
+              "input.token",
+              ":cancel"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -13027,7 +13117,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{token}:cancelPlanTransition"
+          {
+            "join": [
+              "input.token",
+              ":cancelPlanTransition"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -13156,7 +13251,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{token}:defer"
+          {
+            "join": [
+              "input.token",
+              ":defer"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -13314,7 +13414,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{token}:revoke"
+          {
+            "join": [
+              "input.token",
+              ":revoke"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -13448,7 +13553,12 @@
           "purchases",
           "subscriptionsv2",
           "tokens",
-          "{token}:schedulePlanTransition"
+          {
+            "join": [
+              "input.token",
+              ":schedulePlanTransition"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -13859,7 +13969,12 @@
           "applications",
           "input.package_name",
           "reviews",
-          "{reviewId}:reply"
+          {
+            "join": [
+              "input.review_id",
+              ":reply"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -16875,7 +16990,12 @@
           "basePlans",
           "input.base_plan_id",
           "offers",
-          "{offerId}:activate"
+          {
+            "join": [
+              "input.offer_id",
+              ":activate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -17040,7 +17160,12 @@
           "basePlans",
           "input.base_plan_id",
           "offers",
-          "{offerId}:deactivate"
+          {
+            "join": [
+              "input.offer_id",
+              ":deactivate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -17684,7 +17809,12 @@
           "subscriptions",
           "input.product_id",
           "basePlans",
-          "{basePlanId}:activate"
+          {
+            "join": [
+              "input.base_plan_id",
+              ":activate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -17823,7 +17953,12 @@
           "subscriptions",
           "input.product_id",
           "basePlans",
-          "{basePlanId}:deactivate"
+          {
+            "join": [
+              "input.base_plan_id",
+              ":deactivate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -18062,7 +18197,12 @@
           "subscriptions",
           "input.product_id",
           "basePlans",
-          "{basePlanId}:migratePrices"
+          {
+            "join": [
+              "input.base_plan_id",
+              ":migratePrices"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -19072,7 +19212,12 @@
           "systemApks",
           "input.version_code",
           "variants",
-          "{variantId}:download"
+          {
+            "join": [
+              "input.variant_id",
+              ":download"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -19419,7 +19564,12 @@
           "appstore",
           "input.app_store_package_name",
           "apps",
-          "{packageName}:updateAppStoreHostedAppPublishStatus"
+          {
+            "join": [
+              "input.package_name",
+              ":updateAppStoreHostedAppPublishStatus"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

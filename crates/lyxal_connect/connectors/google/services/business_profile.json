@@ -259,7 +259,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:fetchMultiDailyMetricsTimeSeries"
+          {
+            "join": [
+              "input.locations_id",
+              ":fetchMultiDailyMetricsTimeSeries"
+            ]
+          }
         ],
         "query": {
           "dailyRange.startDate.year": "input.daily_range_start_date_year",
@@ -436,7 +441,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:getDailyMetricsTimeSeries"
+          {
+            "join": [
+              "input.locations_id",
+              ":getDailyMetricsTimeSeries"
+            ]
+          }
         ],
         "query": {
           "dailyRange.startDate.day": "input.daily_range_start_date_day",
@@ -1653,7 +1663,12 @@
           "accounts",
           "input.accounts_id",
           "invitations",
-          "{invitationsId}:accept"
+          {
+            "join": [
+              "input.invitations_id",
+              ":accept"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -1735,7 +1750,12 @@
           "accounts",
           "input.accounts_id",
           "invitations",
-          "{invitationsId}:decline"
+          {
+            "join": [
+              "input.invitations_id",
+              ":decline"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -2166,7 +2186,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:transfer"
+          {
+            "join": [
+              "input.locations_id",
+              ":transfer"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -6169,7 +6194,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:getGoogleUpdated"
+          {
+            "join": [
+              "input.locations_id",
+              ":getGoogleUpdated"
+            ]
+          }
         ],
         "query": {
           "readMask": "input.read_mask",
@@ -14961,7 +14991,12 @@
           "locations",
           "input.locations_id",
           "verifications",
-          "{verificationsId}:complete"
+          {
+            "join": [
+              "input.verifications_id",
+              ":complete"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -15189,7 +15224,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:fetchVerificationOptions"
+          {
+            "join": [
+              "input.locations_id",
+              ":fetchVerificationOptions"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -15510,7 +15550,12 @@
         "path": [
           "v1",
           "locations",
-          "{locationsId}:verify"
+          {
+            "join": [
+              "input.locations_id",
+              ":verify"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

@@ -976,11 +976,26 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
     for segment in &http.path {
         let ok = match segment {
             Value::String(text) => !text.is_empty() && text != "." && text != "..",
-            Value::Object(_) => literal(segment).is_some_and(Value::is_string),
+            Value::Object(object) => match object.get("join") {
+                // Segment composé : 2 à 4 parties, liaisons ou textes (identifiant suivi d'une
+                // action, {name}:batchUpdate de Google)
+                Some(Value::Array(parts)) if object.len() == 1 => {
+                    (2..=4).contains(&parts.len())
+                        && parts.iter().all(|part| match part {
+                            Value::String(text) => !text.is_empty() && !text.contains('/'),
+                            Value::Object(_) => literal(part).is_some_and(Value::is_string),
+                            _ => false,
+                        })
+                }
+                _ => literal(segment).is_some_and(Value::is_string),
+            },
             _ => false,
         };
         if !ok {
-            refuse("http.path : segments textes, liaisons ou { \"$value\": texte }".into());
+            refuse(
+                "http.path : segments textes, liaisons, { \"$value\": texte } ou { \"join\": [parties] }"
+                    .into(),
+            );
         }
     }
     if http.query.len() > crate::request::MAX_QUERY_PARAMS {

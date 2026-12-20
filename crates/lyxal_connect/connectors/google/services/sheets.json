@@ -1743,7 +1743,12 @@
           "spreadsheets",
           "input.spreadsheet_id",
           "sheets",
-          "{sheetId}:copyTo"
+          {
+            "join": [
+              "input.sheet_id",
+              ":copyTo"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -2262,7 +2267,12 @@
           "spreadsheets",
           "input.spreadsheet_id",
           "values",
-          "{range}:append"
+          {
+            "join": [
+              "input.range",
+              ":append"
+            ]
+          }
         ],
         "query": {
           "responseDateTimeRenderOption": "input.response_date_time_render_option",
@@ -2356,7 +2366,12 @@
           "spreadsheets",
           "input.spreadsheet_id",
           "values",
-          "{range}:clear"
+          {
+            "join": [
+              "input.range",
+              ":clear"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -4409,7 +4424,12 @@
         "path": [
           "v4",
           "spreadsheets",
-          "{spreadsheetId}:batchUpdate"
+          {
+            "join": [
+              "input.spreadsheet_id",
+              ":batchUpdate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -4575,7 +4595,12 @@
         "path": [
           "v4",
           "spreadsheets",
-          "{spreadsheetId}:getByDataFilter"
+          {
+            "join": [
+              "input.spreadsheet_id",
+              ":getByDataFilter"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

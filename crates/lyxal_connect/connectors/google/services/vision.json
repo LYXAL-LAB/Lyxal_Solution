@@ -1064,7 +1064,12 @@
         "path": [
           "v1",
           "operations",
-          "{operationsId}:cancel"
+          {
+            "join": [
+              "input.operations_id",
+              ":cancel"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -3639,7 +3644,12 @@
           "locations",
           "input.locations_id",
           "productSets",
-          "{productSetsId}:addProduct"
+          {
+            "join": [
+              "input.product_sets_id",
+              ":addProduct"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -3737,7 +3747,12 @@
           "locations",
           "input.locations_id",
           "productSets",
-          "{productSetsId}:removeProduct"
+          {
+            "join": [
+              "input.product_sets_id",
+              ":removeProduct"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

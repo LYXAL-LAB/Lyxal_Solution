@@ -1439,7 +1439,12 @@
           "groups",
           "input.groups_id",
           "memberships",
-          "{membershipsId}:modifyMembershipRoles"
+          {
+            "join": [
+              "input.memberships_id",
+              ":modifyMembershipRoles"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

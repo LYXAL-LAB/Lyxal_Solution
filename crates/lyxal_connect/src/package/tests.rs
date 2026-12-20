@@ -200,6 +200,15 @@ fn declaration_rules() {
         &|s| s["operations"][2]["http"]["path"] = json!(["..", "admin"]),
         "http.path",
     );
+    // Segment composé : une seule partie, ou une partie qui contient « / »
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id"] }]),
+        "http.path",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id", ":a/b"] }]),
+        "http.path",
+    );
     // message_send : fonctions propres absentes ou non déclarées
     check(
         &|s| s["operations"][1]["functions"] = json!({ "request": true }),

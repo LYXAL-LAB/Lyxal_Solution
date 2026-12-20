@@ -141,9 +141,22 @@ def singular(word: str) -> str:
     return word
 
 
+def plain_segments(segments: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Segments pour le nommage et la sortie : un paramètre suivi d'un suffixe collé redevient
+    un littéral (`{name}:batchUpdate`), comme un segment ordinaire du chemin."""
+    plain: list[tuple[str, str]] = []
+    for kind, text in segments:
+        if kind == "suffix":
+            plain[-1] = ("lit", "{" + plain[-1][1] + "}" + text)
+        else:
+            plain.append((kind, text))
+    return plain
+
+
 def derived_name(method: str, segments: list[tuple[str, str]]) -> str:
     """Nom `<ressource>_<action>` dérivé du chemin et de la méthode (`GET /customers/{id}` →
     `customer_get`)."""
+    segments = plain_segments(segments)
     # Segments de version écartés : v1, v2.1, et versions datées (2026-09, 2027-03-beta : HubSpot)
     literals = [snake(s) for kind, s in segments if kind == "lit" and not re.fullmatch(r"v[0-9]+(\.[0-9]+)*|[0-9]{4}-[0-9]{2}(-[a-z]+)?", s)]
     ends_param = bool(segments) and segments[-1][0] == "param"
@@ -2194,6 +2207,12 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
         if not part:
             continue
         match = re.fullmatch(r"\{([^}]+)\}", part)
+        joined = re.fullmatch(r"\{([^}]+)\}(:[A-Za-z0-9_.~-]+)", part)
+        if joined:
+            # Identifiant suivi d'une action ({name}:batchUpdate de Google) : paramètre puis
+            # suffixe collé, segment composé { join: [...] } dans la déclaration
+            segments += [("param", joined.group(1)), ("suffix", joined.group(2))]
+            continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
     return segments
 
@@ -2541,7 +2560,8 @@ class Generator:
         if operation.graphql:
             return dict(operation.graphql["output"])
         schema = operation.response_schema
-        ends_param = bool(operation.segments) and operation.segments[-1][0] == "param"
+        plain = plain_segments(operation.segments)
+        ends_param = bool(plain) and plain[-1][0] == "param"
         if operation.effect != "read" or ends_param or schema.get("type") == "array":
             return None
         properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
@@ -2553,7 +2573,7 @@ class Generator:
             chosen = arrays[0]
         if chosen is None:
             return None
-        literal = [s for kind, s in operation.segments if kind == "lit"]
+        literal = [s for kind, s in plain if kind == "lit"]
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
         key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
@@ -2812,6 +2832,10 @@ class Generator:
             http["base_url"] = own_base
         http["path"] = []
         for kind, text in operation.segments:
+            if kind == "suffix":
+                # Suffixe collé au paramètre précédent : segment composé
+                http["path"][-1] = {"join": [http["path"][-1], text]}
+                continue
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
@@ -3073,6 +3097,9 @@ class Generator:
         segments = []
         for kind, text in operation.segments:
             value = values.get(model["path"][text]) if kind == "param" else text
+            if kind == "suffix":
+                segments[-1] += quote(text, safe="!$&'()*+,;=:@-._~")
+                continue
             segments.append(quote(as_text(value), safe="!$&'()*+,;=:@-._~"))
         request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
         query = {}

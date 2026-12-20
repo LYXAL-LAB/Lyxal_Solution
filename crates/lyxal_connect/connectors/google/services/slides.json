@@ -2403,7 +2403,12 @@
         "path": [
           "v1",
           "presentations",
-          "{presentationId}:batchUpdate"
+          {
+            "join": [
+              "input.presentation_id",
+              ":batchUpdate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

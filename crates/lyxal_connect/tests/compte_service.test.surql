@@ -49,8 +49,8 @@
 {
     LET $pkg = fn::test_connector_google();
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
-    LET $with = |$entry: object| fn::connect_definition_check({ data: object::extend($pkg.header, { auth: array::concat(array::filter($pkg.header.auth, |$a| $a.kind != "oauth2_jwt_bearer"), [$entry]) }), connector: "google", version: "0.1.1", major: 0, operations: $pkg.profiles, schemes: $schemes });
-    LET $declared = fn::connect_definition_check({ data: $pkg.header, connector: "google", version: "0.1.1", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| fn::connect_definition_check({ data: object::extend($pkg.header, { auth: array::concat(array::filter($pkg.header.auth, |$a| $a.kind != "oauth2_jwt_bearer"), [$entry]) }), connector: "google", version: "0.1.2", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $declared = fn::connect_definition_check({ data: $pkg.header, connector: "google", version: "0.1.2", major: 0, operations: $pkg.profiles, schemes: $schemes });
     LET $no_token = $with({ kind: "oauth2_jwt_bearer", apply: "bearer" });
     LET $authorize = $with({ kind: "oauth2_jwt_bearer", apply: "bearer", token_url: "https://oauth2.googleapis.com/token", authorize_url: "https://accounts.google.com/o/oauth2/v2/auth" });
     LET $revoke = $with({ kind: "oauth2_jwt_bearer", apply: "bearer", token_url: "https://oauth2.googleapis.com/token", revoke_url: "https://oauth2.googleapis.com/revoke" });

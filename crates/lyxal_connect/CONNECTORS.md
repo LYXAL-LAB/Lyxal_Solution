@@ -171,7 +171,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
 | `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; sans étiquette `{…}`, paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
-| `path` | segments (liaison ou littéral chacun), 32 au plus, jamais `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google), 32 au plus, jamais `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
 | `query` | nom → liaison ou littéral |
 | `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
 | `json_headers` | nom → **gabarit d'objet**, sérialisé en JSON par Rust dans l'en-tête (caractères hors ASCII en `\uXXXX`), contrôlé comme un en-tête (`Dropbox-API-Arg`, décision L45) |

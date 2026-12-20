@@ -79,6 +79,13 @@ RETURN fn::connect_declared_request({ http: { method: "GET", base_url: "https://
         == { method: "GET", base_url: "https://places.googleapis.com/v1", path: ["places", "p-1"], query: {}, headers: {}, auth: "default" }
     AND fn::connect_declared_request({ http: { method: "GET", path: ["items"] } }, { input: {} }).base_url IS NONE;
 
+-- test: requête : segment composé (identifiant suivi d'une action), partie absente
+-- en tant que: runner
+RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadsheets", { join: ["input.id", ":batchUpdate"] }] } }, { input: { id: "s 1" } }).path
+        == ["spreadsheets", "s 1:batchUpdate"]
+    AND fn::connect_declared_segment({ join: ["input.n", ":wait"] }, { input: { n: 7 } }) = "7:wait"
+    AND fn::connect_declared_segment({ join: ["input.absent", ":cancel"] }, { input: {} }) IS NONE;
+
 -- test: requête de la page suivante : paramètre, champ du corps, adresse complète
 -- en tant que: runner
 {

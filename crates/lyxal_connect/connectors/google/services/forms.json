@@ -900,7 +900,12 @@
           "forms",
           "input.form_id",
           "watches",
-          "{watchId}:renew"
+          {
+            "join": [
+              "input.watch_id",
+              ":renew"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -1117,7 +1122,12 @@
         "path": [
           "v1",
           "forms",
-          "{formId}:batchUpdate"
+          {
+            "join": [
+              "input.form_id",
+              ":batchUpdate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"
@@ -1237,7 +1247,12 @@
         "path": [
           "v1",
           "forms",
-          "{formId}:setPublishSettings"
+          {
+            "join": [
+              "input.form_id",
+              ":setPublishSettings"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

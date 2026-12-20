@@ -2068,7 +2068,12 @@
         "path": [
           "v1",
           "documents",
-          "{documentId}:batchUpdate"
+          {
+            "join": [
+              "input.document_id",
+              ":batchUpdate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

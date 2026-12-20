@@ -3234,7 +3234,12 @@
           "input.customer_id",
           "devices",
           "chromeos",
-          "{deviceId}:issueCommand"
+          {
+            "join": [
+              "input.device_id",
+              ":issueCommand"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

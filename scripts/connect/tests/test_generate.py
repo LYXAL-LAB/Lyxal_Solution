@@ -645,6 +645,28 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_joined_path_segments(self):
+        # Identifiant suivi d'une action collée ({name}:batchUpdate de Google) : paramètre puis
+        # suffixe, segment composé dans la déclaration, nom dérivé inchangé
+        segments = generate.path_segments("/v4/spreadsheets/{spreadsheetId}:batchUpdate", "/v4")
+        self.assertEqual(segments, [("lit", "spreadsheets"), ("param", "spreadsheetId"), ("suffix", ":batchUpdate")])
+        self.assertEqual(generate.plain_segments(segments), [("lit", "spreadsheets"), ("lit", "{spreadsheetId}:batchUpdate")])
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}:archive"] = {"post": {
+            "operationId": "archiveWidget", "tags": ["widgets"],
+            "parameters": [{"name": "widget_id", "in": "path", "required": True, "schema": {"type": "string"}, "example": "w 1"}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            found = [op for op in workspace.operations().values() if op["http"]["path"] and isinstance(op["http"]["path"][-1], dict)]
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0]["http"]["path"][-1], {"join": ["input.widget_id", ":archive"]})
+            case = json.loads((workspace.cases / f"{found[0]['id']}.json").read_text(encoding="utf-8"))
+            self.assertTrue(case["request"]["path"].endswith("/widgets/w%201:archive"), case["request"]["path"])
+        finally:
+            workspace.close()
+
     def test_empty_strings_and_query_omitted(self):
         # [inputs] empty_strings : texte vide accepté dans un champ facultatif d'un corps
         # d'écriture (jamais dans un champ exigé, un élément de liste ni hors d'un corps)

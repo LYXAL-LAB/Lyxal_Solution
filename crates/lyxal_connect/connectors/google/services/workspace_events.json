@@ -806,7 +806,12 @@
         "path": [
           "v1",
           "subscriptions",
-          "{subscriptionsId}:reactivate"
+          {
+            "join": [
+              "input.subscriptions_id",
+              ":reactivate"
+            ]
+          }
         ],
         "query": {
           "fields": "input.fields"

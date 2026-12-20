@@ -1132,7 +1132,7 @@ licence : ils ne sont **pas recopiés** dans le dépôt (`[source] download` sur
 | Contenus | Variante `<nom>_upload` des méthodes qui reçoivent un contenu (`multipart_related`, `uploadType=multipart`), variante `<nom>_download` des méthodes qui rendent un contenu (`alt=media`, sortie binaire), export de Drive rendu directement ; 4 Mio au plus dans chaque sens |
 | Libellés | Libellés français des 1 755 opérations générées écrits un à un (`[labels_fr]`, glossaire `scripts/connect/glossaire.toml`) ; description `lyxal_i18n` du connecteur mise à jour |
 | Cas | Un cas enregistré par opération, plus un `404` et un `429` par service (1 839 fichiers), rejoués par `tests/it/execute.rs` (groupe propre `recorded_cases_google`, hôte reçu contrôlé) |
-| Version | `0.1.1` (régime pré-production) |
+| Version | `0.1.2` (régime pré-production) |
 
 Opérations écrites à la main gardées : `userinfo` (essai, « qui suis-je ») ; Agenda :
 `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`,
@@ -1175,6 +1175,7 @@ Générateur (`scripts/connect/generate.py`), changements de la PR V1-3, essayé
 | Point | Décision |
 | :--- | :--- |
 | Adresse de base par opération | Les API Google sont servies par 43 hôtes : `http.base_url` ajouté aux opérations déclarées (socle Rust et SurrealQL) plutôt qu'une adresse complète `url` (qui écarte `path` et `query`) ou un connecteur par API (le plan veut un connecteur `google`) |
+| Segments composés | Identifiant suivi d'une action collée (`{name}:batchUpdate`, 248 opérations dans 25 services) : segment `{ "join": [...] }` de la déclaration, mis bout à bout par `fn::connect_declared_segment` et contrôlé par `ConnectorPackage` (2 à 4 parties, sans `/`) ; relevé par la revue de la PR (le paramètre restait littéral) |
 | Générateur commun modifié | Changements nécessaires listés ci-dessus (réunion de documents, portées en alternatives, médias, `name_skip`, `max_depth`) ; aucun changement de comportement pour les autres connecteurs (`--check` rejoué) |
 | Spécifications non recopiées | Aucune licence déclarée par les documents Discovery (conditions d'utilisation des API Google seulement) |
 | Périmètre de Vertex AI | Ressources d'inférence seulement (modèles publiés, points de terminaison, contenus mis en cache, corpus RAG, travaux par lots et de réglage) ; 1 082 méthodes d'administration de la plateforme exclues (`only_reason`) ; passerelles `invoke` et `science` exclues |
@@ -1189,7 +1190,7 @@ Générateur (`scripts/connect/generate.py`), changements de la PR V1-3, essayé
 | Opérations générées et écrites à la main | Agenda, Drive et Gmail : les opérations générées (Gmail sur `gmail.googleapis.com`) coexistent avec les opérations écrites à la main, gardées sous leurs noms ; noms générés qui entraient en collision renommés (`calendar_event_search`, `calendar_event_replace`, `drive_file_search`) ; `drive_file_get` remplacée par l'opération générée |
 | Noms | Noms dérivés trompeurs corrigés dans `[names]` (pluriels mal tronqués, versions dans les noms, noms trop longs raccourcis) |
 | Cas enregistrés | Hôte de la requête reçue contrôlé quand le cas le déclare (adresse de base propre à l'opération) ; groupe de rejeu propre à Google (taille) |
-| Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+| Version | `0.1.2` (régénération sur la `0.1.0` de la V1, puis segments composés) |
 
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 
