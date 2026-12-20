@@ -1,0 +1,2606 @@
+{
+  "operations": [
+    {
+      "id": "device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils",
+        "en": "List the devices"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "devices"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un appareil",
+        "en": "Create a device"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "alternative_security_ids": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "identityProvider": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "approximate_last_sign_in_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "compliance_expiration_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_metadata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_ownership": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_version": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enrollment_profile_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enrollment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_compliant": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_managed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_management_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_rooted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "management_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "manufacturer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mdm_app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_last_sync_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_security_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_sync_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "operating_system": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "operating_system_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "physical_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "profile_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "system_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "trust_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "devices"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "deletedDateTime": "input.deleted_date_time",
+            "accountEnabled": "input.account_enabled",
+            "alternativeSecurityIds": "input.alternative_security_ids",
+            "approximateLastSignInDateTime": "input.approximate_last_sign_in_date_time",
+            "complianceExpirationDateTime": "input.compliance_expiration_date_time",
+            "deviceCategory": "input.device_category",
+            "deviceId": "input.device_id",
+            "deviceMetadata": "input.device_metadata",
+            "deviceOwnership": "input.device_ownership",
+            "deviceVersion": "input.device_version",
+            "displayName": "input.display_name",
+            "enrollmentProfileName": "input.enrollment_profile_name",
+            "enrollmentType": "input.enrollment_type",
+            "isCompliant": "input.is_compliant",
+            "isManaged": "input.is_managed",
+            "isManagementRestricted": "input.is_management_restricted",
+            "isRooted": "input.is_rooted",
+            "managementType": "input.management_type",
+            "manufacturer": "input.manufacturer",
+            "mdmAppId": "input.mdm_app_id",
+            "model": "input.model",
+            "onPremisesLastSyncDateTime": "input.on_premises_last_sync_date_time",
+            "onPremisesSecurityIdentifier": "input.on_premises_security_identifier",
+            "onPremisesSyncEnabled": "input.on_premises_sync_enabled",
+            "operatingSystem": "input.operating_system",
+            "operatingSystemVersion": "input.operating_system_version",
+            "physicalIds": "input.physical_ids",
+            "profileType": "input.profile_type",
+            "registrationDateTime": "input.registration_date_time",
+            "systemLabels": "input.system_labels",
+            "trustType": "input.trust_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_delta",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements des appareils",
+        "en": "Delta: the devices"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "delta()"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$select": "input.select",
+          "$orderby": "input.orderby",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "delta"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_get_by_ids",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des appareils par leurs identifiants",
+        "en": "Get by ids: the devices"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "devices",
+          "getByIds"
+        ],
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "types": "input.types"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "get_by_ids"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appareil",
+        "en": "Get a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un appareil",
+        "en": "Update a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "alternative_security_ids": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "identityProvider": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": -2147483648,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "approximate_last_sign_in_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "compliance_expiration_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "body_device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_metadata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_ownership": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_version": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enrollment_profile_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enrollment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_compliant": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_managed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_management_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_rooted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "management_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "manufacturer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mdm_app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_last_sync_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_security_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_sync_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "operating_system": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "operating_system_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "physical_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "profile_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "system_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "trust_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "devices",
+          "input.device_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "deletedDateTime": "input.deleted_date_time",
+            "accountEnabled": "input.account_enabled",
+            "alternativeSecurityIds": "input.alternative_security_ids",
+            "approximateLastSignInDateTime": "input.approximate_last_sign_in_date_time",
+            "complianceExpirationDateTime": "input.compliance_expiration_date_time",
+            "deviceCategory": "input.device_category",
+            "deviceId": "input.body_device_id",
+            "deviceMetadata": "input.device_metadata",
+            "deviceOwnership": "input.device_ownership",
+            "deviceVersion": "input.device_version",
+            "displayName": "input.display_name",
+            "enrollmentProfileName": "input.enrollment_profile_name",
+            "enrollmentType": "input.enrollment_type",
+            "isCompliant": "input.is_compliant",
+            "isManaged": "input.is_managed",
+            "isManagementRestricted": "input.is_management_restricted",
+            "isRooted": "input.is_rooted",
+            "managementType": "input.management_type",
+            "manufacturer": "input.manufacturer",
+            "mdmAppId": "input.mdm_app_id",
+            "model": "input.model",
+            "onPremisesLastSyncDateTime": "input.on_premises_last_sync_date_time",
+            "onPremisesSecurityIdentifier": "input.on_premises_security_identifier",
+            "onPremisesSyncEnabled": "input.on_premises_sync_enabled",
+            "operatingSystem": "input.operating_system",
+            "operatingSystemVersion": "input.operating_system_version",
+            "physicalIds": "input.physical_ids",
+            "profileType": "input.profile_type",
+            "registrationDateTime": "input.registration_date_time",
+            "systemLabels": "input.system_labels",
+            "trustType": "input.trust_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un appareil",
+        "en": "Delete a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "devices",
+          "input.device_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_check_member_groups",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'appartenance d'un appareil à des groupes",
+        "en": "Check member groups: a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "devices",
+          "input.device_id",
+          "checkMemberGroups"
+        ],
+        "body": {
+          "json": {
+            "groupIds": "input.group_ids"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "check_member_groups"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_extension_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extensions d'un appareil",
+        "en": "List the extensions of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "extensions"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "extensions"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_extension_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une extension d'un appareil",
+        "en": "Create an extension of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "devices",
+          "input.device_id",
+          "extensions"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_extension_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une extension d'un appareil",
+        "en": "Get an extension of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_extension_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une extension d'un appareil",
+        "en": "Update an extension of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "devices",
+          "input.device_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_extension_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une extension d'un appareil",
+        "en": "Delete an extension of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "devices",
+          "input.device_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_get_member_groups",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'un appareil",
+        "en": "Get member groups: a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "security_enabled_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "devices",
+          "input.device_id",
+          "getMemberGroups"
+        ],
+        "body": {
+          "json": {
+            "securityEnabledOnly": "input.security_enabled_only"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "get_member_groups"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_member_of_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appartenances directes d'un appareil",
+        "en": "List the memberships of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "memberOf"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "member_of"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_member_of_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une appartenance directe d'un appareil",
+        "en": "Get a membership of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "memberOf",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_registered_owner_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propriétaires inscrits d'un appareil",
+        "en": "List the registered owners of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "registeredOwners"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "registered_owners"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "device_registered_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs inscrits d'un appareil",
+        "en": "List the registered users of a device"
+      },
+      "input": {
+        "fields": {
+          "device_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "devices",
+          "input.device_id",
+          "registeredUsers"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "registered_users"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    }
+  ]
+}

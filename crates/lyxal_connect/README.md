@@ -22,7 +22,8 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B
 générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
 Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la **PR V1-1**
 (Stripe complet, généré depuis sa spécification), la **PR V1-2** (Slack complet, Web API
-générée) et la **PR V1-3** (connecteur Google généré, 36 services) ; la suite est dans
+générée), la **PR V1-3** (connecteur Google généré, 36 services) et la **PR V1-4** (connecteur
+Microsoft généré, 29 services de Graph) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -31,7 +32,7 @@ générée) et la **PR V1-3** (connecteur Google généré, 36 services) ; la su
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph v1.0 généré depuis `msgraph-metadata` : 2 669 opérations dans 29 services, dont Outlook, agenda, OneDrive, SharePoint, Excel, Teams, Planner, To Do, OneNote, Entra ID, Intune et sécurité ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
@@ -1191,6 +1192,75 @@ Générateur (`scripts/connect/generate.py`), changements de la PR V1-3, essayé
 | Noms | Noms dérivés trompeurs corrigés dans `[names]` (pluriels mal tronqués, versions dans les noms, noms trop longs raccourcis) |
 | Cas enregistrés | Hôte de la requête reçue contrôlé quand le cas le déclare (adresse de base propre à l'opération) ; groupe de rejeu propre à Google (taille) |
 | Version | `0.1.2` (régénération sur la `0.1.0` de la V1, puis segments composés) |
+
+## Connecteurs de la V1, PR V1-4 : Microsoft complet
+
+Le connecteur `microsoft` est désormais **généré** par `scripts/connect/generate.py` depuis la
+description OpenAPI de Microsoft Graph v1.0 publiée par Microsoft (`microsoftgraph/msgraph-metadata`,
+`openapi/v1.0/openapi.yaml`, licence MIT), relu (points de `coverage.md` cochés après relecture)
+et complété par les opérations écrites à la main de la V1, gardées telles quelles (elles ont des
+fonctions propres : `connectors/microsoft/functions/microsoft.surql`). La description est
+**recopiée compressée** (`specs/microsoft/openapi.yaml.gz`, 2,1 Mio pour 45 Mio de YAML) avec sa
+licence (`specs/microsoft/LICENSE`) ; son empreinte est celle du contenu décompressé, égale à
+celle du fichier publié.
+
+| Élément | Valeur |
+| :--- | :--- |
+| Services | 29 services (plan §8.1) : `account`, `outlook`, `calendar`, `contacts`, `people`, `onedrive`, `excel`, `sharepoint`, `teams`, `chats`, `teamwork`, `communications`, `planner`, `todo`, `onenote`, `users`, `groups`, `directory`, `applications`, `identity`, `role_management`, `intune`, `devices`, `security`, `reports`, `bookings`, `education`, `subscriptions`, `search` |
+| Opérations | 2 669 : 2 658 générées, 11 écrites à la main ; 15 585 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images) |
+| Périmètre | 127 règles `[[scope.rules]]` (chemin en expression régulière, méthodes, service ou raison d'exclusion), lues dans l'ordre ; chemins canoniques retenus sur deux ou trois niveaux (`/me/…` pour les ressources de l'utilisateur connecté, `/users/{id}` et `/groups/{id}` au premier niveau, `/sites`, `/teams`, `/drives`, `/planner`, `/deviceManagement`…) |
+| Moyens | OAuth 2.0 (code d'autorisation PKCE S256, locataire en étiquette d'adresse) et connexion d'application `client_credentials`, inchangés |
+| Portées | Aucune portée déclarée par la description de Graph : les opérations générées n'en exigent aucune (refus de Graph en `403` traduit en `CONNECT_SCOPE_MISSING` par le style d'erreur `graph`) ; les opérations écrites à la main gardent les leurs |
+| Entrées | Propriétés de navigation (`x-ms-navigationProperty`) jamais reprises en entrée, `@odata.type` jamais exigé, objets décrits sur 2 niveaux (`[inputs] max_depth`) ; `$select`, `$orderby` et `$expand` en textes à virgules ; règles de `lyxal_core` |
+| Effets | 62 actions en `POST` qui ne font que lire (appartenances, recherche, disponibilités, rapports d'Intune) déclarées en lecture (`[effects]`) |
+| Pagination, erreurs | Adresse complète `@odata.nextLink` (`next_url`, 542 listes), style d'erreur `graph`, débit déclaré de 10 requêtes par seconde par connexion |
+| Libellés | Libellés français des 2 658 opérations générées écrits un à un (`[labels_fr]`, glossaire `scripts/connect/glossaire.toml`) ; libellés anglais relus (`[labels_en]`, les résumés de la description étant souvent trompeurs ou recopiés) ; description `lyxal_i18n` du connecteur mise à jour |
+| Cas | Un cas enregistré par opération, plus un `404` et un `429` par service (2 727 fichiers), rejoués par `tests/it/execute.rs` (groupe propre `recorded_cases_microsoft`) |
+| Paquet | 9,1 Mio (16 Mio au plus) |
+| Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+
+Opérations écrites à la main gardées : `me` (essai, « qui suis-je »), `organization_get`
+(« qui suis-je » d'une connexion d'application) ; Outlook : `mail_send`, `mail_message_list`,
+`mail_message_changes` ; agenda : `calendar_event_create`, `calendar_event_list`,
+`calendar_event_changes` ; OneDrive : `drive_item_list`, `drive_file_upload`,
+`drive_item_changes`. Les 9 opérations générées de mêmes requêtes sont exclues (« écrite à la
+main »). Les déclencheurs (`mail_messages` et `calendar_events` par abonnement Graph,
+`mail_changes`, `calendar_changes`, `drive_changes` par requête delta) sont inchangés.
+
+Générateur (`scripts/connect/generate.py`), changements de la PR V1-4, essayés par
+`scripts/connect/tests/test_generate.py` (classe `LargeApi`), sans changement de la sortie des
+autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
+
+* `[scope]` : périmètre d'une grande API, règles `[[scope.rules]]` (`path` en expression
+  régulière sur tout le chemin, `methods`, `service` ou `keep = false` et `reason`), raison des
+  opérations sans règle (`[scope] reason`) ; exclusions du périmètre comptées par raison dans
+  `coverage.md` au lieu d'être listées une à une ;
+* `[inputs] skip_marked` (extensions `x-…` qui écartent une propriété des entrées, comme
+  `readOnly`), `never_required` (propriétés jamais exigées) et `comma_lists` (liste `form` sans
+  `explode` lue comme un texte à virgules) ;
+* `[labels_en]` : libellé anglais relu, à la place du résumé de la spécification ;
+* description compressée (`<nom>.<suffixe>.gz`) lue décompressée, empreinte du contenu ;
+  description YAML lue par le lecteur en C de PyYAML quand il est compilé ; sans PyYAML, la
+  génération n'est pas rejouée (comme une spécification absente, `--check` rend 3).
+
+## Décisions prises en PR V1-4, absentes du plan (soumises au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Spécification recopiée compressée | Licence MIT : recopiée avec sa licence, mais en gzip (45 Mio en YAML, 2,1 Mio compressée) ; empreinte du contenu décompressé, égale à celle du fichier publié (`spec_watch.py`) |
+| Périmètre | Graph décrit 18 243 opérations (chaque ressource joignable par plusieurs chemins et navigations) : périmètre par règles (`[scope]`) limité aux chemins canoniques des 29 services, sous les limites du paquet (3 000 opérations, 16 Mio) ; chaque exclusion a sa raison, comptée dans `coverage.md` |
+| Services de l'inventaire hors de Graph | Power BI, Azure DevOps, Clarity, Dynamics 365 Business Central, Dataverse, Dynamics 365 CRM, Azure Blob Storage, Azure Storage, Azure OpenAI, SQL Server et Cosmos DB ne sont pas des API de Graph (autres hôtes, autres autorisations) : non faits dans `microsoft`, reportés (ROADMAP) ; Word couvert par les fichiers de OneDrive seulement ; Teams Bot par les notifications d'activité seulement |
+| Portées | La description ne déclare aucune portée et la table des permissions de `msgraph-metadata` n'a pas été trouvée à une adresse stable : aucune portée exigée par les opérations générées ; Graph refuse lui-même (`403` → `CONNECT_SCOPE_MISSING`) ; table des permissions à reprendre (ROADMAP) |
+| Générateur commun modifié | `[scope]`, `[inputs] skip_marked`, `never_required`, `comma_lists` (facultatif : le rendre général changeait Brevo et WhatsApp), `[labels_en]`, descriptions compressées ; aucun changement pour les autres connecteurs (`--check` rejoué) |
+| Navigations et `@odata.type` | Propriétés de navigation écartées des entrées (paquet de 52 Mio sinon) ; `@odata.type`, déclaré exigé par Graph pour le polymorphisme, jamais exigé |
+| Profondeur des entrées | `[inputs] max_depth = 2` (comme Google) : au-delà, objet contrôlé par sa taille sérialisée seulement |
+| Actions en lecture | 62 actions en `POST` qui ne font que lire déclarées `read` (`[effects]`) : reprises comme des lectures |
+| Noms | Noms générés tenus dans `[names]` (deux mots au moins, ressource au singulier, action ou verbe CRUD ; conteneurs `/me`, `/deviceManagement`… en dernier recours) ; collisions avec les opérations écrites à la main levées par le périmètre |
+| Libellés anglais | Résumés de Graph souvent faux (« Get open extension » pour une liste de messages) : libellés anglais relus écrits dans `[labels_en]` |
+| Contenus bruts | `$value`, contenu d'un fichier, photos, images de marque et contenu OneNote exclus (corps ou réponses binaires : fonctions propres ou flux, ROADMAP) |
+| Groupe de rejeu | Groupe propre `recorded_cases_microsoft` (taille) |
+| Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
+| Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 

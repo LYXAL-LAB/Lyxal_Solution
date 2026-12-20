@@ -1,0 +1,4736 @@
+{
+  "operations": [
+    {
+      "id": "todo_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés de To Do du compte connecté",
+        "en": "Get the me todo root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "output": {
+        "pointer": "/lists",
+        "key": "todo"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "todo_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés de To Do du compte connecté",
+        "en": "Update the me todo root"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "todo_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les propriétés de To Do du compte connecté",
+        "en": "Delete the me todo root"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_todo_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes",
+        "en": "List the lists"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "lists"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_todo_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste",
+        "en": "Create a list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_owner": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "wellknown_list_name": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "defaultList",
+                    "flaggedEmails",
+                    "unknownFutureValue"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "displayName": "input.display_name",
+            "isOwner": "input.is_owner",
+            "isShared": "input.is_shared",
+            "wellknownListName": "input.wellknown_list_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "todo_list_delta",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements des listes",
+        "en": "Delta: the lists"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "delta()"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$select": "input.select",
+          "$orderby": "input.orderby",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "delta"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_todo_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une liste",
+        "en": "Get a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_todo_list_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liste",
+        "en": "Update a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_owner": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "wellknown_list_name": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "defaultList",
+                    "flaggedEmails",
+                    "unknownFutureValue"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "displayName": "input.display_name",
+            "isOwner": "input.is_owner",
+            "isShared": "input.is_shared",
+            "wellknownListName": "input.wellknown_list_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_todo_list_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une liste",
+        "en": "Delete a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_extension_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extensions d'une liste",
+        "en": "List the extensions of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "extensions"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "extensions"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_extension_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une extension d'une liste",
+        "en": "Create an extension of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "extensions"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_extension_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une extension d'une liste",
+        "en": "Get an extension of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_extension_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une extension d'une liste",
+        "en": "Update an extension of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_extension_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une extension d'une liste",
+        "en": "Delete an extension of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches d'une liste",
+        "en": "List the tasks of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une tâche d'une liste",
+        "en": "Create a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "body_last_modified_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "has_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "importance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "low",
+                    "normal",
+                    "high"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_reminder_on": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_modified_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "recurrence": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "reminder_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "notStarted",
+                    "inProgress",
+                    "completed",
+                    "waitingOnOthers",
+                    "deferred"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "body": "input.body",
+            "bodyLastModifiedDateTime": "input.body_last_modified_date_time",
+            "categories": "input.categories",
+            "completedDateTime": "input.completed_date_time",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasAttachments": "input.has_attachments",
+            "importance": "input.importance",
+            "isReminderOn": "input.is_reminder_on",
+            "lastModifiedDateTime": "input.last_modified_date_time",
+            "recurrence": "input.recurrence",
+            "reminderDateTime": "input.reminder_date_time",
+            "startDateTime": "input.start_date_time",
+            "status": "input.status",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_delta",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements des tâches d'une liste",
+        "en": "Delta: the tasks of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "delta()"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$select": "input.select",
+          "$orderby": "input.orderby",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "delta"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une tâche d'une liste",
+        "en": "Get a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une tâche d'une liste",
+        "en": "Update a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "body_last_modified_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "has_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "importance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "low",
+                    "normal",
+                    "high"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_reminder_on": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_modified_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "recurrence": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "reminder_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "notStarted",
+                    "inProgress",
+                    "completed",
+                    "waitingOnOthers",
+                    "deferred"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "body": "input.body",
+            "bodyLastModifiedDateTime": "input.body_last_modified_date_time",
+            "categories": "input.categories",
+            "completedDateTime": "input.completed_date_time",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasAttachments": "input.has_attachments",
+            "importance": "input.importance",
+            "isReminderOn": "input.is_reminder_on",
+            "lastModifiedDateTime": "input.last_modified_date_time",
+            "recurrence": "input.recurrence",
+            "reminderDateTime": "input.reminder_date_time",
+            "startDateTime": "input.start_date_time",
+            "status": "input.status",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "list_task_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une tâche d'une liste",
+        "en": "Delete a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions d'envoi de pièce jointe d'une tâche d'une liste",
+        "en": "List the attachment sessions of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachmentSessions"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "attachment_sessions"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session d'envoi de pièce jointe d'une tâche d'une liste",
+        "en": "Get an attachment session of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachmentSessions",
+          "input.attachment_session_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_session_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une session d'envoi de pièce jointe d'une tâche d'une liste",
+        "en": "Update an attachment session of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "expiration_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "next_expected_ranges": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachmentSessions",
+          "input.attachment_session_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "content": "input.content",
+            "expirationDateTime": "input.expiration_date_time",
+            "nextExpectedRanges": "input.next_expected_ranges"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_session_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une session d'envoi de pièce jointe d'une tâche d'une liste",
+        "en": "Delete an attachment session of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachmentSessions",
+          "input.attachment_session_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pièces jointes d'une tâche d'une liste",
+        "en": "List the attachments of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachments"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une pièce jointe d'une tâche d'une liste",
+        "en": "Create an attachment of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_modified_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachments"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "contentType": "input.content_type",
+            "lastModifiedDateTime": "input.last_modified_date_time",
+            "name": "input.name",
+            "size": "input.size"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une pièce jointe d'une tâche d'une liste",
+        "en": "Get an attachment of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachments",
+          "input.attachment_base_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_attachment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une pièce jointe d'une tâche d'une liste",
+        "en": "Delete an attachment of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "attachments",
+          "input.attachment_base_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_checklist_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les éléments de liste de contrôle d'une tâche d'une liste",
+        "en": "List the checklist items of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "checklistItems"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "checklist_items"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_checklist_item_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un élément de liste de contrôle d'une tâche d'une liste",
+        "en": "Create a checklist item of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "checked_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_checked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "checklistItems"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "checkedDateTime": "input.checked_date_time",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "isChecked": "input.is_checked"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_checklist_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un élément de liste de contrôle d'une tâche d'une liste",
+        "en": "Get a checklist item of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "checklist_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "checklistItems",
+          "input.checklist_item_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_checklist_item_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un élément de liste de contrôle d'une tâche d'une liste",
+        "en": "Update a checklist item of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "checklist_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "checked_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_checked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "checklistItems",
+          "input.checklist_item_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "checkedDateTime": "input.checked_date_time",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "isChecked": "input.is_checked"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_checklist_item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un élément de liste de contrôle d'une tâche d'une liste",
+        "en": "Delete a checklist item of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "checklist_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "checklistItems",
+          "input.checklist_item_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_extension_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extensions d'une tâche d'une liste",
+        "en": "List the extensions of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "extensions"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "extensions"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_extension_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une extension d'une tâche d'une liste",
+        "en": "Create an extension of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "extensions"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_extension_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une extension d'une tâche d'une liste",
+        "en": "Get an extension of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_extension_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une extension d'une tâche d'une liste",
+        "en": "Update an extension of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_extension_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une extension d'une tâche d'une liste",
+        "en": "Delete an extension of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "extensions",
+          "input.extension_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_linked_resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources liées d'une tâche d'une liste",
+        "en": "List the linked resources of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "linkedResources"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "linked_resources"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_linked_resource_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une ressource liée d'une tâche d'une liste",
+        "en": "Create a linked resource of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "application_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "web_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "linkedResources"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "applicationName": "input.application_name",
+            "displayName": "input.display_name",
+            "externalId": "input.external_id",
+            "webUrl": "input.web_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_linked_resource_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ressource liée d'une tâche d'une liste",
+        "en": "Get a linked resource of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "linked_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "linkedResources",
+          "input.linked_resource_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_linked_resource_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ressource liée d'une tâche d'une liste",
+        "en": "Update a linked resource of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "linked_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "application_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "web_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "linkedResources",
+          "input.linked_resource_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "applicationName": "input.application_name",
+            "displayName": "input.display_name",
+            "externalId": "input.external_id",
+            "webUrl": "input.web_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_linked_resource_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une ressource liée d'une tâche d'une liste",
+        "en": "Delete a linked resource of a task of a list"
+      },
+      "input": {
+        "fields": {
+          "todo_task_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "todo_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "linked_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "todo",
+          "lists",
+          "input.todo_task_list_id",
+          "tasks",
+          "input.todo_task_id",
+          "linkedResources",
+          "input.linked_resource_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    }
+  ]
+}

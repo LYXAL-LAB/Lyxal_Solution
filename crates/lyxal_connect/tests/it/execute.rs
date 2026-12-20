@@ -1325,9 +1325,9 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["stripe"],
     &["slack"],
     &["google"],
+    &["microsoft"],
     &[
         "http",
-        "microsoft",
         "test_shop",
         "test_openapi",
         "test_graphql",
@@ -1424,8 +1424,13 @@ async fn recorded_cases_google() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_microsoft() {
     replay_group(9).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(10).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

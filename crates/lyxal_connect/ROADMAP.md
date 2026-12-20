@@ -74,7 +74,10 @@ Shopify) sont faites : voir le `README.md` (« Connecteurs du lot B, PR B1 », �
 
 ## Complétion des connecteurs de la V1
 
-Microsoft (29 services de Graph). Stripe (toute l'API) est
+Les quatre connecteurs de la V1 sont complétés (Stripe PR V1-1, Slack PR V1-2, Google PR V1-3,
+Microsoft PR V1-4 : voir le `README.md`). Restent, par connecteur :
+
+Stripe (toute l'API) est
 fait (PR V1-1 : voir le `README.md`) ; restent pour Stripe l'envoi d'un fichier
 (`POST /v1/files`) et le PDF d'un devis (`GET /v1/quotes/{quote}/pdf`), servis par l'hôte de
 contenu `files.stripe.com`, à écrire à la main (encodeur `multipart_form_data`, sortie binaire),
@@ -102,6 +105,31 @@ restent pour Google :
 * Entrées décrites au-delà de 2 niveaux d'objets (`[inputs] max_depth`) si la taille du paquet
   le permet (découpage en plusieurs connecteurs ou paquet plus compact).
 * Tâche planifiée `spec_watch.py --fetch` sur l'annuaire Discovery.
+
+Microsoft (29 services de Microsoft Graph v1.0) est fait (PR V1-4 : README, « Connecteurs de la
+V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Microsoft :
+
+* Portées par opération : la description OpenAPI de Graph n'en déclare aucune ; les opérations
+  générées n'exigent donc aucune portée de la connexion (refus de Graph en `403` traduit en
+  `CONNECT_SCOPE_MISSING`). Table des permissions de Graph (`msgraph-metadata`, permissions par
+  chemin) à lire par le générateur, puis régénération.
+* Services de l'inventaire hors de Graph : Power BI, Azure DevOps, Clarity, Dynamics 365
+  Business Central, Dataverse, Dynamics 365 CRM, Azure Blob Storage et Azure Storage, Azure
+  OpenAI, SQL Server, Cosmos DB (API, hôtes et autorisations propres) : connecteurs à part, à la
+  demande ou dans les lots C.
+* Contenus bruts (`$value`, contenu d'un fichier, photos, images de marque, contenu OneNote :
+  346 opérations exclues) : fonctions propres ou flux vers `lyxal_storage` (fichiers de plus de
+  4 Mio) ; dépôt d'un fichier par `drive_file_upload` (4 Mio) seulement.
+* Hors du périmètre retenu, à la demande : chemins secondaires d'un utilisateur ou d'un groupe
+  au-delà du premier niveau (mêmes opérations par `/me`, `/sites`, `/teams`, `/drives`),
+  Entra ID Governance (licence P2), navigations profondes d'Excel, de SharePoint, d'Intune et de
+  Teams, fonctions de calcul d'Excel, analyses de l'expérience utilisateur d'Intune
+  (`coverage.md`, comptes par raison).
+* Désactivation par organisation des écritures sensibles (suppressions, réinitialisations
+  d'appareils, mots de passe et clés d'applications), comme pour le lot B.
+* Entrées décrites au-delà de 2 niveaux d'objets si la taille du paquet le permet.
+* Tâche planifiée `spec_watch.py --fetch --max-bytes 67108864` (description de 45 Mio, au-delà
+  des 32 Mio permis par défaut).
 
 ## Lots C
 

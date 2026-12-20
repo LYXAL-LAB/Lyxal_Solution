@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "service_principal_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/servicePrincipals/exemple/oauth2PermissionGrants",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "clientId": "exemple",
+          "consentType": "exemple",
+          "principalId": "exemple",
+          "resourceId": "exemple",
+          "scope": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "oauth2_permission_grants": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "clientId": "exemple",
+        "consentType": "exemple",
+        "principalId": "exemple",
+        "resourceId": "exemple",
+        "scope": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

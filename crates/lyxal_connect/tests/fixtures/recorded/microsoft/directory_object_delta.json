@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/directoryObjects/delta()",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.nextLink": "exemple",
+      "@odata.deltaLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "deletedDateTime": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "delta": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "deletedDateTime": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

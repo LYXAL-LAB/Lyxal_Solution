@@ -59,6 +59,7 @@ from __future__ import annotations
 import argparse
 import base64
 import copy
+import gzip
 import hashlib
 import json
 import re
@@ -109,6 +110,15 @@ MEDIA_EXAMPLE_BASE64 = "Qm9uam91ciAh"
 
 class GenerateError(Exception):
     """Réglages ou spécification inutilisables."""
+
+
+class SpecUnavailable(GenerateError):
+    """Spécification non disponible localement (non recopiée dans le dépôt), ou illisible sur le
+    poste (description YAML sans le module PyYAML)."""
+
+
+class YamlUnavailable(SpecUnavailable):
+    """Description YAML sans le module PyYAML."""
 
 
 # ---------------------------------------------------------------------------
@@ -184,14 +194,28 @@ def derived_name(method: str, segments: list[tuple[str, str]]) -> str:
 # Lecture de la spécification
 # ---------------------------------------------------------------------------
 
+def spec_bytes(path: Path) -> bytes:
+    """Octets d'une description ; une description recopiée compressée (`<nom>.<suffixe>.gz`,
+    PR V1-4 : Microsoft Graph, 45 Mio en YAML) est lue décompressée."""
+    data = path.read_bytes()
+    return gzip.decompress(data) if path.suffix.lower() == ".gz" else data
+
+
+def spec_suffix(path: Path) -> str:
+    """Suffixe qui dit la forme d'une description (`.yaml` pour `openapi.yaml.gz`)."""
+    return Path(path.stem).suffix.lower() if path.suffix.lower() == ".gz" else path.suffix.lower()
+
+
 def load_document(path: Path) -> dict:
-    text = path.read_text(encoding="utf-8")
-    if path.suffix.lower() in (".yaml", ".yml"):
+    text = spec_bytes(path).decode("utf-8")
+    if spec_suffix(path) in (".yaml", ".yml"):
         try:
             import yaml  # noqa: PLC0415 (facultatif : seules les descriptions YAML l'exigent)
         except ImportError as error:
-            raise GenerateError("description YAML : le module yaml (PyYAML) n'est pas installé ; convertir en JSON") from error
-        document = yaml.safe_load(text)
+            raise YamlUnavailable("description YAML : le module yaml (PyYAML) n'est pas installé ; convertir en JSON") from error
+        # Lecteur en C quand il est compilé (même résultat, bien plus rapide sur une grande description)
+        loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+        document = yaml.load(text, Loader=loader)  # noqa: S506 (SafeLoader ou CSafeLoader)
     else:
         document = json.loads(text)
     if not isinstance(document, dict):
@@ -442,7 +466,8 @@ def spec_fingerprint(path: Path) -> str:
     extraction Windows ne change pas l'empreinte) ; répertoire Stone : SHA-256 de la liste triée des
     lignes `<nom>:<SHA-256 du fichier>` jointes par `LF`."""
     def digest(file: Path) -> str:
-        return hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        # Description compressée (`.gz`) : empreinte du contenu, égale à celle du fichier publié
+        return hashlib.sha256(spec_bytes(file).replace(b"\r\n", b"\n")).hexdigest()
     if not path.is_dir():
         return "sha256:" + digest(path)
     lines = sorted(f"{file.name}:{digest(file)}" for file in spec_files(path))
@@ -1754,6 +1779,23 @@ def stone_to_openapi(reader: StoneReader, settings: dict) -> dict:
 class Spec:
     def __init__(self, document: dict):
         self.document = document
+        # Propriétés jamais reprises en entrée outre celles en lecture seule ([inputs] skip_marked :
+        # extensions qui les marquent, navigations de Microsoft Graph) et jamais exigées
+        # ([inputs] never_required : « @odata.type » que Graph déclare exigé pour le polymorphisme)
+        self.skip_marks: tuple[str, ...] = ()
+        self.never_required: frozenset[str] = frozenset()
+
+    def skipped(self, node) -> bool:
+        """Propriété non reprise en entrée : lecture seule, ou marquée par une extension de
+        `[inputs] skip_marked`."""
+        resolved = self.resolve(node)
+        if resolved.get("readOnly"):
+            return True
+        return any((isinstance(node, dict) and node.get(mark)) or resolved.get(mark) for mark in self.skip_marks)
+
+    def required(self, schema: dict) -> set[str]:
+        """Propriétés exigées d'un objet, sans celles de `[inputs] never_required`."""
+        return set(schema.get("required", [])) - self.never_required
 
     def resolve(self, node, depth: int = 0):
         seen = 0
@@ -2007,10 +2049,9 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         properties = schema.get("properties") or {}
         if properties and depth < ctx.max_depth:
             fields = {}
-            required = set(schema.get("required", []))
+            required = ctx.spec.required(schema)
             for key, sub in properties.items():
-                sub_resolved = ctx.spec.resolve(sub)
-                if sub_resolved.get("readOnly"):
+                if ctx.spec.skipped(sub):
                     continue
                 steps, sub_nullable = pipeline(ctx, sub, key, f"{where}.{key}", depth + 1)
                 field = {"pipeline": steps}
@@ -2144,10 +2185,10 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
             return {}
         deep = depth >= MAX_DEPTH
         out = {}
-        required = set(schema.get("required", []))
+        required = spec.required(schema)
         for key, sub in (schema.get("properties") or {}).items():
             resolved = spec.resolve(sub)
-            if not full and resolved.get("readOnly"):
+            if not full and spec.skipped(sub):
                 continue
             if key in required or (not deep and (full or schema_example(resolved)[0])):
                 out[key] = synthesize(spec, sub, key, depth + 1, full)
@@ -2328,6 +2369,14 @@ class Generator:
         self.spec_path = spec_path
         document, self.spec_kind = read_spec(spec_path, settings)
         self.spec = Spec(document)
+        inputs_settings = settings.get("inputs") or {}
+        marks = inputs_settings.get("skip_marked", [])
+        never = inputs_settings.get("never_required", [])
+        if not isinstance(marks, list) or not all(isinstance(m, str) and m.startswith("x-") for m in marks):
+            raise GenerateError("[inputs] skip_marked : liste d'extensions x-… attendue")
+        if not isinstance(never, list) or not all(isinstance(n, str) and n for n in never):
+            raise GenerateError("[inputs] never_required : liste de noms de propriétés attendue")
+        self.spec.skip_marks, self.spec.never_required = tuple(marks), frozenset(never)
         self.ctx = Context(self.spec)
         depth = (settings.get("inputs") or {}).get("max_depth", MAX_DEPTH)
         if not isinstance(depth, int) or isinstance(depth, bool) or not 1 <= depth <= MAX_DEPTH:
@@ -2413,8 +2462,54 @@ class Generator:
 
     # -- opérations ----------------------------------------------------------
 
+    def scope_rules(self) -> list[dict] | None:
+        """Périmètre retenu d'une grande API (`[scope]`, PR V1-4 : Microsoft Graph, 18 000
+        opérations) : règles lues dans l'ordre, la première dont le motif (`path`, expression
+        régulière sur tout le chemin) trouve l'opération (et sa méthode, `methods`) décide ;
+        `keep = true` la retient (dans le service `service` s'il est donné), sinon elle est exclue
+        pour la raison `reason` ; sans règle, exclue pour `[scope] reason`."""
+        scope = self.settings.get("scope")
+        if scope is None:
+            return None
+        if not isinstance(scope.get("reason"), str) or not scope["reason"]:
+            raise GenerateError("[scope] reason : raison des opérations hors du périmètre attendue")
+        rules = []
+        for index, rule in enumerate(scope.get("rules", [])):
+            where = f"[[scope.rules]] n° {index + 1}"
+            if not isinstance(rule.get("path"), str):
+                raise GenerateError(f"{where} : path (expression régulière) attendu")
+            try:
+                pattern = re.compile(rule["path"])
+            except re.error as error:
+                raise GenerateError(f"{where} : path illisible ({error})") from error
+            methods = rule.get("methods")
+            if methods is not None and (not isinstance(methods, list) or not all(m in [x.upper() for x in METHODS] for m in methods)):
+                raise GenerateError(f"{where} : methods, liste de {', '.join(m.upper() for m in METHODS)} attendue")
+            keep = rule.get("keep", True)
+            if not isinstance(keep, bool):
+                raise GenerateError(f"{where} : keep booléen attendu")
+            if not keep and not (isinstance(rule.get("reason"), str) and rule["reason"]):
+                raise GenerateError(f"{where} : reason attendue pour une règle d'exclusion")
+            if keep and rule.get("service") is not None and not is_snake(str(rule["service"])):
+                raise GenerateError(f"{where} : service snake_case attendu")
+            rules.append({"pattern": pattern, "methods": methods, "keep": keep, "reason": rule.get("reason"),
+                          "service": rule.get("service"), "text": rule["path"]})
+        return rules
+
+    def scope_of(self, method: str, path: str) -> dict | None:
+        """Règle du périmètre qui décide d'une opération ; un dictionnaire `{ keep: False,
+        reason }` quand aucune ne la trouve ; aucune sans `[scope]`."""
+        if self.scope is None:
+            return None
+        for rule in self.scope:
+            if rule["pattern"].fullmatch(path) and (rule["methods"] is None or method.upper() in rule["methods"]):
+                return rule
+        return {"keep": False, "reason": self.settings["scope"]["reason"], "service": None}
+
     def collect(self, base_path: str) -> tuple[list[Operation], list[tuple[str, str, str]]]:
         excluded_settings = self.settings.get("exclude", {})
+        self.scope = self.scope_rules()
+        self.scope_services: dict[str, str] = {}
         kept, excluded = [], []
         for path, item in sorted((self.spec.document.get("paths") or {}).items()):
             item = self.spec.resolve(item)
@@ -2431,6 +2526,12 @@ class Generator:
                 if method in OTHER_METHODS:
                     excluded.append((key, f"méthode {method.upper()} non prise en charge par le transport", "automatique"))
                     continue
+                rule = self.scope_of(method, real_path)
+                if rule is not None and not rule["keep"]:
+                    excluded.append((key, rule["reason"], "périmètre"))
+                    continue
+                if rule is not None and rule["service"]:
+                    self.scope_services[key] = rule["service"]
                 if raw.get("x-lyxal-exclude"):
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
@@ -2489,6 +2590,9 @@ class Generator:
         return dict(fixed)
 
     def service_of(self, operation: Operation) -> str:
+        scoped = getattr(self, "scope_services", None)
+        if scoped and operation.key in scoped:
+            return scoped[operation.key]
         services = self.settings.get("services", {})
         for rule in services.get("prefix", []):
             if operation.path.startswith(rule["prefix"]):
@@ -2542,7 +2646,7 @@ class Generator:
             # Variables GraphQL : une entrée par argument du champ racine
             entries += [("body", k) for k in operation.body_schema.get("properties") or {}]
         elif operation.body_media and operation.body_schema.get("type", "object") == "object" and operation.body_schema.get("properties"):
-            entries += [("body", k) for k, v in operation.body_schema["properties"].items() if not self.spec.resolve(v).get("readOnly")]
+            entries += [("body", k) for k, v in operation.body_schema["properties"].items() if not self.spec.skipped(v)]
         elif operation.body_media:
             entries.append(("body", None))
         for where, name in entries:
@@ -2850,6 +2954,7 @@ class Generator:
         query_omitted = {str(q) for q in (self.settings.get("inputs") or {}).get("query_omitted", [])}
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
+        comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
@@ -2882,6 +2987,13 @@ class Generator:
                 # integers) : lu comme un entier positif (pagination page_number)
                 schema = resolved = {"type": "integer", "minimum": 1}
                 self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
+            if where == "query" and comma_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
+                    and parameter.get("style", "form") == "form":
+                # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
+                # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
+                # jamais un paramètre répété
+                schema = resolved = {"type": "string", "minLength": 1}
+                self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
             if where == "query" and deep_object and parameter.get("style") == "deepObject":
                 # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
                 # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
@@ -2934,7 +3046,7 @@ class Generator:
             model["body_kind"] = "multipart_related"
         elif operation.body_media:
             schema = operation.body_schema
-            required = set(schema.get("required", []))
+            required = self.spec.required(schema)
             form = operation.body_media == "application/x-www-form-urlencoded"
             # Formulaire à clés imbriquées ([body] form_encoder = "form_brackets", Stripe) : objets
             # et listes gardés, encodés par Rust en clés à crochets (a[b][0]=x)
@@ -2944,7 +3056,7 @@ class Generator:
             self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
             if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
                 for key, sub in (schema.get("properties") or {}).items():
-                    if self.spec.resolve(sub).get("readOnly"):
+                    if self.spec.skipped(sub):
                         continue
                     field_name = inputs[("body", key)]
                     sub_flat = self.spec.flatten(sub)[0]
@@ -2988,7 +3100,9 @@ class Generator:
         scopes = self.scopes(operation, oauth_schemes)
         if scopes:
             declaration["scopes"] = scopes
-        en = re.sub(r"\s+", " ", operation.summary).strip()[:200] or name
+        # Libellé anglais : résumé de la spécification, sauf libellé relu ([labels_en] : résumé
+        # absent, trompeur ou recopié d'une autre opération, PR V1-4 : Microsoft Graph)
+        en = self.settings.get("labels_en", {}).get(name) or re.sub(r"\s+", " ", operation.summary).strip()[:200] or name
         fr = self.settings.get("labels_fr", {}).get(name)
         if not fr:
             fr = (PLACEHOLDER_FR + en)[:200]
@@ -3414,10 +3528,22 @@ class Generator:
         if kept:
             lines += ["", "Écrites à la main et gardées : " + ", ".join(f"`{k}`" for k in kept) + "."]
         lines += ["", "## Opérations exclues", ""]
-        if excluded:
+        listed = [e for e in excluded if e[2] != "périmètre"]
+        if listed:
             lines += ["| Méthode et chemin | Raison | Origine |", "| :--- | :--- | :--- |"]
-            lines += [f"| `{key}` | {reason} | {origin} |" for key, reason, origin in sorted(excluded)]
-        else:
+            lines += [f"| `{key}` | {reason} | {origin} |" for key, reason, origin in sorted(listed)]
+        # Hors du périmètre retenu ([scope]) : comptées par raison, non listées une à une
+        outside: dict[str, int] = {}
+        for _, reason, origin in excluded:
+            if origin == "périmètre":
+                outside[reason] = outside.get(reason, 0) + 1
+        if outside:
+            if listed:
+                lines.append("")
+            lines += ["Hors du périmètre retenu (`[scope]` des réglages), par raison :", "",
+                      "| Raison | Opérations |", "| :--- | ---: |"]
+            lines += [f"| {reason} | {count} |" for reason, count in sorted(outside.items(), key=lambda item: (-item[1], item[0]))]
+        if not excluded:
             lines.append("Aucune.")
         automatic = [key for key, _, origin in excluded if origin == "automatique"]
         if automatic:
@@ -3686,10 +3812,6 @@ def generate(directory: Path, spec: Path | None = None) -> Result:
         raise SpecUnavailable(f"spécification absente : {spec}")
     generator = Generator(directory, settings, spec)
     return generator.run(Previous(directory, settings_text))
-
-
-class SpecUnavailable(GenerateError):
-    """Spécification non disponible localement (non recopiée dans le dépôt)."""
 
 
 def targets(directory: Path, result: Result) -> dict[Path, str]:

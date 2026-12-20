@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/policies/tokenIssuancePolicies",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "deletedDateTime": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "displayName": "exemple",
+          "definition": [
+            "exemple"
+          ],
+          "isOrganizationDefault": false,
+          "appliesTo": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "token_issuance_policies": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "deletedDateTime": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "displayName": "exemple",
+        "definition": [
+          "exemple"
+        ],
+        "isOrganizationDefault": false,
+        "appliesTo": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

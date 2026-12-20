@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "online_meeting_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/onlineMeetings/exemple/attendanceReports",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "externalEventInformation": [
+            {}
+          ],
+          "meetingEndDateTime": "2026-01-15T10:00:00Z",
+          "meetingStartDateTime": "2026-01-15T10:00:00Z",
+          "totalParticipantCount": -2147483648,
+          "attendanceRecords": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "attendance_reports": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "externalEventInformation": [
+          {}
+        ],
+        "meetingEndDateTime": "2026-01-15T10:00:00Z",
+        "meetingStartDateTime": "2026-01-15T10:00:00Z",
+        "totalParticipantCount": -2147483648,
+        "attendanceRecords": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

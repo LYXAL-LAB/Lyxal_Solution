@@ -1,9 +1,10 @@
 -- lyxal-test: assertions
--- Connecteur microsoft (Graph) : cas enregistrés de chaque opération, joués sous l'identité sans
--- droits des fonctions de connecteurs : requêtes attendues (chemins sous /v1.0, paramètres
--- $select et $top, vue d'agenda pour une période, téléversement par chemin), réponses (succès,
--- 202 de sendMail, 201 d'un événement, page suivante par @odata.nextLink décodée, jeton refusé,
--- débit avec Retry-After, droit refusé, indisponibilité).
+-- Connecteur microsoft (Graph) : opérations écrites à la main et une opération générée
+-- (user_list) ; les cas enregistrés des 2 669 opérations sont rejoués par tests/it/execute.rs.
+-- Joués sous l'identité sans droits des fonctions de connecteurs : requêtes attendues (chemins
+-- sous /v1.0, paramètres $select et $top, vue d'agenda pour une période, téléversement par
+-- chemin), réponses (succès, 202 de sendMail, 201 d'un événement, page suivante par
+-- @odata.nextLink décodée, jeton refusé, débit avec Retry-After, droit refusé, indisponibilité).
 -- connecteurs: microsoft
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -13,14 +14,24 @@
 {
     LET $pkg = fn::test_connector_microsoft();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "microsoft" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["me", "organization_get", "mail_send", "mail_message_list", "mail_message_changes", "calendar_event_create", "calendar_event_list", "calendar_event_changes", "drive_item_list", "drive_file_upload", "drive_item_changes"]
+    RETURN $data.id = "microsoft" AND $data.version = "0.1.1"
+        AND array::len($data.operations) = 2669 AND array::len($data.services) = 29
+        AND array::all(["me", "organization_get", "mail_send", "mail_message_list", "mail_message_changes", "calendar_event_create", "calendar_event_list", "calendar_event_changes", "drive_item_list", "drive_file_upload", "drive_item_changes"], |$id| $id IN $data.operations.id)
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"
         AND $data.auth[0].keep_alive_days = 30 AND $data.auth[0].default_scopes == ["offline_access", "User.Read"]
         AND $data.auth[1].kind = "oauth2_client_credentials" AND $data.auth[1].token_url = "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token"
         AND $data.auth[1].default_scopes == ["https://graph.microsoft.com/.default"] AND $data.auth[1].test.operation = "organization_get"
         AND $data.address_labels.tenant.source = "app"
         AND $data.base_url = "https://graph.microsoft.com/v1.0";
+};
+
+-- test: user_list (opération générée) : $select en texte à virgules, $top en texte, en-tête facultatif absent, page suivante par @odata.nextLink
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_microsoft().operations, |$o| $o.id = "user_list");
+    RETURN fn::connect_declared_request($op, { input: { select: "id,displayName", top: 5 }, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["users"], query: { "$select": "id,displayName", "$top": "5" }, headers: {}, auth: "default" }
+        AND $op.pagination == { style: "next_url", next: "/@odata.nextLink" } AND $op.errors.style = "graph";
 };
 
 -- test: me : requête et compte (identifiant, adresse, sinon nom principal) ; réponse illisible

@@ -754,6 +754,86 @@ class SeveralFiles(unittest.TestCase):
         self.assertEqual(generate.bracket_pairs({"a": {"b": [1, None, True]}, "c": None}), {"a[b][0]": "1", "a[b][2]": "true"})
 
 
+class LargeApi(unittest.TestCase):
+    """Réglages d'une grande API (PR V1-4, Microsoft Graph) : périmètre, propriétés écartées,
+    listes à virgules, libellés anglais relus, description compressée."""
+
+    def test_scope_rules_choose_service_and_count_exclusions(self):
+        settings = SETTINGS.replace("[test]", '[scope]\nreason = "hors du périmètre"\n\n'
+                                    '[[scope.rules]]\npath = "/v1/widgets/\\\\{[^/}]+\\\\}"\nkeep = false\nreason = "élément : liste suffisante"\n\n'
+                                    '[[scope.rules]]\npath = "/v1/widgets"\nmethods = ["GET"]\nservice = "widgets"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(sorted(workspace.operations()), ["widget_list"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("* Opérations : 1 générées, 2 exclues", coverage)
+            self.assertIn("| élément : liste suffisante | 1 |", coverage)
+            self.assertIn("| hors du périmètre | 1 |", coverage)
+            self.assertNotIn("`POST /v1/widgets`", coverage)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        for bad in ('[scope]\nreason = ""\n', '[scope]\nreason = "x"\n\n[[scope.rules]]\npath = "/v1/widgets"\nkeep = false\n',
+                    '[scope]\nreason = "x"\n\n[[scope.rules]]\npath = "/v1/widgets"\nmethods = ["FETCH"]\n'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
+    def test_marked_properties_comma_lists_and_english_labels(self):
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        body["required"] = ["name", "@odata.type"]
+        body["properties"]["@odata.type"] = {"type": "string"}
+        body["properties"]["owner"] = {"x-ms-navigationProperty": True, "type": "object", "properties": {"id": {"type": "string"}}}
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "$select", "in": "query", "style": "form", "explode": False,
+             "schema": {"type": "array", "items": {"type": "string", "enum": ["id", "name"]}}})
+        settings = SETTINGS.replace("[test]", '[inputs]\nskip_marked = ["x-ms-navigationProperty"]\nnever_required = ["@odata.type"]\n'
+                                    'comma_lists = true\n\n[labels_en]\nwidget_get = "Get a widget by its identifier"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            fields = operations["widget_create"]["input"]["fields"]
+            self.assertNotIn("owner", fields)
+            self.assertIn("odata_type", fields)
+            self.assertFalse(fields["odata_type"].get("required"))
+            self.assertTrue(fields["name"]["required"])
+            self.assertEqual(operations["widget_list"]["http"]["query"]["$select"], "input.select")
+            self.assertEqual(operations["widget_list"]["input"]["fields"]["select"]["pipeline"][0]["rule"], "required_string")
+            self.assertEqual(operations["widget_get"]["labels"]["en"], "Get a widget by its identifier")
+            self.assertEqual(operations["widget_list"]["labels"]["en"], "List widgets")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("widget_list.$select : liste sans explode lue comme un texte à virgules", coverage)
+        finally:
+            workspace.close()
+        for bad in ('[inputs]\nskip_marked = ["readOnly"]\n', '[inputs]\nnever_required = [""]\n'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
+    def test_compressed_description_is_read_and_fingerprinted_uncompressed(self):
+        import gzip  # noqa: PLC0415
+        import hashlib  # noqa: PLC0415
+        workspace = Workspace(MINIMAL, SETTINGS.replace('path = "spec.json"', 'path = "spec.json.gz"'))
+        try:
+            raw = json.dumps(MINIMAL).encode("utf-8")
+            (workspace.directory / "spec.json").unlink()
+            (workspace.directory / "spec.json.gz").write_bytes(gzip.compress(raw, mtime=0))
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(sorted(workspace.operations()), ["widget_create", "widget_get", "widget_list"])
+            self.assertEqual(generate.spec_fingerprint(workspace.directory / "spec.json.gz"), "sha256:" + hashlib.sha256(raw).hexdigest())
+            self.assertEqual(generate.spec_suffix(Path("openapi.yaml.gz")), ".yaml")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

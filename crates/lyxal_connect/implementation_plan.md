@@ -1686,6 +1686,38 @@ Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
   organisation des écritures sensibles.
 * **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR V1-3, absentes du plan ».
 
+### 8.1 quinquies. Exécution de la PR V1-4 (faite)
+
+* **Connecteur** `microsoft` régénéré depuis la description OpenAPI de Microsoft Graph v1.0
+  (`msgraph-metadata`, licence MIT : recopiée compressée avec sa licence dans
+  `specs/microsoft/`, empreinte du contenu notée) : 29 services ; 2 669 opérations : 2 658
+  générées, 11 écrites à la main gardées (fonctions propres), 15 585 des 18 243 opérations de la
+  description exclues avec leur raison (15 549 hors du périmètre `[scope]`, comptées par raison ;
+  23 dépréciées ; 13 à corps binaire) ; version `0.1.1`. OAuth 2.0 PKCE et connexion
+  d'application `client_credentials` inchangés ; aucune portée déclarée par la description
+  (aucune exigée par les opérations générées) ; pagination `next_url` sur `@odata.nextLink`,
+  erreurs `graph` ; 62 actions en lecture (`[effects]`). Déclencheurs et abonnements inchangés.
+* **Socle** : aucun changement (Rust, SurrealQL) ; aucune table, fonction publique, code
+  d'erreur ni droit nouveaux ; la table « Possibilités SurrealDB évaluées » est sans objet
+  (aucun schéma changé). Description `lyxal_i18n` du connecteur mise à jour
+  (`seeds/connect_i18n.surql`).
+* **Générateur** : `[scope]` (règles `[[scope.rules]]`, exclusions comptées par raison dans
+  `coverage.md`), `[inputs] skip_marked`, `never_required`, `comma_lists`, `[labels_en]`,
+  descriptions compressées (`.gz`) et lecteur YAML en C ; essais dans
+  `scripts/connect/tests/test_generate.py` (classe `LargeApi`) ; sortie des autres connecteurs
+  inchangée.
+* **Essais** : un cas enregistré par opération, plus un `404` et un `429` par service (2 727
+  cas), rejoués par `tests/it/execute.rs` (`recorded_cases_microsoft`).
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
+* **Écarts au tableau du §8.1** : Business Central, Dynamics 365, Power BI (et les autres lignes
+  « V1 (microsoft) » hors de Graph : Azure DevOps, Clarity, Dataverse, Azure Storage, Azure
+  OpenAI, SQL Server, Cosmos DB) ne sont pas des API de Graph : non faits, reportés (ROADMAP) ;
+  Graph décrit 18 243 opérations (et non 18 094).
+* **Non fait** (ROADMAP) : portées par opération (table des permissions de Graph) ; contenus
+  bruts et fichiers au-delà de 4 Mio ; navigations hors du périmètre ; désactivation par
+  organisation des écritures sensibles.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR V1-4, absentes du plan ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

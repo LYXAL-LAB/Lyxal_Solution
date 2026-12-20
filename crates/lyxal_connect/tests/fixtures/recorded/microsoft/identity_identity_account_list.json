@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/security/identities/identityAccounts",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "accounts": [
+            {}
+          ],
+          "cloudSecurityIdentifier": "exemple",
+          "displayName": "exemple",
+          "domain": "exemple",
+          "isEnabled": false,
+          "onPremisesSecurityIdentifier": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "identity_accounts": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "accounts": [
+          {}
+        ],
+        "cloudSecurityIdentifier": "exemple",
+        "displayName": "exemple",
+        "domain": "exemple",
+        "isEnabled": false,
+        "onPremisesSecurityIdentifier": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

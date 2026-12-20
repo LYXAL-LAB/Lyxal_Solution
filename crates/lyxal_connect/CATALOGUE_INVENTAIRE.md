@@ -257,6 +257,19 @@ par les services de l'espace et `workspace_events` ; Google Maps limité à Plac
 Validation (Routes et Geocoding absents de Discovery) ; Google Groups par Cloud Identity
 (`groups`) et l'API d'administration (`admin`).
 
+Lignes « V1 (microsoft) » et connecteur `microsoft` (PR V1-4, README « Connecteurs de la V1, PR
+V1-4 ») : 29 services de Microsoft Graph v1.0. Couvertes : Teams (`teams`, `chats`, `teamwork`,
+réunions et appels dans `communications` ; Teams Events par les événements virtuels de
+`communications`, Teams Bot par les notifications d'activité seulement), Outlook (`outlook`) et
+Outlook Calendar (`calendar`), Excel (`excel`, classeurs d'un fichier), OneDrive et OneDrive for
+Business (`onedrive`), To Do (`todo`), SharePoint (`sharepoint`), Entra ID (`users`, `groups`,
+`directory`, `applications`, `identity`, `role_management`, `devices`), Word (fichiers par
+`onedrive` seulement : Graph n'a pas d'API d'édition de documents Word), Planner (`planner`),
+People (`people`), OneNote (`onenote`), Graph Security (`security`), Intune (`intune`). Hors de
+Graph, non faites (ROADMAP) : Power BI, Azure DevOps, Clarity, Dynamics 365 Business Central,
+Dataverse, Dynamics 365 CRM, Azure Blob Storage et Azure Storage, Azure OpenAI, SQL Server,
+Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations).
+
 | # | Service | Catégorie | Authentification | OpenAPI ou spécification | Webhooks, déclencheurs | Présence | Rang Zapier | Intérêt FR | Lot |
 | --: | :-- | :-- | :-- | :-- | :-- | :-- | --: | :-- | :-- |
 | 1 | Pennylane | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | [référence](https://pennylane.readme.io/llms.txt) ✓ (≈ 190 op.) ; OpenAPI à confirmer | signature des abonnements (à confirmer) | 4 : MK NG PD ZP | 639 | très fort | B |
