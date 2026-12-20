@@ -34,15 +34,17 @@ du CTO et bilan »). Restent, pour les lots suivants ou pour le CTO :
   sous `REQUIRETLS` ; transfert scellé reçu par Gmail et Outlook.com (`arc=pass` attendu) et
   message d'une liste de confiance sous `p=reject` accepté ; outils publics de contrôle MTA-STS et
   DANE, politique de nos domaines vue de l'extérieur.
-* **Deux objectifs de durée non tenus** (README, « Mesures du lot 7 ») : écriture d'un lot de
-  500 comptes du registre (9,2 s pour DMARC, objectif 250 ms) et lecture avec inscription d'un
-  rapport DMARC reçu de 10 000 lignes (environ 140 s, objectif 3 s). Cause : contrôle par
-  `lyxal_core` de chaque ligne et de chaque compte (8,5 à 10 ms par ligne DMARC). **Décision du
-  CTO du 2026-12-07 (délégation)** : lignes de `mail_report_row` et comptes du registre contrôlés
-  par les primitives appelées directement et `fn::validation_checks_report` (éléments d'un lot du
-  worker, §5.7.8 des règles) ; le coût restant par ligne est ensuite profilé et réduit dans les
-  règles, puis les deux objectifs remesurés ; s'ils restent hors d'atteinte, lecture d'un gros
-  rapport reçu détachée de la session SMTP (réponse 250 avant l'inscription) à proposer.
+* **Deux objectifs de durée non tenus** (README, « Mesures du lot 7 ») : après le contrôle par
+  les primitives et `fn::validation_checks_report` (décision du CTO du 2026-12-07) et la
+  réduction du coût restant, écriture d'un lot de 500 comptes du registre en 2,4 s pour DMARC et
+  1,4 s pour TLS (avant 9,2 s et 4,0 s ; objectif 250 ms) et lecture avec inscription d'un
+  rapport DMARC reçu de 10 000 lignes en 55 à 59 s (avant 140 s ; objectif 3 s). Coût restant :
+  contrôle d'une ligne (1,5 ms au serveur) et écriture (garde, assertions, index : 0,6 ms par
+  ligne), l'écriture seule dépassant déjà 3 s pour 10 000 lignes. Décision à prendre : réponse
+  250 avant l'inscription d'un rapport reçu (rapport brut rangé chiffré par `lyxal_storage` et
+  travail sous bail, inscription par un worker ; perte du 451 sur panne de la base, file et
+  quotas à borner), ou mise en cache par lot des contrôles de valeurs répétées (extension du
+  Core), ou objectifs revus.
 * **Mesures sur la machine de référence** : objectifs du lot 7 mesurés sur une machine virtuelle
   partagée de 4 cœurs ; à remesurer avec les autres objectifs.
 * **Oracle différentiel d'ARC** : `tools/dkim_oracle/` (hors du workspace, `mail-auth`) n'est pas

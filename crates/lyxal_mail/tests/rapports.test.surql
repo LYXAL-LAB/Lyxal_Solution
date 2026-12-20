@@ -75,6 +75,31 @@
         AND !fn::mail_report_row_check("tls", { policy_type: "dane", success: 1, failure: 0 }).valid;
 };
 
+-- test: contrôle d'une ligne par les primitives de lyxal_core : champ en erreur nommé, champs facultatifs absents, valeurs par défaut
+{
+    LET $line = fn::essai_ligne("192.0.2.1", 3, "pass", "fail");
+    LET $bare = object::extend(object::remove($line, ["source_ip", "header_from"]), { envelope_from: NONE });
+    LET $tls = fn::mail_report_row_check("tls", { policy_type: "sts", success: 1, failure: 0, policy_domain: NONE });
+    RETURN fn::mail_report_row_check("dmarc", object::extend($line, { count: -1 })).by_field == { count: ["CORE_VALIDATION_TOO_SMALL"] }
+        AND fn::mail_report_row_check("dmarc", object::extend($line, { source_ip: "pas-une-ip", disposition: "peut-être" })).by_field
+            == { source_ip: ["CORE_VALIDATION_FORMAT"], disposition: ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND fn::mail_report_row_check("dmarc", object::extend($line, { source_ip: NULL })).by_field == { source_ip: ["CORE_VALIDATION_NULL"] }
+        AND fn::mail_report_row_check("dmarc", object::extend($line, { auth: { dkim: [{ domain: "alpha.test", result: "bon" }], spf: [{ scope: "mfrom", result: "pass" }, { scope: "mfrom", result: "pass" }] } })).by_field
+            == { "auth.dkim[0].result": ["CORE_VALIDATION_NOT_ALLOWED"], "auth.spf": ["CORE_VALIDATION_TOO_LONG"] }
+        AND fn::mail_report_row_check("dmarc", object::extend($line, { auth: { dkim: [] } })).by_field == { "auth.spf": ["CORE_VALIDATION_REQUIRED"] }
+        AND fn::mail_report_row_check("dmarc", $bare).value == object::remove($bare, "envelope_from")
+        AND fn::mail_report_row_check("tls", { policy_type: "sts", success: 1, failure: 0, details: [{ result_type: "other", sending_ip: "x", count: 1 }] }).by_field
+            == { "details[0].sending_ip": ["CORE_VALIDATION_FORMAT"] }
+        AND fn::mail_report_row_check("tls", { policy_type: "sts", success: 1, failure: 0, mx_host: array::map(array::range(0, 33), |$i| "mx.alpha.test") }).by_field
+            == { mx_host: ["CORE_VALIDATION_TOO_LONG"] }
+        AND $tls.valid AND $tls.value == { policy_type: "sts", success: 1, failure: 0, mx_host: [], details: [] }
+        AND fn::mail_report_auth_check("dkim", { domain: "alpha.test", selector: "s1", result: "pass" }).valid
+        AND fn::mail_report_auth_check("spf", { domain: "alpha.test", scope: "sender", result: "pass" }).by_field == { scope: ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND fn::mail_report_auth_check("spf", { scope: "mfrom", result: "pass", inconnu: 1 }).by_field == { inconnu: ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND fn::mail_report_detail_check({ result_type: "other", receiving_ip: NONE, count: 2 }).value == { result_type: "other", count: 2 }
+        AND fn::mail_report_detail_check({ result_type: "other", receiving_ip: "192.0.2.1", count: -2 }).by_field == { count: ["CORE_VALIDATION_TOO_SMALL"] };
+};
+
 -- test: les adresses de rapport du domaine sont résolues en rapports, casse ignorée
 -- en tant que: worker
 {
@@ -160,7 +185,7 @@
     RETURN $again.data == { report: $opened.data.report, state: "open" } AND $rewritten.ok
         AND $missing.error.{ code, reason: details.reason } == { code: "MAIL_REPORT_INVALID", reason: "rows" }
         AND $gap.error.code == "MAIL_REPORT_INVALID" AND $excess.error.code == "MAIL_REPORT_INVALID"
-        AND $bad.error.code == "MAIL_INVALID_PARAMETERS" AND $bad.error.details.fields.rows[0].rank == 1
+        AND $bad.error.code == "MAIL_INVALID_PARAMETERS" AND $bad.error.details.fields.rows == [{ rank: 1, fields: { dkim: ["CORE_VALIDATION_NOT_ALLOWED"] } }]
         AND $last.ok AND $closed.data.{ messages, failures } == { messages: 6, failures: 5 }
         AND array::len(SELECT * FROM mail_report_row WHERE report = $opened.data.report) == 2;
 };
@@ -190,7 +215,10 @@
         AND fn::mail_report_open(object::extend($base, { domain: "mail_domain:absent" })).error.code == "MAIL_DOMAIN_NOT_FOUND"
         AND fn::mail_report_open(object::extend($base, { kind: "arf" })).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_report_open(object::extend($base, { rows_expected: 100001 })).error.code == "MAIL_INVALID_PARAMETERS"
-        AND fn::mail_report_rows({ report: fn::essai_id("r1"), offset: 0, rows: [] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_report_rows({ report: fn::essai_id("r1"), offset: 0, rows: [] }).error.details.fields == { rows: ["CORE_VALIDATION_TOO_SHORT"] }
+        AND fn::mail_report_rows({ report: fn::essai_id("r1"), offset: 0, rows: ["x"] }).error.details.fields.rows IS NOT NONE
+        AND fn::mail_report_rows({ report: fn::essai_id("r1"), offset: -1, rows: [{ count: 1 }], autre: 1 }).error.details.fields
+            == { offset: ["CORE_VALIDATION_TOO_SMALL"], autre: ["CORE_VALIDATION_NOT_ALLOWED"] }
         AND fn::mail_report_close({ report: "mail_report:absent" }).error.code == "MAIL_REPORT_NOT_FOUND";
 };
 
