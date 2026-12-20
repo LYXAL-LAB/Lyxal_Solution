@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/drive.file"
+  ],
+  "input": {
+    "spreadsheet_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v4/spreadsheets/exemple/values:batchGetByDataFilter",
+    "query": {},
+    "host": "sheets.googleapis.com",
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "spreadsheetId": "exemple",
+      "valueRanges": [
+        {
+          "valueRange": {
+            "range": "exemple",
+            "majorDimension": "DIMENSION_UNSPECIFIED",
+            "values": []
+          },
+          "dataFilters": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "spreadsheetId": "exemple",
+    "valueRanges": [
+      {
+        "valueRange": {
+          "range": "exemple",
+          "majorDimension": "DIMENSION_UNSPECIFIED",
+          "values": []
+        },
+        "dataFilters": [
+          {}
+        ]
+      }
+    ]
+  }
+}

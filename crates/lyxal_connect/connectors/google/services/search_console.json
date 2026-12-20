@@ -1,0 +1,984 @@
+{
+  "operations": [
+    {
+      "id": "search_console_url_inspection_index_inspect",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Inspecter l'indexation d'une adresse",
+        "en": "Index inspection"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inspection_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "v1",
+          "urlInspection",
+          "index:inspect"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "languageCode": "input.language_code",
+            "siteUrl": "input.site_url",
+            "inspectionUrl": "input.inspection_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_url_testing_tool_mobile_friendly_test_run",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer le test d'optimisation mobile d'une adresse",
+        "en": "Runs Mobile-Friendly Test for a given URL"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "request_screenshot": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "v1",
+          "urlTestingTools",
+          "mobileFriendlyTest:run"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "requestScreenshot": "input.request_screenshot",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_site_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les sites de la Search Console",
+        "en": "Lists the user's Search Console sites"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "pointer": "/siteEntry",
+        "key": "sites"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_site_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un site",
+        "en": "Retrieves information about specific site"
+      },
+      "input": {
+        "fields": {
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_site_add",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Ajouter un site",
+        "en": "Adds a site to the set of the user's sites in Search Console"
+      },
+      "input": {
+        "fields": {
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_site_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Retirer un site",
+        "en": "Removes a site from the set of the user's Search Console sites"
+      },
+      "input": {
+        "fields": {
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_searchanalytic_query",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Interroger les statistiques de recherche",
+        "en": "Query your data with filters and parameters that you define"
+      },
+      "input": {
+        "fields": {
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "aggregation_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUTO",
+                    "BY_PROPERTY",
+                    "BY_PAGE",
+                    "BY_NEWS_SHOWCASE_PANEL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_row": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "row_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "DATE",
+                          "QUERY",
+                          "PAGE",
+                          "COUNTRY",
+                          "DEVICE",
+                          "SEARCH_APPEARANCE",
+                          "HOUR",
+                          "BRANDED_CLASSIFICATION"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SCOPE_UNSPECIFIED",
+                    "OVERALL",
+                    "GENERATIVE_AI"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WEB",
+                    "IMAGE",
+                    "VIDEO",
+                    "NEWS",
+                    "DISCOVER",
+                    "GOOGLE_NEWS",
+                    "WEB_MULTIMODAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WEB",
+                    "IMAGE",
+                    "VIDEO",
+                    "NEWS",
+                    "DISCOVER",
+                    "GOOGLE_NEWS",
+                    "WEB_MULTIMODAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DATA_STATE_UNSPECIFIED",
+                    "FINAL",
+                    "ALL",
+                    "HOURLY_ALL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dimension_filter_groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "filterLists": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "filters": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "groupType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AND"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url",
+          "searchAnalytics",
+          "query"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "aggregationType": "input.aggregation_type",
+            "startRow": "input.start_row",
+            "endDate": "input.end_date",
+            "rowLimit": "input.row_limit",
+            "dimensions": "input.dimensions",
+            "scope": "input.scope",
+            "type": "input.type",
+            "searchType": "input.search_type",
+            "startDate": "input.start_date",
+            "dataState": "input.data_state",
+            "dimensionFilterGroups": "input.dimension_filter_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_sitemap_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les sitemaps d'un site",
+        "en": "Lists the [sitemaps-entries](/webmaster-tools/v3/sitemaps) submitted for this site, or included in the sitemap index file (if `sitemapIndex` is specified in the request)"
+      },
+      "input": {
+        "fields": {
+          "sitemap_index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url",
+          "sitemaps"
+        ],
+        "query": {
+          "sitemapIndex": "input.sitemap_index",
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "pointer": "/sitemap",
+        "key": "sitemaps"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_sitemap_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un sitemap",
+        "en": "Retrieves information about a specific sitemap"
+      },
+      "input": {
+        "fields": {
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feedpath": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url",
+          "sitemaps",
+          "input.feedpath"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_sitemap_submit",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Soumettre un sitemap",
+        "en": "Submits a sitemap for a site"
+      },
+      "input": {
+        "fields": {
+          "feedpath": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url",
+          "sitemaps",
+          "input.feedpath"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "search_console_sitemap_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/webmasters"
+      ],
+      "labels": {
+        "fr": "Supprimer un sitemap",
+        "en": "Deletes a sitemap from the Sitemaps report"
+      },
+      "input": {
+        "fields": {
+          "feedpath": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "site_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://searchconsole.googleapis.com",
+        "path": [
+          "webmasters",
+          "v3",
+          "sites",
+          "input.site_url",
+          "sitemaps",
+          "input.feedpath"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

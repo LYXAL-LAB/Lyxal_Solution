@@ -1430,7 +1430,10 @@ impl ConnectClient {
             Some(next) => Url::parse(next)
                 .map_err(|_| OutboundError::invalid("adresse suivante illisible"))?,
             None => {
-                let mut url = Url::parse(target.base_url)
+                // Adresse de base propre à l'opération (autre hôte déclaré, API Google) : hôte
+                // contrôlé ci-dessous comme celui de l'adresse de base du connecteur
+                let base = description.base_url.as_deref().unwrap_or(target.base_url);
+                let mut url = Url::parse(base)
                     .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
                 url.path_segments_mut()
                     .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?
@@ -1439,7 +1442,8 @@ impl ConnectClient {
                 url
             }
         };
-        if url.scheme() != "https" && description.url.is_some() {
+        if url.scheme() != "https" && (description.url.is_some() || description.base_url.is_some())
+        {
             return Err(OutboundError::invalid("adresse suivante hors HTTPS"));
         }
         if !description.query.is_empty() {

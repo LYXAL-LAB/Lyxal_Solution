@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/androidpublisher"
+  ],
+  "input": {
+    "edit_id": "exemple",
+    "expansion_file_type": "expansionFileTypeUnspecified",
+    "package_name": "exemple",
+    "apk_version_code": 1,
+    "metadata": {},
+    "content_base64": "Qm9uam91ciAh",
+    "content_type": "text/plain"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/upload/androidpublisher/v3/applications/exemple/edits/exemple/apks/1/expansionFiles/expansionFileTypeUnspecified",
+    "query": {
+      "uploadType": "multipart"
+    },
+    "host": "androidpublisher.googleapis.com",
+    "body_contains": [
+      "Content-Type: application/json; charset=UTF-8\r\n\r\n{}",
+      "Content-Type: text/plain\r\n\r\nBonjour !\r\n--lyxal_"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "expansionFile": {
+        "fileSize": "1",
+        "referencesVersion": 1
+      }
+    }
+  },
+  "output": {
+    "expansionFile": {
+      "fileSize": "1",
+      "referencesVersion": 1
+    }
+  }
+}

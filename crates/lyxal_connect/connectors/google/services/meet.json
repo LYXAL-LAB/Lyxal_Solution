@@ -1,0 +1,2429 @@
+{
+  "operations": [
+    {
+      "id": "meet_conference_record_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les comptes rendus de conférence",
+        "en": "Lists the conference records"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "filter": "input.filter",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/conferenceRecords",
+        "key": "conference_records"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un compte rendu de conférence",
+        "en": "Gets a conference record by conference ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_participant_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les participants d'une conférence",
+        "en": "Lists the participants in a conference record"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "participants"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "filter": "input.filter",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participants",
+        "key": "participants"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_participant_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un participant d'une conférence",
+        "en": "Gets a participant by participant ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "participants",
+          "input.participants_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_participant_participant_session_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les sessions d'un participant",
+        "en": "Lists the participant sessions of a participant in a conference record"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "participants",
+          "input.participants_id",
+          "participantSessions"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/participantSessions",
+        "key": "participant_sessions"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_participant_participant_session_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une session d'un participant",
+        "en": "Gets a participant session by participant session ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "participant_sessions_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "participants",
+          "input.participants_id",
+          "participantSessions",
+          "input.participant_sessions_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_recording_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les enregistrements d'une conférence",
+        "en": "Lists the recording resources from the conference record"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "recordings"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "key": "recordings"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_recording_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un enregistrement",
+        "en": "Gets a recording by recording ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recordings_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "recordings",
+          "input.recordings_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_smart_note_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les notes automatiques d'une conférence",
+        "en": "Lists the set of smart notes from the conference record"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "smartNotes"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/smartNotes",
+        "key": "smart_notes"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_smart_note_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une note automatique",
+        "en": "Gets smart notes by smart note ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "smart_notes_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "smartNotes",
+          "input.smart_notes_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_transcript_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les transcriptions d'une conférence",
+        "en": "Lists the set of transcripts from the conference record"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "transcripts"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/transcripts",
+        "key": "transcripts"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_transcript_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une transcription",
+        "en": "Gets a transcript by transcript ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transcripts_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "transcripts",
+          "input.transcripts_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_transcript_entry_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les entrées d'une transcription",
+        "en": "Lists the structured transcript entries per transcript"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transcripts_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "transcripts",
+          "input.transcripts_id",
+          "entries"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/transcriptEntries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_conference_record_transcript_entry_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une entrée de transcription",
+        "en": "Gets a `TranscriptEntry` resource by entry ID"
+      },
+      "input": {
+        "fields": {
+          "conference_records_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transcripts_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "conferenceRecords",
+          "input.conference_records_id",
+          "transcripts",
+          "input.transcripts_id",
+          "entries",
+          "input.entries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Créer un espace de réunion",
+        "en": "Creates a space"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_conference": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accessType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACCESS_TYPE_UNSPECIFIED",
+                                "OPEN",
+                                "TRUSTED",
+                                "RESTRICTED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "attendanceReportGenerationType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
+                                "GENERATE_REPORT",
+                                "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderationRestrictions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "reactionRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "defaultJoinAsViewerType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DEFAULT_JOIN_AS_VIEWER_TYPE_UNSPECIFIED",
+                                            "ON",
+                                            "OFF"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "presentRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "chatRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "activeConference": "input.active_conference",
+            "config": "input.config",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un espace de réunion",
+        "en": "Gets details about a meeting space"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Modifier un espace de réunion",
+        "en": "Updates details about a meeting space"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_conference": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accessType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACCESS_TYPE_UNSPECIFIED",
+                                "OPEN",
+                                "TRUSTED",
+                                "RESTRICTED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "attendanceReportGenerationType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
+                                "GENERATE_REPORT",
+                                "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderationRestrictions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "reactionRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "defaultJoinAsViewerType": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DEFAULT_JOIN_AS_VIEWER_TYPE_UNSPECIFIED",
+                                            "ON",
+                                            "OFF"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "presentRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "chatRestriction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "RESTRICTION_TYPE_UNSPECIFIED",
+                                            "HOSTS_ONLY",
+                                            "NO_RESTRICTION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "activeConference": "input.active_conference",
+            "config": "input.config",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un espace de réunion",
+        "en": "Lists members"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Ajouter un membre à un espace de réunion",
+        "en": "Creates a member"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ROLE_UNSPECIFIED",
+                    "COHOST"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un membre d'un espace de réunion",
+        "en": "Gets a member"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "members_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members",
+          "input.members_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Modifier un membre d'un espace de réunion",
+        "en": "Updates a member"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "members_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ROLE_UNSPECIFIED",
+                    "COHOST"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members",
+          "input.members_id"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un espace de réunion",
+        "en": "Deletes the member who was previously assigned roles in the space"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "members_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members",
+          "input.members_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_member_batch_update",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Modifier plusieurs membres d'un espace de réunion",
+        "en": "Updates members of one space within a batch"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "updateMask": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "member": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "input.spaces_id",
+          "members:batchUpdate"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "requests": "input.requests",
+            "updateMask": "input.update_mask"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "meet_space_end_active_conference",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "labels": {
+        "fr": "Terminer la conférence en cours d'un espace",
+        "en": "Ends an active conference (if there's one)"
+      },
+      "input": {
+        "fields": {
+          "spaces_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://meet.googleapis.com",
+        "path": [
+          "v2",
+          "spaces",
+          "{spacesId}:endActiveConference"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

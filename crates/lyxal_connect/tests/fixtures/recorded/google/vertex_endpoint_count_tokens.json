@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/cloud-platform"
+  ],
+  "input": {
+    "projects_id": "exemple",
+    "locations_id": "exemple",
+    "endpoints_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/projects/exemple/locations/exemple/endpoints/%7BendpointsId%7D:countTokens",
+    "query": {},
+    "host": "aiplatform.googleapis.com",
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "totalTokens": 1,
+      "promptTokensDetails": [
+        {
+          "tokenCount": 1,
+          "modality": "MODALITY_UNSPECIFIED"
+        }
+      ],
+      "totalBillableCharacters": 1
+    }
+  },
+  "output": {
+    "totalTokens": 1,
+    "promptTokensDetails": [
+      {
+        "tokenCount": 1,
+        "modality": "MODALITY_UNSPECIFIED"
+      }
+    ],
+    "totalBillableCharacters": 1
+  }
+}

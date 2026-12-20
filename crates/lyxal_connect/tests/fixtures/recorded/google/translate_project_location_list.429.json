@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/cloud-translation"
+  ],
+  "input": {
+    "projects_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/projects/exemple/locations",
+    "query": {},
+    "host": "translation.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "code": 429,
+        "status": "RESOURCE_EXHAUSTED",
+        "message": "Erreur d'essai"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

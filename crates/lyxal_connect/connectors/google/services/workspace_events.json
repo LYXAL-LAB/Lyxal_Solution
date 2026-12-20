@@ -1,0 +1,823 @@
+{
+  "operations": [
+    {
+      "id": "workspace_events_operation_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une opération longue",
+        "en": "Gets the latest state of a long-running operation"
+      },
+      "input": {
+        "fields": {
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "operations",
+          "input.operations_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les abonnements aux événements Workspace",
+        "en": "Lists Google Workspace subscriptions"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "filter": "input.filter",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/subscriptions",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Créer un abonnement aux événements Workspace",
+        "en": "Creates a Google Workspace subscription"
+      },
+      "input": {
+        "fields": {
+          "validate_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "payload_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "includeResource": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "fieldMask": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notification_endpoint": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pubsubTopic": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_resource": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "drive_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "includeDescendants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
+                }
+              }
+            ]
+          },
+          "expire_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions"
+        ],
+        "query": {
+          "validateOnly": "input.validate_only",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "eventTypes": "input.event_types",
+            "payloadOptions": "input.payload_options",
+            "notificationEndpoint": "input.notification_endpoint",
+            "targetResource": "input.target_resource",
+            "etag": "input.etag",
+            "driveOptions": "input.drive_options",
+            "name": "input.name",
+            "ttl": "input.ttl",
+            "expireTime": "input.expire_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un abonnement aux événements Workspace",
+        "en": "Gets details about a Google Workspace subscription"
+      },
+      "input": {
+        "fields": {
+          "subscriptions_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions",
+          "input.subscriptions_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Modifier ou renouveler un abonnement aux événements Workspace",
+        "en": "Updates or renews a Google Workspace subscription"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "validate_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "subscriptions_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "payload_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "includeResource": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "fieldMask": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notification_endpoint": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pubsubTopic": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_resource": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "drive_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "includeDescendants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
+                }
+              }
+            ]
+          },
+          "expire_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions",
+          "input.subscriptions_id"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "validateOnly": "input.validate_only",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "eventTypes": "input.event_types",
+            "payloadOptions": "input.payload_options",
+            "notificationEndpoint": "input.notification_endpoint",
+            "targetResource": "input.target_resource",
+            "etag": "input.etag",
+            "driveOptions": "input.drive_options",
+            "name": "input.name",
+            "ttl": "input.ttl",
+            "expireTime": "input.expire_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement aux événements Workspace",
+        "en": "Deletes a Google Workspace subscription"
+      },
+      "input": {
+        "fields": {
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "validate_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "subscriptions_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions",
+          "input.subscriptions_id"
+        ],
+        "query": {
+          "etag": "input.etag",
+          "validateOnly": "input.validate_only",
+          "allowMissing": "input.allow_missing",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "workspace_events_subscription_reactivate",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Réactiver un abonnement suspendu",
+        "en": "Reactivates a suspended Google Workspace subscription"
+      },
+      "input": {
+        "fields": {
+          "subscriptions_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://workspaceevents.googleapis.com",
+        "path": [
+          "v1",
+          "subscriptions",
+          "{subscriptionsId}:reactivate"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

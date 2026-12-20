@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/devstorage.read_only"
+  ],
+  "input": {
+    "bucket": "exemple",
+    "permissions": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/storage/v1/b/exemple/iam/testPermissions",
+    "query": {
+      "permissions": [
+        "exemple"
+      ]
+    },
+    "host": "storage.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "kind": "exemple",
+      "permissions": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "test_permissions": [
+      "exemple"
+    ]
+  }
+}

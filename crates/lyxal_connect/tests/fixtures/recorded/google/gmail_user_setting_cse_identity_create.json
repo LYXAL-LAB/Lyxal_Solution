@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.settings.basic"
+  ],
+  "input": {
+    "user_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/gmail/v1/users/exemple/settings/cse/identities",
+    "query": {},
+    "host": "gmail.googleapis.com",
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "signAndEncryptKeyPairs": {
+        "signingKeyPairId": "exemple",
+        "encryptionKeyPairId": "exemple"
+      },
+      "primaryKeyPairId": "exemple",
+      "emailAddress": "exemple"
+    }
+  },
+  "output": {
+    "signAndEncryptKeyPairs": {
+      "signingKeyPairId": "exemple",
+      "encryptionKeyPairId": "exemple"
+    },
+    "primaryKeyPairId": "exemple",
+    "emailAddress": "exemple"
+  }
+}

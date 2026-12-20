@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+  ],
+  "input": {
+    "groups_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/groups/exemple/securitySettings",
+    "query": {},
+    "host": "cloudidentity.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "memberRestriction": {
+        "evaluation": {
+          "state": "STATE_UNSPECIFIED"
+        },
+        "query": "exemple"
+      },
+      "name": "exemple"
+    }
+  },
+  "output": {
+    "memberRestriction": {
+      "evaluation": {
+        "state": "STATE_UNSPECIFIED"
+      },
+      "query": "exemple"
+    },
+    "name": "exemple"
+  }
+}

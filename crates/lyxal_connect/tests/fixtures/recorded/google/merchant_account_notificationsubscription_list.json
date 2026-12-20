@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/content"
+  ],
+  "input": {
+    "accounts_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/notifications/v1/accounts/exemple/notificationsubscriptions",
+    "query": {},
+    "host": "merchantapi.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "notificationSubscriptions": [
+        {
+          "registeredEvent": "NOTIFICATION_EVENT_TYPE_UNSPECIFIED",
+          "callBackUri": "exemple",
+          "targetAccount": "exemple",
+          "name": "exemple",
+          "allManagedAccounts": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "notificationsubscriptions": [
+      {
+        "registeredEvent": "NOTIFICATION_EVENT_TYPE_UNSPECIFIED",
+        "callBackUri": "exemple",
+        "targetAccount": "exemple",
+        "name": "exemple",
+        "allManagedAccounts": false
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

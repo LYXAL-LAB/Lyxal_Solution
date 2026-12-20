@@ -73,6 +73,12 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"
     AND !type::is_string(fn::connect_declared_request({ http: { method: "GET", path: ["items", "input.id"] } }, { input: {} }).path[1])
     AND fn::connect_declared_body(NONE, {}, NONE) IS NONE;
 
+-- test: requête : adresse de base propre à l'opération, recopiée telle quelle, absente sinon
+-- en tant que: runner
+RETURN fn::connect_declared_request({ http: { method: "GET", base_url: "https://places.googleapis.com/v1", path: ["places", "input.id"] } }, { input: { id: "p-1" } })
+        == { method: "GET", base_url: "https://places.googleapis.com/v1", path: ["places", "p-1"], query: {}, headers: {}, auth: "default" }
+    AND fn::connect_declared_request({ http: { method: "GET", path: ["items"] } }, { input: {} }).base_url IS NONE;
+
 -- test: requête de la page suivante : paramètre, champ du corps, adresse complète
 -- en tant que: runner
 {

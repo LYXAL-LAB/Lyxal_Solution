@@ -250,6 +250,13 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 Trié par lot, puis intérêt, puis demande. Présence : N8 n8n, AP Activepieces, ZP Zapier, MK Make,
 PD Pipedream, NG Nango.
 
+Lignes « V1 (google) » couvertes par le connecteur `google` (PR V1-3, README « Connecteurs de la
+V1, PR V1-3 ») : 36 services ; Google+ arrêté par Google (aucune API, aucune opération) ; Google
+My Business couvert par les API Business Profile (`business_profile`) ; Google Workspace couvert
+par les services de l'espace et `workspace_events` ; Google Maps limité à Places et Address
+Validation (Routes et Geocoding absents de Discovery) ; Google Groups par Cloud Identity
+(`groups`) et l'API d'administration (`admin`).
+
 | # | Service | Catégorie | Authentification | OpenAPI ou spécification | Webhooks, déclencheurs | Présence | Rang Zapier | Intérêt FR | Lot |
 | --: | :-- | :-- | :-- | :-- | :-- | :-- | --: | :-- | :-- |
 | 1 | Pennylane | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | [référence](https://pennylane.readme.io/llms.txt) ✓ (≈ 190 op.) ; OpenAPI à confirmer | signature des abonnements (à confirmer) | 4 : MK NG PD ZP | 639 | très fort | B |

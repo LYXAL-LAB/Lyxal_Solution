@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/youtube.readonly"
+  ],
+  "input": {
+    "id": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/youtube/v3/videos/getRating",
+    "query": {
+      "id": [
+        "exemple"
+      ]
+    },
+    "host": "youtube.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "etag": "exemple",
+      "items": [
+        {
+          "rating": "none",
+          "videoId": "exemple"
+        }
+      ],
+      "kind": "exemple",
+      "visitorId": "exemple",
+      "eventId": "exemple"
+    }
+  },
+  "output": {
+    "get_rating": [
+      {
+        "rating": "none",
+        "videoId": "exemple"
+      }
+    ]
+  }
+}

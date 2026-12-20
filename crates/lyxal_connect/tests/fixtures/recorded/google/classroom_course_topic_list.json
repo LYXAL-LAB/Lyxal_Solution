@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/classroom.topics.readonly"
+  ],
+  "input": {
+    "course_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/courses/exemple/topics",
+    "query": {},
+    "host": "classroom.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "topic": [
+        {
+          "courseId": "exemple",
+          "updateTime": "2026-01-15T10:00:00Z",
+          "topicId": "exemple",
+          "name": "exemple"
+        }
+      ],
+      "nextPageToken": "exemple"
+    }
+  },
+  "output": {
+    "topics": [
+      {
+        "courseId": "exemple",
+        "updateTime": "2026-01-15T10:00:00Z",
+        "topicId": "exemple",
+        "name": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

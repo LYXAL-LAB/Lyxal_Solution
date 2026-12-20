@@ -1652,6 +1652,40 @@ Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
   parcours OAuth ne rendant que le jeton de robot ;
 * générateur commun inchangé.
 
+### 8.1 quater. Exécution de la PR V1-3 (faite)
+
+* **Connecteur** `google` régénéré par la chaîne G2 depuis 55 documents Google Discovery réunis
+  (aucune licence : non recopiés, `[source] download` sur l'annuaire, empreinte notée) : 36
+  services (les 35 lignes « V1 (google) » de l'inventaire, Business Profile et My Business
+  réunis, Google+ sans API) plus `account` ; 1 769 opérations : 1 755 générées, 14 écrites à la
+  main gardées (`keep`), 1 175 exclues avec leur raison (Vertex AI hors inférence, Cloud Identity
+  hors groupes, dépréciées, `teamdrives`, téléversements `{+…}`, passerelles, méthode retirée,
+  méthode d'essai, doublon de l'Agenda) ; version `0.1.1`. OAuth 2.0 PKCE et compte de service
+  inchangés, clé d'API `x-goog-api-key` ajoutée ; une portée exigée par opération
+  (`scope_order`), les autres offertes ; pagination `page_token`, erreurs `google` ;
+  téléversements `multipart_related` et téléchargements `alt=media` en variantes, 4 Mio au plus.
+  Déclencheurs et webhooks `watch` inchangés ; `drive_file_get` remplacée par l'opération
+  générée du même nom (même entrée `file_id`).
+* **Socle** : adresse de base par opération (`http.base_url` : format du paquet et contrôle
+  d'hôte déclaré par `ConnectorPackage`, `fn::connect_declared_request`,
+  `RequestDescription::parse`, `ConnectClient`) ; aucune table, fonction publique, code d'erreur
+  ni droit nouveaux ; la table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma
+  changé).
+* **Générateur** : réunion de documents Discovery (`[discovery.apis.<fichier>]` : `name`,
+  `only`, `only_reason`, `name_skip`), `[discovery] scopes`, `scope_order`,
+  `common_parameters`, `media`, `[inputs] max_depth` ; objet aux propriétés toutes en lecture
+  seule borné par sa taille (schéma sans champ refusé par `lyxal_core`) ; essais dans
+  `scripts/connect/tests/test_discovery.py` et `test_generate.py`.
+* **Essais** : un cas enregistré par opération, plus un `404` et un `429` par service (1 839
+  cas), rejoués par `tests/it/execute.rs` (`recorded_cases_google`, 43 hôtes résolus vers le faux
+  fournisseur, hôte reçu contrôlé) ; `tests/connectors/google.test.surql` et
+  `tests/declarees.test.surql` (adresse de base par opération).
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
+* **Non fait** (ROADMAP) : en-têtes `developer-token` et `login-customer-id` de Google Ads ;
+  hiérarchie des portées ; contenus au-delà de 4 Mio ; ressources exclues ; désactivation par
+  organisation des écritures sensibles.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR V1-3, absentes du plan ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

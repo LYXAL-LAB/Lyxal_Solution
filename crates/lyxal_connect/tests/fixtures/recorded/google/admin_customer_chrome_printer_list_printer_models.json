@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/admin.chrome.printers.readonly"
+  ],
+  "input": {
+    "customers_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/admin/directory/v1/customers/exemple/chrome/printers:listPrinterModels",
+    "query": {},
+    "host": "admin.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "printerModels": [
+        {
+          "displayName": "exemple",
+          "manufacturer": "exemple",
+          "makeAndModel": "exemple"
+        }
+      ],
+      "nextPageToken": "exemple"
+    }
+  },
+  "output": {
+    "printers_list_printer_models": [
+      {
+        "displayName": "exemple",
+        "manufacturer": "exemple",
+        "makeAndModel": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

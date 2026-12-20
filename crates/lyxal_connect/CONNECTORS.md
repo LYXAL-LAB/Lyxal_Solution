@@ -170,6 +170,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | Clé de `http` | Forme |
 | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
+| `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; sans étiquette `{…}`, paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
 | `path` | segments (liaison ou littéral chacun), 32 au plus, jamais `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
 | `query` | nom → liaison ou littéral |
 | `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
@@ -273,6 +274,7 @@ complète. Elle rend une **description de requête** :
 | :--- | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | liste fermée ; l'effet (reprises) vient de l'opération, pas de la méthode |
 | `path` | liste de segments | encodés par Rust, joints à `base_url` ; jamais `.` ni `..` ; 32 segments, 1 024 octets chacun |
+| `base_url` | adresse HTTPS | adresse de base propre à l'opération (§5), à la place de celle du connecteur ; jamais avec `url` ; hôte contrôlé comme celui de l'adresse de base |
 | `url` | adresse HTTPS complète | à la place de `path` et `query` : page suivante, ou première requête vers un autre hôte déclaré du connecteur (hôte de contenu de Dropbox, `content.dropboxapi.com`, sous le suffixe `dropboxapi.com`) ; hôte contrôlé comme celui de l'adresse de base ; 8 Kio au plus |
 | `query` | objet de textes ou de listes de textes | 64 paramètres, 8 Kio au plus |
 | `headers` | objet, noms en minuscules | en-têtes réservés refusés (§5) ; 32 en-têtes, 8 Kio |
@@ -488,8 +490,23 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   résultat a `userErrors`). Noms : `<champ>_list`, `<champ>_get`, mutation en `snake_case`.
 * **Discovery** : une opération par méthode (noms tirés de l'identifiant : `calendars.events.list`
   → `calendar_event_list`, service = première ressource) ; `{+nom}` remplacé par `flatPath` ;
-  paramètres communs de Google non repris ; erreurs `google` ; moyens OAuth écrits dans `[auth]
-  entries` (le document ne donne pas les adresses).
+  paramètres communs de Google non repris (sauf `[discovery] common_parameters`, ex. `fields`) ;
+  erreurs `google` ; moyens OAuth écrits dans `[auth] entries` (le document ne donne pas les
+  adresses). **Plusieurs documents** (connecteur `google`, PR V1-3) : un répertoire de documents
+  Discovery (`--spec <répertoire>`, ou `[source] download` sur l'annuaire
+  `discovery/v1/apis`) est réuni en une description ; chaque API garde son hôte et son chemin de
+  base (`http.base_url` de chaque opération, hôtes ajoutés à `hosts`) ;
+  `[discovery.apis.<fichier>]` donne le préfixe des noms (`name`), les ressources retenues
+  (`only`, avec `only_reason` : le reste exclu et noté) et les ressources écartées des noms
+  (`name_skip`, ex. `projects`, `locations`). **Portées** (`[discovery] scopes = "one"`) : les
+  portées d'une méthode sont des alternatives ; une seule est exigée, la première de
+  `[discovery] scope_order` que la méthode accepte (sinon une portée de lecture pour une lecture,
+  jamais `cloud-platform`), les autres sont offertes (`offered_scopes`). **Médias**
+  (`[discovery] media = true`) : une méthode qui accepte un envoi de contenu reçoit une variante
+  `<nom>_upload` (`multipart_related`, `uploadType=multipart`, 4 Mio au plus) ; une méthode qui
+  rend du contenu, une variante `<nom>_download` (`alt=media`, sortie binaire, portées
+  `.metadata` écartées) ; une méthode sans réponse décrite dont le contenu est la réponse
+  (export de Drive) rend directement le contenu (sortie binaire, sans `alt=media`).
 * **Stone** : une opération par route (`POST /<espace>/<route>[_v<n>]` sous `[connector]
   base_url`, exigée ; noms `<espace>_<route>[_v<n>]` ; service = espace de noms) ; effet `read`
   pour une portée en `.read` ; routes `download` / `upload`, d'un autre hôte que `api` ou
@@ -521,7 +538,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   pages n'allant qu'en avant) ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
   `""` efface la valeur) ; `integers` :
-  paramètres de requête déclarés en texte lus comme entiers ; `deep_object` : paramètre de
+  paramètres de requête déclarés en texte lus comme entiers ; `max_depth` : niveaux d'objets
+  décrits champ par champ, 4 par défaut et au plus, un objet plus profond n'étant contrôlé que
+  par sa taille sérialisée ; `deep_object` : paramètre de
   requête `style: deepObject` déplié, membres simples d'un objet en `nom[membre]`, liste en
   `nom[]`), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
@@ -547,7 +566,7 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   est un renommage, donc une rupture).
 * **Entrées** converties en règles de `lyxal_core` (§5) : longueurs, `pattern` → `regex`,
   formats `email`, `uri`, `date`, `date-time`, `ipv4`/`ipv6`, `byte`, bornes, `enum`, tableaux,
-  objets imbriqués jusqu'à 4 niveaux puis `max_serialized_length`, `allOf`/`oneOf`/`anyOf` (une
+  objets imbriqués jusqu'à 4 niveaux (`[inputs] max_depth`) puis `max_serialized_length` (aussi pour un objet dont toutes les propriétés sont en lecture seule), `allOf`/`oneOf`/`anyOf` (une
   seule forme : retenue ; formes d'objets : la plus large, `max_serialized_length` ; formes
   mêlées dont un scalaire : `allowed_types`, types admis seulement ; signalé), identifiants propres (`iban`, `siret`, `phone`…) déduits du nom et
   signalés ; un format `uuid`, `date` ou `date-time` contredit par l'exemple de la spécification est écarté et noté. Un `oneOf` de `const` est lu comme une énumération. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
@@ -692,7 +711,7 @@ téléchargement).
 | Connecteur | Services | Authentification | Opérations | À savoir |
 | :--- | :--- | :--- | :--- | :--- |
 | [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` (ou l'en-tête choisi par la connexion : `config.key_header`) ou `?api_key=` ; OAuth 2.0 `oauth2_code` (PKCE S256 par défaut) et `client_credentials` à adresses saisies dans l'application propre de la connexion | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base. OAuth : application propre (`connect_app.dedicated`, réglages `authorize_url`, `token_url`, `revoke_url`, `scopes`, `scope_separator` `space` ou `comma`, `client_auth`, `pkce`, `account_id_pointer`, `account_label_pointer`), hôtes permis par `http_allowed_hosts` relus à chaque usage, points de jeton et de révocation appelés en destination choisie de `lyxal_outbound` (adresse résolue interne refusée, épinglée, sans redirection) ; compte extérieur au pointeur, sinon `app:<clé>` ; application fixée à la création, une seule connexion, supprimée avec elle |
-| [`google`](connectors/google/) | `account`, `calendar`, `drive`, `gmail` | OAuth 2.0, PKCE S256, accès hors ligne ; compte de service (`oauth2_jwt_bearer`, point de jeton `oauth2.googleapis.com/token`, portées par défaut `openid email`) avec délégation à l'échelle du domaine (utilisateur incarné par connexion) | `userinfo` (essai, « qui suis-je » ; requête déclarée), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get` (déclarée), `drive_file_upload`, `drive_changes_list` (interrogation) ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive ; compte de service : portées choisies à la création) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
+| [`google`](connectors/google/) | 36 services (généré depuis 55 documents Google Discovery ; spécification non recopiée, aucune licence) : Agenda, Drive, Gmail, Sheets, Docs, Slides, Forms, Contacts, Tasks, Chat, Meet, Keep, Groupes, Administration, Business Profile, Search Console, Analytics, Ads, BigQuery, Cloud Storage, YouTube, Traduction, Maps, Vertex AI, Gemini, Vision, Classroom, Books, Perspective, Play, Photos, Merchant Center, Workspace Events, plus `account` | OAuth 2.0, PKCE S256, accès hors ligne ; compte de service (`oauth2_jwt_bearer`, point de jeton `oauth2.googleapis.com/token`, portées par défaut `openid email`) avec délégation à l'échelle du domaine (utilisateur incarné par connexion) ; clé d'API (`x-goog-api-key` : Maps, Traduction, Gemini, Perspective) | 1 769 : 1 755 générées, plus 14 écrites à la main : `userinfo` (essai, « qui suis-je »), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_upload`, `drive_changes_list` (interrogation) ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Adresse de base propre à chaque API (`http.base_url`, 43 hôtes déclarés) ; une portée exigée par opération (`scope_order` de `generate.toml`), les autres offertes ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversements par `multipart_related` et téléchargements `alt=media` (4 Mio au plus) ; Google Ads exige un en-tête `developer-token` non fourni (ROADMAP) |
 | [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `mail_message_changes`, `calendar_event_create`, `calendar_event_list`, `calendar_event_changes`, `drive_item_list`, `drive_file_upload`, `drive_item_changes` (propres ; `*_changes` : requêtes delta, interrogation) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack/) | 35 services de la Web API (généré depuis la documentation de Slack, `generate.toml` ; non recopiée) | OAuth 2.0 v2 (portées à virgules, sans PKCE, jeton de robot) ou jeton saisi (robot ou utilisateur) | 306 : générées (`POST` en formulaire), plus `auth_test` (essai, « qui suis-je ») (propre) | Erreurs en `200 { ok: false, error }` (style `slack_ok`) ; pages par `cursor` (`response_metadata.next_cursor`) ; `search.*` et `admin.*` : jeton d'utilisateur saisi ; envoi de fichier en deux étapes (`files_get_upload_url_external`, `files_complete_upload_external`), octets non envoyés par le connecteur ; compte extérieur = espace de travail (`team`) |
 | [`stripe`](connectors/stripe/) | 38 services (généré depuis `stripe/openapi`, licence MIT recopiée dans `specs/stripe/`) | Clé secrète ou restreinte (Bearer) | 562 : générées, plus `account_whoami` (essai, « qui suis-je »), `event_changes` (interrogation) (propres) ; 52 exclues (aides de test, dépréciées, hôte `files.stripe.com`) | `Stripe-Version` fixé ; écritures en formulaire à crochets (`form_brackets`) avec `Idempotency-Key` ; listes par `starting_after`, recherches par `next_page` ; erreurs `stripe` |

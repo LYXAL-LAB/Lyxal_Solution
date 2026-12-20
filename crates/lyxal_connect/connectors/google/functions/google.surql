@@ -7,8 +7,9 @@
 -- compte de la personne (userinfo : essai et « qui suis-je », la réponse du point de jeton ne le
 -- portant pas). Authentification : OAuth 2.0 avec PKCE S256, accès hors ligne (jeton de
 -- renouvellement), portées progressives (chaque opération déclare les siennes ;
--- include_granted_scopes). Une seule adresse de base (www.googleapis.com) : Agenda, Drive,
--- téléversement Drive, Gmail et userinfo y sont servis. Pagination par nextPageToken. Message
+-- include_granted_scopes). Opérations écrites à la main servies par www.googleapis.com (Agenda,
+-- Drive, téléversement Drive, Gmail, userinfo) ; les opérations générées des autres services
+-- déclarent leur propre adresse de base (http.base_url). Pagination par nextPageToken. Message
 -- Gmail fabriqué par Rust (encodeur mime_base64url, lettre) ; corps du téléversement Drive
 -- (multipart/related) par l'encodeur multipart_related. Déclencheurs : calendar_events, canal
 -- watch de l'Agenda (schéma google_watch) ; gmail_messages, interrogation de l'historique Gmail

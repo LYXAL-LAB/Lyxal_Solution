@@ -180,6 +180,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(steps[1]["rule"], "object")
         self.assertEqual(steps[1]["options"]["schema"], {"fields": {"a": {"pipeline": [{"rule": "boolean"}], "required": True}},
                                                          "unknown_keys": "reject"})
+        # Propriétés toutes en lecture seule : jamais un schéma sans champ (refusé par lyxal_core)
+        steps, _ = self.steps({"type": "object", "properties": {"b": {"type": "string", "readOnly": True}}})
+        self.assertEqual(steps, [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": generate.MAX_SERIALIZED}}])
+        self.assertIn("inputs", self.ctx.notes)
         steps, _ = self.steps({"type": "array", "maxItems": 5, "items": {"type": "string"}})
         self.assertEqual(steps, [{"rule": "array_of_strings", "options": {"allow_empty": True}},
                                  {"rule": "array_length", "options": {"max_length": 5}}])
