@@ -11,43 +11,29 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
-## Points relevés au sous-lot 7f (REQUIRETLS)
+## Points relevés au lot 7 (transport sûr et rapports)
 
-* **Nom validé exigé** : sans `[outbound] dane` (et un résolveur local qui valide) ni MTA-STS
-  chez le destinataire, un message `REQUIRETLS` ne part pas ; l'exploitant qui veut l'offrir
-  active DANE. Essai réel vers un serveur qui annonce `REQUIRETLS` : lot 22.
-* **Relais** : un relais sans `REQUIRETLS` retient ces messages (`4.7.30`) ; rien ne le signale
-  hors des mesures `requiretls_recipients_held.unsupported`.
-
-## Points relevés au sous-lot 7c (rapports émis)
-
+* **`REQUIRETLS` exige un nom validé** : sans `[outbound] dane` (et un résolveur local qui
+  valide) ni MTA-STS chez le destinataire, un message `REQUIRETLS` ne part pas ; l'exploitant qui
+  veut l'offrir active DANE. Un relais sans `REQUIRETLS` retient ces messages (`4.7.30`) ; rien
+  ne le signale hors des mesures `requiretls_recipients_held.unsupported`.
 * **`[reports]` identique sur tous les nœuds** : la tâche `mail.report_send` est réservée par
   n'importe quel nœud de l'hôte ; un nœud sans `[reports] enabled` ou sans DNS la rend
   `skipped: reports_disabled` et les rapports attendent le passage suivant.
-* **Adresse `from`** : à déclarer à la main dans les expéditeurs des modules d'un domaine actif
-  jusqu'aux routes d'administration (lot 13) ; une adresse absente fait refuser chaque dépôt
-  (`MAIL_REPORT_SENDER_INVALID`).
-* **Mesures** : la tâche rend des nombres ; une section `/metrics` des rapports émis viendra
-  avec les mesures du lot 7.
-
-## Points relevés au sous-lot 7b (MTA-STS, collecte TLS)
-
+* **Adresse `from` des rapports** : à déclarer à la main dans les expéditeurs des modules d'un
+  domaine actif jusqu'aux routes d'administration (lot 13) ; une adresse absente fait refuser
+  chaque dépôt (`MAIL_REPORT_SENDER_INVALID`).
 * **Certificats de `mta-sts.<domaine>`** : déclarés à la main dans `[[tls.certificates]]`
   jusqu'aux certificats automatiques (lot 13) ; un domaine non couvert n'est pas publié.
-* **Succès d'un TLS réellement vérifié** vers un MX : non essayé (`WebPki` n'accepte que
-  `webpki-roots`) ; seul le refus d'un certificat d'essai est essayé. Autorité d'essai (Q5) :
-  demande de fusion à part sur `lyxal_crypto`.
 * **Écoute `[mta_sts]`** : pas de listes ni de limites par réseau des écoutes du courrier
   (1 024 connexions au plus) ; à revoir avec le port HTTP public (lots 12 et 15).
-* **Nouveau paramètre de `runtime::start`** (sockets de `[mta_sts]`) : décision d'exécution
-  soumise au CTO (`crates/lyxal_mail/implementation_plan.md` §17.1, sous-lot 7b).
-
-## Points relevés au sous-lot 7a (rapports reçus)
-
 * **`[dns.publish] dmarc` sans `rua=` ni `ruf=`** : refusé au démarrage ; une politique DMARC par
   domaine (et l'adresse de rapport extérieure éventuelle) est au lot 13.
-* **Bornes de `[reports]`** : valeurs par défaut de Stalwart ; à revoir avec les mesures du lot 7
-  sur de vrais rapports (Gmail, Outlook.com).
+* **Bornes de `[reports]`** : valeurs par défaut de Stalwart, tenues par les mesures du lot 7
+  (rapport DMARC de 10 000 lignes, README de `lyxal_mail`) ; à revoir sur de vrais rapports
+  (Gmail, Outlook.com) au lot 22.
+* **Essais réels** (lot 22) : envois MTA-STS, DANE et `REQUIRETLS` vers de vrais serveurs,
+  rapports reçus et émis, transferts scellés par ARC (`crates/lyxal_mail/ROADMAP.md`).
 
 ## Points relevés au lot 10 (Sieve, ManageSieve)
 

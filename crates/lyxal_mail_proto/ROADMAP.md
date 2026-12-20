@@ -4,8 +4,8 @@
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
 POP3, conformité, lot 9 ; interprète Sieve, syntaxe ManageSieve, conformité Pigeonhole, lot 10 ;
-lecture des rapports DMARC et TLS reçus, sous-lot 7a ; syntaxe des politiques MTA-STS, sous-lot 7b ; écriture des rapports émis, sous-lot 7c ;
-paramètre et annonce `REQUIRETLS`, sous-lot 7f)
+rapports DMARC et TLS reçus et émis, politiques MTA-STS, découverte TLS-RPT, `REQUIRETLS` et
+cas de Mox transposés, lot 7)
 est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
@@ -20,24 +20,18 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
 
-## Rapports émis : points ouverts (sous-lot 7c)
+## Rapports et politiques TLS : points ouverts (lot 7, réalisé)
 
-* **Textes des RFC 7489 et 8460** non relus (pas d'accès au réseau) : nom de la pièce jointe,
-  sujet, en-têtes et champs facultatifs à confronter.
-* **Raison de dérogation** (`policy_evaluated.reason`) non écrite : elle vient avec ARC (7d).
-* **Fuzzing** des écritures (textes hostiles dans les noms de domaine lus) : lot 21.
+Lecture et écriture des rapports, politiques MTA-STS, découverte TLS-RPT et `REQUIRETLS` sont
+faites ; les cas de Mox sont transposés (README, « Conformité du lot 7 »). Restent :
 
-## Politiques MTA-STS : points ouverts (sous-lot 7b)
-
-* **Texte de la RFC 8461** non relu (pas d'accès au réseau) : règles à confronter (plusieurs TXT,
-  bornes de `max_age`, champs répétés).
-* **Fuzzing** de `parse_policy` et `discover` : lot 21.
-
-## Rapports reçus : points ouverts (sous-lot 7a)
-
+* **Textes des RFC 7489, 8460 et 8461** non relus en entier : nom de la pièce jointe, sujet,
+  en-têtes et champs facultatifs des rapports émis, plusieurs TXT, bornes de `max_age`, à
+  confronter (les grammaires des TXT ont été corrigées sur les cas de Mox).
 * **ZIP** : une seule entrée lue (la première qui porte un rapport) ; un ZIP de plusieurs
   rapports n'en rend qu'un.
-* **Fuzzing** des lecteurs XML, JSON, gzip et ZIP : lot 21.
+* **Fuzzing** des lecteurs XML, JSON, gzip et ZIP, de `parse_policy`, `discover`,
+  `discover_tlsrpt` et des écritures (textes hostiles dans les noms de domaine lus) : lot 21.
 
 ## Lecture MIME : points ouverts (lot 4)
 
@@ -204,3 +198,4 @@ retiré de la liste et noté dans le `README.md`.
 | Logiciels réels : Thunderbird, Apple Mail, Outlook | Enregistrer leurs dialogues IMAP et SMTP contre le serveur d'essai (lots 5 et 8) | Toutes les commandes reçues sont reconnues ; aucune réponse refusée par le logiciel |
 | Boîtes d'essai chez Gmail, Outlook.com et Yahoo ; serveurs Postfix et Exim d'essai | Envoyer vers une adresse inexistante de chacun et lire l'avis reçu par `parse_dsn` ; dialogues d'envoi enregistrés relus par `ReplyReader` (lot 6) | Chaque destinataire en échec lu avec son action et son code étendu ; aucune réponse refusée par le lecteur |
 | Scripts Sieve réels exportés d'un autre serveur | Compiler et exécuter à blanc (lot 10) | Scripts acceptés ou refusés avec une erreur précise |
+| Domaine d'essai publiant `rua=` et `_smtp._tls` (P11, P12) | Lire les rapports DMARC et TLS réels de Gmail, Outlook.com et Yahoo ; faire relire nos rapports émis par leurs outils (lot 7) | Aucun rapport refusé ; nos rapports acceptés par les destinataires |

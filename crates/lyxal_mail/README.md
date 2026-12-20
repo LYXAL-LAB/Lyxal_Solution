@@ -24,8 +24,8 @@ consultation et purge, § « État actuel : rapports reçus ») ; MTA-STS et col
 politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'envoi comptés pour les
 rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
 émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
-quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ; `REQUIRETLS` et `TLS-Required: No` (sous-lot 7f du lot 7, réalisé : annonce et paramètre sous TLS, drapeau gardé par la file et recopié sur les transferts et les avis, envoi seulement vers un MX au nom validé en TLS vérifié qui annonce `REQUIRETLS`, § « État actuel : REQUIRETLS ») ;
-la suite du lot 7 suit son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ; DANE à l'envoi (sous-lot 7e du lot 7, réalisé : lectures validées au résolveur local qui valide DNSSEC, TLSA des MX vérifiés par `lyxal_crypto`, priorité sur MTA-STS, comptes TLS-RPT `tlsa`, § « État actuel : DANE à l'envoi ») ; `REQUIRETLS` et `TLS-Required: No` (sous-lot 7f du lot 7, réalisé : annonce et paramètre sous TLS, drapeau gardé par la file et recopié sur les transferts et les avis, envoi seulement vers un MX au nom validé en TLS vérifié qui annonce `REQUIRETLS`, § « État actuel : REQUIRETLS ») ; conformité hors ligne et mesures du lot 7 (lot 7 réalisé : cas
+de Mox, suite ARC de ValiMail, objectifs mesurés, § « Lot 7 : décisions du CTO et bilan »)).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -261,8 +261,8 @@ agrégés (RFC 7489, XML : qui envoie sous notre domaine et avec quel résultat 
 TLS SMTP (RFC 8460, JSON : nos MX ont-ils été joints en TLS). Ils sont lus, rangés en données et
 consultables par l'administrateur, **jamais déposés en boîte** (décision W8). Rien n'est jamais
 déduit d'un rapport (aucune action automatique) ; ils préparent le durcissement de DMARC
-(`p=quarantine`, lot 13). Décisions du CTO W1 à W16 et décisions d'exécution soumises :
-`implementation_plan.md` §17 et §17.1.
+(`p=quarantine`, lot 13). Décisions du CTO W1 à W16 et décisions d'exécution : § « Lot 7 :
+décisions du CTO et bilan ».
 
 **Adresses de rapport.** Chaque domaine porte deux parties locales réservées,
 `dmarc_report_local` (`dmarc-reports` par défaut) et `tls_report_local` (`tls-reports`), choisies
@@ -575,8 +575,8 @@ accepté avec le domaine de l'alias en scelleur de confiance, raison au rapport 
 
 `REQUIRETLS` (RFC 8689) : l'expéditeur exige que son message ne voyage qu'en TLS vérifié vers
 des serveurs au nom validé ; `TLS-Required: No` (même RFC, §3) demande au contraire qu'il passe
-malgré une politique TLS cassée chez le destinataire. Décisions d'exécution :
-`implementation_plan.md` §17.1, bloc « Décisions prises en 7f ».
+malgré une politique TLS cassée chez le destinataire. Décisions d'exécution : § « Lot 7 :
+décisions du CTO et bilan ».
 
 **Réception** (port 25, dépôt 587 et 465) : `REQUIRETLS` annoncé dans `EHLO` seulement sur une
 session chiffrée ; `MAIL FROM … REQUIRETLS` hors TLS refusé `530 5.7.10` ; accepté, il est
@@ -2437,6 +2437,213 @@ du 3 décembre 2026) : `PUTSCRIPT` d'un script de 64 Kio (977 règles, compilati
 (cible : 20 ms) ; `SETACTIVE` 37 / 39 ms (cible : 30 ms, **non tenue**). Depuis le 10e,
 `SETACTIVE` est un seul appel, activation par nom sans lecture du texte : environ 20 % de moins à
 conditions égales, cible toujours non tenue (§ « Mesures de bout en bout du lot 10 »).
+
+## Lot 7 : décisions du CTO et bilan
+
+Plan du lot 7 (transport sûr et rapports) validé par le CTO le 5 décembre 2026, exécuté en six
+sous-lots (7a rapports reçus, 7b MTA-STS et collecte TLS, 7c rapports émis, 7d ARC, 7e DANE à
+l'envoi, 7f `REQUIRETLS`), avec une demande de fusion à part de `lyxal_crypto` (vérificateur
+TLSA, W3), puis la conformité hors ligne et les mesures ; supprimé une fois exécuté (régime
+pré-production, `.agents/AGENTS.md` §0.3, point 4 ; son texte reste dans l'historique Git). Ce
+qui doit lui survivre est ici ; l'état de chaque partie est décrit par les sections « État
+actuel : rapports reçus », « MTA-STS et collecte TLS », « rapports émis », « ARC »,
+« REQUIRETLS » et « DANE à l'envoi », la syntaxe par le README de
+[`lyxal_mail_proto`](../lyxal_mail_proto/README.md), le vérificateur TLSA par celui de
+`lyxal_crypto` ; les points ouverts par la [`ROADMAP.md`](ROADMAP.md).
+
+**Décisions du CTO du 2026-12-05 (W1 à W16, recommandations retenues)** :
+
+| # | Question | Décision |
+| :-: | :--- | :--- |
+| W1 | Découpage | Six demandes de fusion dans l'ordre 7a, 7b, 7c, 7d, 7e, 7f ; ARC et `REQUIRETLS` retirables seuls |
+| W2 | DNSSEC | Résolveur local qui valide (voie B : bit `AD` cru d'un résolveur en boucle locale ou désigné), désactivé par défaut ; sonde pour tout résolveur qui ne valide pas ; aucune validation DNSSEC dans Lyxal |
+| W3 | Vérificateur DANE | Vérificateur TLSA dans `lyxal_crypto`, demande de fusion à part, écrit pour Lyxal depuis les RFC et Mox ; `rustls-webpki` en dépendance directe de `lyxal_crypto` seul |
+| W4 | ARC | Aucune primitive nouvelle : primitives DKIM de `lyxal_crypto`, vecteurs d'essai et une phrase du contrat |
+| W5 | Autorité de certification d'essai | Accordée dans `lyxal_crypto`, compilée dans les seuls essais ; **non écrite**, aucun essai ne l'exige (ci-dessous) |
+| W6 | Politique MTA-STS de nos domaines | Servie par `lyxal-groupware` (écoute HTTPS dédiée `[mta_sts]`, une page) |
+| W7 | Mode MTA-STS de nos domaines | Choisi par l'administrateur, domaine par domaine (`none`, puis `testing`, puis `enforce`), jamais automatiquement |
+| W8 | Adresses de rapport | Deux par domaine (`dmarc-reports`, `tls-reports`, modifiables), lues et rangées en données, jamais déposées en boîte ; conflit refusé |
+| W9 | Rapports émis | Au nom de l'installation, DMARC agrégés et TLS-RPT seulement, aucun rapport d'échec détaillé ; désactivés tant que `[reports]` n'est pas rempli |
+| W10 | TLS-RPT par HTTPS | Fait par `lyxal_outbound` ; écriture d'issue inconnue jamais rejouée |
+| W11 | Conservation | Rapports reçus 180 jours (30 à 400) ; comptes des rapports émis effacés 7 jours après l'envoi ; une minute de comptes au plus perdue par panne de nœud |
+| W12 | Confiance ARC | Chaînes vérifiées et notées, transferts scellés ; dérogation DMARC pour une liste de scelleurs vide par défaut |
+| W13 | `TLS-Required: No` | Honoré pour les seuls dépôts authentifiés, jamais pour un message transféré ; compté |
+| W14 | DANE de nos serveurs | Reporté (lot 13, TLSA et DNSSEC dans `lyxal_infra`) |
+| W15 | Lecture des rapports | Droit nouveau `mail.report.read`, donné aux administrateurs, attribuable seul |
+| W16 | Cache des politiques MTA-STS | En base, partagé par les nœuds, plus un cache mémoire de 5 minutes |
+
+**Décisions prises en cours d'exécution** (validées par le CTO : le 2026-12-05 pour 7a, le
+2026-12-06 pour 7b, 7c, 7d et la demande W3, les 2026-12-06 et 2026-12-07 pour 7e et 7f ; par
+délégation à partir de 7c). Celles qui expliquent le comportement actuel :
+
+* **7a — rapports reçus** : clé d'idempotence BLAKE3 du domaine, de la sorte, de l'émetteur et
+  de l'identifiant (index unique, fonction interne `fn::mail_report_key`) ; lecture interrompue
+  reprise sans doublon (lignes à identifiant déterministe, `INSERT IGNORE`, `offset`) ; clôture
+  qui exige toutes les lignes et recalcule les totaux ; limite quotidienne rendue comme l'état
+  `limited` (aucun code `MAIL_REPORT_LIMIT_REACHED`) ; `250` à tout rapport écarté (illisible,
+  étranger, en double, limité), `451 4.3.0` sur panne de la base seulement ; domaine de la
+  politique égal à celui de l'adresse ou à un de ses sous-domaines ; `authenticated` = DMARC
+  `pass` du message porteur ; lecture par `quick-xml` et `serde_json`, CRC-32 de gzip écrit en
+  local, DEFLATE et ZIP de `extract` ; rapport reçu par la route locale traité comme au port
+  25 ; `dns.publish.dmarc` portant `rua=` ou `ruf=` refusé au démarrage ; purge par
+  `mail.maintenance`.
+* **7b — MTA-STS** : `max_age` au-delà de 31 557 600 s rend la politique invalide ; mode `none`
+  traité comme « pas de politique » ; tout échec de lecture par `lyxal_outbound` compté
+  `sts-policy-fetch-error` (`sts-webpki-invalid` indiscernable) ; échec TLS sous `enforce`
+  compté comme une réponse du serveur (destination non suspendue), `451 4.7.5` « MTA-STS: no
+  MX with valid TLS » ; seules les connexions neuves comptées pour TLS-RPT ; refus de certificat
+  classé dans l'hôte (`certificate-expired`, `certificate-host-mismatch`,
+  `certificate-not-trusted`, `validation-failure`) ; réponses négatives gardées 5 minutes ;
+  MTA-STS appliqué seulement sans relais, avec le TLS de l'hôte ; couverture de
+  `mta-sts.<domaine>` par un certificat calculée en SurrealQL (`sts_uncovered`) ; sockets de
+  `[mta_sts]` liées avant l'installation et remises à `runtime::start` ; tâche
+  `mail.sts_refresh` inscrite sur chaque nœud.
+* **7c — rapports émis** : écriture écrite pour Lyxal (sortie gzip déterministe), relue par les
+  lecteurs du 7a ; clé du travail `<sorte>_<AAAAMMJJ>_<domaine>` ; deux destinations au plus ;
+  adresse DMARC d'un autre domaine d'organisation servie seulement si le TXT
+  `<domaine>._report._dmarc.<destination>` l'autorise ; suffixe `!<taille>` respecté ; 10 000
+  lignes au plus (rapport tronqué et compté) ; `sent` dès une destination servie, `failed`
+  repris d'heure en heure et clos au troisième essai ; HTTPS en un seul essai par passage ;
+  origine d'envoi `report` (worker seul, expéditeur des modules d'un domaine actif, clé
+  d'idempotence BLAKE3 sans domaine en clair, compteur `report_messages`, ni événement
+  `mail.submission.*` ni avis) ; compte DMARC fait à la décision, avant son application (refus
+  et quarantaine comptés), port 25 seulement, échec temporaire non compté ; `[reports]
+  organization`, `contact`, `from` exigés quand `enabled`.
+* **7d — ARC** : transferts et redirections préparés par le worker (plus au dépôt) ; aucune
+  signature DKIM d'un transfert, l'ensemble ARC seul est ajouté ; scellement en `rsa-sha256`
+  seulement, par la clé du domaine qui transfère, non scellé et compté sans clé ; `h=` de l'AMS :
+  en-têtes de notre signature et `DKIM-Signature` présentes, jamais `ARC-*` ni
+  `Authentication-Results` ; `ARC-Authentication-Results` écrit sous l'`authserv-id` de
+  l'installation (`[smtp] authserv_id`, le même sur tous les nœuds), copies reçues à ce nom
+  retirées (RFC 8601 §5) ; `cv=` `none` pour l'instance 1, `pass` seulement quand notre réception
+  a écrit `arc=pass` ; aucune section `[arc]` de l'hôte, scelleurs de confiance dans
+  `mail_settings` (`arc_trusted_sealers`, 50 au plus, cache de 60 s) ; dérogation au port 25
+  seulement, avec `dmarc=pass` et `header.from` égal dans l'AAR du dernier scelleur, raison
+  `local_policy` au rapport DMARC émis ; vérification de 20 s au plus, toute anomalie rend
+  `fail`.
+* **Demande `lyxal_crypto` (W3)** : aucune reprise de session TLS en mode `Dane` ;
+  `tls_peer_info` prend le mode par référence et revérifie la chaîne ; DANE-EE d'abord, puis
+  DANE-TA ; ancre DANE-TA désignée par son certificat entier acceptée même non envoyée, avec sa
+  contrainte `pathLenConstraint` appliquée (lecture DER bornée dans le crate) ; noms de
+  référence pour DANE-TA seulement ; usages PKIX et valeurs inconnues inutilisables ;
+  `rustls-webpki` interdit en dépendance directe hors de `lyxal_crypto`.
+* **7e — DANE** : lectures validées par le bit `AD` du résolveur local, sans cache propre
+  (`NameServerPool` de `hickory`), réponse tronquée ou `SERVFAIL` = échec temporaire ;
+  `trust_ad` exige des serveurs explicites en boucle locale ou dans `trusted_ad_servers` ;
+  sonde sur le `SOA` de la racine toutes les 10 minutes, DANE suspendu hors de `validating` ;
+  TLSA tous inutilisables : `STARTTLS` exigé sans authentification, jamais de repli en clair
+  (`tlsa-invalid`) ; lecture validée en échec : MX écarté (`dnssec-invalid`), `451 4.7.5` si
+  aucun MX n'est joint ; DANE prime sur MTA-STS, MX par MX ; `CNAME` signé vers une zone non
+  signée : TLSA au seul nom du MX ; noms de référence DANE-TA : base TLSA, nom du MX, domaine et
+  domaine développé (4 au plus) ; identifiant des politiques `tlsa` de TLS-RPT tiré par BLAKE3.
+* **7f — `REQUIRETLS`** : annoncé en dernier mot-clé sur une session chiffrée seulement ;
+  paramètre hors TLS refusé `530 5.7.10` ; `TLS-Required: No` honoré pour un seul champ de valeur
+  `No`, jamais sous `REQUIRETLS` ; le drapeau suit les transferts, redirections, réponses
+  d'absence et avis ; envoi seulement vers un MX au nom validé (lecture des MX signée avec DANE
+  actif, ou politique MTA-STS `enforce` ou `testing`), en TLS vérifié, vers un serveur qui
+  l'annonce ; `451 4.7.30` ou `4.7.10`, puis `5.7.30` ou `5.7.10` à l'expiration ; expéditeur
+  vide en TLS vérifié sans exiger l'annonce ; avis en `RET=HDRS` forcé ; `TLS-Required: No` hors
+  des rapports TLS émis.
+
+**Clôture du lot (conformité, mesures, documents)** — décisions hors plan (corrections, écarts
+déclarés, compteurs `mail.reports_sent`, W5 non écrite) validées par le CTO le 2026-12-07
+(délégation) :
+
+* **Cas de Mox transposés** (commit figé `b32f0de`, MIT) : syntaxes MTA-STS, TLS-RPT et
+  rapports DMARC dans `lyxal_mail_proto` (`tests/mox_conformance.rs`, README de ce crate,
+  « Conformité du lot 7 ») ; lecture HTTPS des politiques (`mtasts_test.go`, `TestFetch`) et
+  DNS de DANE (`dane_test.go`, `TestDial`) ici (`tests/it/mox.rs`). Écarts corrigés, chacun avec
+  un essai en échec avant la correction : grammaires des TXT `_mta-sts` et `_smtp._tls`
+  (`lyxal_mail_proto::tls_policy` : extension vide, `;;`, `rua` répétés réunis, URI contrôlés).
+  Écarts déclarés : `404` du serveur de politique compté `sts-policy-fetch-error` (Mox : « pas
+  de politique » ; même effet à l'envoi) ; TLSA non signés rendus `NoRecords` (Mox : erreur) ;
+  usages PKIX écartés (Mox les essaie contre les autorités du système).
+* **Suite de validation ARC de ValiMail** (licence MIT vérifiée, commit `f137dcb`, 171 cas,
+  `tests/it/arc_suite.rs`) : 169 cas conformes après une correction — une
+  `ARC-Message-Signature` qui couvre `ARC-Seal` dans son `h=` est désormais refusée (RFC 8617
+  §4.1.2, cas `ams_fields_h_includes_as`, acceptée avant). Deux écarts déclarés à la suite,
+  écrite sur le brouillon : `c=` absent lu `simple/simple` (valeur par défaut de DKIM, RFC 6376
+  §3.5, reprise par RFC 8617 §4.1.2 ; la suite attend `relaxed/relaxed`) et `h=` vide refusé (la
+  grammaire de DKIM exige un nom). `ARC-Authentication-Results` couvert par une AMS reste admis à
+  la vérification (tous les messages de la suite le font).
+* **Oracle `mail-auth` pour ARC : non pris** : `scripts/ci/check_crypto_dependencies.py`
+  l'interdit en dépendance de tout paquet du workspace, essais compris ; l'oracle hors du
+  workspace `tools/dkim_oracle/` n'est pas étendu à ARC (`ROADMAP.md`).
+* **W5 non écrite** : aucun essai ne l'exige. Les succès DANE-TA s'essaient par une ancre
+  publiée dans l'enregistrement, les poignées de main `WebPki` par une autorité d'essai interne
+  aux essais unitaires de `lyxal_crypto`, les succès MTA-STS et `REQUIRETLS` de ce crate par le
+  faux TLS du banc (qui reçoit la vérification demandée) ; une autorité publique ajouterait de
+  la surface au contrat figé de `lyxal_crypto` sans essai nouveau.
+* **Mesures des rapports émis** (`/metrics` de `lyxal-groupware`, section `mail.reports_sent`,
+  reportée du 7c) : cumuls par nœud de `ReportSender::snapshot` (passages, passages en erreur,
+  travaux, remis, sans destination, en échec, tronqués, messages, envois HTTPS), sans domaine ni
+  adresse.
+* **Écart relevé par les mesures** : rapport émis d'exactement 10 000 lignes déclaré tronqué
+  (corrigé, ci-dessous) ; deux objectifs de durée non tenus (ci-dessous).
+* **Essais réels** (P11, P12) : non faits, inscrits à la feuille de route (lot 22).
+
+### Mesures du lot 7 (`tests/it/measures_reports.rs`)
+
+Passage du 7 décembre 2026, machine virtuelle partagée de 4 cœurs (Xeon 2,1 GHz, 15 Gio), base
+embarquée `mem://` dans le processus, profil optimisé, essais `#[ignore]` lancés un à un (`cargo
+test -p lyxal_mail --release --test it -- --ignored --nocapture --test-threads 1
+measures_lot7`) ; remesure sur la machine de référence du CTO à faire avec les autres objectifs
+(`ROADMAP.md`).
+
+| Mesure | Objectif du plan | Résultat | Tenu ? |
+| :--- | :--- | :--- | :-: |
+| Surcoût d'un envoi quand la politique MTA-STS est en cache | ≤ 1 ms | cache mémoire du nœud : p99 0,2 µs (10 000 lectures) ; mémoire du nœud vide, politique lue dans le cache partagé en base après le TXT : p50 4,4 ms, p95 5,9 ms (300 lectures ; une fois par domaine et par nœud toutes les 5 minutes) | oui (cache du nœud) ; cache partagé au-delà |
+| Construction d'une configuration TLS DANE (deux TLSA) | ≤ 100 µs | p50 0,4 µs, p99 0,6 µs, max 22 µs (`WebPki` en référence : p50 0,9 µs) | oui |
+| Collecte DMARC à la réception | ≤ 20 µs par message, sans base | 0,51 µs par message (clé et politique construites comprises, 200 000 messages sur 1 000 clés), aucun accès à la base | oui |
+| Écriture d'un lot de 500 comptes (`fn::mail_report_tally_flush`) | ≤ 250 ms | DMARC : p50 9,2 s, p95 9,8 s ; TLS : p50 4,0 s, p95 4,2 s (10 lots de chaque) | **non** |
+| Lecture d'un rapport DMARC de 10 000 lignes (gzip, 67 Kio) et inscription | ≤ 3 s, mémoire ≤ 64 Mio | 140 à 144 s (trois passages) ; pointe de mémoire résidente + 40 à + 58 Mio | **non** (durée) ; oui (mémoire) |
+| Composition d'un rapport de 10 000 lignes | ≤ 2 s | document XML, gzip et message : p50 36 ms ; de bout en bout (comptes relus en 10 pages, composé, déposé dans la file) : 1,1 s | oui |
+
+**Cause des deux objectifs manqués** (profil sur la même base) : le contrôle par `lyxal_core` de
+chaque élément d'un lot. `fn::mail_report_row_check` (une ligne DMARC, `fn::validation_fields_execute`
+imbriqué pour les résultats DKIM et SPF) coûte 8,5 à 10 ms par ligne, soit 4 à 5 s par lot de
+500 lignes, 20 lots pour 10 000 lignes ; l'écriture elle-même (`INSERT IGNORE`) et la lecture
+du rapport (`quick-xml`, gzip) sont négligeables à côté. `fn::mail_report_tally_flush` contrôle
+de même chaque compte (clé DMARC imbriquée). Une primitive du Core coûte environ 0,15 ms par
+appel sur cette machine ; un `fn::validation_fields_execute` à un champ 0,6 ms. **Non corrigé** :
+la seule voie permise, primitives appelées directement et rapport par
+`fn::validation_checks_report` pour les éléments d'un lot du worker (`.agents/AGENTS.md` §5.7.8),
+exige une décision du CTO ; mesurée sur une ligne DMARC sans le détail des résultats, elle coûte
+1,9 ms par ligne (5 fois moins), soit encore environ 19 s pour 10 000 lignes : l'objectif de 3 s
+ne serait pas tenu non plus sur cette machine. Décision du CTO du 2026-12-07 (délégation) :
+passage à `fn::validation_checks_report` pour les lignes et les comptes, puis profil du coût
+restant et remesure (`ROADMAP.md`). Effet en service : un rapport reçu de
+10 000 lignes tient la session SMTP environ 2 minutes 30 (les gros fournisseurs envoient des
+rapports bien plus petits) ; une écriture du registre par minute de plus de quelques lots
+déborde sur la minute suivante sans perte (lots rejoués sans double compte).
+
+**Écart corrigé par les mesures** : un rapport émis d'exactement 10 000 lignes était déclaré
+tronqué (`truncated`) parce que `fn::mail_report_rows_read` rend une page suivante dès qu'une page
+est pleine ; une ligne de plus est désormais lue pour décider (`ReportSender`, `src/report/send.rs`)
+; l'essai de bout en bout `measures_lot7_large_dmarc_report_composed` échouait avant.
+
+**Possibilités SurrealDB évaluées** (checklist §13 des standards ; mesurées pour le plan sur le
+binaire `surreal` 3.3.4, base en mémoire, 5 décembre 2026) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Vue calculée (`DEFINE TABLE … AS SELECT … GROUP BY`) pour les comptes des rapports à émettre | **non retenue** (mesurée) : 2,3 % des `CREATE` refusés pour conflit avec 20 écrivains sur un même groupe ; un refus ferait échouer une remise. Registre par nœud à la place |
+| `UPSERT … SET n += 1` par message | **non retenu** (mesuré) : 4,7 % refusés pour conflit avec 20 écrivains sur une même clé ; écriture par lots d'un nœud, une transaction par minute |
+| Vue calculée pour le résumé des rapports reçus | **non retenue** : totaux `messages` et `failures` tenus par `fn::mail_report_close`, lecture par l'index `(domain, day)` |
+| Index unique (idempotence d'un rapport reçu) | **utilisé** : clé BLAKE3 `report_key` en un seul champ |
+| Identifiants composés lisibles (`⟨<sorte>_<jour>_<…>⟩`) | **utilisés** pour les comptes, les travaux et les lots : écriture et lecture directes, plages par jour |
+| Champ calculé (`VALUE`) | **utilisé** : `day` de `mail_report` et `mail_report_row` |
+| Tables de relation rapport → lignes | **non retenues** : lien `record<mail_report>` et index ; aucun parcours de graphe |
+| Recherche plein texte, `HNSW` | **non retenus** : rien à chercher en texte libre |
+| `LIVE SELECT` (cache MTA-STS, scelleurs de confiance) | **non retenu** : caches mémoire de 5 minutes et de 60 s ; une politique change rarement |
+| `CHANGEFEED` / `SHOW CHANGES` | **non retenu** : rapports immuables une fois clos |
+| Séquences (`DEFINE SEQUENCE`) | **non retenues** : UUID v7 et rangs calculés par le lot |
+| Index `COUNT` | **non retenu** : limite quotidienne lue par l'index `(domain, day)` |
+| Événements (`DEFINE EVENT`) | **utilisés** : gardes et `mail.report.received` |
+| Permissions par table, règle de lecture par fiche | **utilisées** ; écritures réservées vérifiées sous une identité non autorisée (`MAIL_WRITE_FORBIDDEN`) |
+| `DEFINE ACCESS` | **non retenu** : sessions existantes |
+| Transactions | **utilisées** : lot de comptes et identifiant de lot ; clôture d'un rapport et événement |
+| `FLEXIBLE` / objets imbriqués | **objets fermés** (politique, résultats d'authentification, détails d'échec bornés) ; aucun `FLEXIBLE` |
 
 ## Lot 10 : décisions du CTO et bilan
 

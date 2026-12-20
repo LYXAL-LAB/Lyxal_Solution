@@ -3,7 +3,8 @@
 **État : lot 10 du programme courrier réalisé (interprète Sieve, syntaxe ManageSieve,
 conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
-rapports émis, découverte TLS-RPT).** Crate Rust membre du workspace,
+rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
+lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 »).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient douze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
@@ -242,8 +243,11 @@ lecteur ZIP de `extract` (sous-lot 9c), plafonnés par `max_decompressed_bytes` 
 | `gzip` | Membre gzip unique (RFC 1952) par le DEFLATE de `miniz_oxide`, déjà utilisé par `extract` (aucune dépendance nouvelle), sans nom ni date : sortie déterministe |
 | `ReportMessage::write` | Message entier en CRLF : `Subject: Report Domain: … Submitter: … Report-ID: <…>`, partie texte, pièce `<submitter>!<domaine>!<début>!<fin>!<id>.xml.gz` (`application/gzip`, `multipart/mixed`) ou `.json.gz` (`application/tlsrpt+gzip`, `multipart/report; report-type="tlsrpt"`, en-têtes `TLS-Report-Domain` et `TLS-Report-Submitter`) ; `Message-ID` ajouté par la préparation de l'envoi de `lyxal_mail` |
 
-`tls_policy::discover_tlsrpt` lit les TXT de `_smtp._tls.<domaine>` (RFC 8460 §3) : un seul
-`v=TLSRPTv1`, adresses `rua` (8 au plus) ; sinon aucun rapport.
+`tls_policy::discover_tlsrpt` lit les TXT de `_smtp._tls.<domaine>` (RFC 8460 §3) : seuls ceux
+dont la version, avant le premier `;`, vaut exactement `v=TLSRPTv1` comptent ; un seul permis ;
+champs `nom=valeur` séparés par `;` (un `;` final permis, champ vide ou valeur vide refusés) ;
+champs `rua` répétés réunis, chaque adresse séparée par `,` étant un URI (schéma puis `:`,
+caractères de la RFC 3986, échappements `%HH` complets), 8 au plus ; sinon aucun rapport.
 
 ## Syntaxe SMTP (`lyxal_mail_proto::smtp`)
 
@@ -619,7 +623,8 @@ Syntaxe MTA-STS (RFC 8461), écrite pour Lyxal, sans réseau ni base :
 
 * `discover` : lecture des TXT de `_mta-sts.<domaine>` ; seuls ceux qui commencent par
   `v=STSv1` comptent ; aucun : `StsDiscovery::None` ; plusieurs, ou un seul illisible :
-  `Invalid` (pas de politique) ; `id` de 1 à 32 lettres ou chiffres.
+  `Invalid` (pas de politique) ; `id` de 1 à 32 lettres ou chiffres ; champs séparés par `;`,
+  un `;` final permis, champ vide (`;;`) ou extension de valeur vide refusés (RFC 8461 §3.1).
 * `parse_policy` : lecture du fichier `/.well-known/mta-sts.txt` (`StsPolicy` : `mode`
   `enforce`, `testing` ou `none`, motifs `mx` exacts ou `*.<suffixe>`, `max_age`) ; 64 Kio,
   32 motifs `mx` et `max_age` de 31 557 600 s au plus (au-delà : invalide, jamais borné en
@@ -632,6 +637,30 @@ Syntaxe MTA-STS (RFC 8461), écrite pour Lyxal, sans réseau ni base :
 
 `lyxal_mail` s'en sert à l'envoi (lecture des politiques des destinataires) et pour servir la
 politique de nos domaines.
+
+## Conformité du lot 7 : cas de Mox (`tests/mox_conformance.rs`)
+
+Cas de Mox (commit `b32f0def9763b2644ad7bd1e8b3894786e80858b`, MIT, `LICENSES/MIT-Mox.txt`,
+`SOURCES.md` §15) transposés là où ce crate a un équivalent ; rapports réels de Mox versés sans
+changement dans `tests/corpus/mox/` :
+
+| Mox | Transposé | Ce qui est vérifié |
+| :--- | :--- | :--- |
+| `mtasts/parse_test.go` (`TestRecord`, `TestParsePolicy`) | `mtasts_record::record`, `record_lookup`, `policies` | TXT `_mta-sts` (version, `id`, extensions, blancs, `;` final), lecture de plusieurs TXT, politiques valides et refusées |
+| `mtasts/mtasts_test.go` (`TestMatches`) | `mtasts_record::matches` | motifs `mx` exacts et `*.`, un seul label pour le joker |
+| `tlsrpt/parse_test.go` (`TestRecord`, `TestParseMessage`, rapport de la RFC 8460) | `tlsrpt_record::record`, `record_lookup`, `tls_report_of_the_rfc`, `tls_report_messages`, `tls_report_real` | TXT `_smtp._tls` (version, `rua` répétés, URI, extensions), document JSON de la RFC, messages `multipart/report` et à une partie, rapports réels de Microsoft et d'exemple |
+| `dmarcrpt/parse_test.go` (`TestParseReport`, `TestParseMessageReport`) | `dmarc_reports::parse_report`, `parse_message_report` | document de référence de Mox, rapports réels de Google, Mail.ru, Outlook.com, XS4ALL et Yahoo, messages sans rapport |
+
+**Écarts relevés et corrigés** (un essai en échec avant la correction, `src/tls_policy.rs`) :
+TXT `_mta-sts` à extension de valeur vide ou à champ vide (`;;`) acceptés ; TXT `_smtp._tls`
+dont les `rua` répétés ne gardaient que le premier, dont une adresse sans schéma, avec un blanc
+ou un échappement incomplet était acceptée, ou à extension vide ou `;;` accepté.
+
+**Écarts déclarés** (comportement gardé, raison dans l'essai) : une extension mal formée d'une
+politique MTA-STS est ignorée (Mox la refuse ; RFC 8461 §3.2 : champs inconnus ignorés) ; un
+rapport TLS enveloppé dans `multipart/related` est lu (Mox exige `multipart/report`). Cas de Mox
+sans équivalent ici (lecture réseau, DANE, DNS) : transposés dans `lyxal_mail`
+(`tests/it/mox.rs`).
 
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 

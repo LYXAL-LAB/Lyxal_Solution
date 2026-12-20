@@ -47,6 +47,7 @@ use lyxal_outbound::{
 };
 use lyxal_surreal::ToSql;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 use tokio_util::sync::CancellationToken;
@@ -209,6 +210,20 @@ enum Served {
     Later,
 }
 
+/// Cumuls des passages du nœud, pour `/metrics` de l'hôte (nombres seulement).
+#[derive(Debug, Default)]
+struct SendCounters {
+    passes: AtomicU64,
+    pass_errors: AtomicU64,
+    jobs: AtomicU64,
+    sent: AtomicU64,
+    skipped: AtomicU64,
+    failed: AtomicU64,
+    messages: AtomicU64,
+    posts: AtomicU64,
+    truncated: AtomicU64,
+}
+
 /// Envoi des rapports émis (tâche `mail.report_send` de l'hôte).
 #[derive(Clone)]
 pub struct ReportSender {
@@ -218,6 +233,7 @@ pub struct ReportSender {
     organizational: Arc<dyn OrganizationalDomain>,
     identity: Arc<ReportIdentity>,
     poster: Option<Arc<dyn ReportPoster>>,
+    counters: Arc<SendCounters>,
 }
 
 impl ReportSender {
@@ -239,13 +255,61 @@ impl ReportSender {
             organizational,
             identity: Arc::new(identity),
             poster,
+            counters: Arc::new(SendCounters::default()),
         }
     }
 
+    /// Cumuls des passages de ce nœud depuis son démarrage (`/metrics` de l'hôte) : passages,
+    /// passages arrêtés par une erreur, travaux, rapports remis, sans destination, en échec,
+    /// tronqués, messages déposés, envois HTTPS ; aucun domaine ni adresse.
+    pub fn snapshot(&self) -> BTreeMap<String, u64> {
+        let counters = &self.counters;
+        [
+            ("passes", &counters.passes),
+            ("pass_errors", &counters.pass_errors),
+            ("jobs", &counters.jobs),
+            ("sent", &counters.sent),
+            ("skipped", &counters.skipped),
+            ("failed", &counters.failed),
+            ("messages", &counters.messages),
+            ("posts", &counters.posts),
+            ("truncated", &counters.truncated),
+        ]
+        .into_iter()
+        .map(|(name, value)| (name.to_string(), value.load(Ordering::Relaxed)))
+        .collect()
+    }
+
     /// Un passage : travaux dus traités jusqu'à épuisement ou annulation. Une panne de la base
-    /// arrête le passage (la tâche est reprise par le planificateur).
+    /// arrête le passage (la tâche est reprise par le planificateur) ; les rapports traités
+    /// avant elle restent comptés dans [`ReportSender::snapshot`].
     pub async fn run(&self, cancellation: &CancellationToken) -> MailResult<ReportSendReport> {
         let mut report = ReportSendReport::default();
+        let outcome = self.run_into(cancellation, &mut report).await;
+        let counters = &self.counters;
+        counters.passes.fetch_add(1, Ordering::Relaxed);
+        if outcome.is_err() {
+            counters.pass_errors.fetch_add(1, Ordering::Relaxed);
+        }
+        for (counter, value) in [
+            (&counters.jobs, report.jobs),
+            (&counters.sent, report.sent),
+            (&counters.skipped, report.skipped),
+            (&counters.failed, report.failed),
+            (&counters.messages, report.messages),
+            (&counters.posts, report.posts),
+            (&counters.truncated, report.truncated),
+        ] {
+            counter.fetch_add(value, Ordering::Relaxed);
+        }
+        outcome.map(|()| report)
+    }
+
+    async fn run_into(
+        &self,
+        cancellation: &CancellationToken,
+        report: &mut ReportSendReport,
+    ) -> MailResult<()> {
         for _ in 0..DUE_ROUNDS {
             if cancellation.is_cancelled() {
                 break;
@@ -259,15 +323,15 @@ impl ReportSender {
             let count = due.jobs.len();
             for job in due.jobs {
                 if cancellation.is_cancelled() {
-                    return Ok(report);
+                    return Ok(());
                 }
-                self.process(&job, &mut report).await?;
+                self.process(&job, report).await?;
             }
             if count < usize::try_from(DUE_LIMIT).unwrap_or(usize::MAX) {
                 break;
             }
         }
-        Ok(report)
+        Ok(())
     }
 
     async fn process(&self, job: &ReportJob, report: &mut ReportSendReport) -> MailResult<()> {
@@ -382,9 +446,22 @@ impl ReportSender {
             rows.extend(page.rows);
             match page.next {
                 Some(next) if rows.len() < MAX_ROWS => after = Some(next),
-                Some(_) => {
+                Some(next) => {
+                    // Page pleine : `next` est rendu même quand rien ne suit ; une ligne de plus
+                    // est lue pour ne déclarer tronqué qu'un rapport qui l'est vraiment
+                    let truncated = rows.len() > MAX_ROWS
+                        || !self
+                            .store
+                            .report_rows_read(ReportRowsReadParams {
+                                job: job.to_string(),
+                                after: Some(next),
+                                limit: Some(1),
+                            })
+                            .await?
+                            .rows
+                            .is_empty();
                     rows.truncate(MAX_ROWS);
-                    return Ok((rows, true));
+                    return Ok((rows, truncated));
                 }
                 None => return Ok((rows, false)),
             }

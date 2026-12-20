@@ -18,11 +18,14 @@ authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater) ; 
 ports 143 et 993, §4 quinquies) ; lot 9 (index plein texte, tri et fils, POP3 des ports 110 et
 995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants) ; lot 10 (filtres Sieve à
 la réception, section `[sieve]` ; ManageSieve du port 4190, §4 septies ; conformité avec les
-clients ManageSieve `sievelib` et `sieve-connect`) ; lot 7a (rapports DMARC et TLS reçus sur
-les adresses de rapport des domaines, section `[reports]`, §4 bis) ; sous-lot 7b (MTA-STS à
-l'envoi, politique de nos domaines servie sur l'écoute `[mta_sts]`, collecte des résultats TLS de
-l'envoi, §4 octies) ; sous-lot 7c (rapports DMARC et TLS émis : résultats DMARC de la réception
-comptés, tâche `mail.report_send`, `[reports] organization`, `contact`, `from`, §4 nonies) ; sous-lot 7e (DANE à l'envoi : `[dns] dnssec`, `trusted_ad_servers`, `[outbound] dane`, sonde DNSSEC, §4 decies) ; sous-lot 7f (`REQUIRETLS` et `TLS-Required: No`, aucun réglage, §4 undecies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+clients ManageSieve `sievelib` et `sieve-connect`) ; lot 7 (transport sûr et rapports) :
+rapports DMARC et TLS reçus sur les adresses de rapport des domaines (section `[reports]`, §4
+bis), MTA-STS à l'envoi, politique de nos domaines servie sur l'écoute `[mta_sts]` et collecte
+des résultats TLS de l'envoi (§4 octies), rapports DMARC et TLS émis (tâche `mail.report_send`,
+`[reports] organization`, `contact`, `from`, mesures `mail.reports_sent`, §4 nonies), ARC à la
+réception et sur les transferts (aucun réglage, `smtp.authserv_id`), DANE à l'envoi (`[dns]
+dnssec`, `trusted_ad_servers`, `[outbound] dane`, sonde DNSSEC, §4 decies), `REQUIRETLS` et
+`TLS-Required: No` (aucun réglage, §4 undecies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
@@ -478,7 +481,9 @@ compté à la décision DMARC.
 les remet : `mailto:` par la file d'envoi de `lyxal_mail` (origine `report`), `https:` (TLS-RPT)
 par `lyxal_outbound` (`OutboundReportPoster`, destination choisie avec contrôle SSRF complet).
 Elle rend `{ jobs, sent, skipped, failed, messages, posts, truncated }` ; sur un nœud sans
-`[reports] enabled` ou sans DNS, `skipped: reports_disabled`.
+`[reports] enabled` ou sans DNS, `skipped: reports_disabled`. Les mêmes nombres, cumulés depuis
+le démarrage du nœud, avec les passages et les passages arrêtés par une erreur, sont rendus par
+`/metrics` (`mail.reports_sent`, §7).
 
 ## 4 decies. DANE à l'envoi (sous-lot 7e)
 
@@ -597,7 +602,11 @@ dans la section `[smtp]` (§3).
   ouvertes, plafond, refus par raison (en-têtes PROXY refusés compris), connexions venues par
   PROXY, poignées de main TLS en échec, sessions en échec, erreurs d'acceptation ; budget mémoire
   utilisé ; réseaux suivis ; certificats (nombre, rechargements réussis et refusés, état
-  « dégradé ») ; réception SMTP (`mail.smtp`, §4 bis). Aucune adresse IP.
+  « dégradé ») ; réception SMTP (`mail.smtp`, §4 bis, avec les rapports reçus) ; dépôt
+  authentifié, IMAP, POP3, ManageSieve et envoi (`mail.submission`, `mail.imap`, `mail.pop3`,
+  `mail.managesieve`, `mail.outbound`, ce dernier avec MTA-STS, DANE, ARC, `REQUIRETLS` et le
+  registre des rapports à émettre) ; rapports émis (`mail.reports_sent`, §4 nonies). Aucune
+  adresse IP, aucun domaine.
 * Sonde de `lyxal_mail` (une seule par module : `MailListenersHealthCheck` composée avec
   `MailHealthCheck`) : d'abord le service du courrier (« malade » si ses réglages sont
   illisibles, « dégradé » sans support de stockage ou sans clé maîtresse, antivirus configuré

@@ -2,8 +2,9 @@
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
-au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
-au sous-lot 7a, MTA-STS et collecte TLS au sous-lot 7b, rapports DMARC et TLS émis au sous-lot 7c, ARC au sous-lot 7d, DANE à l'envoi au sous-lot 7e, `REQUIRETLS` au sous-lot 7f). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, transport sûr et rapports
+au lot 7 : rapports DMARC et TLS reçus et émis, MTA-STS, ARC, DANE à l'envoi, `REQUIRETLS`).
+Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,114 +14,65 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Sous-lots 7a à 7f réalisés ; restent la conformité, les mesures de bout en bout et la suppression de `implementation_plan.md` après examen des décisions 7e et 7f (points ouverts ci-dessous) | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
-## Sous-lot 7f (réalisé) : points ouverts
+## Lot 7 (réalisé) : points ouverts
 
-`REQUIRETLS` et `TLS-Required: No` (README, « État actuel : REQUIRETLS »). Restent :
+Le lot 7 (rapports DMARC et TLS reçus et émis, MTA-STS, ARC, DANE à l'envoi, `REQUIRETLS`,
+conformité hors ligne et mesures) est fait ; son plan est supprimé (README, « Lot 7 : décisions
+du CTO et bilan »). Restent, pour les lots suivants ou pour le CTO :
 
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Décisions
-  prises en 7f, absentes du plan » (`530 5.7.10` hors TLS, nom validé par DNSSEC ou MTA-STS
-  `testing` compris, TLSA inutilisables refusés, `4.7.30` / `4.7.10` puis `5.7.30` / `5.7.10`,
-  expéditeur vide sans annonce exigée mais en TLS vérifié, `TLS-Required: No` hors rapports TLS).
-* **Conformité et mesures de bout en bout** du lot 7 (plan §15.3, §15.4), puis suppression du
-  plan.
-* **Essais réels** (lot 22) : envoi `REQUIRETLS` vers un serveur qui l'annonce (Mox, Postfix
-  récent) et vers un serveur qui ne l'annonce pas ; avis rendu sous `REQUIRETLS`.
-
-## Sous-lot 7e (réalisé) : points ouverts
-
-DANE à l'envoi (README, « État actuel : DANE à l'envoi »). Restent :
-
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Décisions
-  prises en 7e, absentes du plan » (TLSA inutilisables en TLS exigé non authentifié au lieu de
-  l'opportuniste du §9.3, `trust_ad` sans serveurs du système, sonde sur le `SOA` de la racine,
-  identifiant BLAKE3 des politiques `tlsa`, priorité de DANE par MX, etc.).
-* **Autorité d'essai `test-trust-anchors`** (W5) : non faite ; elle servira aux essais de succès
-  MTA-STS (`WebPki`) et aux poignées de main DANE-TA de bout en bout dans `lyxal_mail`.
-* **Mesure** du coût de construction d'une configuration TLS DANE par connexion (objectif
-  100 µs, plan §15.4).
+* **Essais réels** (lot 22, moyens P11 et P12, tableau ci-dessous) : rapports de Gmail,
+  Outlook.com et Yahoo reçus et lus ; nos rapports remis à de vrais domaines et lus par leurs
+  outils ; envoi vers un domaine en MTA-STS `enforce` et vers un domaine DANE (DANE-EE et
+  DANE-TA), refus d'un TLSA faux, résolveur Unbound en boucle locale ; envoi `REQUIRETLS` vers un
+  serveur qui l'annonce (Mox, Postfix récent) et vers un serveur qui ne l'annonce pas, avis rendu
+  sous `REQUIRETLS` ; transfert scellé reçu par Gmail et Outlook.com (`arc=pass` attendu) et
+  message d'une liste de confiance sous `p=reject` accepté ; outils publics de contrôle MTA-STS et
+  DANE, politique de nos domaines vue de l'extérieur.
+* **Deux objectifs de durée non tenus** (README, « Mesures du lot 7 ») : écriture d'un lot de
+  500 comptes du registre (9,2 s pour DMARC, objectif 250 ms) et lecture avec inscription d'un
+  rapport DMARC reçu de 10 000 lignes (environ 140 s, objectif 3 s). Cause : contrôle par
+  `lyxal_core` de chaque ligne et de chaque compte (8,5 à 10 ms par ligne DMARC). **Décision du
+  CTO du 2026-12-07 (délégation)** : lignes de `mail_report_row` et comptes du registre contrôlés
+  par les primitives appelées directement et `fn::validation_checks_report` (éléments d'un lot du
+  worker, §5.7.8 des règles) ; le coût restant par ligne est ensuite profilé et réduit dans les
+  règles, puis les deux objectifs remesurés ; s'ils restent hors d'atteinte, lecture d'un gros
+  rapport reçu détachée de la session SMTP (réponse 250 avant l'inscription) à proposer.
+* **Mesures sur la machine de référence** : objectifs du lot 7 mesurés sur une machine virtuelle
+  partagée de 4 cœurs ; à remesurer avec les autres objectifs.
+* **Oracle différentiel d'ARC** : `tools/dkim_oracle/` (hors du workspace, `mail-auth`) n'est pas
+  étendu à ARC ; `mail-auth` ne peut pas entrer dans les essais du workspace
+  (`check_crypto_dependencies.py`).
+* **Succès d'un TLS `WebPki` réellement vérifié** dans `lyxal_mail` : essayé par un faux TLS et
+  par les essais de `lyxal_crypto` (autorité d'essai interne au crate) ; aucune autorité d'essai
+  publique n'est ajoutée à `lyxal_crypto` (W5 non écrite, README) ; à rouvrir si un essai de bout
+  en bout l'exige.
+* **`sts-webpki-invalid`** : jamais produit, `lyxal_outbound` ne distingue pas un certificat
+  refusé du serveur de politique des autres pannes (tout échec de lecture vaut
+  `sts-policy-fetch-error`).
 * **Essai du résolveur `hickory`** contre un faux serveur DNS qui pose `AD` (lectures validées
-  essayées aujourd'hui sur le résolveur statique et par les réglages).
-* **Texte des RFC 7672, 7671, 8461 et 8460** : non relu en ligne ; règles tirées du plan, de Mox
-  et du vérificateur de `lyxal_crypto`.
-* **Essais réels** (lot 22) : envoi vers un domaine DANE (DANE-EE et DANE-TA), refus d'un TLSA
-  faux, résolveur Unbound en boucle locale.
-* **DANE de nos propres serveurs** (TLSA publiés, zones signées) : reporté (W14, lot 13 et
-  `lyxal_infra`).
-
-## Sous-lot 7d (réalisé) : points ouverts
-
-ARC (README, « État actuel : ARC »). Restent :
-
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
-  7d » (transferts préparés par le worker, scellement RSA seul, aucune section d'hôte, condition
-  de dérogation, aucune dérogation sur la route locale, etc.) ; décisions 5 et 13 révisées après
-  relecture (`authserv-id` de l'installation, `smtp.authserv_id`), à valider.
-* **Texte de la RFC 8617** : non relu en entier (pas d'accès au réseau) ; règles de `cv=` et
-  données signées tirées du résumé du plan et vérifiées sur les chaînes publiées de `mail-auth` ;
-  suite d'essai ARC de ValiMail non reprise (licence non vérifiée).
-* **Oracle différentiel** (`tools/dkim_oracle/`) : pas encore étendu à ARC.
-* **Essais réels** (lot 22) : transfert scellé reçu par Gmail et Outlook.com (`arc=pass` attendu
-  dans leurs résultats) ; message d'une liste de diffusion de confiance sous `p=reject` accepté.
-
-## Sous-lot 7c (réalisé) : points ouverts
-
-Rapports DMARC et TLS émis (README, « État actuel : rapports émis »). Le sous-lot 7f suit
-`implementation_plan.md`. Restent :
-
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
-  7c » (deux destinations au plus, autorisation extérieure par le TXT `_report._dmarc`, rapport
-  tronqué à 10 000 lignes, `sent` dès une destination servie, échec temporaire non compté, purge
-  de sûreté à 30 et 36 jours, etc.).
+  essayées sur le résolveur statique et par les réglages).
 * **Conflit d'écriture à la préparation des envois** (préexistant, relevé au 7c) : plusieurs
   envois préparés en même temps avec une clé DKIM pas encore en cache du nœud peuvent échouer en
   `SURREAL_DATABASE_ERROR` (lectures journalisées des secrets en concurrence) ; les destinataires
   sont repris 5 minutes plus tard. À analyser avec `lyxal_secrets`.
-* **Envoi réel** : rapports remis à de vrais domaines (Google, Microsoft) et lus par leurs outils
-  au lot 22 ; mesure de l'écriture d'un rapport de 10 000 lignes sur la machine de référence.
-* **Texte des RFC 7489 et 8460** : non relu (pas d'accès au réseau) ; nom de la pièce jointe,
-  sujet et en-têtes du rapport à confronter.
-
-## Sous-lot 7b (réalisé) : points ouverts
-
-MTA-STS et collecte TLS (README, « État actuel : MTA-STS et collecte TLS »). Restent :
-
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
-  7b » (21 points, dont le classement des échecs de lecture en `sts-policy-fetch-error`, un échec
-  TLS sous `enforce` compté comme une réponse, et le nouveau paramètre de `runtime::start` de
-  l'hôte).
-* **Succès d'un TLS réellement vérifié** : non essayé, `WebPki` n'accepte que `webpki-roots` ;
-  une autorité d'essai réservée aux essais (Q5, fonctionnalité de `lyxal_crypto`) est une
-  demande de fusion à part. Seuls le refus réel (certificat d'essai refusé, classé
-  `certificate-not-trusted`, sans repli en clair) et le succès avec le TLS d'essai de
-  `lyxal_mail` sont essayés.
-* **`sts-webpki-invalid`** : jamais produit, `lyxal_outbound` ne distingue pas un certificat
-  refusé du serveur de politique des autres pannes (tout échec de lecture vaut
-  `sts-policy-fetch-error`).
+* **Textes des RFC** : la RFC 8617 (ARC) a été relue pour la conformité ; les RFC 7489, 8460,
+  8461, 7671 et 7672 ne l'ont pas été en entier (règles tirées du plan, de Mox et des cas de
+  Mox transposés) : nom de la pièce et sujet des rapports émis, plusieurs TXT, bornes de
+  `max_age`, à confronter.
+* **Écran de consultation des rapports** : `fn::mail_report_list`, `_get` et `_summary` existent ;
+  routes HTTP et écran d'administration au lot 13.
 * **Certificats de `mta-sts.<domaine>`** : fournis par l'exploitant dans `[tls]` jusqu'aux
   certificats automatiques (lot 13).
-* **Texte de la RFC 8461** : non relu (pas d'accès au réseau) ; règles du plan §16.3 à confronter
-  (plusieurs TXT, bornes de `max_age`).
-
-## Sous-lot 7a (réalisé) : points ouverts
-
-Rapports DMARC et TLS reçus (README, « État actuel : rapports reçus »). Restent :
-
-* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1 (21 points, dont la
-  limite quotidienne rendue comme un état sans code `MAIL_REPORT_LIMIT_REACHED`, la clé
-  d'idempotence BLAKE3 et la réponse `250` à tout rapport écarté).
-* **Écran de consultation** : les fonctions `fn::mail_report_list`, `_get` et `_summary` existent ;
-  routes HTTP et écran d'administration au lot 13.
-* **Mesures** : la lecture d'un rapport de 100 000 lignes et son inscription par lots de 500 ne
-  sont pas encore mesurées sur la machine de référence (objectifs du plan §15.4).
-* **Texte des RFC 7489 et 8460** : non relu (pas d'accès au réseau) ; les règles marquées « à
-  relire » au plan §16.3 restent à confronter avant la fin du lot 7.
+* **DANE de nos propres serveurs** (TLSA publiés, zones signées) : reporté (W14, lot 13 et
+  `lyxal_infra`).
+* **Conformité en CI** : les cas de Mox et la suite ARC de ValiMail sont des essais ordinaires
+  (en CI) ; essais réels hors CI (lot 22).
 
 ## Lot 10 (réalisé) : points ouverts
 
@@ -515,6 +467,11 @@ Moyens à fournir par le CTO (décision P11), avant le lot 22 et dès le lot 6 p
 | 6 | Alias transféré vers Gmail | Recevoir d'un domaine en `p=reject` signé, transférer | Remis chez Gmail (DKIM de l'auteur intact) ; avis renvoyé à l'expéditeur authentifié seulement |
 | 6 | Outil public de contrôle (`mail-tester` ou équivalent, choisi par le CTO) | Envoyer un message type | Score sans pénalité d'authentification |
 | 7 | DNSSEC et TLSA, politique MTA-STS, adresse TLS-RPT | Recevoir d'un expéditeur qui applique MTA-STS et DANE ; attendre les rapports | Livraison en TLS vérifié ; rapports TLS et DMARC reçus et lus |
+| 7 | `[reports]` rempli, domaine qui envoie vers Gmail, Outlook.com et Yahoo | Laisser partir nos rapports DMARC et TLS-RPT une semaine | Rapports remis (courrier et HTTPS) et lus par les outils des destinataires ; aucune rétrodiffusion |
+| 7 | Résolveur Unbound en boucle locale, domaine DANE (DANE-EE et DANE-TA) et domaine en MTA-STS `enforce` | Envoyer vers chacun ; publier un TLSA faux | Envoi en TLS vérifié (`last_result.tls.policy` `tlsa` ou `sts`) ; TLSA faux : courrier retenu, compté `validation-failure` |
+| 7 | Serveur qui annonce `REQUIRETLS` (Mox, Postfix récent) et serveur qui ne l'annonce pas | Envoi `REQUIRETLS` vers chacun, puis avis | Remis au premier ; retenu puis `5.7.30` pour le second ; avis rendu sous `REQUIRETLS` |
+| 7 | Alias transféré vers Gmail et Outlook.com ; liste de diffusion de confiance | Transférer ; recevoir d'un domaine en `p=reject` par la liste | `arc=pass` chez les destinataires ; message de la liste accepté (`arc_trusted_sealers`) |
+| 7 | Outils publics de contrôle MTA-STS et DANE | Contrôler nos domaines | Politique servie et lue ; aucun défaut signalé |
 | 8 | Thunderbird, Apple Mail, Outlook, client Android ; mot de passe d'application | Configurer le compte, lire, classer, supprimer, chercher, laisser en veille | Synchronisation juste entre logiciels ; pas de message en double ni perdu ; IDLE fonctionne |
 | 9, 10 | Idem | Recherche dans le texte et les pièces jointes ; filtre Sieve et réponse d'absence | Résultats justes ; filtre appliqué à la réception |
 | 11 | Flux réel sur le domaine d'essai | Laisser arriver du courrier pendant plusieurs semaines | Taux de faux positifs relevé ; apprentissage par déplacement vers « Indésirables » |
