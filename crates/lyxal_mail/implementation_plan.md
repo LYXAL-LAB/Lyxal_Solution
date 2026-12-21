@@ -1,7 +1,8 @@
 # Plan d'implémentation — lot 11 du programme courrier : anti-spam
 
 **État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
-J1 à J16 au §15, toutes selon l'option recommandée. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
+J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b) et J25 à J30 (sous-lot
+11a) au même paragraphe. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
 restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
@@ -175,8 +176,8 @@ tri par `strip_sel.py` ; rien compilé ni exécuté. Tri revérifié au début d
 | Stalwart `crates/common/src/expr` | 13 | 5 128 | aucune (en-têtes `AGPL-3.0-only OR LicenseRef-SEL`, aucun extrait) | tokeniseur, analyseur, évaluation, `if_block` : sous-ensemble employé par les règles (environ 3 000 lignes) → `lyxal_mail_proto::spam::expr` |
 | Stalwart `common/src/config/mailstore/spamfilter.rs` | 1 | 853 | aucune | **modèle** des réglages (seuils, limites des DNSBL, paramètres FTRL) ; lecture réécrite (§5) |
 | Stalwart `smtp/src/inbound/spam.rs`, `data.rs` (appel du filtre) | — | — | `data.rs` : 1 extrait (6 lignes) | **modèle** de l'insertion dans la session ; écrit pour Lyxal |
-| `stalwartlabs/spam-filter` (jeu de règles) | 14 | 3 319 (règles 525, listes 2 794) | — | données embarquées (J2) : `rules/*.toml` (84 règles : composées 31, DNSBL 18, `from` 8, en-têtes 12, destinataires 4, sujet 5, liens 6), `lists/scores.txt` (430 scores), `file_extensions.txt`, `trusted_domains.txt`, `url_redirectors.txt`, `url_rewriters.txt` |
-| Stalwart `v0.15.5` (`9aecfc1`, 14 février 2026) `tests/resources/smtp/antispam/` | 25 | — | — | corpus d'essai (une vérification par fichier `.test` : message, paramètres, étiquettes attendues), transposé dans les essais de `lyxal_mail_proto` (J2) ; essais publics, absents du commit `3adead9` |
+| `stalwartlabs/spam-filter` (jeu de règles) | 14 | 3 319 (règles 525, listes 2 794) | — | données embarquées (J2) : `rules/*.toml` (84 règles : composées 31, DNSBL 18, `from` 8, en-têtes 12, destinataires 4, sujet 5, liens 6 ; **79 chargées au 11a** : 63 règles et 16 listes DNS, 5 écartées, J28), `lists/scores.txt` (430 scores), `file_extensions.txt`, `trusted_domains.txt`, `url_redirectors.txt` ; `url_rewriters.txt` **non embarqué** (aucune analyse portée ne le lit) |
+| Stalwart `v0.15.5` (`9aecfc1`, 14 février 2026) `tests/resources/smtp/antispam/` | 25 (18 copiés au 11a ; `classifier*`, `llm.test`, `pyzor.test` non) | — | — | corpus d'essai (une vérification par fichier `.test` : message, paramètres, étiquettes attendues), transposé dans les essais de `lyxal_mail_proto` (J2) ; essais publics, absents du commit `3adead9` |
 | Mox `junk/` | 3 (+ essais) | 1 302 (`filter.go` 793, `parse.go` 338, `bloom.go` 171) | — (MIT) | repli de J1 (bayésien par compte) ; essais transposés si retenu |
 | Mox `smtpserver/reputation.go`, `analyze.go` | 2 (+ essais 427) | 430 + 708 | — (MIT) | **modèle** de la réputation (§4.6) et de l'ordre des décisions ; essais de `reputation_test.go` transposés |
 
@@ -232,9 +233,9 @@ reçus (données de tiers), jamais une adresse de nos utilisateurs.
 | Crate | Licence | État | Usage |
 | :--- | :--- | :--- | :--- |
 | `mail-parser` `=1.0.1`, `idna`, `psl`, `unicode-normalization`, `memchr`, `hashify`, `whatlang`, `rust-stemmers`, `ahash`, `hashbrown`, `smallvec` | permissives | déjà dépendances | lecture, domaines, jetons |
-| `infer` 0.22 | MIT (à confirmer par `cargo deny`) | déjà dans l'arbre (`lyxal_storage`) | type réel des pièces jointes (`mime.rs`) |
-| `decancer` 4 | MIT (à confirmer) | **nouvelle** | caractères trompeurs du nom affiché et du sujet |
-| `unicode-security` 0.1 | MIT OR Apache-2.0 (à confirmer) | **nouvelle** | scripts mêlés (homographes) des domaines |
+| `infer` 0.22 | MIT (confirmé par `cargo deny`, 11a) | déjà dans l'arbre (`lyxal_storage`) | type réel des pièces jointes (`mime.rs`) |
+| `decancer` 4 | MIT (confirmé, 11a) | **nouvelle** | caractères trompeurs du nom affiché et du sujet |
+| `unicode-security` 0.1 | MIT OR Apache-2.0 (confirmé, 11a) | **nouvelle**, avec sa dépendance `unicode-script` 0.5 (MIT OR Apache-2.0) | scripts mêlés (homographes) des domaines |
 | `compact_str` | MIT (à confirmer) | non : remplacé par `String` | — |
 | `xxhash-rust` | — | non (J16) | — |
 
@@ -734,7 +735,7 @@ et `SOURCES.md`.
 
 | Sous-lot | Contenu | Crates | Lignes (essais compris) | Taille |
 | :- | :--- | :--- | -: | :-: |
-| **11a — Moteur d'analyse** | `lyxal_mail_proto::spam` : analyses (§3.1), moteur d'expressions (sous-ensemble, liste fermée de fonctions), jeu de règles et listes embarqués (règles qui ne compilent pas listées), scores et verdict, constructeur de jetons ; corpus de Stalwart 0.15.5 transposé ; cibles de fuzzing `spam_analyze`, `spam_expr` ; mesures (§12) | `lyxal_mail_proto` | 9 000 | L |
+| **11a — Moteur d'analyse** | `lyxal_mail_proto::spam` : analyses (§3.1), moteur d'expressions (sous-ensemble, liste fermée de fonctions), jeu de règles et listes embarqués (règles qui ne compilent pas listées), scores et verdict (constructeur de jetons du classifieur reporté au 11d, J30) ; corpus de Stalwart 0.15.5 transposé ; cibles de fuzzing `spam_analyze`, `spam_expr` ; mesures (§12) | `lyxal_mail_proto` | 9 000 | L |
 | **11b — Socle SurrealQL** | tables, champs, gardes, événements, fonctions §9.2, réécritures §8.4 avec appelants Rust ; erreurs `error/antispam/` ; banc `tests/antispam.test.surql` ; mesures de `fn::mail_spam_prepare` et des déplacements avec apprentissage | `lyxal_mail` | 4 000 | M |
 | **11c — Étape anti-spam** | `SpamEngine` (sans classifieur), questions DNS et DNSBL, verdict par compte, cible par défaut, `$junk`, en-têtes, `spamtest`, refus SMTP, transferts d'alias (J8), route locale (J12), section `[spam]`, mesures, sonde | `lyxal_mail`, hôte | 3 500 | M |
 | **11d — Classifieur et apprentissage** | FTRL et traits hachés à clé (`lyxal_mail_proto`), clé et modèle par organisation, fichier `lyxal_storage`, cache, worker `mail.spam_train`, tâche `mail.spam_retrain`, apprentissage IMAP, `fn::mail_spam_feedback`, réponses et pièges ; mesure de l'isolement entre comptes (§6) | `lyxal_mail_proto`, `lyxal_mail`, hôte | 4 500 | L |
@@ -892,10 +893,16 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 
 * **Conditions** des DNSBL non lues (§3.4) et de la clé Spamhaus DQS ; refus des résolveurs
   publics par URIBL ; état des inscriptions à PhishTank.
-* **Licences** de `decancer` et `unicode-security`, des corpus SpamAssassin et TREC.
-* **Compatibilité** du jeu de règles v3.0.8 avec l'analyseur du commit `3adead9` (fonctions
-  d'expression employées, étiquettes produites) : relevée au 11a.
-* **Corpus de 0.15.5** : écarts avec l'analyseur 1.1.1 (attendus, à classer).
+* **Licences** des corpus SpamAssassin et TREC (celles de `decancer` et `unicode-security` sont
+  vérifiées au 11a).
+* **Compatibilité** du jeu de règles v3.0.8 avec l'analyseur du commit `3adead9` : relevée au
+  11a — toutes les règles compilent avec le sous-ensemble du moteur (J25) ; 5 écartées faute de
+  liste ou de service (J28) ; `HAS_QR_CODE` et `MANY_INVISIBLE_PARTS` ne sont produites par
+  aucune analyse du commit figé (`QR_CODE_SHORT_BODY` et `QR_CODE_LURE` ne se déclenchent
+  jamais).
+* **Corpus de 0.15.5** : écarts classés au 11a — 16 cas sur 235 (liste jetable figée plus
+  récente, redirections non suivies, homographes guéris, listes d'empreintes écartées, pyzor),
+  écrits un par un dans `src/spam/tests/corpus.rs`.
 * **Taille réelle** de l'état FTRL et coût du hachage HMAC de 5 000 jetons (mesurés au 11d).
 * **Thunderbird** pose-t-il `Junk` / `NonJunk` par `STORE` seulement, ou déplace-t-il aussi ;
   Outlook et Apple Mail : comportements à observer en essais réels.
@@ -905,7 +912,7 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 
 ---
 
-## 15. Décisions du CTO (J1 à J24)
+## 15. Décisions du CTO (J1 à J30)
 
 Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recommandée par le plan.
 
@@ -935,8 +942,14 @@ Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recomma
 | **J22** | (11b) **`reception.spam` et remise** | Validée par le CTO le 2026-12-21 (délégation) : `reception.spam` devient `{ verdict, score?, percent? }`, `not_scanned` si et seulement si sans score ; la remise accepte `ham`, `junk` et `not_scanned` (`quarantine` réservé au message libéré, 11f) ; mot-clé `$junk` posé dans le dossier de rôle `junk` pour un verdict `junk` ; `learn { label, source: "reply" }` sans traits (lus par le worker au 11d), appliqué seulement si `spam_learning` et `spam_learn_replies` ; la charge de `mail.message.received` gagne `spam` (verdict seul). |
 | **J23** | (11b) **Réponse reconnue** | Validée par le CTO le 2026-12-21 (délégation) : `replied` est vrai quand un Message-ID cité par In-Reply-To ou References est celui d'un message du dossier de rôle `sent` du compte. |
 | **J24** | (11b) **Détails d'exécution** | Validée par le CTO le 2026-12-21 (délégation) : Unicité des listes d'expéditeurs par un champ calculé `scope_key` (organisation ou compte) ; identifiants `s<uuid v7 sans tirets>` ; seuils d'une organisation non plafonnés par l'installation ; modèle actif quand version > 0 et au moins `spam_min_samples` échantillons de chaque étiquette ; `MAIL_MESSAGE_SPAM` en HTTP 422 ; gestes du titulaire par lots de 500 messages (limite existante de `fn::mail_message_move`, `_copy`, `_flags_set`) au lieu de 1 024 ; fonctions en deux fichiers (`mail_spam.surql` titulaire et administrateur, `mail_spam_worker.surql` worker) ; surcharges `spam_scores` rangées en nombres décimaux. |
+| **J25** | (11a) **Moteur d'expressions** : porter tout `common/src/expr` de Stalwart (variables du serveur, constantes nommées, fonctions asynchrones, `hash`) ou le seul sous-ensemble des règles ? | Validée par le CTO le 2026-12-21 (délégation) : **sous-ensemble fermé** — variables du filtre seulement, fonctions synchrones d'une liste fermée, `key_exists` lu dans les listes embarquées ; `hash`, `matches`, captures, constantes nommées, variables système et fonctions asynchrones refusées à la compilation ; profondeur et longueur bornées ; évaluation directe sans programme compilé ni optimiseur (`guard.rs`). |
+| **J26** | (11a) **Domaines de confiance** : Stalwart lit les domaines locaux dans son annuaire. | Validée par le CTO le 2026-12-21 (délégation) : les **domaines locaux remis par l'appelant** (`SpamInput`) s'ajoutent à `trusted_domains.txt`. |
+| **J27** | (11a) **Requêtes DNS** (existence d'un domaine, MX, nom guéri d'un homographe, listes DNSBL) : le crate ne fait aucun réseau. | Validée par le CTO le 2026-12-21 (délégation) : **questions bornées** remises à l'appelant (`Analysis::questions`, 512 au plus, 50 par sorte de liste comme Stalwart), réponses rendues à `finish` ; réponse d'une liste hors de `127.0.0.0/8` refusée sans étiquette et notée (`Tags::refused_dnsbl`) ; route locale : aucune question de réseau (J12). |
+| **J28** | (11a) **Règles et listes sans source utilisable** : `STWT_BLOCKED_DOMAIN`, `STWT_PHISHED_OPEN`, `STWT_PHISHED_TANK` (listes en ligne, J3), `STWT_MSBL_EBL_EMAIL` et `STWT_SURBL_HASHBL_DOMAIN` (empreintes SHA-1 et MD5, J3) ; liste des messageries gratuites (extrait sans licence). | Validée par le CTO le 2026-12-21 (délégation) : les 5 règles **écartées à la lecture et listées** (essai qui le vérifie) ; liste absente lue comme vide ; messageries gratuites **vides par défaut, remplaçables** par l'appelant (`replace_list`) ; liste jetable figée (`gh-pages` `2a4b519`, `domains_mx.txt`). |
+| **J29** | (11a) **Coûts sur un message hostile** : comparaison des destinataires deux à deux (quadratique : 26,7 s pour 20 000 destinataires) ; durée d'une analyse. | Validée par le CTO le 2026-12-21 (délégation) : comparaison **bornée aux 100 premiers destinataires** (64 ms pour 20 000) ; **échéance** remise par l'appelant (`SpamInput::deadline`), vérifiée entre deux étapes et avant chaque règle, analyse arrêtée et notée (`Tags::timed_out`) ; date de réception remise par l'appelant (aucune horloge cachée) ; adresse piège remise en indicateur ; une seule passe des règles (pas d'IA). |
+| **J30** | (11a) **Constructeur de jetons du classifieur**, prévu au 11a (§10) : sans classifieur ni essais `classifier*`, il ne serait ni employé ni éprouvé. | Validée par le CTO le 2026-12-21 (délégation) : **reporté au 11d** avec le classifieur, ses essais du corpus et la réévaluation par compte des règles composées qui lisent ses étiquettes ; les jetons typés des textes (`nlp/src/tokenizers/types.rs`) sont portés au 11a, employés par les analyses. |
 
-Les décisions prises en cours d'exécution s'ajoutent à la suite (J17 et suivantes), avec leur
+Les décisions prises en cours d'exécution s'ajoutent à la suite (J31 et suivantes), avec leur
 date.
 
 ---
@@ -970,4 +983,4 @@ date.
 * [x] Provenance : portages inscrits dans `SOURCES.md` (`spam-filter`, `nlp`, `common/expr` ;
   modèles de Mox), aucune partie `LicenseRef-SEL` (`analysis/ai`, extraits de `mod.rs`,
   `score.rs`, `data.rs` non repris).
-* [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b, même date.
+* [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date.

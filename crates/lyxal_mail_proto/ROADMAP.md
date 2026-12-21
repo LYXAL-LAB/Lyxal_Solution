@@ -5,8 +5,7 @@
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
 POP3, conformité, lot 9 ; interprète Sieve, syntaxe ManageSieve, conformité Pigeonhole, lot 10 ;
 rapports DMARC et TLS reçus et émis, politiques MTA-STS, découverte TLS-RPT, `REQUIRETLS` et
-cas de Mox transposés, lot 7)
-est décrit par
+cas de Mox transposés, lot 7 ; moteur d'analyse anti-spam, sous-lot 11a) est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
@@ -16,6 +15,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
+| 11 — Anti-spam (suite) | 11d : classifieur (jetons des messages, essais `classifier*` du corpus de Stalwart 0.15.5), réévaluation par compte des règles composées qui lisent ses étiquettes | Stalwart `spam-filter` (`classifier`), `nlp` | sous-lot 11a |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
@@ -32,6 +32,24 @@ faites ; les cas de Mox sont transposés (README, « Conformité du lot 7 »). R
   rapports n'en rend qu'un.
 * **Fuzzing** des lecteurs XML, JSON, gzip et ZIP, de `parse_policy`, `discover`,
   `discover_tlsrpt` et des écritures (textes hostiles dans les noms de domaine lus) : lot 21.
+
+## Anti-spam : points ouverts (sous-lot 11a)
+
+* **Classifieur** (sous-lot 11d) : constructeur des jetons d'un message, essais `classifier*`
+  du corpus de Stalwart 0.15.5 non copiés ; les règles composées qui lisent les étiquettes du
+  classifieur sont réévaluées par compte quand il arrive.
+* **Écarts du corpus** : 16 cas sur 235 diffèrent de Stalwart pour des raisons listées
+  (`src/spam/tests/corpus.rs`, `SOURCES.md` §16) ; à revoir si la liste jetable figée change
+  ou si les redirections sont un jour suivies (décision J3).
+* **Liste des messageries gratuites** : vide par défaut (Stalwart la lit d'un service en
+  ligne) ; à remplir par l'appelant (`replace_list`) ou par une liste figée décidée par le CTO.
+* **Règles sans producteur** : `HAS_QR_CODE` et `MANY_INVISIBLE_PARTS` ne sont posées par
+  aucune analyse du commit `3adead9` : `QR_CODE_SHORT_BODY` et `QR_CODE_LURE` ne se
+  déclenchent jamais, `AUTOGEN_PHP_SPAMMY` seulement par ses autres conditions.
+* **Performances** : mesurées au 11a (`README.md`, « Anti-spam ») sur la machine des essais ;
+  à remesurer sur la machine de référence du CTO et sur du courrier réel (lot 22).
+* **Fuzzing** : cibles `spam_analyze` et `spam_expr` lancées brièvement à leur création,
+  longuement au lot 21.
 
 ## Lecture MIME : points ouverts (lot 4)
 
@@ -169,7 +187,7 @@ faites ; les cas de Mox sont transposés (README, « Conformité du lot 7 »). R
 * **Réglages de Dovecot dans le banc** (`test_config_set`) : sans effet ; relier ceux qui ont un
   équivalent dans `RunLimits` / `ExecutionParams` (sujet d'absence, en-têtes protégés, taille
   d'`editheader`) si le CTO le demande ; `spamtest`, `spamtestplus` et `virustest` avec le
-  verdict de l'anti-spam (lot 11).
+  verdict de l'anti-spam (lot 11, côté `lyxal_mail`).
 * **Écarts mineurs relevés par Pigeonhole** (README, « Suite Pigeonhole ») à trancher :
   `editheader` (valeur avec `NUL` acceptée à la compilation, nom de champ calculé non contrôlé à
   l'exécution), `body` sur `message/rfc822`, enveloppe à route source acceptée, variables de
@@ -197,5 +215,6 @@ retiré de la liste et noté dans le `README.md`.
 | Boîtes d'essai chez Gmail, Outlook.com et Yahoo | Lire avec ce crate des messages réels reçus de ces fournisseurs (lecture MIME du lot 4) | Aucun message refusé ; pièces jointes et jeux de caractères rendus à l'identique |
 | Logiciels réels : Thunderbird, Apple Mail, Outlook | Enregistrer leurs dialogues IMAP et SMTP contre le serveur d'essai (lots 5 et 8) | Toutes les commandes reçues sont reconnues ; aucune réponse refusée par le logiciel |
 | Boîtes d'essai chez Gmail, Outlook.com et Yahoo ; serveurs Postfix et Exim d'essai | Envoyer vers une adresse inexistante de chacun et lire l'avis reçu par `parse_dsn` ; dialogues d'envoi enregistrés relus par `ReplyReader` (lot 6) | Chaque destinataire en échec lu avec son action et son code étendu ; aucune réponse refusée par le lecteur |
+| Courrier réel reçu par une boîte d'essai (indésirable et légitime) | Analyser avec `spam::Analysis` et comparer au classement de Stalwart sur les mêmes messages (sous-lot 11a) | Mêmes étiquettes hors écarts listés ; temps conformes aux objectifs du plan |
 | Scripts Sieve réels exportés d'un autre serveur | Compiler et exécuter à blanc (lot 10) | Scripts acceptés ou refusés avec une erreur précise |
 | Domaine d'essai publiant `rua=` et `_smtp._tls` (P11, P12) | Lire les rapports DMARC et TLS réels de Gmail, Outlook.com et Yahoo ; faire relire nos rapports émis par leurs outils (lot 7) | Aucun rapport refusé ; nos rapports acceptés par les destinataires |

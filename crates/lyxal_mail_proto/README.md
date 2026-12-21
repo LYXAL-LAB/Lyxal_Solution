@@ -4,8 +4,9 @@
 conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
-lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 »).** Crate Rust membre du workspace,
-sous licence `AGPL-3.0-only`. Il contient douze modules : `mime`, la lecture d'un
+lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; sous-lot 11a
+réalisé (moteur d'analyse anti-spam).** Crate Rust membre du workspace,
+sous licence `AGPL-3.0-only`. Il contient treize modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
@@ -17,7 +18,9 @@ l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a) ; `
 syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d) ; `report`, la
 lecture des rapports DMARC agrégés et TLS SMTP reçus, portée de Stalwart `smtp-report` (sous-lot
 7a), et l'écriture des rapports émis, écrite pour Lyxal (sous-lot 7c) ; `tls_policy`, la syntaxe
-des politiques MTA-STS (sous-lot 7b) et la découverte TLS-RPT (sous-lot 7c). Les sessions
+des politiques MTA-STS (sous-lot 7b) et la découverte TLS-RPT (sous-lot 7c) ; `spam`, l'analyse
+anti-spam sans entrée-sortie, portée de Stalwart `spam-filter` avec le jeu de règles
+`stalwartlabs/spam-filter` embarqué (sous-lot 11a). Les sessions
 qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
 syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
 [`ROADMAP.md`](ROADMAP.md)).
@@ -662,6 +665,90 @@ rapport TLS enveloppé dans `multipart/related` est lu (Mox exige `multipart/rep
 sans équivalent ici (lecture réseau, DANE, DNS) : transposés dans `lyxal_mail`
 (`tests/it/mox.rs`).
 
+## Anti-spam (`lyxal_mail_proto::spam`, sous-lot 11a)
+
+Analyse d'un message **sans entrée-sortie**, portée de Stalwart `spam-filter` (commit `3adead9`,
+option AGPL), avec le jeu de règles `stalwartlabs/spam-filter` v3.0.8 et ses listes embarqués à
+la compilation (`src/spam/data/`, jamais téléchargés). Trois temps, comme l'interprète Sieve
+(plan du lot 11, §4.2) :
+
+```rust
+let rules = RuleSet::embedded()?;                       // une fois au démarrage
+let texts = MessageTexts::new(&message, TextLimits::default());
+let analysis = Analysis::new(&rules, &message, &texts, input); // temps 1 : CPU, sans réseau
+let answers = resolve(analysis.questions()).await;      // temps 2 : chez l'appelant, sous délai
+let tags = analysis.finish(&answers);                   // temps 3 : listes DNS, règles
+let score = tags.score(rules.scores());                 // ou une table surchargée
+let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine, Reject
+```
+
+* **Entrée** (`SpamInput`) : adresse et nom `EHLO` du client, identité authentifiée, TLS,
+  enveloppe (`SMTPUTF8`, `8BITMIME`), résultats SPF, DKIM (par signature), ARC, DMARC et
+  politique, nom inverse, heure de réception (le crate ne lit l'horloge que pour l'échéance),
+  domaines locaux (traités comme domaines de confiance), adresse piège (`SPAM_TRAP`), route
+  locale, échéance. Types propres à Lyxal : `mail-auth` n'est jamais une dépendance.
+* **Analyses** (ordre de Stalwart) : adresse IP, DMARC et ARC, `EHLO`, en-têtes, `Received`,
+  `Message-ID`, `Date`, sujet, `From`, `Reply-To`, destinataires, domaines et adresses, liens,
+  MIME et pièces jointes, HTML, adresse piège. Pyzor, classifieur et LLM ne sont pas portés
+  (classifieur FTRL au sous-lot 11d).
+* **Questions** (`Question`) : existence d'une adresse ou d'un `MX` (`HELO_NORES_A_OR_MX`,
+  `FROMHOST_NORES_A_OR_MX`, `HOMOGRAPH_URL`) et listes DNS (`Dnsbl { list, name }`), sans
+  doublon, `MAX_QUESTIONS` (512) au plus, chaque liste interrogée pour 50 noms distincts au plus
+  par sorte d'élément (`set_dnsbl_max_checks`). Réponse absente ou `Answer::Unknown` : aucune
+  étiquette. Code d'une liste hors de `127.0.0.0/8` : aucune étiquette, liste rendue par
+  `Tags::refused_dnsbl` (plan §4.10). Route locale : aucune question, ni contrôle IP ni `EHLO`.
+* **Listes DNS désactivées par défaut** (décision J4) : `set_dnsbl_enabled(id, true)` liste par
+  liste, ou `enable_upstream_dnsbl()` (réglage du jeu d'origine, essais).
+* **Règles** : 63 règles chargées (url, domaine, adresse, IP, en-tête, corps, composées), une
+  passe dans l'ordre des priorités ; 16 listes DNS. Écartées et rendues par
+  `RuleSet::discarded()` avec leur raison : `STWT_PHISHED_OPEN`, `STWT_PHISHED_TANK` (listes
+  HTTP de PhishTank et OpenPhish), `STWT_BLOCKED_DOMAIN` (liste HTTP), `STWT_MSBL_EBL_EMAIL` et
+  `STWT_SURBL_HASHBL_DOMAIN` (zone calculée par `hash()`, hors de la liste fermée). `key_exists`
+  ne lit que les listes embarquées : `trusted-domains`, `url-redirectors`,
+  `stwt_disposable_domains` (domaines jetables, 64 322) et `stwt_free_domains` (vide : aucune
+  liste sous licence connue ; `replace_list` la remplit) ; toute autre liste vaut faux.
+* **Moteur d'expressions** (`spam::expr`) : sous-ensemble de celui de Stalwart, lu en notation
+  polonaise inverse et évalué sur une pile, liste fermée de fonctions (`FUNCTIONS`) ; `hash`,
+  `matches`, variables système et constantes nommées refusées à la lecture ; 4 096 octets au
+  plus.
+* **Score** (`ScoreTable`, `Score`, `Thresholds`, `Verdict`) : table `scores.txt` du jeu
+  (surchargeable par `set`), étiquettes `X_*` sans point omises de la liste, `reject` ou
+  `discard` d'une étiquette ⇒ `Verdict::Reject` ; pourcentage de `spamtest` selon la formule de
+  Stalwart (50 au seuil « Junk ») ; `probability_tag` pour le classifieur.
+* **Bornes** : texte des parties (`TextLimits` : 256 Kio de corps, 64 Kio par pièce jointe,
+  1 Mio par message), questions, comparaison des destinataires deux à deux limitée aux 100
+  premiers, échéance relue entre deux analyses et avant chaque règle (`SpamInput::deadline`,
+  `Tags::timed_out`). Aucun `unsafe`, aucun arrêt sur une entrée quelconque.
+
+Non portés (plan §3.2, `SOURCES.md` §16) : suivi des redirections des liens raccourcis (aucune
+requête HTTP, décision J3), Pyzor, LLM, pays et ASN de l'adresse IP, DKIM2, constructeur de
+jetons du classifieur (sous-lot 11d).
+
+### Corpus de Stalwart 0.15.5 et règles
+
+`src/spam/tests/corpus.rs` rejoue 18 fichiers `.test` du corpus publié avec Stalwart 0.15.5
+(`tests/corpus/stalwart-antispam/`, AGPL-3.0-only) avec les analyses, les listes et les réponses
+DNS simulées de son banc : 235 cas, dont 16 écarts écrits un par un avec leur raison (liste
+figée des domaines jetables, redirections non suivies, règles écartées, Pyzor), contrôlés à
+l'identique ; les cas `combined` comparent aussi la liste triée des points et le score total.
+Classifieur, Pyzor et LLM (5 fichiers) ne sont pas transposés (sous-lot 11d). `src/spam/tests/rules.rs`
+vérifie le nombre de règles et de listes, les écartées, et que **chaque règle se déclenche**
+au moins une fois (corpus et 22 messages construits ; `HAS_QR_CODE`, étiquette du jeu v3.0.8
+qu'aucune analyse du commit `3adead9` ne pose, est posée à la main pour ses deux règles).
+
+### Mesures (sous-lot 11a)
+
+`tests/spam_measures.rs` (`#[ignore]`, profil optimisé, machine des lots 9 et 10) :
+
+| Mesure | Relevé | Objectif (plan §12) |
+| :--- | :--- | :--- |
+| Temps 1 et 3 d'un message de 10 Kio (texte et HTML, 10 liens), lecture MIME comprise | p50 137 µs, p95 162 µs | p95 ≤ 5 ms |
+| Message de 1 Mio (256 Kio de texte et HTML, pièce jointe de 768 Kio) | p50 4,6 ms, p95 5,5 ms | ≤ 50 ms |
+| Compilation du jeu de règles et des listes | p50 9 ms, p95 38 ms, max 74 ms | ≤ 100 ms |
+
+Cas hostile de `tests/spam.rs` : 20 000 destinataires dans 20 000 champs `To` (750 Kio) en
+64 ms (26,7 s avant la borne des 100 destinataires comparés deux à deux).
+
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
 `decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
@@ -764,7 +851,9 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   réponses aux demandes tirées des octets, exécution toujours terminée, garde implicite seule
   après une erreur) (sous-lot 10a), `managesieve_request` (sous-lot 10d : même résultat quel
   que soit le découpage, littéraux gardés ou refusés, réponse SASL, réponses d'erreur d'une
-  seule ligne), paquet hors du workspace ;
+  seule ligne), `spam_analyze` (sous-lot 11a : message, entrée et réponses aux questions tirés
+  des octets, analyse toujours terminée, questions bornées) et `spam_expr` (expressions
+  quelconques compilées et évaluées sans arrêt), paquet hors du workspace ;
   cibles lancées 60 s chacune à leur création, longuement au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
@@ -776,6 +865,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   exécutions, `sieve_run` 692 540 exécutions, aucun arrêt. Sous-lot 10d : `managesieve_request`,
   587 716 exécutions en 60 s, aucun arrêt (un premier passage a trouvé une boucle de la cible
   elle-même, qui relisait le récepteur fermé après une erreur fatale ; cible corrigée).
+  Sous-lot 11a (60 s par cible) : `spam_analyze` 144 452 exécutions, `spam_expr` 2 642 825
+  exécutions, aucun arrêt.
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
@@ -787,6 +878,12 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   de `foreverypart` ou sans `variables` refusé (sous-lot 10e) ;
 * suite Pigeonhole (fonctionnalité `sieve-testsuite`) et mesures de l'interprète : section
   « Interprète Sieve » ci-dessus.
+* anti-spam (sous-lot 11a) : corpus de Stalwart 0.15.5 et déclenchement de chaque règle
+  (`src/spam/tests/`, section « Anti-spam » ci-dessus) ; `tests/spam.rs` par l'API publique —
+  trois temps, réponses absentes, route locale, listes DNS désactivées par défaut, code hors de
+  `127.0.0.0/8` refusé, questions bornées, échéance, score et verdict, expressions refusées,
+  messages hostiles (1 Mio, imbrication, 20 000 destinataires, octets quelconques et mutés) sans
+  arrêt ; mesures `tests/spam_measures.rs`.
 * mesures du texte des pièces jointes (sous-lot 9c, essai `#[ignore]`
   `measure_a_five_mebibyte_pdf_and_docx`, profil optimisé, machine de 4 cœurs partagée) : PDF de
   4 Mio (1 200 pages, 3,4 Mio de texte) lu en 160 ms en médiane, 181 ms au pire (objectif ≤ 1 s
@@ -838,7 +935,10 @@ parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (déci
 syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
 de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
 `AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9), `sieve` (§10) et
-`managesieve` (§11) et `smtp-report` (§12) ;
+`managesieve` (§11), `smtp-report` (§12) et `spam-filter` (§16) ; le jeu de règles
+`stalwartlabs/spam-filter` embarqué reste sous `MIT OR Apache-2.0` (`LICENSES/MIT-spam-filter.txt`,
+`Apache-2.0.txt`), la liste des domaines jetables sous MIT (`LICENSES/MIT-disposable-email-domains.txt`),
+le corpus d'essai de Stalwart 0.15.5 sous `AGPL-3.0-only` ;
 la suite Pigeonhole (LGPL-2.1) n'est jamais copiée : le banc la lit dans `.sources/` ; le corpus
 d'essai repris de
 `mail-parser` reste sous MIT (`LICENSES/MIT-mail-parser.txt`), les cas d'essai transposés de Mox
@@ -856,13 +956,17 @@ déjà dans l'arbre par `mail-parser`), `unicode-segmentation`, `unicode-normali
 `thiserror` ; pour l'interprète Sieve (sous-lot 10a) : `bumpalo` (arène bornée), `ahash`,
 `smallvec`, `hashbrown`, `regex` (sans références arrière) et `mail-builder` 2.0.1 (réponse
 d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; pour les rapports
-reçus (sous-lot 7a) : `quick-xml` 0.42 (MIT), `serde` et `serde_json` (`MIT OR Apache-2.0`) ; en essai,
+reçus (sous-lot 7a) : `quick-xml` 0.42 (MIT), `serde` et `serde_json` (`MIT OR Apache-2.0`) ;
+pour l'anti-spam (sous-lot 11a) : `decancer` 4.0.0 (MIT) et `unicode-security` 0.1.3
+(`MIT OR Apache-2.0`, avec `unicode-script`), paquets nouveaux, `psl` 2.1, `idna` 1.1, `http` 1,
+`infer` 0.22 (sans fonctionnalité par défaut) et `toml` (lecture des règles), déjà dans l'arbre ; en essai,
 `proptest`. Aucun crate Lyxal, aucune crate
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
 authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9 ; session ManageSieve,
-sous-lot 10d ; rapports reçus, sous-lot 7a) et `apps/lyxal-groupware`. `lyxal-server`
+sous-lot 10d ; rapports reçus, sous-lot 7a ; anti-spam à venir, sous-lot 11c) et
+`apps/lyxal-groupware`. `lyxal-server`
 ne le lie pas.
 
 ## Documents

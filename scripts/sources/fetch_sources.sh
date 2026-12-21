@@ -16,7 +16,7 @@
 #     --from <dossier>  clone depuis des dépôts locaux `<dossier>/<nom>` (miroir hors ligne)
 #                       au lieu de GitHub ; le commit est vérifié de la même façon.
 #     nom               limite aux sources citées (stalwart, mox, rustical, sabre_dav, kumomta,
-#                       pigeonhole).
+#                       pigeonhole, spamfilter, disposable, st0155).
 #
 # Changer un commit figé est un changement comme un autre (décision P14) : plan, `SOURCES.md`
 # mis à jour, validation du CTO.
@@ -34,6 +34,12 @@ SOURCES=(
     "sabre_dav|https://github.com/sabre-io/dav|be1d58d6bce7ca33313b02909f9088c93c35db02|BSD-3-Clause"
     "kumomta|https://github.com/KumoCorp/kumomta|81f191dff64876f84ca949b7e1d7771ba335800b|Apache-2.0"
     "pigeonhole|https://github.com/dovecot/pigeonhole|1a57373a68439e323dcadc142d358515fe833e9e|LGPL-2.1"
+    # Anti-spam (sous-lot 11a) : jeu de règles v3.0.8, liste des domaines jetables (branche
+    # gh-pages) et Stalwart 0.15.5, dont seuls les fichiers d'essai de
+    # `tests/resources/smtp/antispam/` sont lus (données, aucun code repris).
+    "spamfilter|https://github.com/stalwartlabs/spam-filter|3a8ce00dcd988c281a6f4fb46204a351f5887105|MIT OR Apache-2.0"
+    "disposable|https://github.com/disposable/disposable-email-domains|2a4b519dc349edfd3ccabded34c683ac06b84332|MIT"
+    "st0155|https://github.com/stalwartlabs/stalwart|9aecfc1dfd53a87c8918a6a98123c50af2001998|AGPL-3.0-only OR LicenseRef-SEL"
 )
 
 FROM=""
