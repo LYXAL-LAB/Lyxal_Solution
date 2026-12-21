@@ -6,8 +6,8 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : sous-lot 7b (MTA-STS) du programme courrier ; lots 9 et 10 réalisés.** Douze
-//! modules :
+//! **État : sous-lot 11a (moteur d'analyse anti-spam) du programme courrier ; lots 7, 9 et 10
+//! réalisés.** Treize modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -40,9 +40,13 @@
 //!   reçus, portée de Stalwart `smtp-report`, joints en clair, en gzip ou en ZIP, dans des
 //!   bornes de taille, de décompression, de lignes, d'imbrication, de texte et de temps ;
 //! * [`tls_policy`] (sous-lot 7b) : syntaxe de MTA-STS (RFC 8461) : enregistrement TXT
-//!   `_mta-sts`, fichier de politique, motifs `mx`, écrit pour Lyxal sur le modèle de Mox.
+//!   `_mta-sts`, fichier de politique, motifs `mx`, écrit pour Lyxal sur le modèle de Mox ;
+//! * [`spam`] (sous-lot 11a) : moteur d'analyse anti-spam porté de Stalwart `spam-filter` sans
+//!   `unsafe` ni réseau (analyses, sous-ensemble du moteur d'expressions, règles et listes
+//!   embarquées de `stalwartlabs/spam-filter` v3.0.8, score et verdict) ; les requêtes DNS sont
+//!   des questions bornées remises à l'appelant.
 //!
-//! L'écriture des rapports arrive au sous-lot 7c et les types JMAP au lot 12.
+//! Les types JMAP arrivent au lot 12.
 //!
 //! Le crate ne chiffre rien et ne lit aucune clé ; ses types ne supposent jamais que le contenu
 //! d'un message est lisible par le serveur au-delà de ce que l'appelant lui remet.
@@ -63,5 +67,6 @@ pub mod report;
 pub mod sasl;
 pub mod sieve;
 pub mod smtp;
+pub mod spam;
 pub mod text;
 pub mod tls_policy;

@@ -1652,6 +1652,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
+name = "decancer"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "453589e364ce786381e7bcbf0d659088ff7e4d3e77f948dd1cf861344acf7a86"
+dependencies = [
+ "regex",
+]
+
+[[package]]
 name = "der"
 version = "0.7.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4281,15 +4290,20 @@ dependencies = [
  "ahash 0.8.12",
  "base64 0.22.1",
  "bumpalo",
+ "decancer",
  "encodify",
  "encoding_rs",
  "hashbrown 0.17.1",
  "hashify",
+ "http",
+ "idna",
+ "infer",
  "mail-builder",
  "mail-parser",
  "memchr",
  "miniz_oxide",
  "proptest",
+ "psl",
  "quick-xml 0.42.0",
  "regex",
  "rust-stemmers",
@@ -4298,7 +4312,9 @@ dependencies = [
  "smallvec",
  "thiserror 1.0.69",
  "time",
+ "toml",
  "unicode-normalization",
+ "unicode-security",
  "unicode-segmentation",
  "whatlang",
  "zeroize",
@@ -8809,6 +8825,22 @@ name = "unicode-properties"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"
+
+[[package]]
+name = "unicode-script"
+version = "0.5.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
+
+[[package]]
+name = "unicode-security"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a23f3d0a5f302dbfdc8c5303c943c325e67cb478611bf1f44fb4c1520c64eb7"
+dependencies = [
+ "unicode-normalization",
+ "unicode-script",
+]
 
 [[package]]
 name = "unicode-segmentation"
