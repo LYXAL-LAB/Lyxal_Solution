@@ -45,10 +45,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/overrides",
-        "key": "inference_classification"
-      },
       "errors": {
         "style": "graph"
       }
@@ -107,6 +103,9 @@
     {
       "id": "inference_classification_override_list",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lister les exceptions de classement du classement Prioritaire",
         "en": "List the overrides of the inference classification"
@@ -232,6 +231,9 @@
     {
       "id": "inference_classification_override_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une exception de classement du classement Prioritaire",
         "en": "Create an override of the inference classification"
@@ -309,6 +311,9 @@
     {
       "id": "inference_classification_override_get",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lire une exception de classement du classement Prioritaire",
         "en": "Get an override of the inference classification"
@@ -372,6 +377,9 @@
     {
       "id": "inference_classification_override_update",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une exception de classement du classement Prioritaire",
         "en": "Update an override of the inference classification"
@@ -462,6 +470,9 @@
     {
       "id": "inference_classification_override_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une exception de classement du classement Prioritaire",
         "en": "Delete an override of the inference classification"
@@ -513,6 +524,9 @@
     {
       "id": "mail_folder_list",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les dossiers de courrier",
         "en": "List the mail folders"
@@ -649,6 +663,9 @@
     {
       "id": "mail_folder_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un dossier de courrier",
         "en": "Create a mail folder"
@@ -774,6 +791,9 @@
     {
       "id": "mail_folder_delta",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les changements des dossiers de courrier",
         "en": "Delta: the mail folders"
@@ -899,6 +919,9 @@
     {
       "id": "mail_folder_get",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire un dossier de courrier",
         "en": "Get a mail folder"
@@ -961,6 +984,9 @@
     {
       "id": "mail_folder_update",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un dossier de courrier",
         "en": "Update a mail folder"
@@ -1099,6 +1125,9 @@
     {
       "id": "mail_folder_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un dossier de courrier",
         "en": "Delete a mail folder"
@@ -1149,6 +1178,9 @@
     {
       "id": "mail_folder_child_folder_list",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les sous-dossiers d'un dossier de courrier",
         "en": "List the child folders of a mail folder"
@@ -1299,6 +1331,9 @@
     {
       "id": "mail_folder_child_folder_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un sous-dossier d'un dossier de courrier",
         "en": "Create a child folder of a mail folder"
@@ -1577,6 +1612,9 @@
     {
       "id": "mail_folder_child_folder_get",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire un sous-dossier d'un dossier de courrier",
         "en": "Get a child folder of a mail folder"
@@ -1665,6 +1703,9 @@
     {
       "id": "mail_folder_child_folder_update",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un sous-dossier d'un dossier de courrier",
         "en": "Update a child folder of a mail folder"
@@ -1817,6 +1858,9 @@
     {
       "id": "mail_folder_child_folder_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un sous-dossier d'un dossier de courrier",
         "en": "Delete a child folder of a mail folder"
@@ -3114,6 +3158,35 @@
               }
             ],
             "nullable": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3161,7 +3234,8 @@
             "subject": "input.subject",
             "toRecipients": "input.to_recipients",
             "uniqueBody": "input.unique_body",
-            "webLink": "input.web_link"
+            "webLink": "input.web_link",
+            "attachments": "input.attachments"
           }
         }
       },
@@ -3290,6 +3364,9 @@
     {
       "id": "mail_folder_copy",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Copier un dossier de courrier",
         "en": "Copy: a mail folder"
@@ -3973,6 +4050,9 @@
     {
       "id": "mail_folder_message_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un message d'un dossier de courrier",
         "en": "Create a message of a mail folder"
@@ -4607,6 +4687,35 @@
               }
             ],
             "nullable": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4652,7 +4761,8 @@
             "subject": "input.subject",
             "toRecipients": "input.to_recipients",
             "uniqueBody": "input.unique_body",
-            "webLink": "input.web_link"
+            "webLink": "input.web_link",
+            "attachments": "input.attachments"
           }
         }
       },
@@ -4663,6 +4773,9 @@
     {
       "id": "mail_folder_message_get",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lire un message d'un dossier de courrier",
         "en": "Get a message of a mail folder"
@@ -4739,6 +4852,9 @@
     {
       "id": "mail_folder_message_update",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un message d'un dossier de courrier",
         "en": "Update a message of a mail folder"
@@ -5442,6 +5558,9 @@
     {
       "id": "mail_folder_message_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un message d'un dossier de courrier",
         "en": "Delete a message of a mail folder"
@@ -5506,6 +5625,9 @@
     {
       "id": "mail_folder_message_attachment_list",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lister les pièces jointes d'un message d'un dossier de courrier",
         "en": "List the attachments of a message of a mail folder"
@@ -5658,6 +5780,9 @@
     {
       "id": "mail_folder_message_attachment_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une pièce jointe d'un message d'un dossier de courrier",
         "en": "Create an attachment of a message of a mail folder"
@@ -5801,6 +5926,9 @@
     {
       "id": "mail_folder_message_attachment_get",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lire une pièce jointe d'un message d'un dossier de courrier",
         "en": "Get an attachment of a message of a mail folder"
@@ -5891,6 +6019,9 @@
     {
       "id": "mail_folder_message_attachment_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une pièce jointe d'un message d'un dossier de courrier",
         "en": "Delete an attachment of a message of a mail folder"
@@ -5969,6 +6100,9 @@
     {
       "id": "mail_folder_message_copy",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Copier un message d'un dossier de courrier",
         "en": "Copy: a message of a mail folder"
@@ -6036,6 +6170,9 @@
     {
       "id": "mail_folder_message_create_forward",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de transfert d'un message d'un dossier de courrier",
         "en": "Create forward: a message of a mail folder"
@@ -6173,6 +6310,9 @@
     {
       "id": "mail_folder_message_create_reply",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de réponse à un message d'un dossier de courrier",
         "en": "Create reply: a message of a mail folder"
@@ -6252,6 +6392,9 @@
     {
       "id": "mail_folder_message_create_reply_all",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de réponse à tous à un message d'un dossier de courrier",
         "en": "Create reply all: a message of a mail folder"
@@ -6562,6 +6705,9 @@
     {
       "id": "mail_folder_message_forward",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Transférer un message d'un dossier de courrier",
         "en": "Forward: a message of a mail folder"
@@ -6699,6 +6845,9 @@
     {
       "id": "mail_folder_message_move",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Déplacer un message d'un dossier de courrier",
         "en": "Move: a message of a mail folder"
@@ -6766,6 +6915,9 @@
     {
       "id": "mail_folder_message_permanent_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer définitivement un message d'un dossier de courrier",
         "en": "Permanent delete: a message of a mail folder"
@@ -6817,6 +6969,9 @@
     {
       "id": "mail_folder_message_reply",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Répondre à un message d'un dossier de courrier",
         "en": "Reply: a message of a mail folder"
@@ -6896,6 +7051,9 @@
     {
       "id": "mail_folder_message_reply_all",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Répondre à tous à un message d'un dossier de courrier",
         "en": "Reply all: a message of a mail folder"
@@ -7108,6 +7266,9 @@
     {
       "id": "mail_folder_move",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Déplacer un dossier de courrier",
         "en": "Move: a mail folder"
@@ -7161,6 +7322,9 @@
     {
       "id": "mail_folder_permanent_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer définitivement un dossier de courrier",
         "en": "Permanent delete: a mail folder"
@@ -7198,6 +7362,9 @@
     {
       "id": "mailbox_setting_get",
       "effect": "read",
+      "scopes": [
+        "MailboxSettings.Read"
+      ],
       "labels": {
         "fr": "Lire le réglage de la boîte aux lettres",
         "en": "Get the mailbox setting"
@@ -7247,6 +7414,9 @@
     {
       "id": "mailbox_setting_update",
       "effect": "write",
+      "scopes": [
+        "MailboxSettings.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier le réglage de la boîte aux lettres",
         "en": "Update the mailbox setting"
@@ -7399,6 +7569,9 @@
     {
       "id": "message_list",
       "effect": "read",
+      "scopes": [
+        "Mail.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les messages",
         "en": "List the messages"
@@ -7535,6 +7708,9 @@
     {
       "id": "message_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un message",
         "en": "Create a message"
@@ -8157,6 +8333,35 @@
               }
             ],
             "nullable": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8200,7 +8405,8 @@
             "subject": "input.subject",
             "toRecipients": "input.to_recipients",
             "uniqueBody": "input.unique_body",
-            "webLink": "input.web_link"
+            "webLink": "input.web_link",
+            "attachments": "input.attachments"
           }
         }
       },
@@ -8348,6 +8554,9 @@
     {
       "id": "message_get",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lire un message",
         "en": "Get a message"
@@ -8410,6 +8619,9 @@
     {
       "id": "message_update",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un message",
         "en": "Update a message"
@@ -9099,6 +9311,9 @@
     {
       "id": "message_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un message",
         "en": "Delete a message"
@@ -9149,6 +9364,9 @@
     {
       "id": "me_message_attachment_list",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lister les pièces jointes d'un message",
         "en": "List the attachments of a message"
@@ -9287,6 +9505,9 @@
     {
       "id": "me_message_attachment_create",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une pièce jointe d'un message",
         "en": "Create an attachment of a message"
@@ -9416,6 +9637,9 @@
     {
       "id": "me_message_attachment_get",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lire une pièce jointe d'un message",
         "en": "Get an attachment of a message"
@@ -9492,6 +9716,9 @@
     {
       "id": "me_message_attachment_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une pièce jointe d'un message",
         "en": "Delete an attachment of a message"
@@ -9556,6 +9783,9 @@
     {
       "id": "message_copy",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Copier un message",
         "en": "Copy: a message"
@@ -9609,6 +9839,9 @@
     {
       "id": "message_create_forward",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de transfert d'un message",
         "en": "Create forward: a message"
@@ -9732,6 +9965,9 @@
     {
       "id": "message_create_reply",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de réponse à un message",
         "en": "Create reply: a message"
@@ -9797,6 +10033,9 @@
     {
       "id": "message_create_reply_all",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un brouillon de réponse à tous à un message",
         "en": "Create reply all: a message"
@@ -10283,6 +10522,9 @@
     {
       "id": "message_forward",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Transférer un message",
         "en": "Forward: a message"
@@ -10406,6 +10648,9 @@
     {
       "id": "message_move",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Déplacer un message",
         "en": "Move: a message"
@@ -10459,6 +10704,9 @@
     {
       "id": "message_permanent_delete",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer définitivement un message",
         "en": "Permanent delete: a message"
@@ -10496,6 +10744,9 @@
     {
       "id": "message_reply",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Répondre à un message",
         "en": "Reply: a message"
@@ -10561,6 +10812,9 @@
     {
       "id": "message_reply_all",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Répondre à tous à un message",
         "en": "Reply all: a message"
@@ -10626,6 +10880,9 @@
     {
       "id": "message_report_message",
       "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
       "labels": {
         "fr": "Signaler un message",
         "en": "Report message: a message"
@@ -10694,6 +10951,9 @@
     {
       "id": "message_send",
       "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
       "labels": {
         "fr": "Envoyer un message",
         "en": "Send: a message"
@@ -10731,6 +10991,9 @@
     {
       "id": "outlook_get",
       "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
       "labels": {
         "fr": "Lire les propriétés d'Outlook du compte connecté",
         "en": "Get the me outlook root"
@@ -10773,10 +11036,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/masterCategories",
-        "key": "outlook"
-      },
       "errors": {
         "style": "graph"
       }
@@ -10784,6 +11043,9 @@
     {
       "id": "outlook_master_category_list",
       "effect": "read",
+      "scopes": [
+        "MailboxSettings.Read"
+      ],
       "labels": {
         "fr": "Lister les catégories de couleur",
         "en": "List the master categories"
@@ -10909,6 +11171,9 @@
     {
       "id": "outlook_master_category_create",
       "effect": "write",
+      "scopes": [
+        "MailboxSettings.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une catégorie de couleur",
         "en": "Create a master category"
@@ -10988,6 +11253,9 @@
     {
       "id": "outlook_master_category_get",
       "effect": "read",
+      "scopes": [
+        "MailboxSettings.Read"
+      ],
       "labels": {
         "fr": "Lire une catégorie de couleur",
         "en": "Get a master category"
@@ -11051,6 +11319,9 @@
     {
       "id": "outlook_master_category_update",
       "effect": "write",
+      "scopes": [
+        "MailboxSettings.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une catégorie de couleur",
         "en": "Update a master category"
@@ -11143,6 +11414,9 @@
     {
       "id": "outlook_master_category_delete",
       "effect": "write",
+      "scopes": [
+        "MailboxSettings.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une catégorie de couleur",
         "en": "Delete a master category"
@@ -11194,6 +11468,9 @@
     {
       "id": "outlook_supported_languages",
       "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
       "labels": {
         "fr": "Lister les langues prises en charge",
         "en": "Supported languages"
@@ -11283,6 +11560,9 @@
     {
       "id": "outlook_supported_time_zones",
       "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
       "labels": {
         "fr": "Lister les fuseaux horaires pris en charge",
         "en": "Supported time zones"
@@ -11372,6 +11652,9 @@
     {
       "id": "me_translate_exchange_ids",
       "effect": "read",
+      "scopes": [
+        "User.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Convertir des identifiants Exchange",
         "en": "Translate exchange ids: the signed-in user"

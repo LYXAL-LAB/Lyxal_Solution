@@ -3,6 +3,9 @@
     {
       "id": "drive_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un lecteur",
         "en": "Get a drive (drives)"
@@ -1015,6 +1018,9 @@
     {
       "id": "drive_following_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les éléments suivis d'un lecteur",
         "en": "List the following of a drive"
@@ -1152,6 +1158,9 @@
     {
       "id": "drive_following_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un élément suivi d'un lecteur",
         "en": "Get a following of a drive"
@@ -1227,6 +1236,9 @@
     {
       "id": "drive_item_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un fichier ou dossier d'un lecteur",
         "en": "Get an item of a drive"
@@ -1302,6 +1314,9 @@
     {
       "id": "drive_item_update",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un fichier ou dossier d'un lecteur",
         "en": "Update an item of a drive"
@@ -1766,6 +1781,9 @@
     {
       "id": "drive_item_delete",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un fichier ou dossier d'un lecteur",
         "en": "Delete an item of a drive"
@@ -1829,6 +1847,9 @@
     {
       "id": "drive_item_analytic_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire la statistique d'activité d'un fichier ou dossier d'un lecteur",
         "en": "Get the analytic of an item of a drive"
@@ -1897,10 +1918,6 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
-      },
-      "output": {
-        "pointer": "/itemActivityStats",
-        "key": "analytics"
       },
       "errors": {
         "style": "graph"
@@ -2051,6 +2068,9 @@
     {
       "id": "drive_item_assign_sensitivity_label",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Attribuer une étiquette de confidentialité à un fichier ou dossier d'un lecteur",
         "en": "Assign sensitivity label: an item of a drive"
@@ -2145,6 +2165,9 @@
     {
       "id": "drive_item_checkin",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Archiver la version extraite d'un fichier ou dossier d'un lecteur",
         "en": "Checkin: an item of a drive"
@@ -2225,6 +2248,9 @@
     {
       "id": "drive_item_checkout",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Extraire un fichier ou dossier d'un lecteur",
         "en": "Checkout: an item of a drive"
@@ -2275,6 +2301,9 @@
     {
       "id": "item_children_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les éléments enfants d'un fichier ou dossier d'un lecteur",
         "en": "List the children of an item of a drive"
@@ -2426,6 +2455,9 @@
     {
       "id": "item_children_create",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un élément enfant d'un fichier ou dossier d'un lecteur",
         "en": "Create a children of an item of a drive"
@@ -2891,6 +2923,9 @@
     {
       "id": "item_children_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un élément enfant d'un fichier ou dossier d'un lecteur",
         "en": "Get a children of an item of a drive"
@@ -2980,6 +3015,9 @@
     {
       "id": "item_content_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire le contenu d'un fichier ou dossier d'un lecteur",
         "en": "Get the content of an item of a drive"
@@ -3108,6 +3146,9 @@
     {
       "id": "drive_item_copy",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Copier un fichier ou dossier d'un lecteur",
         "en": "Copy: an item of a drive"
@@ -3204,6 +3245,9 @@
     {
       "id": "drive_item_create_link",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un lien de partage d'un fichier ou dossier d'un lecteur",
         "en": "Create link: an item of a drive"
@@ -3430,6 +3474,9 @@
     {
       "id": "drive_item_create_upload_session",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Ouvrir une session d'envoi d'un fichier ou dossier d'un lecteur",
         "en": "Create upload session: an item of a drive"
@@ -3646,6 +3693,9 @@
     {
       "id": "drive_item_discard_checkout",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Annuler l'extraction d'un fichier ou dossier d'un lecteur",
         "en": "Discard checkout: an item of a drive"
@@ -3696,6 +3746,9 @@
     {
       "id": "drive_item_extract_sensitivity_labels",
       "effect": "write",
+      "scopes": [
+        "Files.Read.All"
+      ],
       "labels": {
         "fr": "Extraire les étiquettes de confidentialité d'un fichier ou dossier d'un lecteur",
         "en": "Extract sensitivity labels: an item of a drive"
@@ -3746,6 +3799,9 @@
     {
       "id": "drive_item_follow",
       "effect": "write",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Suivre un fichier ou dossier d'un lecteur",
         "en": "Follow: an item of a drive"
@@ -3796,6 +3852,9 @@
     {
       "id": "drive_item_invite",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Inviter des personnes à partager un fichier ou dossier d'un lecteur",
         "en": "Invite: an item of a drive"
@@ -4143,6 +4202,9 @@
     {
       "id": "item_permission_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les autorisations d'un fichier ou dossier d'un lecteur",
         "en": "List the permissions of an item of a drive"
@@ -4680,6 +4742,9 @@
     {
       "id": "item_permission_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire une autorisation d'un fichier ou dossier d'un lecteur",
         "en": "Get a permission of an item of a drive"
@@ -4769,6 +4834,9 @@
     {
       "id": "item_permission_update",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une autorisation d'un fichier ou dossier d'un lecteur",
         "en": "Update a permission of an item of a drive"
@@ -5168,6 +5236,9 @@
     {
       "id": "item_permission_delete",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une autorisation d'un fichier ou dossier d'un lecteur",
         "en": "Delete a permission of an item of a drive"
@@ -5414,6 +5485,9 @@
     {
       "id": "drive_item_preview",
       "effect": "write",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Créer un aperçu incorporable d'un fichier ou dossier d'un lecteur",
         "en": "Preview: an item of a drive"
@@ -5497,6 +5571,9 @@
     {
       "id": "drive_item_restore",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Restaurer un fichier ou dossier d'un lecteur",
         "en": "Restore: an item of a drive"
@@ -5791,6 +5868,9 @@
     {
       "id": "item_retention_label_delete",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer l'étiquette de rétention d'un fichier ou dossier d'un lecteur",
         "en": "Delete the retention label of an item of a drive"
@@ -6777,6 +6857,9 @@
     {
       "id": "item_thumbnail_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les miniatures d'un fichier ou dossier d'un lecteur",
         "en": "List the thumbnails of an item of a drive"
@@ -7050,6 +7133,9 @@
     {
       "id": "item_thumbnail_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire une miniature d'un fichier ou dossier d'un lecteur",
         "en": "Get a thumbnail of an item of a drive"
@@ -7351,6 +7437,9 @@
     {
       "id": "drive_item_unfollow",
       "effect": "write",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Ne plus suivre un fichier ou dossier d'un lecteur",
         "en": "Unfollow: an item of a drive"
@@ -7480,6 +7569,9 @@
     {
       "id": "drive_item_version_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les versions d'un fichier ou dossier d'un lecteur",
         "en": "List the versions of an item of a drive"
@@ -7771,6 +7863,9 @@
     {
       "id": "drive_item_version_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire une version d'un fichier ou dossier d'un lecteur",
         "en": "Get a version of an item of a drive"
@@ -8090,6 +8185,9 @@
     {
       "id": "version_content_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire le contenu d'une version d'un fichier ou dossier",
         "en": "Get the content of a version of an item"
@@ -8232,6 +8330,9 @@
     {
       "id": "item_version_restore_version",
       "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Restaurer une version d'un fichier ou dossier d'un lecteur",
         "en": "Restore version: a version of an item of a drive"
@@ -8296,6 +8397,9 @@
     {
       "id": "drive_root_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire le dossier racine d'un lecteur",
         "en": "Get the root of a drive"
@@ -8495,6 +8599,9 @@
     {
       "id": "drive_special_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un dossier spécial d'un lecteur",
         "en": "Get a special of a drive"
@@ -8570,6 +8677,9 @@
     {
       "id": "me_default_drive_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire le lecteur du compte connecté",
         "en": "Get the drive"
@@ -8612,10 +8722,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/items",
-        "key": "drive"
-      },
       "errors": {
         "style": "graph"
       }
@@ -8623,6 +8729,9 @@
     {
       "id": "drive_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les lecteurs",
         "en": "List the drives"
@@ -8747,6 +8856,9 @@
     {
       "id": "me_drive_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un lecteur du compte connecté",
         "en": "Get a drive (me/drives)"
@@ -9112,6 +9224,9 @@
     {
       "id": "share_get",
       "effect": "read",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Lire un élément partagé par lien",
         "en": "Get a share"
@@ -9415,6 +9530,9 @@
     {
       "id": "share_drive_item_get",
       "effect": "read",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
       "labels": {
         "fr": "Lire l'élément de lecteur d'un élément partagé par lien",
         "en": "Get the drive item of a share"
@@ -9531,10 +9649,6 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
-      },
-      "output": {
-        "pointer": "/items",
-        "key": "list"
       },
       "errors": {
         "style": "graph"
@@ -10484,10 +10598,6 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
-      },
-      "output": {
-        "pointer": "/items",
-        "key": "site"
       },
       "errors": {
         "style": "graph"

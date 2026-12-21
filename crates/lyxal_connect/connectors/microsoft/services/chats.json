@@ -3,6 +3,9 @@
     {
       "id": "chat_list",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les conversations",
         "en": "List the chats (chats)"
@@ -126,6 +129,9 @@
     {
       "id": "chat_create",
       "effect": "write",
+      "scopes": [
+        "Chat.Create"
+      ],
       "labels": {
         "fr": "Créer une conversation",
         "en": "Create a chat (chats)"
@@ -297,6 +303,65 @@
               }
             ],
             "nullable": true
+          },
+          "installed_apps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -320,7 +385,9 @@
             "tenantId": "input.tenant_id",
             "topic": "input.topic",
             "viewpoint": "input.viewpoint",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "installedApps": "input.installed_apps",
+            "members": "input.members"
           }
         }
       },
@@ -591,6 +658,9 @@
     {
       "id": "chat_get",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire une conversation",
         "en": "Get a chat (chats)"
@@ -652,6 +722,9 @@
     {
       "id": "chat_update",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une conversation",
         "en": "Update a chat (chats)"
@@ -870,6 +943,9 @@
     {
       "id": "chat_delete",
       "effect": "write",
+      "scopes": [
+        "Chat.ManageDeletion.All"
+      ],
       "labels": {
         "fr": "Supprimer une conversation",
         "en": "Delete a chat (chats)"
@@ -919,6 +995,9 @@
     {
       "id": "chat_hide_for_user",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Masquer une conversation pour un utilisateur",
         "en": "Hide for user: a chat"
@@ -970,6 +1049,9 @@
     {
       "id": "chat_installed_app_list",
       "effect": "read",
+      "scopes": [
+        "TeamsAppInstallation.ReadForChat"
+      ],
       "labels": {
         "fr": "Lister les applications installées d'une conversation",
         "en": "List the installed apps of a chat"
@@ -1107,6 +1189,9 @@
     {
       "id": "chat_installed_app_create",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Créer une application installée d'une conversation",
         "en": "Create an installed app of a chat"
@@ -1156,6 +1241,17 @@
                 }
               }
             ]
+          },
+          "teams_app_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1171,7 +1267,8 @@
           "json": {
             "id": "input.id",
             "@odata.type": "input.odata_type",
-            "consentedPermissionSet": "input.consented_permission_set"
+            "consentedPermissionSet": "input.consented_permission_set",
+            "teamsApp@odata.bind": "input.teams_app_odata_bind"
           }
         }
       },
@@ -1182,6 +1279,9 @@
     {
       "id": "chat_installed_app_get",
       "effect": "read",
+      "scopes": [
+        "TeamsAppInstallation.ReadForChat"
+      ],
       "labels": {
         "fr": "Lire une application installée d'une conversation",
         "en": "Get an installed app of a chat"
@@ -1257,6 +1357,9 @@
     {
       "id": "chat_installed_app_update",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Modifier une application installée d'une conversation",
         "en": "Update an installed app of a chat"
@@ -1345,6 +1448,9 @@
     {
       "id": "chat_installed_app_delete",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Supprimer une application installée d'une conversation",
         "en": "Delete an installed app of a chat"
@@ -1662,6 +1768,9 @@
     {
       "id": "chat_mark_chat_read_for_user",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Marquer une conversation comme lue pour un utilisateur",
         "en": "Mark chat read for user: a chat"
@@ -1713,6 +1822,9 @@
     {
       "id": "chat_mark_chat_unread_for_user",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Marquer une conversation comme non lue pour un utilisateur",
         "en": "Mark chat unread for user: a chat"
@@ -1782,6 +1894,9 @@
     {
       "id": "chat_member_list",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les membres d'une conversation",
         "en": "List the members of a chat"
@@ -1919,6 +2034,9 @@
     {
       "id": "chat_member_create",
       "effect": "write",
+      "scopes": [
+        "ChatMember.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un membre d'une conversation",
         "en": "Create a member of a chat"
@@ -2003,6 +2121,17 @@
               }
             ],
             "nullable": true
+          },
+          "user_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2020,7 +2149,8 @@
             "@odata.type": "input.odata_type",
             "displayName": "input.display_name",
             "roles": "input.roles",
-            "visibleHistoryStartDateTime": "input.visible_history_start_date_time"
+            "visibleHistoryStartDateTime": "input.visible_history_start_date_time",
+            "user@odata.bind": "input.user_odata_bind"
           }
         }
       },
@@ -2176,6 +2306,9 @@
     {
       "id": "chat_member_get",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire un membre d'une conversation",
         "en": "Get a member of a chat"
@@ -2251,6 +2384,9 @@
     {
       "id": "chat_member_update",
       "effect": "write",
+      "scopes": [
+        "ChatMember.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un membre d'une conversation",
         "en": "Update a member of a chat"
@@ -2376,6 +2512,9 @@
     {
       "id": "chat_member_delete",
       "effect": "write",
+      "scopes": [
+        "ChatMember.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un membre d'une conversation",
         "en": "Delete a member of a chat"
@@ -2439,6 +2578,9 @@
     {
       "id": "chat_message_list",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lister les messages de conversation d'une conversation",
         "en": "List the messages of a chat"
@@ -2576,6 +2718,9 @@
     {
       "id": "chat_message_create",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Créer un message de conversation d'une conversation",
         "en": "Create a message of a chat"
@@ -3304,6 +3449,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3340,7 +3514,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -3489,6 +3664,9 @@
     {
       "id": "chat_message_get",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lire un message de conversation d'une conversation",
         "en": "Get a message of a chat"
@@ -3564,6 +3742,9 @@
     {
       "id": "chat_message_update",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un message de conversation d'une conversation",
         "en": "Update a message of a chat"
@@ -4352,6 +4533,9 @@
     {
       "id": "chat_message_delete",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Supprimer un message de conversation d'une conversation",
         "en": "Delete a message of a chat"
@@ -4415,6 +4599,9 @@
     {
       "id": "chat_message_hosted_content_list",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lister les contenus hébergés d'un message de conversation d'une conversation",
         "en": "List the hosted contents of a message of a chat"
@@ -4670,6 +4857,9 @@
     {
       "id": "chat_message_hosted_content_get",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lire un contenu hébergé d'un message de conversation d'une conversation",
         "en": "Get a hosted content of a message of a chat"
@@ -4953,6 +5143,9 @@
     {
       "id": "chat_message_reply_list",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lister les réponses d'un message de conversation d'une conversation",
         "en": "List the replies of a message of a chat"
@@ -5104,6 +5297,9 @@
     {
       "id": "chat_message_reply_create",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Créer une réponse d'un message de conversation d'une conversation",
         "en": "Create a reply of a message of a chat"
@@ -5844,6 +6040,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5882,7 +6107,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -5893,6 +6119,9 @@
     {
       "id": "chat_message_reply_get",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lire une réponse d'un message de conversation d'une conversation",
         "en": "Get a reply of a message of a chat"
@@ -5982,6 +6211,9 @@
     {
       "id": "chat_message_reply_update",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une réponse d'un message de conversation d'une conversation",
         "en": "Update a reply of a message of a chat"
@@ -6784,6 +7016,9 @@
     {
       "id": "chat_message_reply_delete",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Supprimer une réponse d'un message de conversation d'une conversation",
         "en": "Delete a reply of a message of a chat"
@@ -7095,6 +7330,9 @@
     {
       "id": "chat_permission_grant_list",
       "effect": "read",
+      "scopes": [
+        "ResourceSpecificPermissionGrant.ReadForChat"
+      ],
       "labels": {
         "fr": "Lister les autorisations accordées d'une conversation",
         "en": "List the permission grants of a chat"
@@ -7379,6 +7617,9 @@
     {
       "id": "chat_permission_grant_get",
       "effect": "read",
+      "scopes": [
+        "ResourceSpecificPermissionGrant.ReadForChat"
+      ],
       "labels": {
         "fr": "Lire une autorisation accordée d'une conversation",
         "en": "Get a permission grant of a chat"
@@ -7677,6 +7918,9 @@
     {
       "id": "chat_pinned_message_list",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lister les messages épinglés d'une conversation",
         "en": "List the pinned messages of a chat"
@@ -7814,6 +8058,9 @@
     {
       "id": "chat_pinned_message_create",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Créer un message épinglé d'une conversation",
         "en": "Create a pinned message of a chat"
@@ -7878,6 +8125,9 @@
     {
       "id": "chat_pinned_message_get",
       "effect": "read",
+      "scopes": [
+        "Chat.Read"
+      ],
       "labels": {
         "fr": "Lire un message épinglé d'une conversation",
         "en": "Get a pinned message of a chat"
@@ -7953,6 +8203,9 @@
     {
       "id": "chat_pinned_message_update",
       "effect": "write",
+      "scopes": [
+        "ChatMessage.Send"
+      ],
       "labels": {
         "fr": "Modifier un message épinglé d'une conversation",
         "en": "Update a pinned message of a chat"
@@ -8030,6 +8283,9 @@
     {
       "id": "chat_pinned_message_delete",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un message épinglé d'une conversation",
         "en": "Delete a pinned message of a chat"
@@ -8093,6 +8349,9 @@
     {
       "id": "chat_remove_all_access_for_user",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Retirer tout accès à une conversation à un utilisateur",
         "en": "Remove all access for user: a chat"
@@ -8144,6 +8403,9 @@
     {
       "id": "chat_send_activity_notification",
       "effect": "write",
+      "scopes": [
+        "TeamsActivity.Send"
+      ],
       "labels": {
         "fr": "Envoyer une notification d'activité dans une conversation",
         "en": "Send activity notification: a chat"
@@ -8336,6 +8598,9 @@
     {
       "id": "chat_tab_list",
       "effect": "read",
+      "scopes": [
+        "TeamsTab.Read.All"
+      ],
       "labels": {
         "fr": "Lister les onglets d'une conversation",
         "en": "List the tabs of a chat"
@@ -8473,6 +8738,9 @@
     {
       "id": "chat_tab_create",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.Create"
+      ],
       "labels": {
         "fr": "Créer un onglet d'une conversation",
         "en": "Create a tab of a chat"
@@ -8546,6 +8814,17 @@
               }
             ],
             "nullable": true
+          },
+          "teams_app_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -8563,7 +8842,8 @@
             "@odata.type": "input.odata_type",
             "configuration": "input.configuration",
             "displayName": "input.display_name",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "teamsApp@odata.bind": "input.teams_app_odata_bind"
           }
         }
       },
@@ -8574,6 +8854,9 @@
     {
       "id": "chat_tab_get",
       "effect": "read",
+      "scopes": [
+        "TeamsTab.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Lire un onglet d'une conversation",
         "en": "Get a tab of a chat"
@@ -8649,6 +8932,9 @@
     {
       "id": "chat_tab_update",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Modifier un onglet d'une conversation",
         "en": "Update a tab of a chat"
@@ -8763,6 +9049,9 @@
     {
       "id": "chat_tab_delete",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.ReadWriteSelfForChat"
+      ],
       "labels": {
         "fr": "Supprimer un onglet d'une conversation",
         "en": "Delete a tab of a chat"
@@ -8826,6 +9115,9 @@
     {
       "id": "chat_unhide_for_user",
       "effect": "write",
+      "scopes": [
+        "Chat.ReadWrite"
+      ],
       "labels": {
         "fr": "Réafficher une conversation pour un utilisateur",
         "en": "Unhide for user: a chat"
@@ -8877,6 +9169,9 @@
     {
       "id": "me_chat_list",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lister les conversations du compte connecté",
         "en": "List the chats (me/chats)"
@@ -9207,6 +9502,9 @@
     {
       "id": "me_chat_get",
       "effect": "read",
+      "scopes": [
+        "Chat.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire une conversation du compte connecté",
         "en": "Get a chat (me/chats)"

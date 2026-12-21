@@ -1,12 +1,20 @@
 {
   "connection": "oauth",
-  "scopes": [],
-  "input": {},
+  "scopes": [
+    "Team.Create"
+  ],
+  "input": {
+    "template_odata_bind": "https://graph.microsoft.com/v1.0/teamsTemplates('standard')",
+    "display_name": "Chantier Dupont"
+  },
   "request": {
     "method": "POST",
     "path": "/v1.0/teams",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "displayName": "Chantier Dupont",
+      "template@odata.bind": "https://graph.microsoft.com/v1.0/teamsTemplates('standard')"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

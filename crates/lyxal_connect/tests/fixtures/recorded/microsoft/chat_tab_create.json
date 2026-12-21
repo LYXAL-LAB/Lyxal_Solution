@@ -1,14 +1,19 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "TeamsTab.Create"
+  ],
   "input": {
-    "chat_id": "exemple"
+    "chat_id": "exemple",
+    "teams_app_odata_bind": "https://graph.microsoft.com/v1.0/teamsApp('exemple')"
   },
   "request": {
     "method": "POST",
     "path": "/v1.0/chats/exemple/tabs",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "teamsApp@odata.bind": "https://graph.microsoft.com/v1.0/teamsApp('exemple')"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

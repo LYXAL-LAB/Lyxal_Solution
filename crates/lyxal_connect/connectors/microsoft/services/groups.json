@@ -3,6 +3,9 @@
     {
       "id": "group_list",
       "effect": "read",
+      "scopes": [
+        "Group-NestingSupport.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lister les groupes",
         "en": "List the groups"
@@ -140,6 +143,9 @@
     {
       "id": "group_create",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un groupe",
         "en": "Create a group"
@@ -1083,6 +1089,66 @@
               }
             ],
             "nullable": true
+          },
+          "members_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "owners_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1148,7 +1214,9 @@
             "unseenCount": "input.unseen_count",
             "unseenMessagesCount": "input.unseen_messages_count",
             "visibility": "input.visibility",
-            "welcomeMessageEnabled": "input.welcome_message_enabled"
+            "welcomeMessageEnabled": "input.welcome_message_enabled",
+            "members@odata.bind": "input.members_odata_bind",
+            "owners@odata.bind": "input.owners_odata_bind"
           }
         }
       },
@@ -1159,6 +1227,9 @@
     {
       "id": "group_delta",
       "effect": "read",
+      "scopes": [
+        "Group-NestingSupport.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lister les changements des groupes",
         "en": "Delta: the groups"
@@ -1431,6 +1502,9 @@
     {
       "id": "group_get",
       "effect": "read",
+      "scopes": [
+        "Group-NestingSupport.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lire un groupe",
         "en": "Get a group"
@@ -1492,6 +1566,9 @@
     {
       "id": "group_update",
       "effect": "write",
+      "scopes": [
+        "Group-NestingSupport.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un groupe",
         "en": "Update a group"
@@ -2524,6 +2601,9 @@
     {
       "id": "group_delete",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un groupe",
         "en": "Delete a group"
@@ -2573,6 +2653,9 @@
     {
       "id": "group_accepted_sender_list",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lister les expéditeurs acceptés d'un groupe",
         "en": "List the accepted senders of a group"
@@ -2710,6 +2793,9 @@
     {
       "id": "group_add_favorite",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Ajouter un groupe aux favoris",
         "en": "Add favorite: a group"
@@ -2746,6 +2832,9 @@
     {
       "id": "group_app_role_assignment_list",
       "effect": "read",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lister les attributions de rôle d'application d'un groupe",
         "en": "List the app role assignments of a group"
@@ -2897,6 +2986,9 @@
     {
       "id": "group_app_role_assignment_create",
       "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une attribution de rôle d'application d'un groupe",
         "en": "Create an app role assignment of a group"
@@ -3071,6 +3163,9 @@
     {
       "id": "group_app_role_assignment_get",
       "effect": "read",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lire une attribution de rôle d'application d'un groupe",
         "en": "Get an app role assignment of a group"
@@ -3160,6 +3255,9 @@
     {
       "id": "group_app_role_assignment_update",
       "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une attribution de rôle d'application d'un groupe",
         "en": "Update an app role assignment of a group"
@@ -3347,6 +3445,9 @@
     {
       "id": "group_app_role_assignment_delete",
       "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une attribution de rôle d'application d'un groupe",
         "en": "Delete an app role assignment of a group"
@@ -3410,6 +3511,9 @@
     {
       "id": "group_assign_license",
       "effect": "write",
+      "scopes": [
+        "LicenseAssignment.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Attribuer des licences à un groupe",
         "en": "Assign license: a group"
@@ -3568,6 +3672,9 @@
     {
       "id": "group_calendar_view_list",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lire l'occurrence d'événement d'une période d'un groupe",
         "en": "Get the calendar view of a group"
@@ -3776,6 +3883,9 @@
     {
       "id": "group_check_member_groups",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un groupe à des groupes",
         "en": "Check member groups: a group"
@@ -3842,6 +3952,9 @@
     {
       "id": "group_check_member_objects",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un groupe à des objets",
         "en": "Check member objects: a group"
@@ -3908,6 +4021,9 @@
     {
       "id": "group_conversation_list",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lister les conversations de groupe d'un groupe",
         "en": "List the conversations of a group"
@@ -4045,6 +4161,9 @@
     {
       "id": "group_conversation_create",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une conversation de groupe d'un groupe",
         "en": "Create a conversation of a group"
@@ -4175,6 +4294,9 @@
     {
       "id": "group_conversation_get",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lire une conversation de groupe d'un groupe",
         "en": "Get a conversation of a group"
@@ -4250,6 +4372,9 @@
     {
       "id": "group_conversation_delete",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une conversation de groupe d'un groupe",
         "en": "Delete a conversation of a group"
@@ -4313,6 +4438,9 @@
     {
       "id": "conversation_thread_list",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lister les fils de discussion d'une conversation de groupe d'un groupe",
         "en": "List the threads of a conversation of a group"
@@ -4464,6 +4592,9 @@
     {
       "id": "conversation_thread_create",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un fil de discussion d'une conversation de groupe d'un groupe",
         "en": "Create a thread of a conversation of a group"
@@ -4732,6 +4863,9 @@
     {
       "id": "conversation_thread_get",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lire un fil de discussion d'une conversation de groupe d'un groupe",
         "en": "Get a thread of a conversation of a group"
@@ -4821,6 +4955,9 @@
     {
       "id": "conversation_thread_update",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un fil de discussion d'une conversation de groupe d'un groupe",
         "en": "Update a thread of a conversation of a group"
@@ -5102,6 +5239,9 @@
     {
       "id": "conversation_thread_delete",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un fil de discussion d'une conversation de groupe d'un groupe",
         "en": "Delete a thread of a conversation of a group"
@@ -5179,6 +5319,9 @@
     {
       "id": "group_default_drive_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire le lecteur d'un groupe",
         "en": "Get the drive of a group"
@@ -5234,10 +5377,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/items",
-        "key": "drive"
-      },
       "errors": {
         "style": "graph"
       }
@@ -5245,6 +5384,9 @@
     {
       "id": "group_drive_list",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lister les lecteurs d'un groupe",
         "en": "List the drives of a group"
@@ -5382,6 +5524,9 @@
     {
       "id": "group_drive_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
       "labels": {
         "fr": "Lire un lecteur d'un groupe",
         "en": "Get a drive of a group"
@@ -5457,6 +5602,9 @@
     {
       "id": "group_event_list",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lister les événements d'un groupe",
         "en": "List the events of a group"
@@ -5594,6 +5742,9 @@
     {
       "id": "group_event_create",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un événement d'un groupe",
         "en": "Create an event of a group"
@@ -6370,6 +6521,9 @@
     {
       "id": "group_event_get",
       "effect": "read",
+      "scopes": [
+        "Calendars.ReadBasic"
+      ],
       "labels": {
         "fr": "Lire un événement d'un groupe",
         "en": "Get an event of a group"
@@ -6445,6 +6599,9 @@
     {
       "id": "group_event_update",
       "effect": "write",
+      "scopes": [
+        "Calendars.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un événement d'un groupe",
         "en": "Update an event of a group"
@@ -7234,6 +7391,9 @@
     {
       "id": "group_event_delete",
       "effect": "write",
+      "scopes": [
+        "Calendars.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un événement d'un groupe",
         "en": "Delete an event of a group"
@@ -7297,6 +7457,9 @@
     {
       "id": "group_get_member_groups",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les groupes d'un groupe",
         "en": "Get member groups: a group"
@@ -7355,6 +7518,9 @@
     {
       "id": "group_get_member_objects",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les objets dont un groupe est membre",
         "en": "Get member objects: a group"
@@ -7413,6 +7579,9 @@
     {
       "id": "group_group_lifecycle_policy_list",
       "effect": "read",
+      "scopes": [
+        "Directory.Read.All"
+      ],
       "labels": {
         "fr": "Lister les stratégies de cycle de vie des groupes d'un groupe",
         "en": "List the group lifecycle policies of a group"
@@ -7653,6 +7822,9 @@
     {
       "id": "group_group_lifecycle_policy_get",
       "effect": "read",
+      "scopes": [
+        "Directory.Read.All"
+      ],
       "labels": {
         "fr": "Lire une stratégie de cycle de vie des groupes d'un groupe",
         "en": "Get a group lifecycle policy of a group"
@@ -7907,6 +8079,9 @@
     {
       "id": "group_member_of_list",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les appartenances directes d'un groupe",
         "en": "List the memberships of a group"
@@ -8058,6 +8233,9 @@
     {
       "id": "group_member_of_get",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire une appartenance directe d'un groupe",
         "en": "Get a membership of a group"
@@ -8147,6 +8325,9 @@
     {
       "id": "group_member_list",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les membres d'un groupe",
         "en": "List the members of a group"
@@ -8351,6 +8532,9 @@
     {
       "id": "group_member_remove",
       "effect": "write",
+      "scopes": [
+        "GroupMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Retirer un membre d'un groupe",
         "en": "Remove a member from a group"
@@ -8415,6 +8599,9 @@
     {
       "id": "group_owner_list",
       "effect": "read",
+      "scopes": [
+        "GroupMember.Read.All"
+      ],
       "labels": {
         "fr": "Lister les propriétaires d'un groupe",
         "en": "List the owners of a group"
@@ -8566,6 +8753,9 @@
     {
       "id": "group_owner_add",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Ajouter un propriétaire à un groupe",
         "en": "Add an owner to a group"
@@ -8619,6 +8809,9 @@
     {
       "id": "group_owner_remove",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Retirer un propriétaire d'un groupe",
         "en": "Remove an owner from a group"
@@ -8683,6 +8876,9 @@
     {
       "id": "group_photo_get",
       "effect": "read",
+      "scopes": [
+        "ProfilePhoto.Read.All"
+      ],
       "labels": {
         "fr": "Lire la photo d'un groupe",
         "en": "Get the photo of a group"
@@ -8745,6 +8941,9 @@
     {
       "id": "group_photo_update",
       "effect": "write",
+      "scopes": [
+        "ProfilePhoto.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier la photo d'un groupe",
         "en": "Update the photo of a group"
@@ -8835,6 +9034,9 @@
     {
       "id": "group_photo_delete",
       "effect": "write",
+      "scopes": [
+        "ProfilePhoto.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer la photo d'un groupe",
         "en": "Delete the photo of a group"
@@ -8885,6 +9087,9 @@
     {
       "id": "group_rejected_sender_list",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lister les expéditeurs refusés d'un groupe",
         "en": "List the rejected senders of a group"
@@ -9022,6 +9227,9 @@
     {
       "id": "group_remove_favorite",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Retirer un groupe des favoris",
         "en": "Remove favorite: a group"
@@ -9058,6 +9266,9 @@
     {
       "id": "group_renew",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Renouveler un groupe",
         "en": "Renew: a group"
@@ -9094,6 +9305,9 @@
     {
       "id": "group_reset_unseen_count",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Remettre à zéro les publications non vues d'un groupe",
         "en": "Reset unseen count: a group"
@@ -9166,6 +9380,9 @@
     {
       "id": "group_setting_list",
       "effect": "read",
+      "scopes": [
+        "GroupSettings.Read.All"
+      ],
       "labels": {
         "fr": "Lister les réglages d'un groupe",
         "en": "List the settings of a group"
@@ -9303,6 +9520,9 @@
     {
       "id": "group_setting_create",
       "effect": "write",
+      "scopes": [
+        "GroupSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un réglage d'un groupe",
         "en": "Create a setting of a group"
@@ -9465,6 +9685,9 @@
     {
       "id": "group_setting_get",
       "effect": "read",
+      "scopes": [
+        "GroupSettings.Read.All"
+      ],
       "labels": {
         "fr": "Lire un réglage d'un groupe",
         "en": "Get a setting of a group"
@@ -9540,6 +9763,9 @@
     {
       "id": "group_setting_update",
       "effect": "write",
+      "scopes": [
+        "GroupSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un réglage d'un groupe",
         "en": "Update a setting of a group"
@@ -9715,6 +9941,9 @@
     {
       "id": "group_setting_delete",
       "effect": "write",
+      "scopes": [
+        "GroupSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un réglage d'un groupe",
         "en": "Delete a setting of a group"
@@ -10522,6 +10751,9 @@
     {
       "id": "group_subscribe_by_mail",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "S'abonner par courriel à un groupe",
         "en": "Subscribe by mail: a group"
@@ -10558,6 +10790,9 @@
     {
       "id": "group_team_get",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lire l'équipe d'un groupe",
         "en": "Get the team of a group"
@@ -10620,6 +10855,9 @@
     {
       "id": "group_team_set",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Remplacer l'équipe d'un groupe",
         "en": "Replace the team of a group"
@@ -10935,6 +11173,9 @@
     {
       "id": "group_thread_list",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lister les fils de discussion d'un groupe",
         "en": "List the threads of a group"
@@ -11072,6 +11313,9 @@
     {
       "id": "group_thread_create",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un fil de discussion d'un groupe",
         "en": "Create a thread of a group"
@@ -11326,6 +11570,9 @@
     {
       "id": "group_thread_get",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lire un fil de discussion d'un groupe",
         "en": "Get a thread of a group"
@@ -11401,6 +11648,9 @@
     {
       "id": "group_thread_update",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un fil de discussion d'un groupe",
         "en": "Update a thread of a group"
@@ -11668,6 +11918,9 @@
     {
       "id": "group_thread_delete",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un fil de discussion d'un groupe",
         "en": "Delete a thread of a group"
@@ -11731,6 +11984,9 @@
     {
       "id": "thread_post_list",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lister les publications d'un fil de discussion d'un groupe",
         "en": "List the posts of a thread of a group"
@@ -11882,6 +12138,9 @@
     {
       "id": "thread_post_get",
       "effect": "read",
+      "scopes": [
+        "Group-Conversation.Read.All"
+      ],
       "labels": {
         "fr": "Lire une publication d'un fil de discussion d'un groupe",
         "en": "Get a post of a thread of a group"
@@ -11971,6 +12230,9 @@
     {
       "id": "group_thread_reply",
       "effect": "write",
+      "scopes": [
+        "Group-Conversation.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Répondre à un fil de discussion d'un groupe",
         "en": "Reply: a thread of a group"
@@ -12264,6 +12526,9 @@
     {
       "id": "group_transitive_member_of_list",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les appartenances directes ou indirectes d'un groupe",
         "en": "List the transitive memberships of a group"
@@ -12415,6 +12680,9 @@
     {
       "id": "group_transitive_member_of_get",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire une appartenance directe ou indirecte d'un groupe",
         "en": "Get a transitive membership of a group"
@@ -12504,6 +12772,9 @@
     {
       "id": "group_transitive_member_list",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les membres directs ou indirects d'un groupe",
         "en": "List the transitive members of a group"
@@ -12655,6 +12926,9 @@
     {
       "id": "group_transitive_member_get",
       "effect": "read",
+      "scopes": [
+        "GroupMember.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire un membre direct ou indirect d'un groupe",
         "en": "Get a transitive member of a group"
@@ -12744,6 +13018,9 @@
     {
       "id": "group_unsubscribe_by_mail",
       "effect": "write",
+      "scopes": [
+        "Group.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Se désabonner par courriel d'un groupe",
         "en": "Unsubscribe by mail: a group"
@@ -12780,6 +13057,9 @@
     {
       "id": "group_item_validate_properties",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Vérifier les propriétés d'un groupe avant écriture",
         "en": "Validate properties: a group"

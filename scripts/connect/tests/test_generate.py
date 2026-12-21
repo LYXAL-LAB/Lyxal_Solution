@@ -540,7 +540,7 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
         # Portée offerte déjà demandée par défaut : non répétée
-        generator = types.SimpleNamespace(required_scopes={"b"}, alternative_scopes={"a", "b", "c"},
+        generator = types.SimpleNamespace(required_scopes={"b"}, alternative_scopes={"a", "b", "c"}, permissions=None,
                                           ctx=types.SimpleNamespace(note=lambda kind, text: None))
         entries = [{"kind": "oauth2_code", "default_scopes": ["a"]}, {"kind": "bearer"}]
         out = generate.Generator.offered_scopes(generator, entries)
@@ -816,6 +816,118 @@ class LargeApi(unittest.TestCase):
                 self.assertNotEqual(workspace.run(), 0, bad)
             finally:
                 workspace.close()
+
+    def test_kept_navigations_and_odata_binds(self):
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        body["properties"]["members"] = {"x-ms-navigationProperty": True, "type": "array",
+                                         "items": {"type": "object", "properties": {"roles": {"type": "array", "items": {"type": "string"}}}}}
+        body["properties"]["owner"] = {"x-ms-navigationProperty": True, "type": "object", "properties": {"id": {"type": "string"}}}
+        kept = ('[inputs]\nskip_marked = ["x-ms-navigationProperty"]\n\n'
+                '[inputs.keep_marked]\n"POST /v1/widgets" = { members = "required" }\n\n'
+                '[inputs.odata_bind]\n"POST /v1/widgets" = { owner = { required = true }, followers = { many = true, max_items = 20 } }\n\n[test]')
+        workspace = Workspace(spec, SETTINGS.replace("[test]", kept))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_create"]
+            fields = operation["input"]["fields"]
+            self.assertTrue(fields["members"]["required"])
+            self.assertEqual([s["rule"] for s in fields["members"]["pipeline"]], ["array_objects", "array_length", "each"])
+            self.assertNotIn("owner", fields)
+            self.assertTrue(fields["owner_odata_bind"]["required"])
+            self.assertEqual(fields["owner_odata_bind"]["pipeline"], [{"rule": "url", "options": {"max_length": 2048}}])
+            self.assertNotIn("required", fields["followers_odata_bind"])
+            self.assertEqual(fields["followers_odata_bind"]["pipeline"][1]["options"], {"min_length": 1, "max_length": 20})
+            template = operation["http"]["body"]["json"]
+            self.assertEqual((template["members"], template["owner@odata.bind"], template["followers@odata.bind"]),
+                             ("input.members", "input.owner_odata_bind", "input.followers_odata_bind"))
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["members"], [{}])
+            self.assertEqual(case["request"]["body_json"]["owner@odata.bind"], "https://api.essai.lyxal.test/v1/owner('exemple')")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("[inputs.keep_marked]", coverage)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        for bad in ('[inputs.keep_marked]\n"POST /v1/inconnue" = { members = "required" }\n',
+                    '[inputs.keep_marked]\n"POST /v1/widgets" = { absent = "optional" }\n',
+                    '[inputs.keep_marked]\n"POST /v1/widgets" = { members = "toujours" }\n',
+                    '[inputs.odata_bind]\n"GET /v1/widgets" = { owner = {} }\n',
+                    '[inputs.odata_bind]\n"POST /v1/widgets" = { owner = { many = "oui" } }\n'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nskip_marked = ["x-ms-navigationProperty"]\n\n' + bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
+    def test_list_keys_keep_whole_singleton_bodies(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/drive"] = {"get": {"tags": ["Widgets"], "summary": "Get the drive", "responses": {"200": {
+            "description": "ok", "content": {"application/json": {"schema": {"type": "object", "properties": {
+                "id": {"type": "string"}, "items": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}}}}}}}}}
+        labels = 'widget_get = "Lire un widget"\ndrive_get = "Lire le lecteur"\n'
+        settings = SETTINGS.replace('widget_get = "Lire un widget"\n', labels)
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["drive_get"]["output"], {"pointer": "/items", "key": "drive"})
+        finally:
+            workspace.close()
+        workspace = Workspace(spec, settings.replace("[test]", '[output]\nlist_keys = ["data"]\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertNotIn("output", operations["drive_get"])
+            self.assertEqual(operations["widget_list"]["output"]["pointer"], "/data")
+            case = json.loads((workspace.cases / "drive_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["output"], case["response"]["body"])
+        finally:
+            workspace.close()
+
+    def test_permissions_table_gives_least_privileged_scopes(self):
+        table = {"permissions": {
+            "Widget.Read": {"schemes": {"DelegatedWork": {"privilegeLevel": 1}, "Application": {"privilegeLevel": 1}},
+                            "pathSets": [{"schemeKeys": ["DelegatedWork", "Application"], "methods": ["GET"],
+                                          "paths": {"/v1/widgets": "least=DelegatedWork,Application", "/v1/widgets/{id}": "least=DelegatedWork"}}]},
+            "Widget.ReadWrite": {"schemes": {"DelegatedWork": {"privilegeLevel": 3}},
+                                 "pathSets": [{"schemeKeys": ["DelegatedWork"], "methods": ["GET"], "paths": {"/v1/widgets": ""}},
+                                              {"schemeKeys": ["DelegatedWork"], "methods": ["POST"],
+                                               "paths": {"/v1/widgets": "least=DelegatedWork;AlsoRequires=Widget.Audit"}}]},
+            "Widget.Manage": {"schemes": {"DelegatedWork": {"privilegeLevel": 4}},
+                              "pathSets": [{"schemeKeys": ["DelegatedWork"], "methods": ["GET"], "paths": {"/v1/widgets/{id}": ""}}]},
+            "Widget.Sync": {"schemes": {"Application": {"privilegeLevel": 2}},
+                            "pathSets": [{"schemeKeys": ["Application"], "methods": ["GET"], "paths": {"/v1/widgets": "least=Application"}}]},
+        }}
+        auth = ('[[auth.entries]]\nkind = "oauth2_code"\napply = "bearer"\n'
+                'authorize_url = "https://login.essai.lyxal.test/authorize"\ntoken_url = "https://login.essai.lyxal.test/token"\n'
+                'default_scopes = ["offline_access"]\n\n'
+                '[[auth.entries]]\nkind = "oauth2_client_credentials"\napply = "bearer"\n'
+                'token_url = "https://login.essai.lyxal.test/token"\ndefault_scopes = ["https://api.essai.lyxal.test/.default"]\n\n'
+                '[permissions]\npath = "permissions.json"\nurl = "table d\'essai"\nlicense = "écrite pour les essais"\n\n[test]')
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", auth))
+        try:
+            (workspace.directory / "permissions.json").write_text(json.dumps(table), encoding="utf-8")
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertEqual(operations["widget_list"]["scopes"], ["Widget.Read"])
+            self.assertEqual(operations["widget_get"]["scopes"], ["Widget.Read"])
+            self.assertEqual(operations["widget_create"]["scopes"], ["Widget.ReadWrite"])
+            code, application = workspace.header()["auth"]
+            self.assertEqual(code["offered_scopes"], ["Widget.Audit", "Widget.Manage"])
+            self.assertNotIn("offered_scopes", application)
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("* Table des permissions : table d'essai, empreinte `sha256:", coverage)
+            self.assertIn("3 opérations à permission exigée lue pour leur chemin", coverage)
+            self.assertEqual(workspace.run("--check"), 0)
+            (workspace.directory / "permissions.json").unlink()
+            self.assertEqual(workspace.run("--check"), 3)
+        finally:
+            workspace.close()
+        permissions = generate.GraphPermissions.__new__(generate.GraphPermissions)
+        permissions.aliases = [("/me", "/users/{id}")]
+        self.assertEqual(permissions.variants("/me/drive"), ["/me/drive", "/users/{id}/drive"])
+        self.assertEqual(generate.GraphPermissions.normalize("/Groups/{group-id}/members/$ref"), "/groups/{id}/members")
+        self.assertEqual(generate.GraphPermissions.normalize("/users/delta()"), "/users/delta")
 
     def test_compressed_description_is_read_and_fingerprinted_uncompressed(self):
         import gzip  # noqa: PLC0415

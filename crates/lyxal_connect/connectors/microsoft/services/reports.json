@@ -101,6 +101,9 @@
     {
       "id": "audit_log_directory_audit_list",
       "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
       "labels": {
         "fr": "Lister les audits de l'annuaire",
         "en": "List the directory audits"
@@ -645,6 +648,9 @@
     {
       "id": "audit_log_directory_audit_get",
       "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
       "labels": {
         "fr": "Lire un audit de l'annuaire",
         "en": "Get a directory audit"
@@ -1190,6 +1196,9 @@
     {
       "id": "audit_log_provisioning_list",
       "effect": "read",
+      "scopes": [
+        "ProvisioningLog.Read.All"
+      ],
       "labels": {
         "fr": "Lister les approvisionnements",
         "en": "List the provisioning"
@@ -1730,6 +1739,9 @@
     {
       "id": "audit_log_provisioning_get",
       "effect": "read",
+      "scopes": [
+        "ProvisioningLog.Read.All"
+      ],
       "labels": {
         "fr": "Lire un approvisionnement",
         "en": "Get a provisioning"
@@ -2271,6 +2283,9 @@
     {
       "id": "audit_log_sign_ins_list",
       "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
       "labels": {
         "fr": "Lister les connexions",
         "en": "List the sign ins"
@@ -2944,6 +2959,9 @@
     {
       "id": "audit_log_sign_ins_get",
       "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
       "labels": {
         "fr": "Lire une connexion",
         "en": "Get a sign ins"
@@ -3618,6 +3636,9 @@
     {
       "id": "report_get",
       "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lire les propriétés des rapports d'utilisation",
         "en": "Get the reports root"
@@ -3666,6 +3687,9 @@
     {
       "id": "report_update",
       "effect": "write",
+      "scopes": [
+        "DeviceManagementConfiguration.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier les propriétés des rapports d'utilisation",
         "en": "Update the reports root"
@@ -3745,10 +3769,6 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
-      },
-      "output": {
-        "pointer": "/userRegistrationDetails",
-        "key": "authentication_methods"
       },
       "errors": {
         "style": "graph"
@@ -3845,6 +3865,9 @@
     {
       "id": "report_daily_print_usage_by_printer_list",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lister les utilisations quotidiennes par imprimante",
         "en": "List the daily print usage by printer"
@@ -4146,6 +4169,9 @@
     {
       "id": "report_daily_print_usage_by_printer_get",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire une utilisation quotidienne par imprimante",
         "en": "Get a daily print usage by printer"
@@ -4448,6 +4474,9 @@
     {
       "id": "report_daily_print_usage_by_user_list",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lister les utilisations quotidiennes par utilisateur",
         "en": "List the daily print usage by user"
@@ -4736,6 +4765,9 @@
     {
       "id": "report_daily_print_usage_by_user_get",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire une utilisation quotidienne par utilisateur",
         "en": "Get a daily print usage by user"
@@ -5025,6 +5057,9 @@
     {
       "id": "report_device_configuration_device_activity",
       "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lire l'activité de configuration par appareil",
         "en": "Device configuration device activity"
@@ -5047,6 +5082,9 @@
     {
       "id": "report_device_configuration_user_activity",
       "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lire l'activité de configuration par utilisateur",
         "en": "Device configuration user activity"
@@ -5069,6 +5107,9 @@
     {
       "id": "report_get_office365_activation_counts",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire les nombres d'activations de Microsoft 365",
         "en": "Get office365 activation counts"
@@ -5091,6 +5132,9 @@
     {
       "id": "report_get_office365_activations_user_counts",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire les nombres d'utilisateurs ayant activé Microsoft 365",
         "en": "Get office365 activations user counts"
@@ -5113,6 +5157,9 @@
     {
       "id": "report_get_office365_activations_user_detail",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire le détail des activations de Microsoft 365 par utilisateur",
         "en": "Get office365 activations user detail"
@@ -5135,6 +5182,9 @@
     {
       "id": "report_managed_device_enrollment_failure_details",
       "effect": "read",
+      "scopes": [
+        "DeviceManagementManagedDevices.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lire le détail des échecs d'inscription des appareils gérés",
         "en": "Managed device enrollment failure details"
@@ -5157,6 +5207,9 @@
     {
       "id": "report_managed_device_enrollment_top_failures",
       "effect": "read",
+      "scopes": [
+        "DeviceManagementManagedDevices.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lire les principaux échecs d'inscription des appareils gérés",
         "en": "Managed device enrollment top failures"
@@ -5179,6 +5232,9 @@
     {
       "id": "report_monthly_print_usage_by_printer_list",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lister les utilisations mensuelles par imprimante",
         "en": "List the monthly print usage by printer"
@@ -5480,6 +5536,9 @@
     {
       "id": "report_monthly_print_usage_by_printer_get",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire une utilisation mensuelle par imprimante",
         "en": "Get a monthly print usage by printer"
@@ -5782,6 +5841,9 @@
     {
       "id": "report_monthly_print_usage_by_user_list",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lister les utilisations mensuelles par utilisateur",
         "en": "List the monthly print usage by user"
@@ -6070,6 +6132,9 @@
     {
       "id": "report_monthly_print_usage_by_user_get",
       "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
       "labels": {
         "fr": "Lire une utilisation mensuelle par utilisateur",
         "en": "Get a monthly print usage by user"

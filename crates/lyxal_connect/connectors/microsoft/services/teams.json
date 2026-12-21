@@ -3,6 +3,9 @@
     {
       "id": "joined_team_list",
       "effect": "read",
+      "scopes": [
+        "Team.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les équipes rejointes",
         "en": "List the joined teams"
@@ -379,6 +382,9 @@
     {
       "id": "joined_team_get",
       "effect": "read",
+      "scopes": [
+        "Team.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire une équipe rejointe",
         "en": "Get a joined team"
@@ -756,6 +762,9 @@
     {
       "id": "team_list",
       "effect": "read",
+      "scopes": [
+        "Team.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les équipes",
         "en": "List the teams"
@@ -879,6 +888,9 @@
     {
       "id": "team_create",
       "effect": "write",
+      "scopes": [
+        "Team.Create"
+      ],
       "labels": {
         "fr": "Créer une équipe",
         "en": "Create a team"
@@ -1091,6 +1103,114 @@
               }
             ],
             "nullable": true
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "installed_apps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "template_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1119,7 +1239,12 @@
             "summary": "input.summary",
             "tenantId": "input.tenant_id",
             "visibility": "input.visibility",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "channels": "input.channels",
+            "installedApps": "input.installed_apps",
+            "members": "input.members",
+            "template@odata.bind": "input.template_odata_bind",
+            "group@odata.bind": "input.group_odata_bind"
           }
         }
       },
@@ -1130,6 +1255,9 @@
     {
       "id": "team_get",
       "effect": "read",
+      "scopes": [
+        "Team.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire une équipe",
         "en": "Get a team"
@@ -1191,6 +1319,9 @@
     {
       "id": "team_update",
       "effect": "write",
+      "scopes": [
+        "TeamSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une équipe",
         "en": "Update a team"
@@ -1455,6 +1586,9 @@
     {
       "id": "team_delete",
       "effect": "write",
+      "scopes": [
+        "Team.Create"
+      ],
       "labels": {
         "fr": "Supprimer une équipe",
         "en": "Delete a team"
@@ -1504,6 +1638,9 @@
     {
       "id": "team_all_channel_list",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les canaux de l'équipe (partagés compris) d'une équipe",
         "en": "List the all channels of a team"
@@ -1641,6 +1778,9 @@
     {
       "id": "team_all_channel_get",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire un canal de l'équipe (partagés compris) d'une équipe",
         "en": "Get an all channel of a team"
@@ -1716,6 +1856,9 @@
     {
       "id": "team_archive",
       "effect": "write",
+      "scopes": [
+        "TeamSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Archiver une équipe",
         "en": "Archive: a team"
@@ -1765,6 +1908,9 @@
     {
       "id": "team_channel_list",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les canaux d'une équipe",
         "en": "List the channels of a team"
@@ -1902,6 +2048,9 @@
     {
       "id": "team_channel_create",
       "effect": "write",
+      "scopes": [
+        "Channel.Create"
+      ],
       "labels": {
         "fr": "Créer un canal d'une équipe",
         "en": "Create a channel of a team"
@@ -2099,6 +2248,35 @@
               }
             ],
             "nullable": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2126,7 +2304,8 @@
             "originalCreatedDateTime": "input.original_created_date_time",
             "summary": "input.summary",
             "tenantId": "input.tenant_id",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "members": "input.members"
           }
         }
       },
@@ -2137,6 +2316,9 @@
     {
       "id": "team_channel_get",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire un canal d'une équipe",
         "en": "Get a channel of a team"
@@ -2212,6 +2394,9 @@
     {
       "id": "team_channel_update",
       "effect": "write",
+      "scopes": [
+        "ChannelSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un canal d'une équipe",
         "en": "Update a channel of a team"
@@ -2460,6 +2645,9 @@
     {
       "id": "team_channel_delete",
       "effect": "write",
+      "scopes": [
+        "Channel.Delete.All"
+      ],
       "labels": {
         "fr": "Supprimer un canal d'une équipe",
         "en": "Delete a channel of a team"
@@ -2523,6 +2711,9 @@
     {
       "id": "team_channel_archive",
       "effect": "write",
+      "scopes": [
+        "ChannelSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Archiver un canal d'une équipe",
         "en": "Archive: a channel of a team"
@@ -2636,6 +2827,9 @@
     {
       "id": "channel_files_folder_get",
       "effect": "read",
+      "scopes": [
+        "Files.Read.All"
+      ],
       "labels": {
         "fr": "Lire le dossier de fichiers d'un canal d'une équipe",
         "en": "Get the files folder of a channel of a team"
@@ -2712,6 +2906,9 @@
     {
       "id": "channel_member_list",
       "effect": "read",
+      "scopes": [
+        "ChannelMember.Read.All"
+      ],
       "labels": {
         "fr": "Lister les membres d'un canal d'une équipe",
         "en": "List the members of a channel of a team"
@@ -2863,6 +3060,9 @@
     {
       "id": "channel_member_create",
       "effect": "write",
+      "scopes": [
+        "ChannelMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un membre d'un canal d'une équipe",
         "en": "Create a member of a channel of a team"
@@ -2959,6 +3159,17 @@
               }
             ],
             "nullable": true
+          },
+          "user_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2978,7 +3189,8 @@
             "@odata.type": "input.odata_type",
             "displayName": "input.display_name",
             "roles": "input.roles",
-            "visibleHistoryStartDateTime": "input.visible_history_start_date_time"
+            "visibleHistoryStartDateTime": "input.visible_history_start_date_time",
+            "user@odata.bind": "input.user_odata_bind"
           }
         }
       },
@@ -3148,6 +3360,9 @@
     {
       "id": "channel_member_get",
       "effect": "read",
+      "scopes": [
+        "ChannelMember.Read.All"
+      ],
       "labels": {
         "fr": "Lire un membre d'un canal d'une équipe",
         "en": "Get a member of a channel of a team"
@@ -3237,6 +3452,9 @@
     {
       "id": "channel_member_update",
       "effect": "write",
+      "scopes": [
+        "ChannelMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un membre d'un canal d'une équipe",
         "en": "Update a member of a channel of a team"
@@ -3376,6 +3594,9 @@
     {
       "id": "channel_member_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un membre d'un canal d'une équipe",
         "en": "Delete a member of a channel of a team"
@@ -3453,6 +3674,9 @@
     {
       "id": "channel_message_list",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lister les messages de canal d'un canal d'une équipe",
         "en": "List the messages of a channel of a team"
@@ -3604,6 +3828,9 @@
     {
       "id": "channel_message_create",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Créer un message de canal d'un canal d'une équipe",
         "en": "Create a message of a channel of a team"
@@ -4344,6 +4571,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4382,7 +4638,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -4393,6 +4650,9 @@
     {
       "id": "channel_message_delta",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lister les changements des messages de canal d'un canal d'une équipe",
         "en": "Delta: the messages of a channel of a team"
@@ -4545,6 +4805,9 @@
     {
       "id": "channel_message_get",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lire un message de canal d'un canal d'une équipe",
         "en": "Get a message of a channel of a team"
@@ -4634,6 +4897,9 @@
     {
       "id": "channel_message_update",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Modifier un message de canal d'un canal d'une équipe",
         "en": "Update a message of a channel of a team"
@@ -5436,6 +5702,9 @@
     {
       "id": "channel_message_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Supprimer un message de canal d'un canal d'une équipe",
         "en": "Delete a message of a channel of a team"
@@ -5513,6 +5782,9 @@
     {
       "id": "channel_message_hosted_content_list",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lister les contenus hébergés d'un message de canal d'un canal",
         "en": "List the hosted contents of a message of a channel"
@@ -5796,6 +6068,9 @@
     {
       "id": "channel_message_hosted_content_get",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lire un contenu hébergé d'un message de canal d'un canal",
         "en": "Get a hosted content of a message of a channel"
@@ -6121,6 +6396,9 @@
     {
       "id": "channel_message_reply_list",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lister les réponses d'un message de canal d'un canal",
         "en": "List the replies of a message of a channel"
@@ -6286,6 +6564,9 @@
     {
       "id": "channel_message_reply_create",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Créer une réponse d'un message de canal d'un canal",
         "en": "Create a reply of a message of a channel"
@@ -7038,6 +7319,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7078,7 +7388,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -7255,6 +7566,9 @@
     {
       "id": "channel_message_reply_get",
       "effect": "read",
+      "scopes": [
+        "ChannelMessage.Read.All"
+      ],
       "labels": {
         "fr": "Lire une réponse d'un message de canal d'un canal",
         "en": "Get a reply of a message of a channel"
@@ -7358,6 +7672,9 @@
     {
       "id": "channel_message_reply_update",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Modifier une réponse d'un message de canal d'un canal",
         "en": "Update a reply of a message of a channel"
@@ -8174,6 +8491,9 @@
     {
       "id": "channel_message_reply_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Supprimer une réponse d'un message de canal d'un canal",
         "en": "Delete a reply of a message of a channel"
@@ -8265,6 +8585,9 @@
     {
       "id": "channel_message_set_reaction",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Ajouter une réaction à un message de canal d'un canal d'une équipe",
         "en": "Set reaction: a message of a channel of a team"
@@ -8346,6 +8669,9 @@
     {
       "id": "channel_message_soft_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un message de canal de façon réversible d'un canal d'une équipe",
         "en": "Soft delete: a message of a channel of a team"
@@ -8410,6 +8736,9 @@
     {
       "id": "channel_message_undo_soft_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.ReadWrite"
+      ],
       "labels": {
         "fr": "Restaurer un message de canal supprimé de façon réversible d'un canal d'une équipe",
         "en": "Undo soft delete: a message of a channel of a team"
@@ -8474,6 +8803,9 @@
     {
       "id": "channel_message_unset_reaction",
       "effect": "write",
+      "scopes": [
+        "ChannelMessage.Send"
+      ],
       "labels": {
         "fr": "Retirer une réaction d'un message de canal d'un canal d'une équipe",
         "en": "Unset reaction: a message of a channel of a team"
@@ -8555,6 +8887,9 @@
     {
       "id": "team_channel_provision_email",
       "effect": "write",
+      "scopes": [
+        "ChannelSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer l'adresse électronique d'un canal d'une équipe",
         "en": "Provision email: a channel of a team"
@@ -8605,6 +8940,9 @@
     {
       "id": "team_channel_remove_email",
       "effect": "write",
+      "scopes": [
+        "ChannelSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer l'adresse électronique d'un canal d'une équipe",
         "en": "Remove email: a channel of a team"
@@ -8655,6 +8993,9 @@
     {
       "id": "channel_shared_with_team_list",
       "effect": "read",
+      "scopes": [
+        "ChannelMember.Read.All"
+      ],
       "labels": {
         "fr": "Lister les équipes de partage d'un canal d'une équipe",
         "en": "List the shared with teams of a channel of a team"
@@ -8919,6 +9260,9 @@
     {
       "id": "channel_shared_with_team_get",
       "effect": "read",
+      "scopes": [
+        "ChannelMember.Read.All"
+      ],
       "labels": {
         "fr": "Lire une équipe de partage d'un canal d'une équipe",
         "en": "Get a shared with team of a channel of a team"
@@ -9134,6 +9478,9 @@
     {
       "id": "channel_shared_with_team_delete",
       "effect": "write",
+      "scopes": [
+        "ChannelMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une équipe de partage d'un canal d'une équipe",
         "en": "Delete a shared with team of a channel of a team"
@@ -9211,6 +9558,9 @@
     {
       "id": "channel_tab_list",
       "effect": "read",
+      "scopes": [
+        "TeamsTab.Read.All"
+      ],
       "labels": {
         "fr": "Lister les onglets d'un canal d'une équipe",
         "en": "List the tabs of a channel of a team"
@@ -9362,6 +9712,9 @@
     {
       "id": "channel_tab_create",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.Create"
+      ],
       "labels": {
         "fr": "Créer un onglet d'un canal d'une équipe",
         "en": "Create a tab of a channel of a team"
@@ -9447,6 +9800,17 @@
               }
             ],
             "nullable": true
+          },
+          "teams_app_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -9466,7 +9830,8 @@
             "@odata.type": "input.odata_type",
             "configuration": "input.configuration",
             "displayName": "input.display_name",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "teamsApp@odata.bind": "input.teams_app_odata_bind"
           }
         }
       },
@@ -9477,6 +9842,9 @@
     {
       "id": "channel_tab_get",
       "effect": "read",
+      "scopes": [
+        "TeamsTab.Read.All"
+      ],
       "labels": {
         "fr": "Lire un onglet d'un canal d'une équipe",
         "en": "Get a tab of a channel of a team"
@@ -9566,6 +9934,9 @@
     {
       "id": "channel_tab_update",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Modifier un onglet d'un canal d'une équipe",
         "en": "Update a tab of a channel of a team"
@@ -9694,6 +10065,9 @@
     {
       "id": "channel_tab_delete",
       "effect": "write",
+      "scopes": [
+        "TeamsTab.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Supprimer un onglet d'un canal d'une équipe",
         "en": "Delete a tab of a channel of a team"
@@ -9771,6 +10145,9 @@
     {
       "id": "team_channel_unarchive",
       "effect": "write",
+      "scopes": [
+        "ChannelSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Désarchiver un canal d'une équipe",
         "en": "Unarchive: a channel of a team"
@@ -9821,6 +10198,9 @@
     {
       "id": "team_clone",
       "effect": "write",
+      "scopes": [
+        "Team.Create"
+      ],
       "labels": {
         "fr": "Cloner une équipe",
         "en": "Clone: a team"
@@ -10046,6 +10426,9 @@
     {
       "id": "team_incoming_channel_list",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lister les canaux partagés entrants d'une équipe",
         "en": "List the incoming channels of a team"
@@ -10183,6 +10566,9 @@
     {
       "id": "team_incoming_channel_get",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire un canal partagé entrant d'une équipe",
         "en": "Get an incoming channel of a team"
@@ -10258,6 +10644,9 @@
     {
       "id": "team_installed_app_list",
       "effect": "read",
+      "scopes": [
+        "TeamsAppInstallation.ReadForTeam"
+      ],
       "labels": {
         "fr": "Lister les applications installées d'une équipe",
         "en": "List the installed apps of a team"
@@ -10395,6 +10784,9 @@
     {
       "id": "team_installed_app_create",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Créer une application installée d'une équipe",
         "en": "Create an installed app of a team"
@@ -10444,6 +10836,17 @@
                 }
               }
             ]
+          },
+          "teams_app_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -10459,7 +10862,8 @@
           "json": {
             "id": "input.id",
             "@odata.type": "input.odata_type",
-            "consentedPermissionSet": "input.consented_permission_set"
+            "consentedPermissionSet": "input.consented_permission_set",
+            "teamsApp@odata.bind": "input.teams_app_odata_bind"
           }
         }
       },
@@ -10470,6 +10874,9 @@
     {
       "id": "team_installed_app_get",
       "effect": "read",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Lire une application installée d'une équipe",
         "en": "Get an installed app of a team"
@@ -10545,6 +10952,9 @@
     {
       "id": "team_installed_app_update",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Modifier une application installée d'une équipe",
         "en": "Update an installed app of a team"
@@ -10633,6 +11043,9 @@
     {
       "id": "team_installed_app_delete",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Supprimer une application installée d'une équipe",
         "en": "Delete an installed app of a team"
@@ -10765,10 +11178,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/appDefinitions",
-        "key": "teams_app"
-      },
       "errors": {
         "style": "graph"
       }
@@ -10852,6 +11261,9 @@
     {
       "id": "team_installed_app_upgrade",
       "effect": "write",
+      "scopes": [
+        "TeamsAppInstallation.ReadWriteSelfForTeam"
+      ],
       "labels": {
         "fr": "Mettre à jour une application installée d'une équipe",
         "en": "Upgrade: an installed app of a team"
@@ -10917,6 +11329,9 @@
     {
       "id": "team_member_list",
       "effect": "read",
+      "scopes": [
+        "TeamMember.Read.All"
+      ],
       "labels": {
         "fr": "Lister les membres d'une équipe",
         "en": "List the members of a team"
@@ -11054,6 +11469,9 @@
     {
       "id": "team_member_create",
       "effect": "write",
+      "scopes": [
+        "TeamMember.ReadWriteNonOwnerRole.All"
+      ],
       "labels": {
         "fr": "Créer un membre d'une équipe",
         "en": "Create a member of a team"
@@ -11138,6 +11556,17 @@
               }
             ],
             "nullable": true
+          },
+          "user_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11155,7 +11584,8 @@
             "@odata.type": "input.odata_type",
             "displayName": "input.display_name",
             "roles": "input.roles",
-            "visibleHistoryStartDateTime": "input.visible_history_start_date_time"
+            "visibleHistoryStartDateTime": "input.visible_history_start_date_time",
+            "user@odata.bind": "input.user_odata_bind"
           }
         }
       },
@@ -11166,6 +11596,9 @@
     {
       "id": "team_member_add",
       "effect": "write",
+      "scopes": [
+        "TeamMember.ReadWriteNonOwnerRole.All"
+      ],
       "labels": {
         "fr": "Ajouter des membres en lot à une équipe",
         "en": "Add: the members of a team"
@@ -11311,6 +11744,9 @@
     {
       "id": "team_member_remove",
       "effect": "write",
+      "scopes": [
+        "TeamMember.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Retirer des membres en lot d'une équipe",
         "en": "Remove: the members of a team"
@@ -11456,6 +11892,9 @@
     {
       "id": "team_member_get",
       "effect": "read",
+      "scopes": [
+        "TeamMember.Read.All"
+      ],
       "labels": {
         "fr": "Lire un membre d'une équipe",
         "en": "Get a member of a team"
@@ -11531,6 +11970,9 @@
     {
       "id": "team_member_update",
       "effect": "write",
+      "scopes": [
+        "TeamMember.ReadWriteNonOwnerRole.All"
+      ],
       "labels": {
         "fr": "Modifier un membre d'une équipe",
         "en": "Update a member of a team"
@@ -11656,6 +12098,9 @@
     {
       "id": "team_member_delete",
       "effect": "write",
+      "scopes": [
+        "TeamMember.ReadWriteNonOwnerRole.All"
+      ],
       "labels": {
         "fr": "Supprimer un membre d'une équipe",
         "en": "Delete a member of a team"
@@ -12537,6 +12982,9 @@
     {
       "id": "team_primary_channel_get",
       "effect": "read",
+      "scopes": [
+        "Channel.ReadBasic.All"
+      ],
       "labels": {
         "fr": "Lire le canal principal d'une équipe",
         "en": "Get the primary channel of a team"
@@ -13256,6 +13704,17 @@
               }
             ],
             "nullable": true
+          },
+          "user_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -13274,7 +13733,8 @@
             "@odata.type": "input.odata_type",
             "displayName": "input.display_name",
             "roles": "input.roles",
-            "visibleHistoryStartDateTime": "input.visible_history_start_date_time"
+            "visibleHistoryStartDateTime": "input.visible_history_start_date_time",
+            "user@odata.bind": "input.user_odata_bind"
           }
         }
       },
@@ -14563,6 +15023,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -14600,7 +15089,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -17114,6 +17604,35 @@
               }
             ],
             "nullable": true
+          },
+          "hosted_contents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -17153,7 +17672,8 @@
             "replyToId": "input.reply_to_id",
             "subject": "input.subject",
             "summary": "input.summary",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "hostedContents": "input.hosted_contents"
           }
         }
       },
@@ -19302,6 +19822,17 @@
               }
             ],
             "nullable": true
+          },
+          "teams_app_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -19320,7 +19851,8 @@
             "@odata.type": "input.odata_type",
             "configuration": "input.configuration",
             "displayName": "input.display_name",
-            "webUrl": "input.web_url"
+            "webUrl": "input.web_url",
+            "teamsApp@odata.bind": "input.teams_app_odata_bind"
           }
         }
       },
@@ -19623,6 +20155,9 @@
     {
       "id": "team_schedule_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire le planning d'une équipe",
         "en": "Get the schedule of a team"
@@ -19685,6 +20220,9 @@
     {
       "id": "team_schedule_set",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Remplacer le planning d'une équipe",
         "en": "Replace the schedule of a team"
@@ -19917,6 +20455,9 @@
     {
       "id": "schedule_day_note_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les notes du jour du planning d'une équipe",
         "en": "List the day notes of the schedule of a team"
@@ -20055,6 +20596,9 @@
     {
       "id": "schedule_day_note_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une note du jour du planning d'une équipe",
         "en": "Create a day note of the schedule of a team"
@@ -20168,6 +20712,9 @@
     {
       "id": "schedule_day_note_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une note du jour du planning d'une équipe",
         "en": "Get a day note of the schedule of a team"
@@ -20244,6 +20791,9 @@
     {
       "id": "schedule_day_note_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une note du jour du planning d'une équipe",
         "en": "Update a day note of the schedule of a team"
@@ -20370,6 +20920,9 @@
     {
       "id": "schedule_day_note_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une note du jour du planning d'une équipe",
         "en": "Delete a day note of the schedule of a team"
@@ -20434,6 +20987,9 @@
     {
       "id": "schedule_offer_shift_request_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Lister les demandes de cession de quart du planning d'une équipe",
         "en": "List the offer shift requests of the schedule of a team"
@@ -20572,6 +21128,9 @@
     {
       "id": "schedule_offer_shift_request_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une demande de cession de quart du planning d'une équipe",
         "en": "Create an offer shift request of the schedule of a team"
@@ -20741,6 +21300,9 @@
     {
       "id": "schedule_offer_shift_request_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une demande de cession de quart du planning d'une équipe",
         "en": "Get an offer shift request of the schedule of a team"
@@ -20817,6 +21379,9 @@
     {
       "id": "schedule_offer_shift_request_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une demande de cession de quart du planning d'une équipe",
         "en": "Update an offer shift request of the schedule of a team"
@@ -20999,6 +21564,9 @@
     {
       "id": "schedule_offer_shift_request_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une demande de cession de quart du planning d'une équipe",
         "en": "Delete an offer shift request of the schedule of a team"
@@ -21063,6 +21631,9 @@
     {
       "id": "schedule_open_shift_change_request_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les demandes de quart ouvert du planning d'une équipe",
         "en": "List the open shift change requests of the schedule of a team"
@@ -21201,6 +21772,9 @@
     {
       "id": "schedule_open_shift_change_request_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une demande de quart ouvert du planning d'une équipe",
         "en": "Create an open shift change request of the schedule of a team"
@@ -21344,6 +21918,9 @@
     {
       "id": "schedule_open_shift_change_request_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une demande de quart ouvert du planning d'une équipe",
         "en": "Get an open shift change request of the schedule of a team"
@@ -21420,6 +21997,9 @@
     {
       "id": "schedule_open_shift_change_request_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une demande de quart ouvert du planning d'une équipe",
         "en": "Update an open shift change request of the schedule of a team"
@@ -21576,6 +22156,9 @@
     {
       "id": "schedule_open_shift_change_request_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une demande de quart ouvert du planning d'une équipe",
         "en": "Delete an open shift change request of the schedule of a team"
@@ -21640,6 +22223,9 @@
     {
       "id": "schedule_open_shift_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les quarts ouverts du planning d'une équipe",
         "en": "List the open shifts of the schedule of a team"
@@ -21778,6 +22364,9 @@
     {
       "id": "schedule_open_shift_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un quart ouvert du planning d'une équipe",
         "en": "Create an open shift of the schedule of a team"
@@ -21898,6 +22487,9 @@
     {
       "id": "schedule_open_shift_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire un quart ouvert du planning d'une équipe",
         "en": "Get an open shift of the schedule of a team"
@@ -21974,6 +22566,9 @@
     {
       "id": "schedule_open_shift_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un quart ouvert du planning d'une équipe",
         "en": "Update an open shift of the schedule of a team"
@@ -22107,6 +22702,9 @@
     {
       "id": "schedule_open_shift_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un quart ouvert du planning d'une équipe",
         "en": "Delete an open shift of the schedule of a team"
@@ -22171,6 +22769,9 @@
     {
       "id": "schedule_scheduling_group_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les groupes de planification du planning d'une équipe",
         "en": "List the scheduling groups of the schedule of a team"
@@ -22309,6 +22910,9 @@
     {
       "id": "schedule_scheduling_group_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un groupe de planification du planning d'une équipe",
         "en": "Create a scheduling group of the schedule of a team"
@@ -22428,6 +23032,9 @@
     {
       "id": "schedule_scheduling_group_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire un groupe de planification du planning d'une équipe",
         "en": "Get a scheduling group of the schedule of a team"
@@ -22504,6 +23111,9 @@
     {
       "id": "schedule_scheduling_group_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un groupe de planification du planning d'une équipe",
         "en": "Update a scheduling group of the schedule of a team"
@@ -22636,6 +23246,9 @@
     {
       "id": "schedule_scheduling_group_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un groupe de planification du planning d'une équipe",
         "en": "Delete a scheduling group of the schedule of a team"
@@ -22700,6 +23313,9 @@
     {
       "id": "team_schedule_share",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Partager le planning d'une équipe",
         "en": "Share: the schedule of a team"
@@ -22786,6 +23402,9 @@
     {
       "id": "schedule_shift_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les quarts de travail du planning d'une équipe",
         "en": "List the shifts of the schedule of a team"
@@ -22924,6 +23543,9 @@
     {
       "id": "schedule_shift_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un quart de travail du planning d'une équipe",
         "en": "Create a shift of the schedule of a team"
@@ -23057,6 +23679,9 @@
     {
       "id": "schedule_shift_get",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lire un quart de travail du planning d'une équipe",
         "en": "Get a shift of the schedule of a team"
@@ -23133,6 +23758,9 @@
     {
       "id": "schedule_shift_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un quart de travail du planning d'une équipe",
         "en": "Update a shift of the schedule of a team"
@@ -23279,6 +23907,9 @@
     {
       "id": "schedule_shift_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un quart de travail du planning d'une équipe",
         "en": "Delete a shift of the schedule of a team"
@@ -23343,6 +23974,9 @@
     {
       "id": "schedule_swap_shifts_change_request_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les demandes d'échange de quarts du planning d'une équipe",
         "en": "List the swap shifts change requests of the schedule of a team"
@@ -23481,6 +24115,9 @@
     {
       "id": "schedule_swap_shifts_change_request_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une demande d'échange de quarts du planning d'une équipe",
         "en": "Create a swap shifts change request of the schedule of a team"
@@ -23663,6 +24300,9 @@
     {
       "id": "schedule_swap_shifts_change_request_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une demande d'échange de quarts du planning d'une équipe",
         "en": "Get a swap shifts change request of the schedule of a team"
@@ -23739,6 +24379,9 @@
     {
       "id": "schedule_swap_shifts_change_request_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une demande d'échange de quarts du planning d'une équipe",
         "en": "Update a swap shifts change request of the schedule of a team"
@@ -23934,6 +24577,9 @@
     {
       "id": "schedule_swap_shifts_change_request_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une demande d'échange de quarts du planning d'une équipe",
         "en": "Delete a swap shifts change request of the schedule of a team"
@@ -23998,6 +24644,9 @@
     {
       "id": "schedule_time_card_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les cartes de pointage du planning d'une équipe",
         "en": "List the time cards of the schedule of a team"
@@ -24136,6 +24785,9 @@
     {
       "id": "schedule_time_card_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une carte de pointage du planning d'une équipe",
         "en": "Create a time card of the schedule of a team"
@@ -24390,6 +25042,9 @@
     {
       "id": "schedule_time_card_clock_in",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Pointer une arrivée",
         "en": "Clock in: the time cards of the schedule of a team"
@@ -24465,6 +25120,9 @@
     {
       "id": "schedule_time_card_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une carte de pointage du planning d'une équipe",
         "en": "Get a time card of the schedule of a team"
@@ -24541,6 +25199,9 @@
     {
       "id": "schedule_time_card_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une carte de pointage du planning d'une équipe",
         "en": "Update a time card of the schedule of a team"
@@ -24808,6 +25469,9 @@
     {
       "id": "schedule_time_card_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une carte de pointage du planning d'une équipe",
         "en": "Delete a time card of the schedule of a team"
@@ -24872,6 +25536,9 @@
     {
       "id": "schedule_time_off_reason_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les motifs d'absence du planning d'une équipe",
         "en": "List the time off reasons of the schedule of a team"
@@ -25010,6 +25677,9 @@
     {
       "id": "schedule_time_off_reason_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer un motif d'absence du planning d'une équipe",
         "en": "Create a time off reason of the schedule of a team"
@@ -25135,6 +25805,9 @@
     {
       "id": "schedule_time_off_reason_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire un motif d'absence du planning d'une équipe",
         "en": "Get a time off reason of the schedule of a team"
@@ -25211,6 +25884,9 @@
     {
       "id": "schedule_time_off_reason_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier un motif d'absence du planning d'une équipe",
         "en": "Update a time off reason of the schedule of a team"
@@ -25349,6 +26025,9 @@
     {
       "id": "schedule_time_off_reason_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer un motif d'absence du planning d'une équipe",
         "en": "Delete a time off reason of the schedule of a team"
@@ -25413,6 +26092,9 @@
     {
       "id": "schedule_time_off_request_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les demandes d'absence du planning d'une équipe",
         "en": "List the time off requests of the schedule of a team"
@@ -25551,6 +26233,9 @@
     {
       "id": "schedule_time_off_request_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une demande d'absence du planning d'une équipe",
         "en": "Create a time off request of the schedule of a team"
@@ -25730,6 +26415,9 @@
     {
       "id": "schedule_time_off_request_get",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lire une demande d'absence du planning d'une équipe",
         "en": "Get a time off request of the schedule of a team"
@@ -25806,6 +26494,9 @@
     {
       "id": "schedule_time_off_request_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une demande d'absence du planning d'une équipe",
         "en": "Update a time off request of the schedule of a team"
@@ -25998,6 +26689,9 @@
     {
       "id": "schedule_time_off_request_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une demande d'absence du planning d'une équipe",
         "en": "Delete a time off request of the schedule of a team"
@@ -26062,6 +26756,9 @@
     {
       "id": "schedule_times_off_list",
       "effect": "read",
+      "scopes": [
+        "Schedule.Read.All"
+      ],
       "labels": {
         "fr": "Lister les absences du planning d'une équipe",
         "en": "List the times off of the schedule of a team"
@@ -26200,6 +26897,9 @@
     {
       "id": "schedule_times_off_create",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Créer une absence du planning d'une équipe",
         "en": "Create a times off of the schedule of a team"
@@ -26320,6 +27020,9 @@
     {
       "id": "schedule_times_off_get",
       "effect": "read",
+      "scopes": [
+        "Group.Read.All"
+      ],
       "labels": {
         "fr": "Lire une absence du planning d'une équipe",
         "en": "Get a times off of the schedule of a team"
@@ -26396,6 +27099,9 @@
     {
       "id": "schedule_times_off_update",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Modifier une absence du planning d'une équipe",
         "en": "Update a times off of the schedule of a team"
@@ -26529,6 +27235,9 @@
     {
       "id": "schedule_times_off_delete",
       "effect": "write",
+      "scopes": [
+        "Schedule.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Supprimer une absence du planning d'une équipe",
         "en": "Delete a times off of the schedule of a team"
@@ -26593,6 +27302,9 @@
     {
       "id": "team_send_activity_notification",
       "effect": "write",
+      "scopes": [
+        "TeamsActivity.Send"
+      ],
       "labels": {
         "fr": "Envoyer une notification d'activité dans une équipe",
         "en": "Send activity notification: a team"
@@ -26785,6 +27497,9 @@
     {
       "id": "team_tag_list",
       "effect": "read",
+      "scopes": [
+        "TeamworkTag.Read"
+      ],
       "labels": {
         "fr": "Lister les étiquettes d'équipe d'une équipe",
         "en": "List the tags of a team"
@@ -26922,6 +27637,9 @@
     {
       "id": "team_tag_create",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une étiquette d'équipe d'une équipe",
         "en": "Create a tag of a team"
@@ -27022,6 +27740,36 @@
               }
             ],
             "nullable": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -27041,7 +27789,8 @@
             "displayName": "input.display_name",
             "memberCount": "input.member_count",
             "tagType": "input.tag_type",
-            "teamId": "input.body_team_id"
+            "teamId": "input.body_team_id",
+            "members": "input.members"
           }
         }
       },
@@ -27052,6 +27801,9 @@
     {
       "id": "team_tag_get",
       "effect": "read",
+      "scopes": [
+        "TeamworkTag.Read"
+      ],
       "labels": {
         "fr": "Lire une étiquette d'équipe d'une équipe",
         "en": "Get a tag of a team"
@@ -27127,6 +27879,9 @@
     {
       "id": "team_tag_update",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une étiquette d'équipe d'une équipe",
         "en": "Update a tag of a team"
@@ -27270,6 +28025,9 @@
     {
       "id": "team_tag_delete",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une étiquette d'équipe d'une équipe",
         "en": "Delete a tag of a team"
@@ -27333,6 +28091,9 @@
     {
       "id": "tag_member_list",
       "effect": "read",
+      "scopes": [
+        "TeamworkTag.Read"
+      ],
       "labels": {
         "fr": "Lister les membres d'une étiquette d'équipe d'une équipe",
         "en": "List the members of a tag of a team"
@@ -27484,6 +28245,9 @@
     {
       "id": "tag_member_create",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un membre d'une étiquette d'équipe d'une équipe",
         "en": "Create a member of a tag of a team"
@@ -27601,6 +28365,9 @@
     {
       "id": "tag_member_get",
       "effect": "read",
+      "scopes": [
+        "TeamworkTag.Read"
+      ],
       "labels": {
         "fr": "Lire un membre d'une étiquette d'équipe d'une équipe",
         "en": "Get a member of a tag of a team"
@@ -27690,6 +28457,9 @@
     {
       "id": "tag_member_update",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un membre d'une étiquette d'équipe d'une équipe",
         "en": "Update a member of a tag of a team"
@@ -27820,6 +28590,9 @@
     {
       "id": "tag_member_delete",
       "effect": "write",
+      "scopes": [
+        "TeamworkTag.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un membre d'une étiquette d'équipe d'une équipe",
         "en": "Delete a member of a tag of a team"
@@ -27959,6 +28732,9 @@
     {
       "id": "team_unarchive",
       "effect": "write",
+      "scopes": [
+        "TeamSettings.ReadWrite.All"
+      ],
       "labels": {
         "fr": "Désarchiver une équipe",
         "en": "Unarchive: a team"

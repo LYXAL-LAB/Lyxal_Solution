@@ -67,6 +67,73 @@ never_required = ["@odata.type"]
 max_depth = 2
 comma_lists = true
 
+# Navigations que Graph exige ou accepte dans le corps d'une création (documentation de chaque
+# création) : gardées malgré skip_marked, objets bornés par leur taille sérialisée (leurs membres
+# portent des liaisons « user@odata.bind » que le schéma ne décrit pas)
+[inputs.keep_marked]
+"POST /chats" = { members = "required", installedApps = "optional" }
+"POST /teams" = { members = "optional", channels = "optional", installedApps = "optional" }
+"POST /teams/{team-id}/channels" = { members = "optional" }
+"POST /teams/{team-id}/tags" = { members = "required" }
+"POST /chats/{chat-id}/messages" = { hostedContents = "optional" }
+"POST /chats/{chat-id}/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
+"POST /teams/{team-id}/channels/{channel-id}/messages" = { hostedContents = "optional" }
+"POST /teams/{team-id}/channels/{channel-id}/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
+"POST /teams/{team-id}/primaryChannel/messages" = { hostedContents = "optional" }
+"POST /teams/{team-id}/primaryChannel/messages/{chatMessage-id}/replies" = { hostedContents = "optional" }
+"POST /me/messages" = { attachments = "optional" }
+"POST /users/{user-id}/messages" = { attachments = "optional" }
+"POST /me/mailFolders/{mailFolder-id}/messages" = { attachments = "optional" }
+"POST /me/mailFolders/{mailFolder-id}/childFolders/{mailFolder-id1}/messages" = { attachments = "optional" }
+
+# Liaisons OData des créations (« <navigation>@odata.bind » : adresse de la ressource liée,
+# https://graph.microsoft.com/v1.0/users('<id>')) : membres et propriétaires d'un groupe (20 au
+# plus ensemble), modèle d'une équipe (exigé) et groupe qu'elle équipe, membre d'une conversation,
+# d'une équipe ou d'un canal, application installée ou affichée dans un onglet
+[inputs.odata_bind]
+"POST /groups" = { members = { many = true, max_items = 20 }, owners = { many = true, max_items = 20 } }
+"POST /teams" = { template = { required = true }, group = {} }
+"POST /chats/{chat-id}/members" = { user = { required = true } }
+"POST /teams/{team-id}/members" = { user = { required = true } }
+"POST /teams/{team-id}/channels/{channel-id}/members" = { user = { required = true } }
+"POST /teams/{team-id}/primaryChannel/members" = { user = { required = true } }
+"POST /chats/{chat-id}/installedApps" = { teamsApp = { required = true } }
+"POST /teams/{team-id}/installedApps" = { teamsApp = { required = true } }
+"POST /chats/{chat-id}/tabs" = { teamsApp = { required = true } }
+"POST /teams/{team-id}/channels/{channel-id}/tabs" = { teamsApp = { required = true } }
+"POST /teams/{team-id}/primaryChannel/tabs" = { teamsApp = { required = true } }
+
+# Sorties : seules les réponses de collection (« value ») sont projetées ; une ressource unique
+# (lecteur, plan, profil…) dont une propriété est une liste rend tout son corps
+[output]
+list_keys = ["value"]
+
+# Portées déléguées par opération : table des permissions de Microsoft Graph (dépôt
+# microsoftgraph/microsoft-graph-devx-content, permissions/new/permissions.json, licence MIT ;
+# recopiée compressée avec sa licence dans crates/lyxal_connect/specs/microsoft/permissions/).
+# Permission de moindre privilège exigée, les plus larges offertes à l'autorisation ; chemin
+# absent de la table : celui de son alias (/me ↔ /users/{id}, /drives/{id} ↔ /me/drive), puis
+# la collection parente
+[permissions]
+path = "../../specs/microsoft/permissions/permissions.json.gz"
+url = "https://github.com/microsoftgraph/microsoft-graph-devx-content (permissions/new/permissions.json, lue le 2026-12-21)"
+download = "https://raw.githubusercontent.com/microsoftgraph/microsoft-graph-devx-content/master/permissions/new/permissions.json"
+license = "MIT (Copyright (c) 2020 Microsoft Graph), recopiée compressée avec sa licence dans crates/lyxal_connect/specs/microsoft/permissions/LICENSE"
+aliases = [["/me", "/users/{id}"], ["/drives/{id}", "/me/drive"]]
+
+# Cas des créations à navigations gardées et liaisons exigées : corps de la documentation de Graph
+# (conversation à deux, équipe du modèle standard)
+[cases.input.chat_create]
+chat_type = "oneOnOne"
+members = [
+    { "@odata.type" = "#microsoft.graph.aadUserConversationMember", roles = ["owner"], "user@odata.bind" = "https://graph.microsoft.com/v1.0/users('8b081ef6-4792-4def-b2c9-c363a1bf41d5')" },
+    { "@odata.type" = "#microsoft.graph.aadUserConversationMember", roles = ["owner"], "user@odata.bind" = "https://graph.microsoft.com/v1.0/users('82af01c5-f7cc-4a2e-a728-3a5df21afd9d')" },
+]
+
+[cases.input.team_create]
+display_name = "Chantier Dupont"
+template_odata_bind = "https://graph.microsoft.com/v1.0/teamsTemplates('standard')"
+
 # Paramètres OData repris : $select, $expand, $filter, $orderby, $search, $top, $skip, $count
 # (entrées select, expand…) ; en-tête ConsistencyLevel des requêtes avancées repris en entrée
 

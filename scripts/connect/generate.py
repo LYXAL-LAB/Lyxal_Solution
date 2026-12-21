@@ -15,7 +15,8 @@ jamais appelé par Lyxal en marche, ne fait aucun appel réseau et ne traduit ri
 * le fichier de réglages du connecteur `connectors/<id>/generate.toml` (source et licence de la
   spécification, services par étiquette ou préfixe de chemin, opérations exclues avec leur raison,
   table des noms stables, libellés français, authentification, pagination, erreurs et sorties
-  propres, débit, essai, « qui suis-je ») ;
+  propres, débit, essai, « qui suis-je ») et, s'il le nomme (`[permissions]`), la table des
+  permissions du fournisseur (Microsoft Graph : portée de moindre privilège par opération) ;
 
 et écrit, conforme au contrôle des paquets (`ConnectorPackage::check`) sans retouche :
 
@@ -86,6 +87,8 @@ SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "fl
 MAX_STRING = 4096
 MAX_ARRAY = 1000
 MAX_SERIALIZED = 65536
+# Portées offertes d'un moyen OAuth (offered_scopes), au plus (contrôle des paquets)
+MAX_OFFERED_SCOPES = 500
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 # Forme attendue de l'exemple d'un format : un exemple qui la contredit fait écarter le format
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
@@ -1878,6 +1881,102 @@ class Spec:
         return schema, nullable, notes
 
 
+class GraphPermissions:
+    """Table des permissions de Microsoft Graph (`[permissions]`, format de Kibali : dépôt
+    microsoftgraph/microsoft-graph-devx-content, `permissions/new/permissions.json`, licence MIT) :
+    pour chaque permission, ses moyens (`DelegatedWork`, `DelegatedPersonal`, `Application`) et
+    les chemins qu'elle ouvre par méthode, la moins privilégiée marquée `least=<moyens>`. Lue
+    pour donner à chaque opération sa permission déléguée de moindre privilège (portée exigée) ;
+    les autres permissions déléguées du même chemin sont offertes à l'autorisation."""
+
+    def __init__(self, path: Path, aliases: list):
+        document = json.loads(spec_bytes(path).decode("utf-8"))
+        permissions = document.get("permissions")
+        if not isinstance(permissions, dict) or not permissions:
+            raise GenerateError(f"[permissions] {path.name} : objet permissions attendu (format de Kibali)")
+        if not isinstance(aliases, list) or not all(isinstance(a, list) and len(a) == 2 and all(isinstance(p, str) and p.startswith("/") for p in a) for a in aliases):
+            raise GenerateError("[permissions] aliases : liste de paires de préfixes de chemin attendue")
+        self.aliases = [(self.normalize(a), self.normalize(b)) for a, b in aliases]
+        # Niveau de privilège d'une permission déléguée (1 le plus étroit), pour départager
+        self.levels: dict[str, int] = {}
+        self.index: dict[tuple[str, str], list[tuple[str, tuple[str, ...], dict]]] = {}
+        for name, permission in permissions.items():
+            schemes = permission.get("schemes") or {}
+            delegated = [schemes[s].get("privilegeLevel") for s in ("DelegatedWork", "DelegatedPersonal") if isinstance(schemes.get(s), dict)]
+            self.levels[name] = min((int(level) for level in delegated if isinstance(level, int)), default=9)
+            for path_set in permission.get("pathSets") or []:
+                keys = tuple(path_set.get("schemeKeys") or ())
+                for method in path_set.get("methods") or []:
+                    for found, marks in (path_set.get("paths") or {}).items():
+                        self.index.setdefault((method.upper(), self.normalize(found)), []).append((name, keys, self.marks(marks)))
+
+    @staticmethod
+    def normalize(path: str) -> str:
+        """Chemin comparable : paramètres ramenés à `{id}`, minuscules, appel de fonction sans
+        `()`, référence `/$ref` retirée (même permission que la navigation)."""
+        path = re.sub(r"\{[^}]+\}", "{id}", path).lower().replace("()", "")
+        return re.sub(r"/\$ref$", "", path)
+
+    @staticmethod
+    def marks(text: str) -> dict[str, list[str]]:
+        """Marques d'un chemin (`least=DelegatedWork,Application;AlsoRequires=X`)."""
+        out: dict[str, list[str]] = {}
+        for part in str(text or "").split(";"):
+            if "=" in part:
+                key, value = part.split("=", 1)
+                out[key.strip()] = [v.strip() for v in value.split(",") if v.strip()]
+        return out
+
+    def variants(self, path: str) -> list[str]:
+        out = [path]
+        for left, right in self.aliases:
+            for known in list(out):
+                for a, b in ((left, right), (right, left)):
+                    if known == a or known.startswith(a + "/"):
+                        candidate = b + known[len(a):]
+                        if candidate not in out:
+                            out.append(candidate)
+        return out
+
+    def delegated(self, method: str, path: str) -> list[tuple[str, tuple[str, ...], dict]]:
+        for variant in self.variants(path):
+            found = [e for e in self.index.get((method, variant), []) if any(k.startswith("Delegated") for k in e[1])]
+            if found:
+                return found
+        return []
+
+    def known(self, method: str, path: str) -> bool:
+        return any((method, variant) in self.index for variant in self.variants(path))
+
+    def lookup(self, method: str, path: str) -> tuple[str, list]:
+        """Permissions déléguées d'une opération : `exact` (chemin de la table, ou son alias
+        `/me` ↔ `/users/{id}`), `parent` (élément absent de la table : permissions de sa
+        collection, même méthode, ou la création pour une modification ou une suppression),
+        `application` (permissions d'application seulement), `absent`."""
+        path = self.normalize(path)
+        found = self.delegated(method, path)
+        if found:
+            return "exact", found
+        if path.endswith("/{id}"):
+            parent = path[: -len("/{id}")]
+            found = self.delegated(method, parent) or (self.delegated("POST", parent) if method in ("PATCH", "PUT", "DELETE") else [])
+            if found:
+                return "parent", found
+        return ("application" if self.known(method, path) else "absent"), []
+
+    def least(self, entries: list) -> str | None:
+        """Permission déléguée de moindre privilège : marquée `least` pour `DelegatedWork`, sinon
+        pour `DelegatedPersonal`, sinon la plus étroite ; plusieurs : niveau de privilège le plus
+        bas, puis l'ordre des noms."""
+        for scheme in ("DelegatedWork", "DelegatedPersonal"):
+            marked = sorted({e[0] for e in entries if scheme in e[2].get("least", []) and scheme in e[1]},
+                            key=lambda n: (self.levels.get(n, 9), n))
+            if marked:
+                return marked[0]
+        names = sorted({e[0] for e in entries}, key=lambda n: (self.levels.get(n, 9), n))
+        return names[0] if names else None
+
+
 def identifier_rule(name: str, schema: dict) -> dict | None:
     """Identifiant propre déduit du nom (à relire)."""
     low = name.lower()
@@ -2077,6 +2176,16 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         allowed = sorted({name for kind in union for name in SURREAL_TYPES[kind]})
         return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
     return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+
+
+def opaque_pipeline(schema: dict) -> list[dict]:
+    """Pipeline d'une propriété reprise sans description champ par champ (navigation gardée par
+    `[inputs.keep_marked]`) : liste d'objets ou objet, chacun borné par sa taille sérialisée."""
+    if schema.get("type") == "array":
+        return [{"rule": "array_objects", "options": {"allow_empty_objects": True}},
+                {"rule": "array_length", "options": {"max_length": int(schema.get("maxItems", MAX_ARRAY))}},
+                {"rule": "each", "options": {"pipeline": [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}]}}]
+    return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}]
 
 
 # ---------------------------------------------------------------------------
@@ -2377,6 +2486,27 @@ class Generator:
         if not isinstance(never, list) or not all(isinstance(n, str) and n for n in never):
             raise GenerateError("[inputs] never_required : liste de noms de propriétés attendue")
         self.spec.skip_marks, self.spec.never_required = tuple(marks), frozenset(never)
+        # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
+        # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
+        # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
+        # ajoutées au corps ([inputs.odata_bind."<méthode> <chemin>"] : { <navigation> = { many,
+        # required, max_items } }, clé « <navigation>@odata.bind » : une adresse, ou une liste)
+        self.keep_marked: dict[str, dict[str, str]] = inputs_settings.get("keep_marked", {})
+        if not isinstance(self.keep_marked, dict) or not all(
+                isinstance(v, dict) and v and all(isinstance(k, str) and m in ("required", "optional") for k, m in v.items())
+                for v in self.keep_marked.values()):
+            raise GenerateError("[inputs.keep_marked] : { \"<méthode> <chemin>\" = { <propriété> = \"required\" | \"optional\" } } attendu")
+        self.odata_bind: dict[str, dict[str, dict]] = inputs_settings.get("odata_bind", {})
+        if not isinstance(self.odata_bind, dict) or not all(
+                isinstance(v, dict) and v and all(isinstance(k, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", k) and isinstance(b, dict)
+                                                  and set(b) <= {"many", "required", "max_items"}
+                                                  and all(isinstance(b.get(f, False), bool) for f in ("many", "required"))
+                                                  and (isinstance(b.get("max_items", 1), int) and not isinstance(b.get("max_items", 1), bool) and 1 <= b.get("max_items", 1) <= MAX_ARRAY)
+                                                  for k, b in v.items())
+                for v in self.odata_bind.values()):
+            raise GenerateError("[inputs.odata_bind] : { \"<méthode> <chemin>\" = { <navigation> = { many, required, max_items } } } attendu")
+        self.keep_used: set[str] = set()
+        self.bind_used: set[str] = set()
         self.ctx = Context(self.spec)
         depth = (settings.get("inputs") or {}).get("max_depth", MAX_DEPTH)
         if not isinstance(depth, int) or isinstance(depth, bool) or not 1 <= depth <= MAX_DEPTH:
@@ -2389,6 +2519,19 @@ class Generator:
         # et offertes (toutes celles d'une exigence, alternatives comprises)
         self.required_scopes: set[str] = set()
         self.alternative_scopes: set[str] = set()
+        # Table des permissions du fournisseur ([permissions], PR V1-4 : Microsoft Graph, dont la
+        # description ne déclare aucune portée) : portée exigée par opération, autres offertes
+        self.permissions: GraphPermissions | None = None
+        self.permissions_path: Path | None = None
+        self.permission_counts: dict[str, int] = {}
+        table = settings.get("permissions")
+        if table is not None:
+            if not isinstance(table, dict) or not isinstance(table.get("path"), str):
+                raise GenerateError("[permissions] path : chemin de la table des permissions attendu")
+            self.permissions_path = (directory / "generate.toml").parent.joinpath(table["path"]).resolve()
+            if not self.permissions_path.exists():
+                raise SpecUnavailable(f"table des permissions absente : {self.permissions_path}")
+            self.permissions = GraphPermissions(self.permissions_path, table.get("aliases", []))
         connector = settings.get("connector", {})
         self.id = connector.get("id") or directory.name
         if not is_snake(self.id) or self.id != directory.name:
@@ -2646,7 +2789,9 @@ class Generator:
             # Variables GraphQL : une entrée par argument du champ racine
             entries += [("body", k) for k in operation.body_schema.get("properties") or {}]
         elif operation.body_media and operation.body_schema.get("type", "object") == "object" and operation.body_schema.get("properties"):
-            entries += [("body", k) for k, v in operation.body_schema["properties"].items() if not self.spec.skipped(v)]
+            kept = self.keep_marked.get(operation.key, {})
+            entries += [("body", k) for k, v in operation.body_schema["properties"].items() if k in kept or not self.spec.skipped(v)]
+            entries += [("body", f"{nav}@odata.bind") for nav in self.odata_bind.get(operation.key, {})]
         elif operation.body_media:
             entries.append(("body", None))
         for where, name in entries:
@@ -2672,7 +2817,18 @@ class Generator:
         arrays = [k for k, v in properties.items() if v.get("type") == "array"]
         if not arrays:
             return None
-        chosen = next((k for k in ("data", "items", "results", "value", "records", "entries") if k in arrays), None)
+        list_keys = self.settings.get("output", {}).get("list_keys")
+        if list_keys is not None:
+            # Clés des réponses de collection déclarées ([output] list_keys : « value » de
+            # Microsoft Graph) : seules projetées ; une ressource unique (lecteur, plan, profil)
+            # dont une propriété est une liste rend tout le corps
+            if not isinstance(list_keys, list) or not list_keys or not all(isinstance(k, str) and k for k in list_keys):
+                raise GenerateError("[output] list_keys : liste de noms de propriétés attendue")
+            chosen = next((k for k in list_keys if k in arrays), None)
+            if chosen is None:
+                return None
+        else:
+            chosen = next((k for k in ("data", "items", "results", "value", "records", "entries") if k in arrays), None)
         if chosen is None and len(arrays) == 1:
             chosen = arrays[0]
         if chosen is None:
@@ -2904,6 +3060,17 @@ class Generator:
         if len(alternatives) > 1 and len(found) < len(set(alternatives[0])):
             self.ctx.note("scopes", f"{operation.key} : {len(alternatives)} exigences alternatives, portées communes seules exigées")
         overrides = self.settings.get("scopes", {})
+        if not alternatives and self.permissions is not None and operation.key not in overrides:
+            # Description sans exigence (Microsoft Graph) : permission déléguée de moindre
+            # privilège lue dans la table ([permissions]) exigée ; les autres permissions
+            # déléguées du chemin (plus larges) et celles qu'il exige en plus (AlsoRequires)
+            # offertes à l'autorisation
+            how, entries = self.permissions.lookup(operation.method.upper(), operation.path)
+            self.permission_counts[how] = self.permission_counts.get(how, 0) + 1
+            least = self.permissions.least(entries)
+            if least:
+                found = [least]
+                alternatives = [[e[0] for e in entries] + [s for e in entries for s in e[2].get("AlsoRequires", [])]]
         required = list(overrides.get(operation.key, found))
         self.required_scopes.update(required)
         self.alternative_scopes.update(s for alternative in alternatives for s in alternative)
@@ -2920,6 +3087,13 @@ class Generator:
         for entry in entries:
             offered = [s for s in extra if s not in (entry.get("default_scopes") or [])]
             if entry.get("kind") in OAUTH_SCOPED and offered and "offered_scopes" not in entry:
+                if self.permissions is not None and entry.get("kind") == "oauth2_client_credentials":
+                    # Connexion d'application (portée .default) : les permissions déléguées de la
+                    # table ne s'y demandent pas
+                    out.append(entry)
+                    continue
+                if len(offered) > MAX_OFFERED_SCOPES:
+                    raise GenerateError(f"moyen {entry['kind']} : {len(offered)} portées offertes, {MAX_OFFERED_SCOPES} au plus")
                 entry = {**entry, "offered_scopes": offered}
                 self.ctx.note("scopes", f"moyen {entry['kind']} : {len(offered)} portées offertes à l'autorisation (offered_scopes), exigées par aucune opération")
             out.append(entry)
@@ -3055,17 +3229,31 @@ class Generator:
             template: dict | str = {}
             self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
             if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
+                kept = self.keep_marked.get(operation.key, {})
+                missing = sorted(set(kept) - set(schema.get("properties") or {}))
+                if missing:
+                    raise GenerateError(f"[inputs.keep_marked] {operation.key} : propriétés absentes du corps : {', '.join(missing)}")
                 for key, sub in (schema.get("properties") or {}).items():
-                    if self.spec.skipped(sub):
+                    if self.spec.skipped(sub) and key not in kept:
                         continue
                     field_name = inputs[("body", key)]
                     sub_flat = self.spec.flatten(sub)[0]
                     if form and not brackets and (sub_flat.get("type") == "object" or "properties" in sub_flat):
                         self.ctx.note("inputs", f"{where_label}.{key} : objet dans un formulaire non repris (fonction propre)")
                         continue
-                    self.ctx.in_body = operation.effect == "write" and key not in required
-                    steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
-                    self.ctx.in_body = False
+                    if key in kept:
+                        # Navigation gardée ([inputs.keep_marked]) : ses membres portent des
+                        # annotations que le schéma ne décrit pas (« user@odata.bind ») ; objets
+                        # bornés par leur taille sérialisée, contrôlés par le fournisseur
+                        steps, nullable = opaque_pipeline(sub_flat), False
+                        if kept[key] == "required":
+                            required = required | {key}
+                        self.ctx.note("inputs", f"propriétés marquées gardées en entrée (réglages [inputs.keep_marked], objets bornés par leur taille sérialisée) : {operation.key} ({', '.join(sorted(kept))})")
+                        self.keep_used.add(operation.key)
+                    else:
+                        self.ctx.in_body = operation.effect == "write" and key not in required
+                        steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
+                        self.ctx.in_body = False
                     entry = {"pipeline": steps}
                     if key in required:
                         entry["required"] = True
@@ -3077,6 +3265,29 @@ class Generator:
                     fields[field_name] = entry
                     template[key] = f"input.{field_name}"
                     model["body"][key] = field_name
+                for nav, bind in self.odata_bind.get(operation.key, {}).items():
+                    # Liaison OData ([inputs.odata_bind]) : « <navigation>@odata.bind », adresse
+                    # de la ressource liée (une, ou une liste), absente du schéma
+                    key = f"{nav}@odata.bind"
+                    field_name = inputs[("body", key)]
+                    url = {"rule": "url", "options": {"max_length": 2048}}
+                    if bind.get("many"):
+                        steps = [{"rule": "array_of_strings", "options": {"allow_empty": False}},
+                                 {"rule": "array_length", "options": {"min_length": 1, "max_length": int(bind.get("max_items", MAX_ARRAY))}},
+                                 {"rule": "each", "options": {"pipeline": [url]}}]
+                    else:
+                        steps = [url]
+                    entry = {"pipeline": steps}
+                    if bind.get("required"):
+                        entry["required"] = True
+                    fields[field_name] = entry
+                    template[key] = f"input.{field_name}"
+                    model["body"][key] = field_name
+                    model.setdefault("binds", {})[field_name] = (nav, bool(bind.get("many")))
+                    self.bind_used.add(operation.key)
+                    self.ctx.note("inputs", f"liaisons OData ajoutées au corps (réglages [inputs.odata_bind], adresses de ressources) : {operation.key} ({', '.join(sorted(k + '@odata.bind' for k in self.odata_bind[operation.key]))})")
+                for key in kept:
+                    model.setdefault("kept", {})[inputs[("body", key)]] = schema["properties"][key]
             else:
                 steps, nullable = pipeline(self.ctx, schema, "body", f"{where_label}.body")
                 entry = {"pipeline": steps, "required": True}
@@ -3168,6 +3379,15 @@ class Generator:
                         if model["body_kind"] == "form" and isinstance(body[key], (dict, list)):
                             continue
                         values[field_name] = body[key]
+        # Navigations gardées et liaisons OData obligatoires, absentes de l'exemple (le schéma les
+        # tait) : valeur construite
+        for field_name, sub in (model.get("kept") or {}).items():
+            if fields[field_name].get("required") and field_name not in values:
+                values[field_name] = synthesize(self.spec, sub, field_name)
+        for field_name, (nav, many) in (model.get("binds") or {}).items():
+            if fields[field_name].get("required") and field_name not in values:
+                url = f"{self.base}/{nav}('exemple')"
+                values[field_name] = [url] if many else url
         return values
 
     def response_body(self, operation: Operation, model: dict):
@@ -3384,6 +3604,11 @@ class Generator:
             services.setdefault(service, []).append(declaration)
             models[name] = model
             rows.append((service, name, operation))
+        for section, configured, used in (("[inputs.keep_marked]", self.keep_marked, self.keep_used),
+                                          ("[inputs.odata_bind]", self.odata_bind, self.bind_used)):
+            unknown = sorted(set(configured) - used)
+            if unknown:
+                raise GenerateError(f"{section} : opérations inconnues ou sans corps d'objet : {', '.join(unknown)}")
         keep = set(self.settings.get("keep", []))
         kept_ops = previous.hand_written(keep)
         for service, ops in kept_ops.items():
@@ -3468,6 +3693,17 @@ class Generator:
         self.ctx.note("rate_limit", f"débit {'déclaré : ' + json.dumps(rate, ensure_ascii=False, sort_keys=True) if rate else 'non déclaré'} (documentation du service) et limites des réponses (4 Mio)")
         source = self.settings.get("source", {})
         self.ctx.note("license", f"licence de la spécification : {source.get('license', 'non notée')}")
+        if self.permissions is not None:
+            table = self.settings["permissions"]
+            counts = self.permission_counts
+            self.ctx.note("license", f"licence de la table des permissions : {table.get('license', 'non notée')}")
+            self.ctx.note("scopes", "portées déléguées lues dans la table des permissions ([permissions]) : "
+                          f"{counts.get('exact', 0)} opérations à permission exigée lue pour leur chemin, "
+                          f"{counts.get('parent', 0)} lue pour la collection parente, "
+                          f"{counts.get('application', 0)} à permissions d'application seulement et "
+                          f"{counts.get('absent', 0)} absentes de la table (aucune portée exigée : un refus du fournisseur rend CONNECT_SCOPE_MISSING) ; "
+                          "permission de moindre privilège exigée (least, sinon la plus étroite), les plus larges offertes à l'autorisation (offered_scopes) ; "
+                          "connexion d'application (client_credentials, portée .default) : aucune portée contrôlée à l'appel")
         self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
         sensitive = sorted(names[o.key] for o in operations if o.effect == "write" and
                            (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",
@@ -3511,6 +3747,11 @@ class Generator:
             f"* Empreinte de la spécification : `{spec_fingerprint(self.spec_path)}`",
             f"* Source : {source.get('url', 'non notée')}",
             f"* Licence de la spécification : {source.get('license', 'non notée')}",
+        ]
+        if self.permissions_path is not None:
+            lines.append(f"* Table des permissions : {self.settings['permissions'].get('url', 'non notée')}, "
+                         f"empreinte `{spec_fingerprint(self.permissions_path)}`")
+        lines += [
             f"* Version du connecteur : `{header['version']}`",
             f"* Opérations : {len(rows)} générées, {len(excluded)} exclues",
             "",

@@ -1,14 +1,19 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "TeamMember.ReadWriteNonOwnerRole.All"
+  ],
   "input": {
-    "team_id": "exemple"
+    "team_id": "exemple",
+    "user_odata_bind": "https://graph.microsoft.com/v1.0/user('exemple')"
   },
   "request": {
     "method": "POST",
     "path": "/v1.0/teams/exemple/members",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "user@odata.bind": "https://graph.microsoft.com/v1.0/user('exemple')"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

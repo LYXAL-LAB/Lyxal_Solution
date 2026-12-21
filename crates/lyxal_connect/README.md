@@ -1210,14 +1210,14 @@ celle du fichier publié.
 | Opérations | 2 669 : 2 658 générées, 11 écrites à la main ; 15 585 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images) |
 | Périmètre | 127 règles `[[scope.rules]]` (chemin en expression régulière, méthodes, service ou raison d'exclusion), lues dans l'ordre ; chemins canoniques retenus sur deux ou trois niveaux (`/me/…` pour les ressources de l'utilisateur connecté, `/users/{id}` et `/groups/{id}` au premier niveau, `/sites`, `/teams`, `/drives`, `/planner`, `/deviceManagement`…) |
 | Moyens | OAuth 2.0 (code d'autorisation PKCE S256, locataire en étiquette d'adresse) et connexion d'application `client_credentials`, inchangés |
-| Portées | Aucune portée déclarée par la description de Graph : les opérations générées n'en exigent aucune (refus de Graph en `403` traduit en `CONNECT_SCOPE_MISSING` par le style d'erreur `graph`) ; les opérations écrites à la main gardent les leurs |
-| Entrées | Propriétés de navigation (`x-ms-navigationProperty`) jamais reprises en entrée, `@odata.type` jamais exigé, objets décrits sur 2 niveaux (`[inputs] max_depth`) ; `$select`, `$orderby` et `$expand` en textes à virgules ; règles de `lyxal_core` |
+| Portées | La description de Graph n'en déclare aucune : table des permissions de Microsoft (`microsoftgraph/microsoft-graph-devx-content`, `permissions/new/permissions.json`, licence MIT, recopiée compressée avec sa licence dans `specs/microsoft/permissions/`) lue par le générateur (`[permissions]`) ; chaque opération exige sa permission déléguée de moindre privilège (`User.ReadBasic.All` pour `user_list`), lue pour son chemin (1 517), son alias `/me` ↔ `/users/{id}` ou `/drives/{id}` ↔ `/me/drive`, ou sa collection parente (154) ; les permissions plus larges du même chemin offertes à l'autorisation (`offered_scopes` du moyen `oauth2_code`, 64) ; 53 opérations à permissions d'application seulement et 934 absentes de la table n'exigent aucune portée (refus de Graph en `403` traduit en `CONNECT_SCOPE_MISSING`) ; connexion d'application (`client_credentials`, portée `.default`) : aucune portée contrôlée à l'appel ; les opérations écrites à la main gardent les leurs |
+| Entrées | Propriétés de navigation (`x-ms-navigationProperty`) écartées des entrées, sauf celles que Graph exige ou accepte à la création (`[inputs.keep_marked]`, bornées par leur taille sérialisée) : `members` d'une conversation (exigés) et d'une étiquette d'équipe (exigés), `members`, `channels` et `installedApps` d'une équipe, `members` d'un canal, `installedApps` d'une conversation, `hostedContents` des messages de conversation et de canal, `attachments` des messages Outlook ; liaisons OData ajoutées au corps (`[inputs.odata_bind]`) : `members@odata.bind` et `owners@odata.bind` d'un groupe (20 au plus), `template@odata.bind` (exigé) et `group@odata.bind` d'une équipe, `user@odata.bind` (exigé) d'un membre de conversation, d'équipe ou de canal, `teamsApp@odata.bind` (exigé) d'une application installée ou d'un onglet ; `@odata.type` jamais exigé, objets décrits sur 2 niveaux (`[inputs] max_depth`) ; `$select`, `$orderby` et `$expand` en textes à virgules ; règles de `lyxal_core` |
 | Effets | 62 actions en `POST` qui ne font que lire (appartenances, recherche, disponibilités, rapports d'Intune) déclarées en lecture (`[effects]`) |
-| Pagination, erreurs | Adresse complète `@odata.nextLink` (`next_url`, 542 listes), style d'erreur `graph`, débit déclaré de 10 requêtes par seconde par connexion |
+| Pagination, sorties, erreurs | Adresse complète `@odata.nextLink` (`next_url`, 542 listes) ; seules les collections (`value`) sont projetées (`[output] list_keys`), une ressource unique (lecteur, plan, profil…) rend tout son corps ; style d'erreur `graph`, débit déclaré de 10 requêtes par seconde par connexion |
 | Libellés | Libellés français des 2 658 opérations générées écrits un à un (`[labels_fr]`, glossaire `scripts/connect/glossaire.toml`) ; libellés anglais relus (`[labels_en]`, les résumés de la description étant souvent trompeurs ou recopiés) ; description `lyxal_i18n` du connecteur mise à jour |
 | Cas | Un cas enregistré par opération, plus un `404` et un `429` par service (2 727 fichiers), rejoués par `tests/it/execute.rs` (groupe propre `recorded_cases_microsoft`) |
-| Paquet | 9,1 Mio (16 Mio au plus) |
-| Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+| Paquet | 9,3 Mio (16 Mio au plus) |
+| Version | `0.2.0` (régénération sur la `0.1.0` de la V1, puis entrées obligatoires ajoutées : `members` de `chat_create`, liaisons exigées) |
 
 Opérations écrites à la main gardées : `me` (essai, « qui suis-je »), `organization_get`
 (« qui suis-je » d'une connexion d'application) ; Outlook : `mail_send`, `mail_message_list`,
@@ -1238,6 +1238,14 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 * `[inputs] skip_marked` (extensions `x-…` qui écartent une propriété des entrées, comme
   `readOnly`), `never_required` (propriétés jamais exigées) et `comma_lists` (liste `form` sans
   `explode` lue comme un texte à virgules) ;
+* `[inputs.keep_marked]` (propriétés marquées gardées pour une opération, exigées ou
+  facultatives, bornées par leur taille sérialisée) et `[inputs.odata_bind]` (liaisons
+  `<navigation>@odata.bind` ajoutées au corps : une adresse, ou une liste) ;
+* `[output] list_keys` (seules clés de liste projetées : une ressource unique rend tout son
+  corps) ;
+* `[permissions]` (table des permissions de Graph, format de Kibali : permission déléguée de
+  moindre privilège exigée par opération, permissions plus larges offertes au moyen
+  `oauth2_code` ; empreinte de la table notée dans `coverage.md`) ;
 * `[labels_en]` : libellé anglais relu, à la place du résumé de la spécification ;
 * description compressée (`<nom>.<suffixe>.gz`) lue décompressée, empreinte du contenu ;
   description YAML lue par le lecteur en C de PyYAML quand il est compilé ; sans PyYAML, la
@@ -1250,15 +1258,16 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Spécification recopiée compressée | Licence MIT : recopiée avec sa licence, mais en gzip (45 Mio en YAML, 2,1 Mio compressée) ; empreinte du contenu décompressé, égale à celle du fichier publié (`spec_watch.py`) |
 | Périmètre | Graph décrit 18 243 opérations (chaque ressource joignable par plusieurs chemins et navigations) : périmètre par règles (`[scope]`) limité aux chemins canoniques des 29 services, sous les limites du paquet (3 000 opérations, 16 Mio) ; chaque exclusion a sa raison, comptée dans `coverage.md` |
 | Services de l'inventaire hors de Graph | Power BI, Azure DevOps, Clarity, Dynamics 365 Business Central, Dataverse, Dynamics 365 CRM, Azure Blob Storage, Azure Storage, Azure OpenAI, SQL Server et Cosmos DB ne sont pas des API de Graph (autres hôtes, autres autorisations) : non faits dans `microsoft`, reportés (ROADMAP) ; Word couvert par les fichiers de OneDrive seulement ; Teams Bot par les notifications d'activité seulement |
-| Portées | La description ne déclare aucune portée et la table des permissions de `msgraph-metadata` n'a pas été trouvée à une adresse stable : aucune portée exigée par les opérations générées ; Graph refuse lui-même (`403` → `CONNECT_SCOPE_MISSING`) ; table des permissions à reprendre (ROADMAP) |
+| Portées | La description ne déclare aucune portée : table des permissions de Microsoft (`microsoft-graph-devx-content`, licence MIT) recopiée compressée et lue par le générateur ; permission déléguée de moindre privilège exigée, plusieurs « least » départagées par le niveau de privilège puis le nom, `AlsoRequires` offertes et non exigées ; chemin absent : son alias (`/me` ↔ `/users/{id}`, `/drives/{id}` ↔ `/me/drive`), puis la collection parente (même méthode, ou la création pour une modification ou une suppression), sinon aucune portée exigée (Graph refuse lui-même : `403` → `CONNECT_SCOPE_MISSING`) ; aucune permission offerte à la connexion d'application (`.default`) |
 | Générateur commun modifié | `[scope]`, `[inputs] skip_marked`, `never_required`, `comma_lists` (facultatif : le rendre général changeait Brevo et WhatsApp), `[labels_en]`, descriptions compressées ; aucun changement pour les autres connecteurs (`--check` rejoué) |
-| Navigations et `@odata.type` | Propriétés de navigation écartées des entrées (paquet de 52 Mio sinon) ; `@odata.type`, déclaré exigé par Graph pour le polymorphisme, jamais exigé |
+| Navigations et `@odata.type` | Propriétés de navigation écartées des entrées (paquet de 52 Mio sinon), sauf celles que la documentation de Graph donne à la création (`[inputs.keep_marked]`, contrôlées par leur taille sérialisée : leurs membres portent des liaisons `user@odata.bind` absentes du schéma) ; liaisons `<navigation>@odata.bind` des créations ajoutées au corps (`[inputs.odata_bind]`) ; `@odata.type`, déclaré exigé par Graph pour le polymorphisme, jamais exigé |
 | Profondeur des entrées | `[inputs] max_depth = 2` (comme Google) : au-delà, objet contrôlé par sa taille sérialisée seulement |
 | Actions en lecture | 62 actions en `POST` qui ne font que lire déclarées `read` (`[effects]`) : reprises comme des lectures |
 | Noms | Noms générés tenus dans `[names]` (deux mots au moins, ressource au singulier, action ou verbe CRUD ; conteneurs `/me`, `/deviceManagement`… en dernier recours) ; collisions avec les opérations écrites à la main levées par le périmètre |
 | Libellés anglais | Résumés de Graph souvent faux (« Get open extension » pour une liste de messages) : libellés anglais relus écrits dans `[labels_en]` |
 | Contenus bruts | `$value`, contenu d'un fichier, photos, images de marque et contenu OneNote exclus (corps ou réponses binaires : fonctions propres ou flux, ROADMAP) |
 | Groupe de rejeu | Groupe propre `recorded_cases_microsoft` (taille) |
+| Sorties des ressources uniques | `[output] list_keys = ["value"]` : une lecture sans réponse de collection (lecteur, plan Planner, profil, rapports…) rend tout son corps ; 39 opérations (`me_default_drive_get`, `user_drive_get`, `group_planner_get`, `todo_get`…) ne projettent plus une de leurs propriétés de liste |
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 

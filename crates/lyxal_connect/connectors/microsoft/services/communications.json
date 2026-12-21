@@ -2595,10 +2595,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/administrativeUnitInfos",
-        "key": "organizer_v2"
-      },
       "errors": {
         "style": "graph"
       }
@@ -9232,6 +9228,9 @@
     {
       "id": "communication_get_presences_by_user_id",
       "effect": "read",
+      "scopes": [
+        "Presence.Read.All"
+      ],
       "labels": {
         "fr": "Lire les présences d'utilisateurs par leurs identifiants",
         "en": "Get presences by user id"
@@ -12781,6 +12780,9 @@
     {
       "id": "communication_online_meeting_list",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetings.Read"
+      ],
       "labels": {
         "fr": "Lister les réunions en ligne des communications",
         "en": "List the online meetings (communications/onlineMeetings)"
@@ -13463,6 +13465,9 @@
     {
       "id": "communication_online_meeting_get",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetings.Read"
+      ],
       "labels": {
         "fr": "Lire une réunion en ligne des communications",
         "en": "Get an online meeting (communications/onlineMeetings)"
@@ -16504,6 +16509,9 @@
     {
       "id": "presence_list",
       "effect": "read",
+      "scopes": [
+        "Presence.Read"
+      ],
       "labels": {
         "fr": "Lister les présences d'utilisateur",
         "en": "List the presences"
@@ -16738,6 +16746,9 @@
     {
       "id": "communication_presence_get",
       "effect": "read",
+      "scopes": [
+        "Presence.Read"
+      ],
       "labels": {
         "fr": "Lire une présence d'utilisateur",
         "en": "Get a presence"
@@ -17515,6 +17526,9 @@
     {
       "id": "me_online_meeting_list",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetings.Read"
+      ],
       "labels": {
         "fr": "Lister les réunions en ligne du compte connecté",
         "en": "List the online meetings (me/onlineMeetings)"
@@ -17639,6 +17653,9 @@
     {
       "id": "me_online_meeting_create",
       "effect": "write",
+      "scopes": [
+        "OnlineMeetings.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une réunion en ligne du compte connecté",
         "en": "Create an online meeting (me/onlineMeetings)"
@@ -18197,6 +18214,9 @@
     {
       "id": "online_meeting_create_or_get",
       "effect": "write",
+      "scopes": [
+        "OnlineMeetings.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer ou lire une réunion en ligne",
         "en": "Create or get: the online meetings"
@@ -18308,6 +18328,9 @@
     {
       "id": "me_online_meeting_get",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetings.Read"
+      ],
       "labels": {
         "fr": "Lire une réunion en ligne du compte connecté",
         "en": "Get an online meeting (me/onlineMeetings)"
@@ -18370,6 +18393,9 @@
     {
       "id": "me_online_meeting_update",
       "effect": "write",
+      "scopes": [
+        "OnlineMeetings.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une réunion en ligne du compte connecté",
         "en": "Update an online meeting (me/onlineMeetings)"
@@ -18941,6 +18967,9 @@
     {
       "id": "me_online_meeting_delete",
       "effect": "write",
+      "scopes": [
+        "OnlineMeetings.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une réunion en ligne du compte connecté",
         "en": "Delete an online meeting (me/onlineMeetings)"
@@ -18991,6 +19020,9 @@
     {
       "id": "me_online_meeting_attendance_report_list",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingArtifact.Read.All"
+      ],
       "labels": {
         "fr": "Lister les rapports de participation d'une réunion en ligne du compte connecté",
         "en": "List the attendance reports of an online meeting (me/onlineMeetings/attendanceReports)"
@@ -19315,6 +19347,9 @@
     {
       "id": "me_online_meeting_attendance_report_get",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingArtifact.Read.All"
+      ],
       "labels": {
         "fr": "Lire un rapport de participation d'une réunion en ligne du compte connecté",
         "en": "Get an attendance report of an online meeting (me/onlineMeetings/attendanceReports)"
@@ -19654,6 +19689,9 @@
     {
       "id": "me_online_meeting_recording_list",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingRecording.Read.All"
+      ],
       "labels": {
         "fr": "Lister les enregistrements d'une réunion en ligne du compte connecté",
         "en": "List the recordings of an online meeting (me/onlineMeetings/recordings)"
@@ -19969,6 +20007,9 @@
     {
       "id": "me_online_meeting_recording_get",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingRecording.Read.All"
+      ],
       "labels": {
         "fr": "Lire un enregistrement d'une réunion en ligne du compte connecté",
         "en": "Get a recording of an online meeting (me/onlineMeetings/recordings)"
@@ -20299,6 +20340,9 @@
     {
       "id": "me_online_meeting_transcript_list",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingTranscript.Read.All"
+      ],
       "labels": {
         "fr": "Lister les transcriptions d'une réunion en ligne du compte connecté",
         "en": "List the transcripts of an online meeting (me/onlineMeetings/transcripts)"
@@ -20627,6 +20671,9 @@
     {
       "id": "me_online_meeting_transcript_get",
       "effect": "read",
+      "scopes": [
+        "OnlineMeetingTranscript.Read.All"
+      ],
       "labels": {
         "fr": "Lire une transcription d'une réunion en ligne du compte connecté",
         "en": "Get a transcript of an online meeting (me/onlineMeetings/transcripts)"
@@ -20970,6 +21017,9 @@
     {
       "id": "me_presence_get",
       "effect": "read",
+      "scopes": [
+        "Presence.Read"
+      ],
       "labels": {
         "fr": "Lire la présence du compte connecté",
         "en": "Get the presence"
@@ -21166,6 +21216,9 @@
     {
       "id": "me_presence_clear_automatic_location",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Effacer l'emplacement automatique du compte connecté",
         "en": "Clear automatic location: the presence"
@@ -21189,6 +21242,9 @@
     {
       "id": "me_presence_clear_location",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Effacer l'emplacement du compte connecté",
         "en": "Clear location: the presence"
@@ -21212,6 +21268,9 @@
     {
       "id": "me_presence_clear_presence",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Effacer la présence de session du compte connecté",
         "en": "Clear presence: the presence"
@@ -21253,6 +21312,9 @@
     {
       "id": "me_presence_clear_user_preferred_presence",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Effacer la présence choisie du compte connecté",
         "en": "Clear user preferred presence: the presence"
@@ -21276,6 +21338,9 @@
     {
       "id": "me_presence_set_automatic_location",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Définir l'emplacement automatique du compte connecté",
         "en": "Set automatic location: the presence"
@@ -21335,6 +21400,9 @@
     {
       "id": "me_presence_set_manual_location",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Définir l'emplacement manuel du compte connecté",
         "en": "Set manual location: the presence"
@@ -21394,6 +21462,9 @@
     {
       "id": "me_presence_set_presence",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Définir la présence de session du compte connecté",
         "en": "Set presence: the presence"
@@ -21478,6 +21549,9 @@
     {
       "id": "me_presence_set_status_message",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Définir le message de statut du compte connecté",
         "en": "Set status message: the presence"
@@ -21517,6 +21591,9 @@
     {
       "id": "me_presence_set_user_preferred_presence",
       "effect": "write",
+      "scopes": [
+        "Presence.ReadWrite"
+      ],
       "labels": {
         "fr": "Définir la présence choisie du compte connecté",
         "en": "Set user preferred presence: the presence"
@@ -24447,6 +24524,9 @@
     {
       "id": "virtual_event_townhall_create",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une assemblée virtuelle",
         "en": "Create a townhall"
@@ -24854,6 +24934,9 @@
     {
       "id": "virtual_event_townhall_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire une assemblée virtuelle",
         "en": "Get a townhall"
@@ -24917,6 +25000,9 @@
     {
       "id": "virtual_event_townhall_update",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une assemblée virtuelle",
         "en": "Update a townhall"
@@ -25337,6 +25423,9 @@
     {
       "id": "virtual_event_townhall_delete",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une assemblée virtuelle",
         "en": "Delete a townhall"
@@ -25527,6 +25616,9 @@
     {
       "id": "townhall_presenter_create",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer un présentateur d'une assemblée virtuelle",
         "en": "Create a presenter of a townhall"
@@ -25628,6 +25720,9 @@
     {
       "id": "townhall_presenter_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire un présentateur d'une assemblée virtuelle",
         "en": "Get a presenter of a townhall"
@@ -25705,6 +25800,9 @@
     {
       "id": "townhall_presenter_update",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier un présentateur d'une assemblée virtuelle",
         "en": "Update a presenter of a townhall"
@@ -25819,6 +25917,9 @@
     {
       "id": "townhall_presenter_delete",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer un présentateur d'une assemblée virtuelle",
         "en": "Delete a presenter of a townhall"
@@ -25940,10 +26041,6 @@
           "$select": "input.select",
           "$expand": "input.expand"
         }
-      },
-      "output": {
-        "pointer": "/questions",
-        "key": "registration_configuration"
       },
       "errors": {
         "style": "graph"
@@ -27034,6 +27131,9 @@
     {
       "id": "townhall_session_list",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lister les sessions d'une assemblée virtuelle",
         "en": "List the sessions of a townhall"
@@ -27670,6 +27770,9 @@
     {
       "id": "townhall_session_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire une session d'une assemblée virtuelle",
         "en": "Get a session of a townhall"
@@ -28760,6 +28863,9 @@
     {
       "id": "virtual_event_webinar_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire un webinaire",
         "en": "Get a webinar"
@@ -29753,10 +29859,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/questions",
-        "key": "registration_configuration"
-      },
       "errors": {
         "style": "graph"
       }
@@ -30065,6 +30167,9 @@
     {
       "id": "webinar_registration_create",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Créer une inscription d'un webinaire",
         "en": "Create a registration of a webinar"
@@ -30378,6 +30483,9 @@
     {
       "id": "webinar_registration_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire une inscription d'un webinaire",
         "en": "Get a registration of a webinar"
@@ -30455,6 +30563,9 @@
     {
       "id": "webinar_registration_update",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Modifier une inscription d'un webinaire",
         "en": "Update a registration of a webinar"
@@ -30781,6 +30892,9 @@
     {
       "id": "webinar_registration_delete",
       "effect": "write",
+      "scopes": [
+        "VirtualEvent.ReadWrite"
+      ],
       "labels": {
         "fr": "Supprimer une inscription d'un webinaire",
         "en": "Delete a registration of a webinar"
@@ -30846,6 +30960,9 @@
     {
       "id": "webinar_session_list",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lister les sessions d'un webinaire",
         "en": "List the sessions of a webinar"
@@ -31482,6 +31599,9 @@
     {
       "id": "webinar_session_get",
       "effect": "read",
+      "scopes": [
+        "VirtualEvent.Read"
+      ],
       "labels": {
         "fr": "Lire une session d'un webinaire",
         "en": "Get a session of a webinar"

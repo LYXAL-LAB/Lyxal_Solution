@@ -44,10 +44,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/connections",
-        "key": "external"
-      },
       "errors": {
         "style": "graph"
       }
@@ -93,6 +89,9 @@
     {
       "id": "external_connection_list",
       "effect": "read",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Lister les connexions Microsoft Search",
         "en": "List the connections"
@@ -217,6 +216,9 @@
     {
       "id": "external_connection_create",
       "effect": "write",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Créer une connexion Microsoft Search",
         "en": "Create a connection"
@@ -368,6 +370,9 @@
     {
       "id": "external_connection_get",
       "effect": "read",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Lire une connexion Microsoft Search",
         "en": "Get a connection"
@@ -430,6 +435,9 @@
     {
       "id": "external_connection_update",
       "effect": "write",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Modifier une connexion Microsoft Search",
         "en": "Update a connection"
@@ -594,6 +602,9 @@
     {
       "id": "external_connection_delete",
       "effect": "write",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Supprimer une connexion Microsoft Search",
         "en": "Delete a connection"
@@ -782,6 +793,9 @@
     {
       "id": "connection_group_create",
       "effect": "write",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Créer un groupe d'une connexion Microsoft Search",
         "en": "Create a group of a connection"
@@ -873,6 +887,9 @@
     {
       "id": "connection_group_get",
       "effect": "read",
+      "scopes": [
+        "ExternalItem.Read.All"
+      ],
       "labels": {
         "fr": "Lire un groupe d'une connexion Microsoft Search",
         "en": "Get a group of a connection"
@@ -949,6 +966,9 @@
     {
       "id": "connection_group_update",
       "effect": "write",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Modifier un groupe d'une connexion Microsoft Search",
         "en": "Update a group of a connection"
@@ -1053,6 +1073,9 @@
     {
       "id": "connection_group_delete",
       "effect": "write",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Supprimer un groupe d'une connexion Microsoft Search",
         "en": "Delete a group of a connection"
@@ -1445,6 +1468,9 @@
     {
       "id": "connection_item_get",
       "effect": "read",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Lire un élément d'une connexion Microsoft Search",
         "en": "Get an item of a connection"
@@ -1521,6 +1547,9 @@
     {
       "id": "connection_item_set",
       "effect": "write",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Remplacer un élément d'une connexion Microsoft Search",
         "en": "Replace an item of a connection"
@@ -1724,6 +1753,9 @@
     {
       "id": "connection_item_delete",
       "effect": "write",
+      "scopes": [
+        "ExternalItem.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Supprimer un élément d'une connexion Microsoft Search",
         "en": "Delete an item of a connection"
@@ -2016,6 +2048,9 @@
     {
       "id": "connection_operation_get",
       "effect": "read",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Lire une opération d'une connexion Microsoft Search",
         "en": "Get an operation of a connection"
@@ -2259,6 +2294,9 @@
     {
       "id": "connection_schema_get",
       "effect": "read",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Lire le schéma d'une connexion Microsoft Search",
         "en": "Get the schema of a connection"
@@ -2315,10 +2353,6 @@
           "$expand": "input.expand"
         }
       },
-      "output": {
-        "pointer": "/properties",
-        "key": "schema"
-      },
       "errors": {
         "style": "graph"
       }
@@ -2326,6 +2360,9 @@
     {
       "id": "connection_schema_update",
       "effect": "write",
+      "scopes": [
+        "ExternalConnection.ReadWrite.OwnedBy"
+      ],
       "labels": {
         "fr": "Modifier le schéma d'une connexion Microsoft Search",
         "en": "Update the schema of a connection"
@@ -2673,6 +2710,9 @@
     {
       "id": "search_acronym_list",
       "effect": "read",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lister les acronymes",
         "en": "List the acronyms"
@@ -2797,6 +2837,9 @@
     {
       "id": "search_acronym_create",
       "effect": "write",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Créer un acronyme",
         "en": "Create an acronym"
@@ -2945,6 +2988,9 @@
     {
       "id": "search_bookmark_list",
       "effect": "read",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lister les signets de recherche",
         "en": "List the bookmarks"
@@ -3069,6 +3115,9 @@
     {
       "id": "search_bookmark_create",
       "effect": "write",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Créer un signet de recherche",
         "en": "Create a bookmark"
@@ -3482,6 +3531,9 @@
     {
       "id": "search_qna_list",
       "effect": "read",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Lister les questions-réponses",
         "en": "List the qnas"
@@ -3606,6 +3658,9 @@
     {
       "id": "search_qna_create",
       "effect": "write",
+      "scopes": [
+        "SearchConfiguration.Read.All"
+      ],
       "labels": {
         "fr": "Créer une question-réponse",
         "en": "Create a qna"
@@ -3985,6 +4040,9 @@
     {
       "id": "search_query",
       "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
       "labels": {
         "fr": "Lancer une recherche Microsoft Search",
         "en": "Query"

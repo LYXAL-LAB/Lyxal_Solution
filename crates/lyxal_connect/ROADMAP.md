@@ -109,10 +109,15 @@ restent pour Google :
 Microsoft (29 services de Microsoft Graph v1.0) est fait (PR V1-4 : README, « Connecteurs de la
 V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Microsoft :
 
-* Portées par opération : la description OpenAPI de Graph n'en déclare aucune ; les opérations
-  générées n'exigent donc aucune portée de la connexion (refus de Graph en `403` traduit en
-  `CONNECT_SCOPE_MISSING`). Table des permissions de Graph (`msgraph-metadata`, permissions par
-  chemin) à lire par le générateur, puis régénération.
+* Portées par opération : la table des permissions de Graph (`[permissions]`) donne leur
+  permission déléguée de moindre privilège à 1 671 opérations générées ; restent sans portée
+  exigée 934 opérations absentes de la table (navigations non documentées par Microsoft) et 53 à
+  permissions d'application seulement : à compléter par `[scopes]` à mesure que la table les
+  couvre (régénération après `spec_watch.py` sur la table, dont l'empreinte est notée dans
+  `coverage.md` mais n'est pas encore suivie). Une permission plus large accordée (`Mail.ReadWrite`
+  pour une lecture qui exige `Mail.ReadBasic`) n'est pas acceptée à la place de la permission
+  exigée par `fn::connect_operation_prepare` : alternatives de portées à reprendre dans le contrôle
+  des appels (comme pour Google). `AlsoRequires` de la table offertes, non exigées.
 * Services de l'inventaire hors de Graph : Power BI, Azure DevOps, Clarity, Dynamics 365
   Business Central, Dataverse, Dynamics 365 CRM, Azure Blob Storage et Azure Storage, Azure
   OpenAI, SQL Server, Cosmos DB (API, hôtes et autorisations propres) : connecteurs à part, à la
