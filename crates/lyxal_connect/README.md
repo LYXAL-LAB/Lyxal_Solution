@@ -1275,7 +1275,8 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 
 Cinq connecteurs **générés** par `scripts/connect/generate.py` (réglages
 `connectors/<id>/generate.toml`, rapports `coverage.md` hors du paquet) depuis la description
-publiée par chaque service, relus (points de `coverage.md` cochés), en version `0.1.0`. Un cas
+publiée par chaque service, relus (points de `coverage.md` cochés), en version `0.1.0` (`lucca` et
+`insee_sirene` en `0.1.1` : filtres à virgules, rang compté depuis 0). Un cas
 enregistré par opération (plus un `404` et un `429` par service), rejoué par `tests/it/execute.rs`
 (`recorded_cases_lot_c1`, groupe propre) ; données, opérations déclarées et fonctions propres
 jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits un à un (`[labels_fr]`),
@@ -1322,6 +1323,8 @@ Procore (plus de 3 000 opérations : PR propre).
 | Motifs à anticipation | Motif « sans espace en tête ni en fin » `^(?!\s)[…]+(?<!\s)$` (Yousign), refusé par les expressions de SurrealDB, réécrit par le générateur sans anticipation, à l'identique ; toute autre anticipation reste un point à relire |
 | Catégories | Nouvelles catégories `hr` (ressources humaines et paie), `public_data` (données publiques) et `signature` (signature électronique), libellées dans `seeds/connect_i18n.surql` |
 | Primitives | Aucune ajoutée au Core ni à `lyxal_crypto` ; besoin signalé : vérification des webhooks Svix (PayFit) |
+| Bornes des entiers lus en texte (correction de relecture, validée par le CTO le 2026-12-21, délégation) | `[inputs] integers` garde les bornes `minimum` et `maximum` du schéma texte de la description ; sans borne déclarée, `[inputs.integer_bounds]` (nouveau réglage général) les donne, sinon entier positif comme avant. INSEE Sirene : `debut` compté depuis 0 (`debut: 0` n'est plus refusé en `CONNECT_INPUT_INVALID`) et `nombre: 0` admis, maximums de `GET /siret` (10 000 et 200 000) gardés ; `insee_sirene` en `0.1.1`. Qonto (seul autre connecteur à `integers`, sans borne déclarée) reproduit à l'identique |
+| Filtres à plusieurs valeurs de Lucca (correction de relecture, validée par le CTO le 2026-12-21, délégation) | `[inputs] comma_lists` activé : filtres `style: form` sans `explode` (identifiants, adresses, codes de pays, statuts), `sort` et `include` envoyés en un seul paramètre `id=1,2` au lieu de `id=1&id=2` ; entrée texte (`"123,456"`), valeurs contrôlées par Lucca (énumérations et 100 valeurs au plus non contrôlées à l'entrée) ; plages `*.between` déjà en texte, inchangées. Générateur : aucune règle d'identifiant déduite du nom d'une liste à virgules (`countryCode` en code ISO 3166 alpha-3 n'est pas un `country_code_iso2`), exemple de liste écrit `a,b` dans les cas ; Microsoft reproduit à l'identique. `lucca` en `0.1.1` (version calculée par le générateur : changement de type d'entrée compté comme modification compatible) |
 
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 

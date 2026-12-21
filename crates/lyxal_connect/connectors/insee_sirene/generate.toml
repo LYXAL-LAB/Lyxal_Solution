@@ -43,9 +43,16 @@ en = "Service"
 "POST /siren" = "read"
 "POST /siret" = "read"
 
-# Nombre et rang déclarés en texte pour les établissements et les liens de succession : entiers
+# Nombre et rang déclarés en texte pour les établissements et les liens de succession : entiers,
+# bornes de la description gardées (GET /siret : nombre de 0 à 200 000, debut de 0 à 10 000) ;
+# liens de succession sans borne déclarée : rang compté depuis 0 (défaut 0) et nombre 0 admis,
+# comme pour les unités légales
 [inputs]
 integers = ["nombre", "debut"]
+
+[inputs.integer_bounds]
+nombre = { minimum = 0 }
+debut = { minimum = 0 }
 
 # Recherches : corps entier rendu (en-tête header avec total, nombre, debut et curseurSuivant,
 # facettes) ; la page suivante se demande par debut ou par curseur (pagination profonde : curseur

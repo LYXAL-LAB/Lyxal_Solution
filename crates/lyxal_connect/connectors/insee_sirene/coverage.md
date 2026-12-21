@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:73bf1bdd773bdb2499b4655c09f2421ea61b37bcc2d8c331dfeeac290aec6254`
 * Source : https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/2ba0e549-5587-3ef1-9082-99cd865de66f/pages/6548510e-c3e1-3099-be96-6edf02870699/content (téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description (Licence Ouverte 2.0 pour les données Sirene, conditions générales d'utilisation de l'API) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 8 générées, 0 exclues
 
 ## Opérations couvertes
@@ -29,7 +29,8 @@ Aucune.
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `3.11`).
+Version `0.1.1` (spécification `3.11`) : ajouts ou modifications compatibles.
+* Modifiées : `establishment_search`, `succession_link_search`
 
 ## Points à relire
 

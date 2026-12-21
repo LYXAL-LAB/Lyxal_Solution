@@ -301,10 +301,15 @@ webhook_endpoint_update = "Modifier un point d'arrivée de webhook"
 working_time_arrangement_get = "Lire un aménagement du temps de travail"
 working_time_arrangement_list = "Lister les aménagements du temps de travail"
 
-# En-tête Accept-Encoding : choisi par le transport (lyxal_outbound), jamais une entrée
+# En-tête Accept-Encoding : choisi par le transport (lyxal_outbound), jamais une entrée.
+# Filtres à plusieurs valeurs (identifiants, adresses, codes de pays, statuts), tris et include
+# déclarés style: form sans explode : un seul paramètre à virgules (id=1,2 ; sort=-startsOn,id),
+# jamais répété (id=1&id=2) ; entrée texte, valeurs contrôlées par Lucca. Plages de dates
+# (*.between, « début--fin ») déjà déclarées en texte : inchangées
 [inputs]
 headers_omitted = ["Accept-Encoding"]
 untyped_values = true
+comma_lists = true
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

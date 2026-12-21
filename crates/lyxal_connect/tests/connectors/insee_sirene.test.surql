@@ -29,3 +29,18 @@
     RETURN $request.method = "GET" AND $request.path == ["siren", "552100554"] AND $request.query.champs = "siren,denominationUniteLegale"
         AND $absent.error.code IS NOT NONE AND $throttled.error.code = "CONNECT_REMOTE_RATE_LIMITED";
 };
+
+-- test: entrées : rang debut compté depuis 0 et nombre 0 admis (bornes de la description, sinon des réglages)
+-- en tant que: runner
+{
+    LET $pkg = fn::test_connector_insee_sirene();
+    LET $check = |$id: string, $input: object| fn::connect_input_check($input, (array::find($pkg.operations, |$o| $o.id = $id)).input).valid;
+    LET $links = array::find($pkg.operations, |$o| $o.id = "succession_link_search");
+    LET $request = fn::connect_declared_request($links, { input: { debut: 0, nombre: 0 }, config: {}, account: {}, language: "fr" });
+    RETURN $check("establishment_search", { debut: 0, nombre: 0 }) AND $check("establishment_search", { debut: 10000, nombre: 200000 })
+        AND !$check("establishment_search", { debut: -1 }) AND !$check("establishment_search", { debut: 10001 })
+        AND !$check("establishment_search", { nombre: 200001 })
+        AND $check("succession_link_search", { debut: 0, nombre: 0 }) AND !$check("succession_link_search", { debut: -1 })
+        AND $check("legal_unit_search", { debut: 0, nombre: 0 })
+        AND $request.query == { debut: "0", nombre: "0" };
+};
