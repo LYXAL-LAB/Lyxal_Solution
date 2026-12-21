@@ -106,7 +106,7 @@
     fn::mail_delivery_commit({ account: $account, items: [{
         content: <string> $reserved.content, object: <string> $object.id, received_at: time::now(), delivery_key: $key, message_id: "d@x",
         envelope: { subject: "Remis" }, structure: { type: "text/plain", size: 100 },
-        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
     }] });
     fn::mail_domain_update({ domain: fn::essai_id("domain_beta"), catch_all: $account, postmaster: $account });
 };

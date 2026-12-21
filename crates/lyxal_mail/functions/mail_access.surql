@@ -122,9 +122,24 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_effective($params: object) -> object
         report_messages_per_day: $base.report_messages_per_day ?? 5000,
         -- Dérogation DMARC par ARC (sous-lot 7d, décision Q12) : scelleurs de confiance de
         -- l'installation, aucun par défaut
-        arc_trusted_sealers: $base.arc_trusted_sealers ?? []
+        arc_trusted_sealers: $base.arc_trusted_sealers ?? [],
+        -- Anti-spam (lot 11, §5) : listes DNS, modèle et conservation de l'installation ; seuils,
+        -- surcharges et apprentissage de l'organisation, sinon de l'installation
+        spam_dnsbl: $base.spam_dnsbl ?? [],
+        spam_dnsbl_key: $base.spam_dnsbl_key,
+        spam_model_bits: $base.spam_model_bits ?? 20,
+        spam_min_samples: $base.spam_min_samples ?? 100,
+        spam_sample_retention_days: $base.spam_sample_retention_days ?? 180,
+        spam_quarantine_retention_days: $base.spam_quarantine_retention_days ?? 30,
+        spam_enabled: $own.spam_enabled ?? $base.spam_enabled ?? true,
+        spam_junk_score: $own.spam_junk_score ?? $base.spam_junk_score ?? 5.0,
+        spam_quarantine_score: $own.spam_quarantine_score ?? $base.spam_quarantine_score,
+        spam_reject_score: $own.spam_reject_score ?? $base.spam_reject_score,
+        spam_scores: object::extend($base.spam_scores ?? {}, $own.spam_scores ?? {}),
+        spam_learning: $own.spam_learning ?? $base.spam_learning ?? true,
+        spam_learn_replies: $own.spam_learn_replies ?? $base.spam_learn_replies ?? true
     };
-} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message ; 1 000 mots-clés en usage par dossier, celui de l'organisation plafonné par celui de l'installation). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h). Filtres Sieve (lot 10) : limites de l'organisation plafonnées par celles de l'installation (32 scripts par compte, 64 Kio par script, 1 Mio par compte, 3 redirections par message, 7 jours pour duplicate), redirection extérieure fermée sauf réglage de l'organisation (sinon de l'installation), période des réponses d'absence d'un jour par défaut (l'organisation descend jusqu'au plancher de l'installation : une heure sans réglage). Rapports reçus (sous-lot 7a) : conservation de 180 jours (installation), 500 rapports par domaine et par jour (organisation plafonnée par l'installation). Rapports émis (sous-lot 7c) : 5 000 messages par jour UTC (installation). Scelleurs ARC de confiance (sous-lot 7d) : ceux de l'installation, aucun par défaut";
+} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message ; 1 000 mots-clés en usage par dossier, celui de l'organisation plafonné par celui de l'installation). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h). Filtres Sieve (lot 10) : limites de l'organisation plafonnées par celles de l'installation (32 scripts par compte, 64 Kio par script, 1 Mio par compte, 3 redirections par message, 7 jours pour duplicate), redirection extérieure fermée sauf réglage de l'organisation (sinon de l'installation), période des réponses d'absence d'un jour par défaut (l'organisation descend jusqu'au plancher de l'installation : une heure sans réglage). Rapports reçus (sous-lot 7a) : conservation de 180 jours (installation), 500 rapports par domaine et par jour (organisation plafonnée par l'installation). Rapports émis (sous-lot 7c) : 5 000 messages par jour UTC (installation). Scelleurs ARC de confiance (sous-lot 7d) : ceux de l'installation, aucun par défaut. Anti-spam (lot 11) : zones DNS (aucune), clé DQS, taille du modèle (2^20), seuil d'activité du classifieur (100 échantillons sains et 100 indésirables), conservation des échantillons (180 jours) et de la quarantaine (30 jours) de l'installation ; analyse (vraie), seuil Junk (5,0), quarantaine et refus (absents : désactivés), apprentissage et réponses (vrais) de l'organisation, sinon de l'installation ; surcharges des scores de l'installation étendues par celles de l'organisation";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_session_account (interne)

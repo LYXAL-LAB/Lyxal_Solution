@@ -5,6 +5,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod antispam;
 mod arc;
 mod arc_suite;
 mod dane;

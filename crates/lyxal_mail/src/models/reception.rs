@@ -108,9 +108,46 @@ pub struct ResolvedRecipient {
     pub domain_id: Option<MailRecordId>,
 }
 
+/// Verdict anti-spam d'un message reçu (lot 11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum SpamVerdictKind {
+    /// Message jugé sain.
+    Ham,
+    /// Message jugé indésirable (rangé dans « Junk » par défaut, mot-clé `$junk`).
+    Junk,
+    /// Message retenu en quarantaine puis libéré par son titulaire.
+    Quarantine,
+    /// Message non analysé (anti-spam coupé, adresse de rapport, route locale sans analyse).
+    NotScanned,
+}
+
+/// Résultat anti-spam rangé avec un message reçu : verdict, score et pourcentage (0 à 100) d'un
+/// message analysé ; ni étiquette ni règle (décision J9).
+#[derive(Debug, Clone, Copy, PartialEq, SurrealValue)]
+pub struct SpamResult {
+    /// Verdict.
+    pub verdict: SpamVerdictKind,
+    /// Score (présent si et seulement si le message a été analysé).
+    pub score: Option<f64>,
+    /// Pourcentage de 0 à 100 (`spamtest` de Sieve), présent avec le score.
+    pub percent: Option<i64>,
+}
+
+impl SpamResult {
+    /// Message non analysé : ni score ni pourcentage.
+    pub fn not_scanned() -> Self {
+        Self {
+            verdict: SpamVerdictKind::NotScanned,
+            score: None,
+            percent: None,
+        }
+    }
+}
+
 /// Résultats des contrôles d'un message à sa réception, sans domaine ni adresse : mots de
 /// résultat de la RFC 8601, antivirus, anti-spam, TLS.
-#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct Reception {
     /// SPF : `none`, `neutral`, `pass`, `fail`, `softfail`, `temperror`, `permerror`.
     pub spf: String,
@@ -123,8 +160,8 @@ pub struct Reception {
     pub iprev: String,
     /// Antivirus : `clean`, ou `not_scanned` (aucun antivirus configuré).
     pub antivirus: String,
-    /// Verdict anti-spam (`none` jusqu'au lot 11).
-    pub spam: String,
+    /// Résultat anti-spam (lot 11).
+    pub spam: SpamResult,
     /// Reçu sous TLS.
     pub tls: bool,
 }
@@ -146,7 +183,7 @@ impl Reception {
             dmarc: dmarc.as_str().to_string(),
             iprev: iprev.as_str().to_string(),
             antivirus: if scanned { "clean" } else { "not_scanned" }.to_string(),
-            spam: "none".to_string(),
+            spam: SpamResult::not_scanned(),
             tls,
         }
     }
@@ -304,6 +341,26 @@ pub struct DeliveryItem {
     pub has_attachment: bool,
     /// Résultats des contrôles à la réception.
     pub reception: Reception,
+    /// Échantillon d'apprentissage écrit avec l'inscription (lot 11 : réponse reconnue à un
+    /// message envoyé par le compte), si l'organisation apprend des réponses.
+    pub learn: Option<DeliveryLearn>,
+}
+
+/// Source d'un échantillon d'apprentissage écrit à la remise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum DeliveryLearnSource {
+    /// Réponse reçue à un message envoyé par le compte (décision J6).
+    Reply,
+}
+
+/// Échantillon d'apprentissage d'un message remis (lot 11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct DeliveryLearn {
+    /// Étiquette apprise.
+    pub label: super::spam::SpamLabel,
+    /// Source.
+    pub source: DeliveryLearnSource,
 }
 
 /// Paramètres de `fn::mail_delivery_commit` : 1 à 32 messages remis à un même compte.
@@ -368,4 +425,8 @@ pub struct DeliveriesPurged {
     pub removed: i64,
     /// Identifiants déjà vus des scripts Sieve échus retirés.
     pub seen_removed: i64,
+    /// Échantillons d'apprentissage anti-spam échus retirés (lot 11).
+    pub spam_samples_removed: i64,
+    /// Fiches de réputation sans écriture depuis 365 jours retirées (lot 11).
+    pub spam_reputation_removed: i64,
 }

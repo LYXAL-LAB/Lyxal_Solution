@@ -8,7 +8,7 @@
 //! 1. **antivirus** : une analyse par message (pas par destinataire), sur le message en clair,
 //!    avant tout dépôt ; infecté → refus définitif, aucun dépôt, aucune quarantaine ; antivirus
 //!    configuré mais injoignable → refus temporaire ; sans antivirus : `not_scanned` ;
-//! 2. **anti-spam** : étape posée, vide (verdict `none`, lot 11) ;
+//! 2. **anti-spam** : étape posée, vide jusqu'au sous-lot 11c (verdict `not_scanned`) ;
 //! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée, sinon
 //!    `inbox` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
 //!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
@@ -36,7 +36,9 @@ use crate::delivery::filters::{self, FilterInput};
 use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
-use crate::models::{ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception};
+use crate::models::{
+    ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception, SpamResult,
+};
 use crate::report::ReportIngest;
 use crate::search::SearchTerms;
 use crate::sieve::{default_target, SieveEngine};
@@ -221,13 +223,13 @@ impl AntivirusStage {
     }
 }
 
-/// Étape 2 : anti-spam (vide au lot 5, verdict `none`).
+/// Étape 2 : anti-spam (vide jusqu'au sous-lot 11c : verdict `not_scanned`).
 #[derive(Clone, Copy, Default)]
 pub struct SpamStage;
 
 impl SpamStage {
-    fn verdict(&self) -> &'static str {
-        "none"
+    fn verdict(&self) -> SpamResult {
+        SpamResult::not_scanned()
     }
 }
 
@@ -371,7 +373,7 @@ impl DeliveryPipeline {
             dmarc: dmarc.clone(),
             iprev: iprev.clone(),
             antivirus: if scanned { "clean" } else { "not_scanned" }.to_string(),
-            spam: self.spam.verdict().to_string(),
+            spam: self.spam.verdict(),
             tls: message.tls,
         };
         // Un contenu par compte : un compte désigné par plusieurs destinataires (adresse et

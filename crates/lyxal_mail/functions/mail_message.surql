@@ -354,7 +354,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_flags_set($params: object) {
     LET $conflicts = array::filter($loaded.rows, |$m| $p.unchanged_since IS NOT NONE AND $m.modseq > $p.unchanged_since);
     LET $planned = array::map(array::filter($loaded.rows, |$m| $p.unchanged_since IS NONE OR $m.modseq <= $p.unchanged_since), |$m| {
         LET $flags = fn::mail_flags_apply($m, $p.add ?? [], $p.remove ?? [], $p.replace);
-        RETURN object::extend($flags, { id: $m.id, uid: $m.uid, mailbox: $m.mailbox, modseq: $m.modseq, changed: $flags.seen != $m.seen OR $flags.answered != $m.answered OR $flags.flagged != $m.flagged OR $flags.deleted != $m.deleted OR $flags.draft != $m.draft OR $flags.keywords != $m.keywords });
+        RETURN object::extend($flags, { id: $m.id, uid: $m.uid, mailbox: $m.mailbox, modseq: $m.modseq, content: $m.content, previous: $m.keywords, changed: $flags.seen != $m.seen OR $flags.answered != $m.answered OR $flags.flagged != $m.flagged OR $flags.deleted != $m.deleted OR $flags.draft != $m.draft OR $flags.keywords != $m.keywords });
     });
     IF array::any($planned, |$m| array::len($m.keywords) > $settings.max_keywords_per_message) {
         RETURN fn::error_result("MAIL_KEYWORD_LIMIT", $p.language, { max_keywords_per_message: $settings.max_keywords_per_message });
@@ -366,13 +366,19 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_flags_set($params: object) {
     LET $modseq = fn::mail_modseq_next($loaded.account.id);
     LET $written = array::map($changes, |$m| (UPDATE ONLY $m.id SET seen = $m.seen, answered = $m.answered, flagged = $m.flagged, deleted = $m.deleted, draft = $m.draft, keywords = $m.keywords, modseq = $modseq RETURN VALUE id));
     IF array::any($written, |$w| $w IS NONE) { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_message" }); };
+    -- Apprentissage anti-spam (lot 11, §4.5) : $junk ou junk posé ⇒ indésirable, $notjunk ou nonjunk ⇒ sain
+    LET $labels = array::filter(array::map($changes, |$m| {
+        LET $label = fn::mail_spam_keyword_label($m.previous, $m.keywords);
+        RETURN IF $label IS NONE { NONE } ELSE { { content: $m.content, label: $label, source: "keyword" } };
+    }), |$i| $i IS NOT NONE);
+    IF array::len($labels) > 0 { fn::mail_spam_learn($loaded.account, $settings, $labels); };
     LET $state = |$m, $at| { id: $m.id, uid: $m.uid, modseq: $at, seen: $m.seen, answered: $m.answered, flagged: $m.flagged, deleted: $m.deleted, draft: $m.draft, keywords: $m.keywords };
     RETURN fn::result_ok({
         updated: array::map($changes, |$m| $state($m, $modseq)),
         unchanged: array::map(array::filter($planned, |$m| !$m.changed), |$m| $state($m, $m.modseq)),
         conflicts: array::map($conflicts, |$m| { id: $m.id, uid: $m.uid, modseq: $m.modseq })
     });
-} COMMENT "Change les drapeaux et mots-clés de messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier ; UID absents ignorés) ; add, remove, ou replace : $seen, $answered, $flagged, $deleted, $draft et mots-clés IMAP, mis en minuscules ; unchanged_since (CONDSTORE) }) : un numéro de modification pour l'appel, compteurs et mots-clés en usage des dossiers ; un message inchangé n'est pas réécrit ; { updated et unchanged : [{ id, uid, modseq, seen, answered, flagged, deleted, draft, keywords }] (état après l'appel : réponse FETCH sans relecture), conflicts : [{ id, uid, modseq }] (modifiés depuis unchanged_since, laissés tels quels) } ; MAIL_KEYWORD_LIMIT (message, ou mots-clés en usage d'un dossier). Droit : titulaire du compte";
+} COMMENT "Change les drapeaux et mots-clés de messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier ; UID absents ignorés) ; add, remove, ou replace : $seen, $answered, $flagged, $deleted, $draft et mots-clés IMAP, mis en minuscules ; unchanged_since (CONDSTORE) }) : un numéro de modification pour l'appel, compteurs et mots-clés en usage des dossiers ; un message inchangé n'est pas réécrit ; { updated et unchanged : [{ id, uid, modseq, seen, answered, flagged, deleted, draft, keywords }] (état après l'appel : réponse FETCH sans relecture), conflicts : [{ id, uid, modseq }] (modifiés depuis unchanged_since, laissés tels quels) } ; MAIL_KEYWORD_LIMIT (message, ou mots-clés en usage d'un dossier) ; apprentissage anti-spam dans la même transaction (lot 11) : $junk ou junk ajouté, échantillon indésirable ; $notjunk ou nonjunk ajouté, échantillon sain (fn::mail_spam_learn, si l'organisation apprend). Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_move
@@ -389,7 +395,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_move($params: object) {
     LET $p = $report.value;
     LET $loaded = fn::mail_message_targets($p);
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, $loaded.details); };
-    LET $target = (SELECT id, account, uid_next, uid_validity FROM ONLY $p.target);
+    LET $target = (SELECT id, account, role, uid_next, uid_validity FROM ONLY $p.target);
     IF $target == NONE OR $target.account != $loaded.account.id { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.target }); };
     -- Un message déjà dans le dossier cible reste inchangé (ni nouvel UID, ni numéro de modification)
     LET $rows = array::filter($loaded.rows, |$m| $m.mailbox != $target.id);
@@ -423,8 +429,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_move($params: object) {
         RETURN IF $created == NONE { NONE } ELSE { { id: $created.id, from: $source.id, from_uid: $source.uid, uid: $uid, modseq: $modseq } };
     });
     IF array::any($moved, |$m| $m IS NONE) { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_message" }); };
+    -- Apprentissage anti-spam (lot 11, §4.5) : vers Junk, indésirable ; hors de Junk (ni vers trash), sain
+    fn::mail_spam_gesture($loaded.account, $rows, $target.role, "move");
     RETURN fn::result_ok({ moved: $moved, uid_validity: $target.uid_validity });
-} COMMENT "Déplace des messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier source ; UID absents ignorés) ; target : dossier cible }) : nouvelle fiche dans le dossier cible (nouvel UID, donc nouvel identifiant ; même email_id JMAP, même contenu, même fil, mêmes drapeaux ; origine move, sans les résultats de réception), ancienne fiche retirée avec sa pierre tombale dans le dossier source, dans la même transaction ; un numéro de modification par message, commun à la pierre tombale et à la nouvelle fiche ; un message déjà dans le dossier cible reste inchangé et n'est pas rendu ; { moved : [{ id (nouvel identifiant), from (ancien), from_uid, uid, modseq }], uid_validity (du dossier cible : COPYUID) } ; MAIL_MAILBOX_UID_EXHAUSTED, MAIL_KEYWORD_LIMIT (mots-clés en usage du dossier cible). Droit : titulaire du compte";
+} COMMENT "Déplace des messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier source ; UID absents ignorés) ; target : dossier cible }) : nouvelle fiche dans le dossier cible (nouvel UID, donc nouvel identifiant ; même email_id JMAP, même contenu, même fil, mêmes drapeaux ; origine move, sans les résultats de réception), ancienne fiche retirée avec sa pierre tombale dans le dossier source, dans la même transaction ; un numéro de modification par message, commun à la pierre tombale et à la nouvelle fiche ; un message déjà dans le dossier cible reste inchangé et n'est pas rendu ; { moved : [{ id (nouvel identifiant), from (ancien), from_uid, uid, modseq }], uid_validity (du dossier cible : COPYUID) } ; MAIL_MAILBOX_UID_EXHAUSTED, MAIL_KEYWORD_LIMIT (mots-clés en usage du dossier cible) ; apprentissage anti-spam dans la même transaction (lot 11) : vers un dossier de rôle junk, échantillon indésirable ; hors de Junk vers un dossier qui n'est ni junk ni trash, échantillon sain (fn::mail_spam_gesture, si l'organisation apprend). Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_copy
@@ -441,7 +449,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_copy($params: object) {
     LET $p = $report.value;
     LET $loaded = fn::mail_message_targets($p);
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, $loaded.details); };
-    LET $target = (SELECT id, account, uid_next, uid_validity FROM ONLY $p.target);
+    LET $target = (SELECT id, account, role, uid_next, uid_validity FROM ONLY $p.target);
     IF $target == NONE OR $target.account != $loaded.account.id { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.target }); };
     LET $count = array::len($loaded.rows);
     IF $count = 0 { RETURN fn::result_ok({ copied: [], uid_validity: $target.uid_validity }); };
@@ -473,8 +481,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_copy($params: object) {
         RETURN IF $created == NONE { NONE } ELSE { { source: $source.id, source_uid: $source.uid, id: $created.id, uid: $created.uid } };
     });
     IF array::any($copied, |$c| $c IS NONE) { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_message" }); };
+    -- Apprentissage anti-spam (lot 11, §4.5) : copie vers Junk, indésirable
+    fn::mail_spam_gesture($account, $rows, $target.role, "copy");
     RETURN fn::result_ok({ copied: $copied, uid_validity: $target.uid_validity });
-} COMMENT "Copie des messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier source ; UID absents ignorés) ; target : dossier cible }) : nouvelles fiches d'origine copy sur le même contenu (aucun octet recopié, lecteurs du contenu comptés), même fil, drapeaux et mots-clés gardés, nouveaux UID, un numéro de modification pour l'appel ; quota compté à nouveau (MAIL_QUOTA_EXCEEDED) ; { copied : [{ source, source_uid, id, uid }], uid_validity (du dossier cible : COPYUID) } ; MAIL_KEYWORD_LIMIT (mots-clés en usage du dossier cible). Droit : titulaire du compte";
+} COMMENT "Copie des messages d'un même compte ({ messages (1 à 500 identifiants), ou mailbox et uids (1 à 500 UID du dossier source ; UID absents ignorés) ; target : dossier cible }) : nouvelles fiches d'origine copy sur le même contenu (aucun octet recopié, lecteurs du contenu comptés), même fil, drapeaux et mots-clés gardés, nouveaux UID, un numéro de modification pour l'appel ; quota compté à nouveau (MAIL_QUOTA_EXCEEDED) ; { copied : [{ source, source_uid, id, uid }], uid_validity (du dossier cible : COPYUID) } ; MAIL_KEYWORD_LIMIT (mots-clés en usage du dossier cible) ; apprentissage anti-spam dans la même transaction (lot 11) : copie vers un dossier de rôle junk, échantillon indésirable (fn::mail_spam_gesture, si l'organisation apprend). Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_expunge

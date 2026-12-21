@@ -70,7 +70,7 @@ objets d'origine : après toute commande Git qui restaure des fichiers, relancer
 | `jmap-tools` | 0 | 0 | 0 | 0 | 0 | 15 | 3 853 | non repris |
 | `main` | 0 | 0 | 2 | 13 | 79 | 3 | 1 625 | non repris |
 | `managesieve` | 0 | 0 | 1 | 1 | 9 | 17 | 1 999 | `lyxal_mail`, `lyxal_mail_proto` |
-| `nlp` | 0 | 0 | 0 | 0 | 0 | 24 | 8 278 | `lyxal_mail` |
+| `nlp` | 0 | 0 | 0 | 0 | 0 | 24 | 8 278 | `lyxal_mail_proto` (classifieur FTRL, jetons typés ; lot 11, décision J1) |
 | `pop3` | 0 | 0 | 0 | 0 | 0 | 13 | 2 091 | `lyxal_mail`, `lyxal_mail_proto` |
 | `registry` | 0 | 0 | 11 | 1 447 | 23 866 | 37 | 104 519 | non repris (configuration de Stalwart) |
 | `s3` | 0 | 0 | 0 | 0 | 0 | 8 | 1 755 | non repris |
@@ -81,7 +81,7 @@ objets d'origine : après toute commande Git qui restaure des fichiers, relancer
 | `smtp` | 1 | 76 | 6 | 25 | 227 | 65 | 24 272 | `lyxal_mail` |
 | `smtp-proto` | 0 | 0 | 0 | 0 | 0 | 9 | 4 393 | `lyxal_mail_proto` |
 | `smtp-report` | 0 | 0 | 0 | 0 | 0 | 14 | 3 891 | `lyxal_mail_proto` |
-| `spam-filter` | 5 | 1 000 | 2 | 3 | 21 | 31 | 10 122 | `lyxal_mail` |
+| `spam-filter` | 5 | 1 000 | 2 | 3 | 21 | 31 | 10 122 | `lyxal_mail_proto` (analyses, règles, scores) ; `lyxal_mail` (modèle de l'étape de remise et de l'entraînement) ; lot 11 |
 | `store` | 4 | 736 | 22 | 98 | 890 | 128 | 38 099 | modèle seulement (décision P4) |
 | `telemetry` | 0 | 0 | 0 | 0 | 0 | 26 | 3 609 | non repris |
 | `text-extract` | 0 | 0 | 0 | 0 | 0 | 117 | 22 762 | `lyxal_mail` |

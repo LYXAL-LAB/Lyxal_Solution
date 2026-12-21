@@ -187,6 +187,75 @@ DEFINE FIELD OVERWRITE arc_trusted_sealers ON TABLE mail_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND array::len($value) <= 50 AND array::all($value, |$d: string| string::len($d) >= 1 AND string::len($d) <= 253))
     COMMENT "Installation seulement : domaines des scelleurs ARC de confiance (0 à 50, en minuscules) ; un échec DMARC est levé (disposition none, raison local_policy du rapport) quand la chaîne ARC reçue au port 25 est valide, que son dernier scelleur est l'un d'eux et que ses résultats portent dmarc=pass pour le même domaine";
 
+-- Anti-spam (lot 11, §5, décisions J4, J5, J13, J15) : listes DNS, modèle et conservation réglés
+-- par l'installation ; seuils, surcharges des scores et apprentissage par l'organisation.
+
+DEFINE FIELD OVERWRITE spam_dnsbl ON TABLE mail_settings
+    TYPE option<array<string>>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND array::len($value) <= 32 AND array::all($value, |$z: string| string::len($z) >= 3 AND string::len($z) <= 253 AND $z == string::lowercase($z)))
+    COMMENT "Installation seulement : zones DNS de réputation (DNSBL, DNSWL, URIBL) activées par l'exploitant après lecture de leurs conditions (0 à 32, en minuscules) ; vide ou absent : aucune requête vers un service extérieur (décision J4)";
+
+DEFINE FIELD OVERWRITE spam_dnsbl_key ON TABLE mail_settings
+    TYPE option<string>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND string::len($value) >= 1 AND string::len($value) <= 256)
+    COMMENT "Installation seulement : chemin dans lyxal_secrets de la clé du service de requêtes de Spamhaus (DQS) ; jamais la clé elle-même";
+
+DEFINE FIELD OVERWRITE spam_model_bits ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 16 AND $value <= 22)
+    COMMENT "Installation seulement : taille de la table des poids d'un modèle anti-spam, en puissance de deux (16 à 22) ; prise à la création ou à la remise à zéro d'un modèle";
+
+DEFINE FIELD OVERWRITE spam_min_samples ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 100000)
+    COMMENT "Installation seulement : échantillons sains et indésirables qu'une organisation doit avoir, chacun, pour que son classifieur soit consulté (1 à 100 000)";
+
+DEFINE FIELD OVERWRITE spam_sample_retention_days ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 30 AND $value <= 400)
+    COMMENT "Installation seulement : conservation d'un échantillon d'apprentissage après sa dernière étiquette, en jours (30 à 400, décision J15)";
+
+DEFINE FIELD OVERWRITE spam_quarantine_retention_days ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 90)
+    COMMENT "Installation seulement : conservation d'un message en quarantaine, en jours (1 à 90, décision J15)";
+
+DEFINE FIELD OVERWRITE spam_enabled ON TABLE mail_settings
+    TYPE option<bool>
+    COMMENT "Analyse anti-spam des messages reçus (vrai par défaut) ; faux : verdict not_scanned, aucun dossier Junk par le score";
+
+DEFINE FIELD OVERWRITE spam_junk_score ON TABLE mail_settings
+    TYPE option<float>
+    ASSERT $value IS NONE OR ($value >= 0.0 AND $value <= 100.0)
+    COMMENT "Score à partir duquel un message va dans le dossier Junk (5,0 par défaut, 0 à 100)";
+
+DEFINE FIELD OVERWRITE spam_quarantine_score ON TABLE mail_settings
+    TYPE option<float>
+    ASSERT $value IS NONE OR ($value >= 0.0 AND $value <= 100.0)
+    COMMENT "Score à partir duquel un message est retenu en quarantaine (absent par défaut : quarantaine désactivée, décision J7)";
+
+DEFINE FIELD OVERWRITE spam_reject_score ON TABLE mail_settings
+    TYPE option<float>
+    ASSERT $value IS NONE OR ($value >= 0.0 AND $value <= 100.0)
+    COMMENT "Score à partir duquel un message est refusé pendant la session SMTP (absent par défaut : refus désactivé, décision J5)";
+
+DEFINE FIELD OVERWRITE spam_scores ON TABLE mail_settings
+    TYPE option<object>
+    FLEXIBLE
+    VALUE IF $value IS NONE { NONE } ELSE { object::from_entries(array::map(object::entries($value), |$e| [$e[0], IF type::is_number($e[1]) { <float> $e[1] } ELSE { $e[1] }])) }
+    ASSERT $value IS NONE OR (array::len(object::keys($value)) <= 256
+        AND array::all(object::keys($value), |$k: string| string::matches($k, "^[A-Z0-9_]{1,64}$"))
+        AND array::all(object::values($value), |$v: any| type::is_number($v) AND $v >= -100 AND $v <= 100))
+    COMMENT "Surcharges des scores des étiquettes du jeu de règles (nom de règle → score de −100 à 100, rangé en nombre décimal ; 256 au plus) ; celles de l'organisation s'ajoutent à celles de l'installation et l'emportent";
+
+DEFINE FIELD OVERWRITE spam_learning ON TABLE mail_settings
+    TYPE option<bool>
+    COMMENT "Apprentissage des gestes des membres (déplacements vers ou hors de Junk, mots-clés, retours ; vrai par défaut) ; faux : aucun échantillon écrit";
+
+DEFINE FIELD OVERWRITE spam_learn_replies ON TABLE mail_settings
+    TYPE option<bool>
+    COMMENT "Apprentissage « sain » d'une réponse reçue à un message envoyé par le compte (vrai par défaut, décision J6)";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

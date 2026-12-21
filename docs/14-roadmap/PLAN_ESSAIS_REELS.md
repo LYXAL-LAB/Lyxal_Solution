@@ -97,9 +97,18 @@ l'adresse exacte une fois le serveur installé ; en attendant, laisser ce champ 
 | 1.3 | **Boîte Yahoo** | Compte Yahoo Mail gratuit. | gratuit |
 | 1.4 | **Logiciels de messagerie** | Thunderbird installé sur un ordinateur ; un téléphone Android (application Gmail ou K-9/Thunderbird) ; si disponibles : un iPhone ou un Mac (Mail), Outlook sur ordinateur. Rien à configurer maintenant. | gratuit |
 | 1.5 | **Outil de contrôle public** | Repérer `mail-tester.com` (gratuit, quelques essais par jour). Rien à créer. | gratuit |
+| 1.6 | **Clé Spamhaus DQS (anti-spam)** | Inscription gratuite au « Data Query Service » de Spamhaus avec l'adresse d'essai (0.2). **Avant de s'inscrire, le CTO lit les conditions d'usage** (usage gratuit limité, pas de service commercial) et donne son accord. Ranger la clé dans le gestionnaire. Sans elle, Spamhaus refuse les requêtes venant d'un hébergeur comme Scaleway. | gratuit |
+| 1.7 | **Adresse « appât » à spam** | Aucune action de l'apprenti : Claude créera sur le domaine d'essai une adresse publiée sur une page web d'essai, pour recevoir du vrai spam. Ne jamais la relier à l'entreprise ni à une personne. | gratuit |
 
 Ces boîtes servent à envoyer et recevoir du courrier avec notre serveur, à vérifier qu'il
 n'arrive pas en indésirables, et à recevoir les rapports de Gmail, Outlook et Yahoo.
+
+**Anti-spam (lot 11)** : pendant plusieurs semaines, ces boîtes envoient du courrier ordinaire
+vers le domaine d'essai pendant que l'adresse « appât » (1.7) reçoit du vrai spam. On note les
+messages classés à tort en « Indésirables », et on marque des messages comme indésirables ou non
+dans Thunderbird, Apple Mail et Outlook pour vérifier que le serveur apprend. Claude installe sur
+le serveur un résolveur DNS local (Unbound) et n'active les listes publiques (Spamhaus avec la
+clé 1.6, SpamCop, DNSWL) qu'après l'accord du CTO sur leurs conditions.
 
 ---
 
@@ -173,6 +182,7 @@ au CTO). **Ne jamais écrire de mot de passe ou de clé dans ce tableau.**
 | 1.2 Outlook.com | ☐ | | ☐ | ☐ | |
 | 1.3 Yahoo | ☐ | | ☐ | ☐ | |
 | 1.4 Logiciels | ☐ | | — | — | appareils disponibles : … |
+| 1.6 Spamhaus DQS | ☐ | | ☐ | ☐ | conditions lues par le CTO : ☐ |
 | 2.1 Brevo | ☐ | | ☐ | ☐ | |
 | 2.2 Mailgun | ☐ | | ☐ | ☐ | |
 | 2.3 Postmark | ☐ | | ☐ | ☐ | |
@@ -213,7 +223,8 @@ connecteurs (vague 3).
 ## 10. Détail technique des essais (pour Claude)
 
 * Courrier : [`crates/lyxal_mail/ROADMAP.md`](../../crates/lyxal_mail/ROADMAP.md), « Essais réels
-  à faire » ; hôte : [`apps/lyxal-groupware/ROADMAP.md`](../../apps/lyxal-groupware/ROADMAP.md).
+  à faire » (anti-spam : ligne du lot 11 et `crates/lyxal_mail/implementation_plan.md` §11.4) ;
+  hôte : [`apps/lyxal-groupware/ROADMAP.md`](../../apps/lyxal-groupware/ROADMAP.md).
 * Hébergeur et DNS : [`crates/lyxal_infra/ROADMAP.md`](../../crates/lyxal_infra/ROADMAP.md),
   ligne « Essais réels ».
 * Notifications : [`crates/lyxal_notification/ROADMAP.md`](../../crates/lyxal_notification/ROADMAP.md),

@@ -568,6 +568,7 @@ async fn prepared_item(bench: &Bench, person: &Person, id: &str, subject: String
         structure: Value::Object(Default::default()),
         has_attachment: false,
         reception: reception(),
+        learn: None,
     }
 }
 

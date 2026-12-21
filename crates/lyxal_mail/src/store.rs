@@ -62,6 +62,14 @@ use crate::models::{
     SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
 };
 use crate::models::{
+    SpamFeedbackParams, SpamFeedbackResult, SpamModelClaimParams, SpamModelCommitParams,
+    SpamModelCommitted, SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus,
+    SpamPrepareParams, SpamPrepared, SpamSampleBatch, SpamSampleClaimParams,
+    SpamSampleRecordParams, SpamSampleRecorded, SpamSenderAddParams, SpamSenderEntry,
+    SpamSenderListParams, SpamSenderPage, SpamSenderRemoveParams, SpamSenderRemoved,
+    SpamSentRecordParams, SpamSentRecorded,
+};
+use crate::models::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
     StsPolicyStoreResult, StsServeParams, StsServed,
 };
@@ -702,5 +710,75 @@ impl MailStore {
     /// `fn::mail_sts_policy_serve` : politique d'un de nos domaines, servie par l'hôte.
     pub async fn sts_policy_serve(&self, params: StsServeParams) -> Call<StsServed> {
         self.call_fn("mail_sts_policy_serve", params).await
+    }
+
+    /// `fn::mail_spam_feedback` : retour du titulaire (sain ou indésirable) sur des messages.
+    pub async fn spam_feedback(&self, params: SpamFeedbackParams) -> Call<SpamFeedbackResult> {
+        self.call_fn("mail_spam_feedback", params).await
+    }
+
+    /// `fn::mail_spam_sender_list` : expéditeurs approuvés et bloqués d'un compte ou d'une
+    /// organisation.
+    pub async fn spam_sender_list(&self, params: SpamSenderListParams) -> Call<SpamSenderPage> {
+        self.call_fn("mail_spam_sender_list", params).await
+    }
+
+    /// `fn::mail_spam_sender_add` : ajoute un expéditeur à une liste.
+    pub async fn spam_sender_add(&self, params: SpamSenderAddParams) -> Call<SpamSenderEntry> {
+        self.call_fn("mail_spam_sender_add", params).await
+    }
+
+    /// `fn::mail_spam_sender_remove` : retire une entrée d'une liste d'expéditeurs.
+    pub async fn spam_sender_remove(
+        &self,
+        params: SpamSenderRemoveParams,
+    ) -> Call<SpamSenderRemoved> {
+        self.call_fn("mail_spam_sender_remove", params).await
+    }
+
+    /// `fn::mail_spam_model_status` : état du modèle anti-spam d'une organisation.
+    pub async fn spam_model_status(&self, params: SpamModelRefParams) -> Call<SpamModelStatus> {
+        self.call_fn("mail_spam_model_status", params).await
+    }
+
+    /// `fn::mail_spam_model_reset` : remise à zéro du modèle anti-spam d'une organisation.
+    pub async fn spam_model_reset(&self, params: SpamModelRefParams) -> Call<SpamModelReset> {
+        self.call_fn("mail_spam_model_reset", params).await
+    }
+
+    /// `fn::mail_spam_prepare` : données du verdict d'un message pour ses comptes destinataires.
+    pub async fn spam_prepare(&self, params: SpamPrepareParams) -> Call<SpamPrepared> {
+        self.call_fn("mail_spam_prepare", params).await
+    }
+
+    /// `fn::mail_spam_sample_claim` : réserve des échantillons à apprendre.
+    pub async fn spam_sample_claim(&self, params: SpamSampleClaimParams) -> Call<SpamSampleBatch> {
+        self.call_fn("mail_spam_sample_claim", params).await
+    }
+
+    /// `fn::mail_spam_sample_record` : range les traits et la réputation d'échantillons réservés.
+    pub async fn spam_sample_record(
+        &self,
+        params: SpamSampleRecordParams,
+    ) -> Call<SpamSampleRecorded> {
+        self.call_fn("mail_spam_sample_record", params).await
+    }
+
+    /// `fn::mail_spam_model_claim` : bail de l'entraîneur sur le modèle d'une organisation.
+    pub async fn spam_model_claim(&self, params: SpamModelClaimParams) -> Call<SpamModelLease> {
+        self.call_fn("mail_spam_model_claim", params).await
+    }
+
+    /// `fn::mail_spam_model_commit` : écrit une version du modèle sous le bail.
+    pub async fn spam_model_commit(
+        &self,
+        params: SpamModelCommitParams,
+    ) -> Call<SpamModelCommitted> {
+        self.call_fn("mail_spam_model_commit", params).await
+    }
+
+    /// `fn::mail_spam_sent_record` : destinataires écrits, comptés sains dans la réputation.
+    pub async fn spam_sent_record(&self, params: SpamSentRecordParams) -> Call<SpamSentRecorded> {
+        self.call_fn("mail_spam_sent_record", params).await
     }
 }

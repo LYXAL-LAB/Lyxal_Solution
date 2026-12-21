@@ -308,6 +308,7 @@ pub(crate) fn delivery_item(
         structure: structure(&parsed.structure),
         has_attachment: parsed.has_attachment,
         reception,
+        learn: None,
     }
 }
 

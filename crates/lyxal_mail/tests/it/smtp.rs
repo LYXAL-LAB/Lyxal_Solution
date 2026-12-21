@@ -460,7 +460,11 @@ async fn a_message_is_received_checked_and_delivered() {
         ))
         .await;
     let reception = format!("{reception:?}");
-    for expected in ["pass", "not_scanned", "none"] {
+    for expected in [
+        "pass",
+        r#""antivirus": String("not_scanned")"#,
+        r#""spam": Object(Object({"verdict": String("not_scanned")}))"#,
+    ] {
         assert!(reception.contains(expected), "{reception}");
     }
     assert_eq!(

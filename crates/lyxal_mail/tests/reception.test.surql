@@ -71,7 +71,7 @@
             content: <string> $reserved.content, object: fn::essai_fichier($account, $reserved.storage_key, $size), received_at: time::now(), delivery_key: fn::essai_cle($n),
             envelope: { subject: "Devis confidentiel", from: [{ name: "Expéditeur", address: "exp@ailleurs.test" }] }, structure: { type: "text/plain", size: $size },
             message_id: string::concat("m", <string> $n, "@ailleurs.test"),
-            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
         }, object::remove($extra, "size"));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_coherent($account: string) -> bool {
@@ -264,7 +264,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
         AND $row == { messages: [{ message: $message.id, uid: 1, mailbox: type::record(fn::essai_id("jean_inbox")) }], duplicate: false, discarded: false }
         AND $message.{ origin, uid, size, seen, has_attachment, protection, thread_orphan, message_id, owner }
             == { origin: "delivery", uid: 1, size: 120, seen: false, has_attachment: true, protection: "platform", thread_orphan: true, message_id: "m1@ailleurs.test", owner: auth_identity:jean }
-        AND $message.reception == { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+        AND $message.reception == { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
         AND $message.modseq == $message.create_modseq AND $message.envelope.subject == "Devis confidentiel"
         AND (SELECT VALUE [state, refs, object] FROM ONLY type::record($item.content)) == ["stored", 1, type::record($item.object)]
         AND $kept.{ tenant, account, messages } == { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), messages: [$message.id] }
@@ -278,11 +278,12 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $message = (SELECT * FROM ONLY type::record((SELECT VALUE message FROM ONLY passe:m1)));
     LET $text = <string> $events[0];
     RETURN array::len($events) == 1 AND array::len(SELECT * FROM event_outbox WHERE event_type = "mail.message.received") == 1
-        AND $events[0].keys().sort() == ["account", "email_id", "has_attachment", "mailbox", "message", "protection", "received_at", "reception", "size", "tenant"]
+        AND $events[0].keys().sort() == ["account", "email_id", "has_attachment", "mailbox", "message", "protection", "received_at", "reception", "size", "spam", "tenant"]
         AND $events[0].{ tenant, account, mailbox, message, email_id, size, has_attachment, protection }
             == { tenant: "auth_organization:alpha", account: fn::essai_id("jean"), mailbox: fn::essai_id("jean_inbox"), message: <string> $message.id, email_id: $message.email_id, size: 120, has_attachment: true, protection: "platform" }
         AND <datetime> $events[0].received_at == $message.received_at
-        AND $events[0].reception == { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+        AND $events[0].reception == { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
+        AND $events[0].spam == "not_scanned"
         AND ["@", "alpha.test", "ailleurs", "Devis", "jean"].all(|$word| !string::contains(string::replace($text, "auth_organization:alpha", ""), $word))
         AND (SELECT VALUE [producer, source] FROM event_outbox WHERE event_type = "mail.message.received") == [["lyxal_mail", $message.id]];
 };
@@ -384,7 +385,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
 -- en tant que: worker
 {
     LET $account = fn::essai_id("autre");
-    LET $junk = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 500, { targets: [{ special_use: "junk" }], reception: { spf: "fail", dkim: "none", dmarc: "fail", iprev: "fail", antivirus: "clean", spam: "none", tls: false } })] }).data.items[0].messages[0];
+    LET $junk = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 500, { targets: [{ special_use: "junk" }], reception: { spf: "fail", dkim: "none", dmarc: "fail", iprev: "fail", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: false } })] }).data.items[0].messages[0];
     LET $box = (SELECT role FROM ONLY $junk.mailbox);
     DELETE $junk.message;
     DELETE $junk.mailbox;
@@ -427,7 +428,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $source = (SELECT * FROM ONLY mail_message WHERE account = type::record(fn::essai_id("jean")) AND mailbox = type::record(fn::essai_id("jean_inbox")) LIMIT 1);
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
-        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: "none", tls: true },
+        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
         uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
     };
 };
@@ -438,7 +439,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $source = (SELECT * FROM ONLY mail_message WHERE account = type::record(fn::essai_id("jean")) AND mailbox = type::record(fn::essai_id("jean_inbox")) LIMIT 1);
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "append",
-        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: "none", tls: true },
+        reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
         uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
     };
 };
@@ -456,7 +457,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
 
 -- test: contrôle d'un élément (interne) : résultats de réception, sept champs exigés, mots de la RFC 8601 ; valeurs par défaut des facultatifs
 {
-    LET $full = { spf: "softfail", dkim: "policy", dmarc: "temperror", iprev: "permerror", antivirus: "clean", spam: "none", tls: false };
+    LET $full = { spf: "softfail", dkim: "policy", dmarc: "temperror", iprev: "permerror", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: false };
     LET $item = { content: "mail_content:essai", object: "storage_object:essai", received_at: d"2026-11-03T09:00:00Z", delivery_key: fn::essai_cle(1), envelope: {}, structure: {} };
     LET $reports = [$full, NONE, object::remove($full, "tls"), object::extend($full, { iprev: "neutral" }), object::extend($full, { domaine: "alpha.test" })]
         .map(|$reception| fn::mail_delivery_item_check(object::extend($item, { reception: $reception })));
@@ -503,7 +504,8 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $first = fn::mail_delivery_purge({ limit: 1 }).data;
     LET $second = fn::mail_delivery_purge({}).data;
     LET $third = fn::mail_delivery_purge({}).data;
-    RETURN $first == { removed: 1, seen_removed: 0 } AND $second == { removed: 1, seen_removed: 0 } AND $third == { removed: 0, seen_removed: 0 }
+    LET $nothing = { seen_removed: 0, spam_samples_removed: 0, spam_reputation_removed: 0 };
+    RETURN $first == object::extend({ removed: 1 }, $nothing) AND $second == object::extend({ removed: 1 }, $nothing) AND $third == object::extend({ removed: 0 }, $nothing)
         AND !record::exists(fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(702)))
         AND array::len(SELECT VALUE id FROM mail_delivery) == $kept AND $kept > 30
         AND fn::mail_delivery_purge({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS";
