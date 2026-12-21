@@ -2919,7 +2919,12 @@ class Generator:
         parsed = urlparse(server)
         if parsed.scheme != "https" or not parsed.hostname:
             raise GenerateError(f"servers de l'opération : adresse HTTPS absolue attendue ({server})")
-        return None if parsed.netloc == urlparse(self.base).netloc else server
+        # Hôte à étiquettes d'adresse (`{environment}.exemple.fr`) : un serveur de l'opération qui
+        # en est une valeur est celui du connecteur, sinon l'étiquette choisie par la connexion
+        # serait ignorée
+        template = re.escape(urlparse(self.base).netloc).replace(r"\{", "{").replace(r"\}", "}")
+        same = re.fullmatch(re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", template), parsed.netloc)
+        return None if same else server
 
     def operation_base_path(self, raw: dict, base_path: str) -> str:
         own = self.operation_base(raw)

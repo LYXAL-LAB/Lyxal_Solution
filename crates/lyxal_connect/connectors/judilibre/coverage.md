@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:89824bd097eff215effd7b81d91c4ee92b12a46c548f2f49d69987338bae850b`
 * Source : https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/dev/public/JUDILIBRE-public.json (version 1.2.5, téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description ni par le dépôt (Licence Ouverte 2.0 pour les décisions, conditions générales d'utilisation de PISTE) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 7 générées, 1 exclues
 
 ## Opérations couvertes
@@ -30,7 +30,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `1.2.5`).
+Version `0.1.1` (spécification `1.2.5`) : ajouts ou modifications compatibles.
+* Modifiées : `decision_get`, `decision_scan`, `decision_search`, `healthcheck_get`, `stats_get`, `taxonomy_get`, `transaction_history_list`
 
 ## Points à relire
 

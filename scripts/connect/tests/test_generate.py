@@ -491,6 +491,21 @@ class SeveralFiles(unittest.TestCase):
             with self.assertRaises(generate.GenerateError):
                 generate.read_spec(folder)
 
+    def test_operation_server_matching_address_labels_is_not_an_own_base(self):
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base = "https://{environment}.essai.lyxal.test/v1"
+        self.assertIsNone(generator.operation_base({"servers": [{"url": "https://bac-a-sable.essai.lyxal.test/v1"}]}))
+        self.assertEqual(
+            generator.operation_base({"servers": [{"url": "https://ailleurs.lyxal.test/v1"}]}),
+            "https://ailleurs.lyxal.test/v1",
+        )
+        generator.base = "https://api.essai.lyxal.test/v1"
+        self.assertIsNone(generator.operation_base({"servers": [{"url": "https://api.essai.lyxal.test/v2"}]}))
+        self.assertEqual(
+            generator.operation_base({"servers": [{"url": "https://apixessai.lyxal.test"}]}),
+            "https://apixessai.lyxal.test",
+        )
+
     def test_dated_version_segments_are_not_names(self):
         self.assertEqual(generate.derived_name("get", [("lit", "crm"), ("lit", "widgets"), ("lit", "2026-09")]), "crm_widget_list")
         self.assertEqual(generate.derived_name("get", [("lit", "widgets"), ("lit", "2027-03-beta"), ("param", "id")]), "widget_get")
