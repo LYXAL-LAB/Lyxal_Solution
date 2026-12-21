@@ -43,6 +43,18 @@
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED";
 };
 
+-- test: entrées : filtres à plusieurs valeurs, tri et include en un seul paramètre à virgules
+-- en tant que: runner
+{
+    LET $list = array::find(fn::test_connector_lucca().operations, |$o| $o.id = "employee_list");
+    LET $input = { id: "123,456", status: "active", sort: "-id", include: "embedded,totalCount", applicable_employment_starts_on_between: "2024-01-01--2024-12-31" };
+    LET $request = fn::connect_declared_request($list, { input: $input, config: {}, account: {}, language: "fr" });
+    RETURN fn::connect_input_check($input, $list.input).valid
+        AND !fn::connect_input_check({ id: ["123", "456"] }, $list.input).valid
+        AND !fn::connect_input_check({ id: "" }, $list.input).valid
+        AND $request.query == { id: "123,456", status: "active", sort: "-id", include: "embedded,totalCount", "applicableEmployment.startsOn.between": "2024-01-01--2024-12-31" };
+};
+
 -- test: account_whoami : requête, compte (hôte de l'adresse de la collection, domaine déclaré), erreurs
 -- en tant que: runner
 {

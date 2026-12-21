@@ -555,14 +555,17 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   une opération inconnue, une propriété absente du corps ou une valeur mal formée arrête la
   génération ; `never_required` : propriétés jamais exigées
   (`@odata.type`) ; `comma_lists` : paramètre de requête liste `style: form` sans `explode` lu
-  comme un texte à virgules (`$select`) ; `query_omitted` :
+  comme un texte à virgules (`$select`, filtres à plusieurs valeurs de Lucca), sans règle
+  d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant) ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
   `""` efface la valeur) ; `untyped_values` (`true`) : valeur sans type déclaré admise sous
   tout type JSON (`allowed_types`), au lieu d'un objet ou d'une liste bornés par leur taille
   sérialisée (Lucca : valeur d'un attribut, texte, nombre ou objet), noté dans le rapport ; `integers` :
-  paramètres de requête déclarés en texte lus comme entiers ; `max_depth` : niveaux d'objets
+  paramètres de requête déclarés en texte lus comme entiers, bornes `minimum` et `maximum` du
+  schéma texte gardées, sinon celles de `[inputs.integer_bounds]` (`<paramètre> = { minimum,
+  maximum }` : rang `debut` de l'Insee compté depuis 0), sinon entier positif ; `max_depth` : niveaux d'objets
   décrits champ par champ, 4 par défaut et au plus, un objet plus profond n'étant contrôlé que
   par sa taille sérialisée ; `deep_object` : paramètre de
   requête `style: deepObject` déplié, membres simples d'un objet en `nom[membre]`, liste en

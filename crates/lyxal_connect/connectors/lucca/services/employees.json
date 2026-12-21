@@ -34,33 +34,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -90,15 +67,10 @@
           "employee_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -106,34 +78,10 @@
           "legal_gender": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "unknown",
-                          "male",
-                          "female",
-                          "diverse"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -141,277 +89,10 @@
           "nationalities_country_codes": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "FRA",
-                          "ESP",
-                          "DEU",
-                          "CHE",
-                          "ITA",
-                          "GBR",
-                          "USA",
-                          "BEL",
-                          "CAN",
-                          "AFG",
-                          "ALA",
-                          "ALB",
-                          "DZA",
-                          "ASM",
-                          "AND",
-                          "AGO",
-                          "AIA",
-                          "ATA",
-                          "ATG",
-                          "ARG",
-                          "ARM",
-                          "ABW",
-                          "AUS",
-                          "AUT",
-                          "AZE",
-                          "BHS",
-                          "BHR",
-                          "BGD",
-                          "BRB",
-                          "BLR",
-                          "BLZ",
-                          "BEN",
-                          "BMU",
-                          "BTN",
-                          "BOL",
-                          "BIH",
-                          "BWA",
-                          "BVT",
-                          "BRA",
-                          "VGB",
-                          "IOT",
-                          "BRN",
-                          "BGR",
-                          "BFA",
-                          "BDI",
-                          "KHM",
-                          "CMR",
-                          "CPV",
-                          "CYM",
-                          "CAF",
-                          "TCD",
-                          "CHL",
-                          "CHN",
-                          "HKG",
-                          "MAC",
-                          "CXR",
-                          "CCK",
-                          "COL",
-                          "COM",
-                          "COG",
-                          "COD",
-                          "COK",
-                          "CRI",
-                          "CIV",
-                          "HRV",
-                          "CUB",
-                          "CYP",
-                          "CZE",
-                          "DNK",
-                          "DJI",
-                          "DMA",
-                          "DOM",
-                          "ECU",
-                          "EGY",
-                          "SLV",
-                          "GNQ",
-                          "ERI",
-                          "EST",
-                          "ETH",
-                          "FLK",
-                          "FRO",
-                          "FJI",
-                          "FIN",
-                          "GUF",
-                          "PYF",
-                          "ATF",
-                          "GAB",
-                          "GMB",
-                          "GEO",
-                          "GHA",
-                          "GIB",
-                          "GRC",
-                          "GRL",
-                          "GRD",
-                          "GLP",
-                          "GUM",
-                          "GTM",
-                          "GGY",
-                          "GIN",
-                          "GNB",
-                          "GUY",
-                          "HTI",
-                          "HMD",
-                          "VAT",
-                          "HND",
-                          "HUN",
-                          "ISL",
-                          "IND",
-                          "IDN",
-                          "IRN",
-                          "IRQ",
-                          "IRL",
-                          "IMN",
-                          "ISR",
-                          "JAM",
-                          "JPN",
-                          "JEY",
-                          "JOR",
-                          "KAZ",
-                          "KEN",
-                          "KIR",
-                          "PRK",
-                          "KOR",
-                          "KWT",
-                          "KGZ",
-                          "LAO",
-                          "LVA",
-                          "LBN",
-                          "LSO",
-                          "LBR",
-                          "LBY",
-                          "LIE",
-                          "LTU",
-                          "LUX",
-                          "MKD",
-                          "MDG",
-                          "MWI",
-                          "MYS",
-                          "MDV",
-                          "MLI",
-                          "MLT",
-                          "MHL",
-                          "MTQ",
-                          "MRT",
-                          "MUS",
-                          "MYT",
-                          "MEX",
-                          "FSM",
-                          "MDA",
-                          "MCO",
-                          "MNG",
-                          "MNE",
-                          "MSR",
-                          "MAR",
-                          "MOZ",
-                          "MMR",
-                          "NAM",
-                          "NRU",
-                          "NPL",
-                          "NLD",
-                          "NCL",
-                          "NZL",
-                          "NIC",
-                          "NER",
-                          "NGA",
-                          "NIU",
-                          "NFK",
-                          "MNP",
-                          "NOR",
-                          "OMN",
-                          "PAK",
-                          "PLW",
-                          "PSE",
-                          "PAN",
-                          "PNG",
-                          "PRY",
-                          "PER",
-                          "PHL",
-                          "PCN",
-                          "POL",
-                          "PRT",
-                          "PRI",
-                          "QAT",
-                          "REU",
-                          "ROU",
-                          "RUS",
-                          "RWA",
-                          "BLM",
-                          "SHN",
-                          "KNA",
-                          "LCA",
-                          "MAF",
-                          "SXM",
-                          "SPM",
-                          "VCT",
-                          "WSM",
-                          "SMR",
-                          "STP",
-                          "SAU",
-                          "SEN",
-                          "SRB",
-                          "SYC",
-                          "SLE",
-                          "SGP",
-                          "SVK",
-                          "SVN",
-                          "SLB",
-                          "SOM",
-                          "ZAF",
-                          "SGS",
-                          "SSD",
-                          "LKA",
-                          "SDN",
-                          "SUR",
-                          "SJM",
-                          "SWZ",
-                          "SWE",
-                          "SYR",
-                          "TWN",
-                          "TJK",
-                          "TZA",
-                          "THA",
-                          "TLS",
-                          "TGO",
-                          "TKL",
-                          "TON",
-                          "TTO",
-                          "TUN",
-                          "TUR",
-                          "TKM",
-                          "TCA",
-                          "TUV",
-                          "UGA",
-                          "UKR",
-                          "ARE",
-                          "UMI",
-                          "URY",
-                          "UZB",
-                          "VUT",
-                          "VEN",
-                          "VNM",
-                          "VIR",
-                          "WLF",
-                          "ESH",
-                          "YEM",
-                          "ZMB",
-                          "ZWE"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -487,33 +168,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -590,33 +248,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1188,33 +823,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1255,15 +867,10 @@
           "id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1271,29 +878,10 @@
           "email": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "required_string",
-                      "options": {
-                        "min_length": 3,
-                        "max_length": 255
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1301,33 +889,10 @@
           "status": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "active",
-                          "upcoming",
-                          "deactivated"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1335,15 +900,10 @@
           "applicable_employment_legal_entity_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1351,15 +911,10 @@
           "applicable_employment_remote_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1415,15 +970,10 @@
           "applicable_employment_template_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1431,32 +981,10 @@
           "applicable_employment_template_term": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "permanent",
-                          "fixed"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1464,15 +992,10 @@
           "applicable_job_position_remote_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1480,15 +1003,10 @@
           "applicable_job_position_business_establishment_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1496,15 +1014,10 @@
           "applicable_job_position_department_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1512,15 +1025,10 @@
           "applicable_job_position_manager_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1528,15 +1036,10 @@
           "applicable_job_position_job_qualification_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1544,15 +1047,10 @@
           "applicable_job_position_occupation_category_id": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1560,36 +1058,10 @@
           "sort": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 100
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "id",
-                          "-id",
-                          "familyName",
-                          "-familyName",
-                          "createdAt",
-                          "-createdAt"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1704,33 +1176,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2483,33 +1932,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2586,33 +2012,10 @@
           "include": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "embedded",
-                          "links",
-                          "totalCount"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]

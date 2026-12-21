@@ -1988,9 +1988,14 @@ class GraphPermissions:
         return names[0] if names else None
 
 
+# Marque du schéma texte d'une liste à virgules ([inputs] comma_lists), jamais écrite dans un paquet
+COMMA_LIST = "x-lyxal-comma-list"
+
+
 def identifier_rule(name: str, schema: dict, plain: frozenset[str] = frozenset()) -> dict | None:
     """Identifiant propre déduit du nom (à relire) ; aucun pour un nom de `plain` ([inputs] plain)."""
-    if name in plain:
+    if name in plain or schema.get(COMMA_LIST):
+        # Liste à virgules ([inputs] comma_lists) : plusieurs valeurs, jamais un identifiant seul
         return None
     low = name.lower()
     if re.search(r"(^|_)iban($|_)", low):
@@ -2600,6 +2605,19 @@ class Generator:
         if not isinstance(depth, int) or isinstance(depth, bool) or not 1 <= depth <= MAX_DEPTH:
             raise GenerateError(f"[inputs] max_depth : entier de 1 à {MAX_DEPTH} attendu")
         self.ctx.max_depth = depth
+        integers = inputs_settings.get("integers", [])
+        if not isinstance(integers, list) or not all(isinstance(n, str) and n for n in integers):
+            raise GenerateError("[inputs] integers : liste de noms de paramètres de requête attendue")
+        # Bornes d'un paramètre de [inputs] integers quand la spécification n'en déclare pas
+        # ([inputs.integer_bounds] : { <paramètre> = { minimum, maximum } } ; rang debut de
+        # l'Insee compté depuis 0)
+        self.integer_bounds: dict[str, dict[str, int]] = inputs_settings.get("integer_bounds", {})
+        if not isinstance(self.integer_bounds, dict) or not all(
+                name in integers and isinstance(b, dict) and b and set(b) <= {"minimum", "maximum"}
+                and all(isinstance(v, int) and not isinstance(v, bool) for v in b.values())
+                and ("minimum" not in b or "maximum" not in b or b["minimum"] <= b["maximum"])
+                for name, b in self.integer_bounds.items()):
+            raise GenerateError("[inputs.integer_bounds] : { <paramètre de [inputs] integers> = { minimum, maximum } } attendu")
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -3039,6 +3057,21 @@ class Generator:
         self.ctx.note("errors", f"{name} : aucune forme d'erreur reconnue (http_status)")
         return {"style": "http_status"}
 
+    def integer_schema(self, name: str, source: dict) -> dict:
+        """Schéma entier d'un paramètre de requête déclaré en texte ([inputs] integers)."""
+        schema: dict = {"type": "integer"}
+        # Bornes portées par le schéma texte de la spécification (minimum et maximum de l'Insee)
+        for key in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):
+            value = source.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                schema[key] = value
+        configured = self.integer_bounds.get(name, {})
+        if "minimum" not in schema and "exclusiveMinimum" not in schema:
+            schema["minimum"] = configured.get("minimum", 1)
+        if "maximum" not in schema and "exclusiveMaximum" not in schema and "maximum" in configured:
+            schema["maximum"] = configured["maximum"]
+        return schema
+
     def fixed_headers(self) -> dict[str, str]:
         """En-têtes littéraux ajoutés à chaque opération (`[headers]` : version de l'API, type
         accepté), noms en minuscules ; jamais un en-tête réservé au transport ni une liaison."""
@@ -3226,7 +3259,7 @@ class Generator:
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
         comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
-        model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
+        model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
             if where == "cookie":
@@ -3254,16 +3287,18 @@ class Generator:
             schema = parameter.get("schema") or {}
             resolved = self.spec.flatten(schema)[0]
             if where == "query" and original in integers and resolved.get("type") == "string":
-                # Numéro ou taille de page déclaré en texte par la spécification ([inputs]
-                # integers) : lu comme un entier positif (pagination page_number)
-                schema = resolved = {"type": "integer", "minimum": 1}
+                # Numéro, taille ou rang de page déclaré en texte par la spécification ([inputs]
+                # integers) : lu comme un entier, bornes de la spécification gardées, sinon celles
+                # des réglages ([inputs.integer_bounds]), sinon entier positif (page_number)
+                schema = resolved = self.integer_schema(original, resolved)
                 self.ctx.note("inputs", f"{where_label}.{original} : texte de la spécification lu comme un entier (réglages [inputs] integers)")
             if where == "query" and comma_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
                     and parameter.get("style", "form") == "form":
                 # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
                 # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
                 # jamais un paramètre répété
-                schema = resolved = {"type": "string", "minLength": 1}
+                schema = resolved = {"type": "string", "minLength": 1, COMMA_LIST: True}
+                model["comma_lists"].add((where, original))
                 self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
             if where == "query" and deep_object and parameter.get("style") == "deepObject":
                 # Paramètre deepObject lu en clés à crochets ([inputs] deep_object, Stripe) :
@@ -3458,6 +3493,9 @@ class Generator:
                 values[field_name] = found[1]
             elif fields[field_name].get("required"):
                 values[field_name] = synthesize(self.spec, parameter.get("schema") or {}, field_name)
+            if key in model.get("comma_lists", ()) and isinstance(values.get(field_name), list):
+                # Liste à virgules ([inputs] comma_lists) : valeurs de l'exemple écrites « a,b »
+                values[field_name] = ",".join(as_text(v) for v in values[field_name] if v is not None)
         pagination = model["pagination"] or {}
         size = pagination.get("size")
         if isinstance(size, str) and size.startswith("input."):

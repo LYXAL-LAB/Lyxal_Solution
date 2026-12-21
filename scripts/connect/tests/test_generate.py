@@ -646,6 +646,71 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_query_integers_keep_bounds(self):
+        # Rang et nombre déclarés en texte (Insee Sirene) : bornes de la spécification gardées
+        # (rang compté depuis 0), sinon celles de [inputs.integer_bounds], sinon entier positif
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "debut", "in": "query", "schema": {"type": "string", "minimum": 0, "maximum": 10000}},
+            {"name": "nombre", "in": "query", "schema": {"type": "string"}},
+            {"name": "page", "in": "query", "schema": {"type": "string"}},
+        ]
+        spec["paths"]["/v1/widgets"]["post"]["parameters"] = [{"name": "debut", "in": "query", "schema": {"type": "string"}}]
+        settings = SETTINGS.replace("[test]", '[inputs]\nintegers = ["debut", "nombre", "page"]\n\n'
+                                    '[inputs.integer_bounds]\ndebut = { minimum = 0 }\nnombre = { minimum = 0, maximum = 1000 }\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            fields = operations["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 10000}}])
+            self.assertEqual(fields["nombre"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0, "max_value": 1000}}])
+            self.assertEqual(fields["page"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1}}])
+            create = operations["widget_create"]["input"]["fields"]
+            self.assertEqual(create["debut"]["pipeline"], [{"rule": "integer", "options": {"min_value": 0}}])
+        finally:
+            workspace.close()
+        for bad in ('[inputs]\nintegers = "debut"\n', '[inputs]\nintegers = ["debut"]\n\n[inputs.integer_bounds]\nnombre = { minimum = 0 }\n',
+                    '[inputs]\nintegers = ["debut"]\n\n[inputs.integer_bounds]\ndebut = { minimum = "0" }\n',
+                    '[inputs]\nintegers = ["debut"]\n\n[inputs.integer_bounds]\ndebut = { minimum = 5, maximum = 1 }\n',
+                    '[inputs]\nintegers = ["debut"]\n\n[inputs.integer_bounds]\ndebut = { default = 0 }\n'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
+    def test_comma_lists_examples_and_names(self):
+        # Filtres à plusieurs valeurs form sans explode (Lucca) : texte à virgules, exemple de la
+        # liste écrit « a,b » dans le cas, aucune règle d'identifiant déduite du nom (codes de pays
+        # en liste), liste explode gardée en liste
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "id", "in": "query", "style": "form", "explode": False,
+             "schema": {"type": "array", "items": {"type": "string", "minLength": 1}, "examples": [["123", "456"]]}},
+            {"name": "countryCode", "in": "query", "style": "form", "explode": False,
+             "schema": {"type": "array", "items": {"type": "string", "enum": ["FRA", "DEU"]}}, "example": ["FRA", "DEU"]},
+            {"name": "tag", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}, "example": ["a", "b"]},
+        ]
+        settings = SETTINGS.replace("[test]", "[inputs]\ncomma_lists = true\n\n[test]")
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["id"]["pipeline"], [{"rule": "required_string", "options": {"min_length": 1, "max_length": 4096}}])
+            self.assertEqual(fields["country_code"]["pipeline"][0]["rule"], "required_string")
+            self.assertEqual(fields["tag"]["pipeline"][0]["rule"], "array_of_strings")
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["id"], "123,456")
+            self.assertEqual(case["input"]["country_code"], "FRA,DEU")
+            self.assertEqual(case["request"]["query"]["id"], "123,456")
+            self.assertEqual(case["request"]["query"]["countryCode"], "FRA,DEU")
+            self.assertEqual(case["request"]["query"]["tag"], ["a", "b"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertNotIn("country_code_iso2", coverage)
+        finally:
+            workspace.close()
+
     def test_joined_path_segments(self):
         # Identifiant suivi d'une action collée ({name}:batchUpdate de Google) : paramètre puis
         # suffixe, segment composé dans la déclaration, nom dérivé inchangé
