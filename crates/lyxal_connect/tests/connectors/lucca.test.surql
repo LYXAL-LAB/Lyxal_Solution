@@ -47,9 +47,9 @@
 -- en tant que: runner
 {
     LET $list = array::find(fn::test_connector_lucca().operations, |$o| $o.id = "employee_list");
-    LET $input = { id: "123,456", status: "active", sort: "-id", include: "embedded,totalCount", applicable_employment_starts_on_between: "2024-01-01--2024-12-31" };
-    LET $request = fn::connect_declared_request($list, { input: $input, config: {}, account: {}, language: "fr" });
-    RETURN fn::connect_input_check($input, $list.input).valid
+    LET $values = { id: "123,456", status: "active", sort: "-id", include: "embedded,totalCount", applicable_employment_starts_on_between: "2024-01-01--2024-12-31" };
+    LET $request = fn::connect_declared_request($list, { input: $values, config: {}, account: {}, language: "fr" });
+    RETURN fn::connect_input_check($values, $list.input).valid
         AND !fn::connect_input_check({ id: ["123", "456"] }, $list.input).valid
         AND !fn::connect_input_check({ id: "" }, $list.input).valid
         AND $request.query == { id: "123,456", status: "active", sort: "-id", include: "embedded,totalCount", "applicableEmployment.startsOn.between": "2024-01-01--2024-12-31" };
