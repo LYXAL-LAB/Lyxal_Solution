@@ -209,6 +209,27 @@ fn declaration_rules() {
         &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id", ":a/b"] }]),
         "http.path",
     );
+    // Barre oblique finale : chemin non vide, booléen seulement ; segment vide toujours refusé
+    check(
+        &|s| {
+            s["operations"][2]["http"]["path"] = json!([]);
+            s["operations"][2]["http"]["trailing_slash"] = json!(true);
+        },
+        "http.trailing_slash",
+    );
+    let mut files = echo_files();
+    edit_service(&mut files, |s| {
+        s["operations"][2]["http"]["trailing_slash"] = json!("oui");
+    });
+    let violations = refused(files);
+    assert!(
+        has(&violations, "json", "expected a boolean"),
+        "{violations:?}"
+    );
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!(["items", ""]),
+        "http.path",
+    );
     // message_send : fonctions propres absentes ou non déclarées
     check(
         &|s| s["operations"][1]["functions"] = json!({ "request": true }),

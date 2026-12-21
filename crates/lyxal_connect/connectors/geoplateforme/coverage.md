@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:e8e81a290c36ac2d287fa9b2f94d23daaefe9d2b58f0f56ed8e31391a0e6ea2d`
 * Source : https://data.geopf.fr/geocodage/openapi.yaml, https://data.geopf.fr/geocodage/completion/openapi.yaml et https://data.geopf.fr/recherche/v3/api-docs (téléchargées le 2026-12-21, non recopiées)
 * Licence de la spécification : Licence Ouverte 2.0 (géocodage, autocomplétion) ; aucune licence déclarée (recherche) : non recopiées dans le dépôt, lues pour les noms, chemins et schémas
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 11 générées, 12 exclues
 
 ## Opérations couvertes
@@ -45,17 +45,18 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `1.0.0`).
+Version `0.1.1` (spécification `1.0.0`) : ajouts ou modifications compatibles.
+* Modifiées : `address_autocomplete`
 
 ## Points à relire
 
 - [x] `auth` : moyens none : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai geocoding_capabilities_get ; « qui suis-je » absent
-- [x] `cases` : address_autocomplete : exemple du paramètre type contraire à son schéma, écarté
+- [x] `cases` : address_autocomplete : entrées du cas fixées par les réglages (bbox, lonlat) ; address_autocomplete : exemple du paramètre type contraire à son schéma, écarté
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `effects` : POST /recherche/api/indexes/{index} : effet read imposé par les réglages
 - [x] `errors` : address_autocomplete : aucune forme d'erreur reconnue (http_status) ; address_reverse : aucune forme d'erreur reconnue (http_status) ; address_search : aucune forme d'erreur reconnue (http_status) ; autocomplete_capabilities_get : aucune forme d'erreur reconnue (http_status) ; geocoding_capabilities_get : aucune forme d'erreur reconnue (http_status) ; index_document_get : aucune forme d'erreur reconnue (http_status) ; index_list : aucune forme d'erreur reconnue (http_status) ; index_offering_get : aucune forme d'erreur reconnue (http_status) ; index_search : aucune forme d'erreur reconnue (http_status) ; index_suggest : aucune forme d'erreur reconnue (http_status) ; index_suggest_autocomplete : aucune forme d'erreur reconnue (http_status)
 - [x] `i18n` : clés lyxal_i18n connect.geoplateforme.name, connect.geoplateforme.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : address_autocomplete.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_autocomplete.depcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_autocomplete.zipcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.category : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.postcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.category : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.depcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.postcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée)
+- [x] `inputs` : address_autocomplete.bbox : motif remplacé par les réglages ([inputs.patterns]) ; address_autocomplete.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_autocomplete.depcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_autocomplete.lonlat : motif remplacé par les réglages ([inputs.patterns]) ; address_autocomplete.zipcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.category : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_reverse.postcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.category : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.citycode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.depcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; address_search.postcode : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée)
 - [x] `license` : licence de la spécification : Licence Ouverte 2.0 (géocodage, autocomplétion) ; aucune licence déclarée (recherche) : non recopiées dans le dépôt, lues pour les noms, chemins et schémas
 - [x] `pagination` : address_autocomplete : liste sans pagination reconnue (none) ; address_reverse : liste sans pagination reconnue (none) ; address_search : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"level": "installation", "per_second": 50} (documentation du service) et limites des réponses (4 Mio)

@@ -1761,8 +1761,9 @@ cryptographique ni dépendance nouvelle) ; tout le reste est reporté avec sa ra
   | `bodacc`, `boamp`, `journal_officiel`, `annuaire_administration`, `open_urssaf`, `data_economie`, `info_financiere` | 7 chacun (9 exclues chacun) | Explore API v2.1 d'Opendatasoft de chaque portail, « Copyright Opendatasoft » : téléchargée |
   | `data_ademe`, `data_laposte` | 17 chacun (62 exclues chacun) | API Data Fair de chaque instance, sans licence : téléchargée |
   | `mon_entreprise` | 6 | OpenAPI de l'Urssaf, sans licence : téléchargée |
+  | `rnb` | 18 (11 exclues) | OpenAPI du Référentiel national des bâtiments, sans licence : téléchargée |
 
-  Quinze connecteurs, 156 opérations. Un cas enregistré par opération, plus un `404` et un `429`
+  Seize connecteurs, 174 opérations (`api_carto` et `geoplateforme` en `0.1.1`, motifs relus). Un cas enregistré par opération, plus un `404` et un `429`
   par service, rejoués (`recorded_cases_lot_c2`) ; `tests/connectors/<id>.test.surql`.
 * **Un connecteur par portail** (Opendatasoft, Data Fair) : une étiquette d'adresse ne remplace
   qu'un label DNS ou un segment de chemin ; les portails ont des domaines propres et un suffixe
@@ -1780,14 +1781,22 @@ cryptographique ni dépendance nouvelle) ; tout le reste est reporté avec sa ra
   hôte à chemins différents (adresse au plus long chemin commun, chemins préfixés) ; extension
   collée à un paramètre de chemin (`{annee}.json`) ; `[inputs.defaults.<opération>]` (valeur par
   défaut d'un paramètre : opération d'essai appelable sans entrée) ; codes de réponse YAML entiers
-  ramenés au texte ; `collectionFormat` des listes de requête de Swagger 2.0.
+  ramenés au texte ; `collectionFormat` des listes de requête de Swagger 2.0 ;
+  `[inputs.patterns]` (motif d'un paramètre remplacé, par nom : motif ancré `^…$`, compilé, sans
+  anticipation ni référence arrière, paramètre inconnu ou qui n'est pas un texte refusé ; codes
+  de la Corse de l'API Carto, longitudes négatives de la Géoplateforme) ; `[paths]
+  trailing_slash` (barre oblique finale des chemins de la description gardée ; classe
+  `LotC2Complements`).
+* **Format déclaré** (validé par le CTO le 2026-12-21, délégation) : `http.trailing_slash`
+  (booléen, chemin non vide) rendu par `fn::connect_declared_request`, contrôlé par
+  `ConnectorPackage` et `RequestDescription` (jamais avec une adresse complète ni un chemin
+  vide), barre finale posée par `ConnectClient` (segment vide ajouté au transport seulement ; un
+  segment vide, `.` ou `..` reste refusé partout).
 * **Primitives** : aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound`.
-* **Reportés** (README, ROADMAP, inventaire) : RNB (barre oblique finale des chemins exigée, `301`
-  sinon : extension du format déclaré, segment final vide, **à soumettre au CTO**), Gels des
-  avoirs (hôte injoignable le 2026-12-21), Sitadel (aucune description lisible par machine),
-  Cadastre d'Etalab (fichiers entiers).
-* **Questions ouvertes au CTO** : barre oblique finale des chemins déclarés (RNB, et toute API
-  Django REST Framework) ; pagination par décalage sans indicateur de fin ni taille par défaut
+* **Reportés** (README, ROADMAP, inventaire) : Gels des avoirs (hôte injoignable le 2026-12-21),
+  Sitadel (aucune description lisible par machine), Cadastre d'Etalab (fichiers entiers) ;
+  écritures du RNB (jeton de compte).
+* **Questions ouvertes au CTO** : pagination par décalage sans indicateur de fin ni taille par défaut
   documentée (API Carto : laissée à l'appelant) ; règle `uuid` du Core pour un texte (signalée
   par le générateur, remplacée par `regex` dans la Géoplateforme, comme avant).
 * **Écarts au plan** : README, « Décisions prises au lot C2, absentes du plan ».

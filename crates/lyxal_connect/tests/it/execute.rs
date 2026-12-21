@@ -25,8 +25,8 @@ use lyxal_connect::{
     API_CARTO, API_GEO, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX,
     DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT, INFO_FINANCIERE, INSEE_SIRENE,
     JOURNAL_OFFICIEL, JOURS_FERIES, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT,
-    PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO,
-    TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
+    PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -128,6 +128,7 @@ const HOSTS: &[&str] = &[
     "data.ademe.fr",
     "data.laposte.fr",
     "mon-entreprise.urssaf.fr",
+    "rnb-api.beta.gouv.fr",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1411,6 +1412,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "data_ademe",
         "data_laposte",
         "mon_entreprise",
+        "rnb",
     ],
     &[
         "http",
@@ -1458,6 +1460,7 @@ fn package(id: &str) -> EmbeddedPackage {
         "data_ademe" => DATA_ADEME,
         "data_laposte" => DATA_LAPOSTE,
         "mon_entreprise" => MON_ENTREPRISE,
+        "rnb" => RNB,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,

@@ -155,10 +155,9 @@ C1 :
 
 Compléments du lot C2 :
 
-* RNB (Référentiel national des bâtiments) : barre oblique finale des chemins (le service répond
-  `301` sans elle, redirection jamais suivie) ; extension du format déclaré à soumettre au CTO
-  (segment final vide, refusé aujourd'hui par `RequestDescription`), puis lectures ouvertes
-  (18 opérations, réglages prêts) ; écritures par jeton de compte (`Token …`, moyen à ajouter).
+* RNB (Référentiel national des bâtiments) : écritures (création, modification, fusion, scission
+  de bâtiments) par jeton de compte (`Token …` dans `Authorization`, moyen à ajouter) ; bac à
+  sable `sandbox.rnb-api.beta.gouv.fr`.
 * Gels des avoirs (DG Trésor) : hôte injoignable le 2026-12-21, à reprendre.
 * Sitadel (permis de construire, SDES) : aucune description lisible par machine trouvée (API
   DiDo) ; à reprendre quand elle sera publiée.

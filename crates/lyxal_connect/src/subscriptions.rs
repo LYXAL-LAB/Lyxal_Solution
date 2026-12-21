@@ -236,6 +236,7 @@ fn json_request(method: &str, path: Vec<String>, body: Option<Value>) -> Request
     RequestDescription {
         method: method.to_string(),
         path,
+        trailing_slash: false,
         url: None,
         base_url: None,
         query: Vec::new(),
@@ -617,6 +618,7 @@ async fn stripe_create(
     let request = RequestDescription {
         method: "POST".to_string(),
         path: vec!["webhook_endpoints".to_string()],
+        trailing_slash: false,
         url: None,
         base_url: None,
         query: Vec::new(),

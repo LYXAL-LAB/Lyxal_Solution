@@ -358,6 +358,11 @@ pub struct Http {
     /// Segments du chemin (liaison ou littéral chacun).
     #[serde(default)]
     pub path: Vec<Value>,
+    /// Barre oblique finale ajoutée après le dernier segment (chemin non vide) : fournisseur
+    /// qui l'exige et répond par une redirection sans elle (Django REST Framework, RNB), les
+    /// redirections n'étant jamais suivies. Aucun segment vide n'est admis pour autant.
+    #[serde(default)]
+    pub trailing_slash: bool,
     /// Paramètres de requête (liaison ou littéral ; absent : omis).
     #[serde(default)]
     pub query: BTreeMap<String, Value>,

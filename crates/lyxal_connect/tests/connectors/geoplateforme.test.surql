@@ -32,3 +32,13 @@
         AND $found.ok AND array::len($found.data.output.search) = 1
         AND $throttled.error.code = "CONNECT_REMOTE_RATE_LIMITED";
 };
+
+-- test: coordonnées négatives de l'autocomplétion acceptées (motifs des réglages)
+-- en tant que: runner
+{
+    LET $pkg = fn::test_connector_geoplateforme();
+    LET $check = |$input: object| fn::connect_input_check($input, (array::find($pkg.operations, |$o| $o.id = "address_autocomplete")).input).valid;
+    RETURN $check({ text: "Brest", lonlat: "-4.48,48.39" }) AND $check({ text: "Pointe", bbox: "-61.9,15.8,-61.0,16.6" })
+        AND $check({ text: "Lyon", lonlat: "4.83,45.76" })
+        AND !$check({ text: "Brest", lonlat: "-4.48;48.39" }) AND !$check({ text: "Pointe", bbox: "-61.9,15.8,-61.0" });
+};
