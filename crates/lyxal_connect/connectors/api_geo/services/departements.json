@@ -1,0 +1,273 @@
+{
+  "operations": [
+    {
+      "id": "departement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des départements",
+        "en": "Search departments"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "departements"
+        ],
+        "query": {
+          "code": "input.code",
+          "codeRegion": "input.code_region",
+          "nom": "input.nom",
+          "zone": "input.zone",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "departement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un département",
+        "en": "Read a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "departements",
+          "input.code"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "departement_commune_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les communes d'un département",
+        "en": "List the municipalities of a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "geojson"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "geometry": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "centre",
+                    "contour",
+                    "mairie",
+                    "bbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "departements",
+          "input.code",
+          "communes"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "format": "input.format",
+          "geometry": "input.geometry"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "region_departement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les départements d'une région",
+        "en": "List the departments of a region"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "regions",
+          "input.code",
+          "departements"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

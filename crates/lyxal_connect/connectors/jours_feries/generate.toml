@@ -1,0 +1,60 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur jours_feries (lot C2 ; plan
+# §8.1 septies). API Jours fériés de la DINUM (calendrier.api.gouv.fr/jours-feries), générée depuis
+# la description OpenAPI publiée par le service, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/jours_feries --spec <fichier>.yml
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+[connector]
+id = "jours_feries"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://api.gouv.fr/les-api/jours-feries"
+
+[source]
+url = "https://calendrier.api.gouv.fr/jours-feries/openapi.yml (téléchargée le 2026-12-21, non recopiée)"
+download = "https://calendrier.api.gouv.fr/jours-feries/openapi.yml"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Service ouvert, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Une seule ressource : jours fériés d'une zone (métropole, Alsace-Moselle, outre-mer)
+[services]
+default = "holidays"
+
+[services.labels.holidays]
+fr = "Jours fériés"
+en = "Public holidays"
+
+# Débit non documenté : aucun débit déclaré (reprises sur 429 et Retry-After)
+
+# Essai : jours fériés de la métropole (zone par défaut des deux opérations : métropole)
+[inputs.defaults.holiday_zone_list]
+zone = "metropole"
+
+[inputs.defaults.holiday_year_list]
+zone = "metropole"
+
+[test]
+operation = "holiday_zone_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+holiday_zone_list = "Lister les jours fériés d'une zone (20 ans passés, 5 ans à venir)"
+holiday_year_list = "Lister les jours fériés d'une zone pour une année"
+
+[labels_en]
+holiday_zone_list = "List the public holidays of a zone (20 years back, 5 years ahead)"
+holiday_year_list = "List the public holidays of a zone for a year"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /{zone}.json" = "holiday_zone_list"
+"GET /{zone}/{annee}.json" = "holiday_year_list"

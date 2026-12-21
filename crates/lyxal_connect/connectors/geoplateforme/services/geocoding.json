@@ -1,0 +1,543 @@
+{
+  "operations": [
+    {
+      "id": "geocoding_capabilities_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les capacités du service de géocodage",
+        "en": "Read the capabilities of the geocoding service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geocodage",
+          "getCapabilities"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_reverse",
+      "effect": "read",
+      "labels": {
+        "fr": "Géocodage inverse : adresses ou parcelles proches d'un point",
+        "en": "Reverse geocoding: addresses or parcels near a point"
+      },
+      "input": {
+        "fields": {
+          "searchgeom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "address",
+                    "poi",
+                    "parcel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "returntruegeometry": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "postcode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "citycode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "housenumber",
+                    "street",
+                    "locality",
+                    "municipality"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "departmentcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "municipalitycode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "oldmunicipalitycode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "districtcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sheet": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geocodage",
+          "reverse"
+        ],
+        "query": {
+          "searchgeom": "input.searchgeom",
+          "lon": "input.lon",
+          "lat": "input.lat",
+          "index": "input.index",
+          "limit": "input.limit",
+          "returntruegeometry": "input.returntruegeometry",
+          "postcode": "input.postcode",
+          "citycode": "input.citycode",
+          "type": "input.type",
+          "city": "input.city",
+          "category": "input.category",
+          "departmentcode": "input.departmentcode",
+          "municipalitycode": "input.municipalitycode",
+          "oldmunicipalitycode": "input.oldmunicipalitycode",
+          "districtcode": "input.districtcode",
+          "section": "input.section",
+          "number": "input.number",
+          "sheet": "input.sheet"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "reverse"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Géocoder une adresse, un lieu-dit ou une parcelle (BAN, cadastre)",
+        "en": "Geocode an address, locality or parcel (BAN, cadastre)"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "autocomplete": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "address",
+                    "poi",
+                    "parcel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "returntruegeometry": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "postcode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "citycode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "depcode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "housenumber",
+                    "street",
+                    "locality",
+                    "municipality"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "departmentcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "municipalitycode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "oldmunicipalitycode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "districtcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sheet": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geocodage",
+          "search"
+        ],
+        "query": {
+          "q": "input.q",
+          "autocomplete": "input.autocomplete",
+          "index": "input.index",
+          "limit": "input.limit",
+          "lat": "input.lat",
+          "lon": "input.lon",
+          "returntruegeometry": "input.returntruegeometry",
+          "postcode": "input.postcode",
+          "citycode": "input.citycode",
+          "depcode": "input.depcode",
+          "type": "input.type",
+          "city": "input.city",
+          "category": "input.category",
+          "departmentcode": "input.departmentcode",
+          "municipalitycode": "input.municipalitycode",
+          "oldmunicipalitycode": "input.oldmunicipalitycode",
+          "districtcode": "input.districtcode",
+          "section": "input.section",
+          "number": "input.number",
+          "sheet": "input.sheet"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

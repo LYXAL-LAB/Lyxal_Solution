@@ -1,0 +1,195 @@
+{
+  "operations": [
+    {
+      "id": "address_autocomplete",
+      "effect": "read",
+      "labels": {
+        "fr": "Compléter une saisie d'adresse ou de lieu",
+        "en": "Complete an address or place entry"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "terr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "poi_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "depcode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "zipcode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "citycode": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "lonlat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+\\.?\\d*\\,\\d+\\.?\\d*$"
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PositionOfInterest",
+                    "StreetAddress",
+                    "PositionOfInterest,StreetAddress"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "maximum_responses": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "bbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+\\.?\\d*\\,\\d+\\.?\\d*\\,\\d+\\.?\\d*\\,\\d+\\.?\\d*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geocodage",
+          "completion"
+        ],
+        "query": {
+          "text": "input.text",
+          "terr": "input.terr",
+          "poiType": "input.poi_type",
+          "depcode": "input.depcode",
+          "zipcode": "input.zipcode",
+          "citycode": "input.citycode",
+          "lonlat": "input.lonlat",
+          "type": "input.type",
+          "maximumResponses": "input.maximum_responses",
+          "bbox": "input.bbox"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "completion"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "autocomplete_capabilities_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les capacités du service d'autocomplétion",
+        "en": "Read the capabilities of the autocompletion service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geocodage",
+          "completion",
+          "getCapabilities"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

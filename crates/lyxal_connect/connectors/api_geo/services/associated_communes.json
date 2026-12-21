@@ -1,0 +1,241 @@
+{
+  "operations": [
+    {
+      "id": "associated_commune_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des communes associées ou déléguées",
+        "en": "Search associated or delegated municipalities"
+      },
+      "input": {
+        "fields": {
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_epci": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_departement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "geojson"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "geometry": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "centre",
+                    "contour",
+                    "bbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "communes_associees_deleguees"
+        ],
+        "query": {
+          "lat": "input.lat",
+          "lon": "input.lon",
+          "nom": "input.nom",
+          "code": "input.code",
+          "codeEpci": "input.code_epci",
+          "codeDepartement": "input.code_departement",
+          "codeRegion": "input.code_region",
+          "type": "input.type",
+          "fields": "input.fields",
+          "format": "input.format",
+          "geometry": "input.geometry"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "associated_commune_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une commune associée ou déléguée",
+        "en": "Read an associated or delegated municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "geojson"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "geometry": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "centre",
+                    "contour",
+                    "bbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "communes_associees_deleguees",
+          "input.code"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "format": "input.format",
+          "geometry": "input.geometry"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur api_geo (lot C2 ; plan §8.1
+# septies). API Géo de la DINUM (geo.api.gouv.fr : communes, EPCI, départements, régions, codes
+# postaux, contours), générée depuis la description Swagger 2.0 publiée par le service (convertie
+# en OpenAPI 3 par le générateur), puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/api_geo --spec <fichier>.yml
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+[connector]
+id = "api_geo"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://geo.api.gouv.fr/decoupage-administratif"
+
+[source]
+url = "https://geo.api.gouv.fr/definition.yml (téléchargée le 2026-12-21, non recopiée)"
+download = "https://geo.api.gouv.fr/definition.yml"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Service ouvert, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Services : une ressource par niveau du découpage administratif
+[services.map]
+"Communes" = "communes"
+"Communes associées et déléguées" = "associated_communes"
+"EPCI" = "epcis"
+"Départements" = "departements"
+"Régions" = "regions"
+
+[services.labels.communes]
+fr = "Communes"
+en = "Municipalities"
+
+[services.labels.associated_communes]
+fr = "Communes associées et déléguées"
+en = "Associated and delegated municipalities"
+
+[services.labels.epcis]
+fr = "Intercommunalités (EPCI)"
+en = "Inter-municipal bodies (EPCI)"
+
+[services.labels.departements]
+fr = "Départements"
+en = "Departments"
+
+[services.labels.regions]
+fr = "Régions"
+en = "Regions"
+
+# Listes de la description (fields, zone, type) : csv de Swagger 2.0, envoyées « a,b » dans un
+# seul paramètre ; SIREN d'un EPCI (commune_list.siren) contrôlé par la clé de Luhn
+[inputs]
+comma_lists = true
+
+# Débit documenté (page « Limites d'usage » d'api.gouv.fr) : 50 appels par seconde par adresse IP
+[rate_limit]
+per_second = 50
+level = "installation"
+
+# Essai : liste des régions (aucune entrée, réponse courte) ; la liste des communes sans filtre
+# rend toutes les communes (au-delà de la taille permise)
+[test]
+operation = "region_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+commune_list = "Rechercher des communes (nom, code postal, coordonnées, code)"
+commune_get = "Lire une commune par son code INSEE"
+associated_commune_list = "Rechercher des communes associées ou déléguées"
+associated_commune_get = "Lire une commune associée ou déléguée"
+epci_list = "Rechercher des intercommunalités (EPCI)"
+epci_get = "Lire une intercommunalité (EPCI)"
+epci_commune_list = "Lister les communes d'une intercommunalité"
+departement_list = "Rechercher des départements"
+departement_get = "Lire un département"
+departement_commune_list = "Lister les communes d'un département"
+region_list = "Rechercher des régions"
+region_get = "Lire une région"
+region_departement_list = "Lister les départements d'une région"
+
+[labels_en]
+commune_list = "Search municipalities (name, postal code, coordinates, code)"
+commune_get = "Read a municipality by its INSEE code"
+associated_commune_list = "Search associated or delegated municipalities"
+associated_commune_get = "Read an associated or delegated municipality"
+epci_list = "Search inter-municipal bodies (EPCI)"
+epci_get = "Read an inter-municipal body (EPCI)"
+epci_commune_list = "List the municipalities of an inter-municipal body"
+departement_list = "Search departments"
+departement_get = "Read a department"
+departement_commune_list = "List the municipalities of a department"
+region_list = "Search regions"
+region_get = "Read a region"
+region_departement_list = "List the departments of a region"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /communes" = "commune_list"
+"GET /communes/{code}" = "commune_get"
+"GET /communes_associees_deleguees" = "associated_commune_list"
+"GET /communes_associees_deleguees/{code}" = "associated_commune_get"
+"GET /departements" = "departement_list"
+"GET /departements/{code}" = "departement_get"
+"GET /departements/{code}/communes" = "departement_commune_list"
+"GET /epcis" = "epci_list"
+"GET /epcis/{code}" = "epci_get"
+"GET /epcis/{code}/communes" = "epci_commune_list"
+"GET /regions" = "region_list"
+"GET /regions/{code}" = "region_get"
+"GET /regions/{code}/departements" = "region_departement_list"

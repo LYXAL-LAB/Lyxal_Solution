@@ -1,0 +1,190 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur api_carto (lot C2 ; plan
+# §8.1 septies). API Carto de l'IGN (apicarto.ign.fr) : cadastre, codes postaux, Géoportail de
+# l'urbanisme, limites administratives, espaces naturels et registre parcellaire graphique,
+# générée depuis les six descriptions OpenAPI 3.1 des modules (une par module, toutes servies sur
+# « / »), réunies par merge_openapi, puis relue (plan §6.3).
+#
+# Descriptions sans licence déclarée : non recopiées dans le dépôt (empreinte du répertoire notée
+# dans coverage.md). Spécification lue : répertoire des six fichiers cadastre.yml,
+# codes-postaux.yml, gpu.yml, limites-administratives.yml, nature.yml et rpg.yml, téléchargés
+# depuis https://apicarto.ign.fr/api/doc/<module>.yml. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/api_carto --spec <répertoire>
+# L'opération service_check est écrite à la main (gardée par keep) : chaque opération générée
+# exige une géométrie, un code ou rend la France entière (cadastre/commune sans filtre : 13 Mo).
+
+# Opération écrite à la main, gardée par la régénération (essai de la connexion)
+keep = ["service_check"]
+
+[connector]
+id = "api_carto"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://apicarto.ign.fr/api/doc/"
+base_url = "https://apicarto.ign.fr"
+
+[source]
+url = "https://apicarto.ign.fr/api/doc/<module>.yml (six modules, téléchargés le 2026-12-21, non recopiés)"
+download = "https://apicarto.ign.fr/api/doc/cadastre.yml"
+license = "aucune licence déclarée : descriptions non recopiées dans le dépôt, lues pour les noms, chemins et schémas"
+
+# Service ouvert, sans clé ni compte (paramètre apikey retiré par l'IGN)
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+[services.files]
+cadastre = "cadastre"
+codes-postaux = "postal_codes"
+gpu = "urban_planning"
+limites-administratives = "admin_boundaries"
+nature = "nature"
+rpg = "agricultural_parcels"
+
+[services.labels.cadastre]
+fr = "Cadastre"
+en = "Land registry"
+
+[services.labels.postal_codes]
+fr = "Codes postaux"
+en = "Postal codes"
+
+[services.labels.urban_planning]
+fr = "Géoportail de l'urbanisme"
+en = "Urban planning portal"
+
+[services.labels.admin_boundaries]
+fr = "Limites administratives"
+en = "Administrative boundaries"
+
+[services.labels.nature]
+fr = "Espaces naturels protégés"
+en = "Protected natural areas"
+
+[services.labels.agricultural_parcels]
+fr = "Registre parcellaire graphique"
+en = "Agricultural parcel register"
+
+# Essai : communes d'un code postal fixe (opération écrite à la main, réponse courte)
+[test]
+operation = "service_check"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+cadastre_commune_list = "Rechercher les communes du cadastre (code INSEE ou géométrie)"
+cadastre_division_list = "Rechercher les divisions cadastrales"
+cadastre_sheet_list = "Rechercher les feuilles cadastrales"
+cadastre_locator_list = "Rechercher les localisants des parcelles"
+cadastre_parcel_list = "Rechercher des parcelles cadastrales"
+postal_code_commune_list = "Lister les communes d'un code postal"
+easement_act_list = "Rechercher les actes des servitudes d'utilité publique"
+easement_area_line_list = "Rechercher les assiettes linéaires des servitudes"
+easement_area_point_list = "Rechercher les assiettes ponctuelles des servitudes"
+easement_area_surface_list = "Rechercher les assiettes surfaciques des servitudes"
+urban_document_list = "Rechercher les documents d'urbanisme"
+easement_generator_line_list = "Rechercher les générateurs linéaires des servitudes"
+easement_generator_point_list = "Rechercher les générateurs ponctuels des servitudes"
+easement_generator_surface_list = "Rechercher les générateurs surfaciques des servitudes"
+urban_info_line_list = "Rechercher les informations linéaires d'urbanisme"
+urban_info_point_list = "Rechercher les informations ponctuelles d'urbanisme"
+urban_info_surface_list = "Rechercher les informations surfaciques d'urbanisme"
+urban_municipality_list = "Rechercher les communes du Géoportail de l'urbanisme"
+urban_prescription_line_list = "Rechercher les prescriptions linéaires d'urbanisme"
+urban_prescription_point_list = "Rechercher les prescriptions ponctuelles d'urbanisme"
+urban_prescription_surface_list = "Rechercher les prescriptions surfaciques d'urbanisme"
+urban_sector_list = "Rechercher les secteurs des cartes communales"
+urban_zone_list = "Rechercher les zones d'urbanisme (PLU)"
+boundary_commune_list = "Trouver la commune d'un point ou d'une géométrie"
+boundary_departement_list = "Trouver le département d'un point ou d'une géométrie"
+boundary_region_list = "Trouver la région d'un point ou d'une géométrie"
+natura2000_habitat_list = "Rechercher les sites Natura 2000 (directive Habitats)"
+natura2000_bird_list = "Rechercher les sites Natura 2000 (directive Oiseaux)"
+national_park_list = "Rechercher les parcs nationaux"
+regional_park_list = "Rechercher les parcs naturels régionaux"
+corsica_reserve_list = "Rechercher les réserves naturelles de Corse"
+hunting_reserve_list = "Rechercher les réserves nationales de chasse et de faune sauvage"
+national_reserve_list = "Rechercher les réserves naturelles nationales"
+znieff1_list = "Rechercher les ZNIEFF de type 1"
+znieff2_list = "Rechercher les ZNIEFF de type 2"
+rpg_v1_list = "Rechercher les parcelles du RPG de 2010 à 2014"
+rpg_v2_list = "Rechercher les parcelles du RPG depuis 2015"
+
+[labels_en]
+cadastre_commune_list = "Search land registry municipalities (INSEE code or geometry)"
+cadastre_division_list = "Search land registry divisions"
+cadastre_sheet_list = "Search land registry sheets"
+cadastre_locator_list = "Search parcel locators"
+cadastre_parcel_list = "Search land parcels"
+postal_code_commune_list = "List the municipalities of a postal code"
+easement_act_list = "Search public utility easement acts"
+easement_area_line_list = "Search linear easement bases"
+easement_area_point_list = "Search point easement bases"
+easement_area_surface_list = "Search surface easement bases"
+urban_document_list = "Search urban planning documents"
+easement_generator_line_list = "Search linear easement generators"
+easement_generator_point_list = "Search point easement generators"
+easement_generator_surface_list = "Search surface easement generators"
+urban_info_line_list = "Search linear urban planning information"
+urban_info_point_list = "Search point urban planning information"
+urban_info_surface_list = "Search surface urban planning information"
+urban_municipality_list = "Search municipalities of the urban planning portal"
+urban_prescription_line_list = "Search linear urban planning prescriptions"
+urban_prescription_point_list = "Search point urban planning prescriptions"
+urban_prescription_surface_list = "Search surface urban planning prescriptions"
+urban_sector_list = "Search municipal map sectors"
+urban_zone_list = "Search urban planning zones (PLU)"
+boundary_commune_list = "Find the municipality of a point or geometry"
+boundary_departement_list = "Find the department of a point or geometry"
+boundary_region_list = "Find the region of a point or geometry"
+natura2000_habitat_list = "Search Natura 2000 sites (Habitats directive)"
+natura2000_bird_list = "Search Natura 2000 sites (Birds directive)"
+national_park_list = "Search national parks"
+regional_park_list = "Search regional nature parks"
+corsica_reserve_list = "Search Corsican nature reserves"
+hunting_reserve_list = "Search national hunting and wildlife reserves"
+national_reserve_list = "Search national nature reserves"
+znieff1_list = "Search type 1 ZNIEFF areas"
+znieff2_list = "Search type 2 ZNIEFF areas"
+rpg_v1_list = "Search RPG parcels from 2010 to 2014"
+rpg_v2_list = "Search RPG parcels since 2015"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /api/cadastre/commune" = "cadastre_commune_list"
+"GET /api/cadastre/division" = "cadastre_division_list"
+"GET /api/cadastre/feuille" = "cadastre_sheet_list"
+"GET /api/cadastre/localisant" = "cadastre_locator_list"
+"GET /api/cadastre/parcelle" = "cadastre_parcel_list"
+"GET /api/codes-postaux/communes/{codePostal}" = "postal_code_commune_list"
+"GET /api/gpu/acte-sup" = "easement_act_list"
+"GET /api/gpu/assiette-sup-l" = "easement_area_line_list"
+"GET /api/gpu/assiette-sup-p" = "easement_area_point_list"
+"GET /api/gpu/assiette-sup-s" = "easement_area_surface_list"
+"GET /api/gpu/document" = "urban_document_list"
+"GET /api/gpu/generateur-sup-l" = "easement_generator_line_list"
+"GET /api/gpu/generateur-sup-p" = "easement_generator_point_list"
+"GET /api/gpu/generateur-sup-s" = "easement_generator_surface_list"
+"GET /api/gpu/info-lin" = "urban_info_line_list"
+"GET /api/gpu/info-pct" = "urban_info_point_list"
+"GET /api/gpu/info-surf" = "urban_info_surface_list"
+"GET /api/gpu/municipality" = "urban_municipality_list"
+"GET /api/gpu/prescription-lin" = "urban_prescription_line_list"
+"GET /api/gpu/prescription-pct" = "urban_prescription_point_list"
+"GET /api/gpu/prescription-surf" = "urban_prescription_surface_list"
+"GET /api/gpu/secteur-cc" = "urban_sector_list"
+"GET /api/gpu/zone-urba" = "urban_zone_list"
+"GET /api/limites-administratives/commune" = "boundary_commune_list"
+"GET /api/limites-administratives/departement" = "boundary_departement_list"
+"GET /api/limites-administratives/region" = "boundary_region_list"
+"GET /api/nature/natura-habitat" = "natura2000_habitat_list"
+"GET /api/nature/natura-oiseaux" = "natura2000_bird_list"
+"GET /api/nature/pn" = "national_park_list"
+"GET /api/nature/pnr" = "regional_park_list"
+"GET /api/nature/rnc" = "corsica_reserve_list"
+"GET /api/nature/rncf" = "hunting_reserve_list"
+"GET /api/nature/rnn" = "national_reserve_list"
+"GET /api/nature/znieff1" = "znieff1_list"
+"GET /api/nature/znieff2" = "znieff2_list"
+"GET /api/rpg/v1" = "rpg_v1_list"
+"GET /api/rpg/v2" = "rpg_v2_list"

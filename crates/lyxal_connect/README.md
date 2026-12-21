@@ -1271,6 +1271,61 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C2 : administrations ouvertes, sans compte
+
+Quinze connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par
+chaque service, relus (points de `coverage.md` cochés), en version `0.1.0`, catégorie
+`public_data`, moyen `none` seul (aucun identifiant, aucune clé : `[auth] entries`, `[cases]
+auth = "none"`). Un cas enregistré par opération (plus un `404` et un `429` par service), rejoué
+par `tests/it/execute.rs` (`recorded_cases_lot_c2`, groupe propre ; connexion `none` créée par
+`fn::connect_connection_create` puis activée) ; données et opérations déclarées jouées par
+`tests/connectors/<id>.test.surql`. Libellés français et anglais écrits un à un ; noms et
+descriptions dans `seeds/connect_i18n.surql`. Chaque connecteur a une opération d'essai appelable
+sans entrée (activation d'une connexion).
+
+| Connecteur | Description et licence | Opérations | Points propres |
+| :--- | :--- | :--- | :--- |
+| `recherche_entreprises` | OpenAPI de l'API Recherche d'entreprises (DINUM), licence MIT : recopiée avec sa licence dans `specs/recherche_entreprises/` | 3 dans `companies` : `company_search`, `company_near_point_search`, plus `service_check` (propre, `keep`) | Essai : recherche fixe d'une entreprise (la recherche exige un critère) ; pages par `page` ; 7 appels par seconde par adresse IP (`level = "installation"`) |
+| `api_geo` | Swagger 2.0 de l'API Géo (`geo.api.gouv.fr/definition.yml`), sans licence : non recopiée, `[source] download` et empreinte | 13 dans 5 services (communes, communes associées et déléguées, EPCI, départements, régions) | Listes `fields`, `type`, `zone` en textes à virgules (`[inputs] comma_lists`) ; SIREN d'une commune contrôlé par la clé de Luhn ; essai : `region_list` ; 50 appels par seconde |
+| `geoplateforme` | Trois descriptions OpenAPI de l'IGN réunies (géocodage et autocomplétion sous Licence Ouverte 2.0, recherche sans licence) : non recopiées | 11 dans 3 services (`geocoding`, `completion`, `search`) ; 12 exclues (géocodage par lot `multipart/form-data`, projets asynchrones à jeton d'un compte) | Adresse réunie `https://data.geopf.fr`, chemins préfixés `/geocodage`, `/geocodage/completion`, `/recherche` ; recherche dans un index par `POST` en lecture (`[effects]`) ; essai : capacités du géocodage ; 50 appels par seconde |
+| `api_carto` | Six descriptions OpenAPI 3.1 des modules de l'API Carto de l'IGN, sans licence : non recopiées | 38 dans 6 services (cadastre, codes postaux, urbanisme et servitudes, limites administratives, espaces naturels, RPG) : 37 générées, plus `service_check` (propre) | Essai : communes d'un code postal fixe (chaque opération générée exige une géométrie ou un code, ou rend la France entière) ; géométries GeoJSON en texte ; pages `_start` / `_limit` laissées à l'appelant (aucun indicateur de fin) |
+| `jours_feries` | OpenAPI YAML de l'API Jours fériés (`calendrier.api.gouv.fr`), sans licence : non recopiée | 2 dans `holidays` | Zone `metropole` par défaut (`[inputs.defaults]`) : essai sans entrée ; chemins `/{zone}.json` et `/{zone}/{annee}.json` (extension jointe au paramètre) |
+| `bodacc`, `boamp`, `journal_officiel`, `annuaire_administration`, `open_urssaf`, `data_economie`, `info_financiere` | Description de l'API Explore v2.1 d'Opendatasoft publiée par chaque portail (identique d'un portail à l'autre hors adresse), « Copyright Opendatasoft » : non recopiée, `[source] download` par portail | 7 chacun dans 2 services (`catalog`, `datasets`) : jeux de données, facettes, enregistrements, enregistrement, pièces jointes ; 9 exclues (exports de fichiers entiers : CSV, Parquet, GPX, DCAT, formats au choix) | Un connecteur par portail (adresse fixe : BODACC et BOAMP sur `*-datadila.opendatasoft.com`, BALO et annonces des associations sur `journal-officiel-datadila.opendatasoft.com`, annuaire sur `api-lannuaire.service-public.gouv.fr`, `open.urssaf.fr`, `data.economie.gouv.fr`, `www.info-financiere.gouv.fr`) ; filtres ODSQL ; pages par `offset` ; erreurs au pointeur `/error_code` ; essai : `dataset_list` |
+| `data_ademe`, `data_laposte` | Description de l'API Data Fair publiée par chaque instance (`data.ademe.fr`, `data.laposte.fr`), sans licence : non recopiée | 17 chacun dans 3 services (`catalog`, `datasets`, `lines`), périmètre `[scope]` des lectures publiques ; 62 exclues (écritures, administration, applications, fichiers entiers, historique et droits, recherches des données de référence mal décrites) | Jeu de données en entrée `id` (RGE : `liste-des-entreprises-rge-2` ; DPE des logements existants : `meg-83tjwtg8dyz4vv7h1dqe` ; codes postaux : `laposte-hexasmal`) ; lignes par pages à l'adresse complète `next` (`[pagination.operations]`) ; agrégations ; essai : `catalog_dataset_list` |
+| `mon_entreprise` | OpenAPI de l'API REST de Mon entreprise (Urssaf), sans licence : non recopiée | 6 dans `api` | Évaluations publicodes `POST /evaluate` et `POST /modeles/{modele}/evaluate` en lecture ; règles du modèle général, `as` ou `ti` ; essai : `rule_list` (1,3 Mo) |
+
+Générateur (CONNECTORS.md §11) : descriptions réunies d'un même hôte à chemins différents (adresse
+au plus long chemin commun, chemins préfixés), extension collée à un paramètre de chemin
+(`{annee}.json`), `[inputs.defaults.<opération>]` (valeur par défaut d'un paramètre, opération
+d'essai sans entrée), codes de réponse YAML entiers ramenés au texte, listes de requête Swagger
+2.0 (`collectionFormat`) converties en `style: form` ; sortie des connecteurs existants inchangée.
+Rejeu (`tests/it/execute.rs`) : connexion `none` sans identifiant.
+
+Services du programme France prévus au lot C2 **reportés** (inventaire, ROADMAP) : RNB (le service
+exige la barre oblique finale de ses chemins et répond `301` sans elle, redirection jamais suivie ;
+le format déclaré n'écrit pas de barre finale), Gels des avoirs (hôte `gels-avoirs.dgtresor.gouv.fr`
+injoignable le 2026-12-21, connexion coupée), Sitadel (aucune description lisible par machine :
+documentation de l'API DiDo introuvable, absente des services de data.gouv.fr), Cadastre d'Etalab
+(fichiers et archives entiers, au-delà de la taille de réponse permise), géocodage par lot et
+asynchrone de la Géoplateforme, exports de fichiers des portails Opendatasoft et fichiers des
+instances Data Fair, jeux privés (clé d'API) des deux familles.
+
+## Décisions prises au lot C2, absentes du plan (validées par le CTO le 2026-12-21, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Portails Opendatasoft | Un connecteur par portail plutôt qu'un connecteur à adresse paramétrée : une étiquette d'adresse ne remplace qu'un label DNS ou un segment de chemin, les portails ont des domaines propres (sous-domaines `opendatasoft.com` et domaines `gouv.fr`), et un suffixe d'hôte commun (`gouv.fr`) serait trop large ; description téléchargée de chaque portail (identique hors adresse) |
+| BALO | Le portail `balo-datadila.opendatasoft.com` ne répond plus (`404`) : le BALO et les annonces des associations sont servis par `journal-officiel-datadila.opendatasoft.com` (connecteur `journal_officiel`) |
+| Instances Data Fair | Même choix que les portails Opendatasoft : un connecteur par instance (ADEME, La Poste) ; data.laposte.fr par Data Fair plutôt que par l'ancien portail `datanova` (certificat auto-signé) ; jeux de données nommés par l'entrée `id` plutôt qu'une opération par jeu |
+| Exports et fichiers | Exports Opendatasoft, fichiers bruts, convertis, entiers et pièces jointes de Data Fair exclus : fichiers entiers, au-delà de la taille de réponse permise (4 Mio) ; les données se lisent par pages |
+| Opérations d'essai | Opération écrite à la main gardée par `keep` quand aucune opération générée n'est appelable sans entrée (`recherche_entreprises`, `api_carto`) ; valeur par défaut d'un paramètre (`[inputs.defaults]`) quand une valeur neutre existe (`jours_feries` : `metropole`) |
+| Géoplateforme | Trois descriptions d'un même hôte réunies en un connecteur, chemins préfixés par le chemin de leur adresse (réglage général du générateur, sans effet sur les connecteurs existants) ; projets de géocodage asynchrone exclus : jeton de projet `Token …` dans `Authorization` (moyen absent) et compte nécessaire |
+| Pagination | Adresse complète de la page suivante (`next` de Data Fair) déclarée en `next_url` au lieu du curseur `after` proposé ; API Carto : `_start` / `_limit` laissés à l'appelant (aucun indicateur de fin de liste, taille par défaut non documentée) |
+| RNB | Reporté : le service répond `301` aux chemins sans barre oblique finale ; écrire une barre finale demande d'étendre le format déclaré (segment final vide, refusé aujourd'hui par `RequestDescription`) : extension soumise au CTO ; jetons de compte pour les écritures hors du lot |
+| Licences | Recherche d'entreprises (MIT) recopiée avec sa licence ; descriptions sous Licence Ouverte 2.0 (géocodage et autocomplétion de l'IGN) non recopiées, comme les autres : une seule spécification lue par connecteur, les trois de la Géoplateforme n'étant pas toutes sous licence |
+| Débits | Déclarés au niveau de l'installation (limite par adresse IP du service) quand la documentation les donne : Recherche d'entreprises 7 par seconde, API Géo et Géoplateforme 50 par seconde ; les autres non déclarés |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification nouveau |
+
 ## Connecteurs du lot C1 : PayFit, Lucca, Yousign, Dropcontact, INSEE Sirene
 
 Cinq connecteurs **générés** par `scripts/connect/generate.py` (réglages

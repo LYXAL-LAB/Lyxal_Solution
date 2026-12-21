@@ -1,0 +1,256 @@
+{
+  "operations": [
+    {
+      "id": "evaluate",
+      "effect": "read",
+      "labels": {
+        "fr": "Évaluer des expressions publicodes dans une situation (modèle général)",
+        "en": "Evaluate publicodes expressions in a situation (general model)"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "evaluate"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "model_evaluate",
+      "effect": "read",
+      "labels": {
+        "fr": "Évaluer des expressions dans une situation (modèle assimilé salarié ou indépendant)",
+        "en": "Evaluate expressions in a situation (assimilated employee or self-employed model)"
+      },
+      "input": {
+        "fields": {
+          "modele": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "as",
+                    "ti"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "expressions": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "situation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "modeles",
+          "input.modele",
+          "evaluate"
+        ],
+        "body": {
+          "json": {
+            "expressions": "input.expressions",
+            "situation": "input.situation"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "model_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'un modèle",
+        "en": "List the rules of a model"
+      },
+      "input": {
+        "fields": {
+          "modele": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "as",
+                    "ti"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "modeles",
+          "input.modele",
+          "rules"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "model_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'un modèle",
+        "en": "Read a rule of a model"
+      },
+      "input": {
+        "fields": {
+          "modele": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "as",
+                    "ti"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "rule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "modeles",
+          "input.modele",
+          "rules",
+          "input.rule"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles du modèle général",
+        "en": "List the rules of the general model"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rules"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle du modèle général",
+        "en": "Read a rule of the general model"
+      },
+      "input": {
+        "fields": {
+          "rule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rules",
+          "input.rule"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

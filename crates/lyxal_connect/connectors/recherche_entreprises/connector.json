@@ -1,0 +1,42 @@
+{
+  "id": "recherche_entreprises",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.recherche_entreprises.name",
+    "description": "connect.recherche_entreprises.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://recherche-entreprises.api.gouv.fr/docs/",
+  "hosts": {
+    "exact": [
+      "recherche-entreprises.api.gouv.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://recherche-entreprises.api.gouv.fr",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 7,
+    "level": "installation"
+  },
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Companies"
+      }
+    }
+  ]
+}

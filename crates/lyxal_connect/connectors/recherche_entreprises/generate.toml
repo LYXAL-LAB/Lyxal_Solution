@@ -1,0 +1,67 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur recherche_entreprises (lot
+# C2 ; plan §8.1 septies). API Recherche d'entreprises de la DINUM
+# (recherche-entreprises.api.gouv.fr), générée depuis la description OpenAPI publiée par le
+# service, puis relue (plan §6.3).
+#
+# Licence MIT (déclarée par la description ; dépôt annuaire-entreprises-data-gouv-fr/search-api) :
+# description recopiée dans crates/lyxal_connect/specs/recherche_entreprises/ avec le texte de la
+# licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/recherche_entreprises
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+
+# Opération écrite à la main, gardée par la régénération : essai de la connexion (recherche fixe
+# d'une seule entreprise : la recherche exige au moins un critère, aucune opération de la
+# description n'est appelable sans entrée)
+keep = ["service_check"]
+
+[connector]
+id = "recherche_entreprises"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://recherche-entreprises.api.gouv.fr/docs/"
+
+[source]
+path = "../../specs/recherche_entreprises/openapi.json"
+url = "https://recherche-entreprises.api.gouv.fr/openapi.json (version 1.0.0, lue le 2026-12-21)"
+download = "https://recherche-entreprises.api.gouv.fr/openapi.json"
+license = "MIT (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/recherche_entreprises/LICENSE"
+
+# Service ouvert, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Une seule ressource (unités légales et leurs établissements), deux façons de chercher
+[services.map]
+"Recherche textuelle" = "companies"
+"Recherche géographique" = "companies"
+
+[services.labels.companies]
+fr = "Entreprises"
+en = "Companies"
+
+# Débit documenté (description) : 7 requêtes par seconde par adresse IP (30 par seconde par
+# réseau) ; 429 au-delà
+[rate_limit]
+per_second = 7
+level = "installation"
+
+[test]
+operation = "service_check"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+company_search = "Rechercher des entreprises (nom, SIREN, SIRET, dirigeant, adresse, filtres)"
+company_near_point_search = "Rechercher les entreprises autour d'un point"
+service_check = "Vérifier l'accès au service (recherche fixe)"
+
+[labels_en]
+company_search = "Search companies (name, SIREN, SIRET, executive, address, filters)"
+company_near_point_search = "Search companies around a point"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /near_point" = "company_near_point_search"
+"GET /search" = "company_search"

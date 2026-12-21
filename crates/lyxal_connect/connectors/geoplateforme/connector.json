@@ -1,0 +1,56 @@
+{
+  "id": "geoplateforme",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.geoplateforme.name",
+    "description": "connect.geoplateforme.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://geoservices.ign.fr/documentation/services/services-geoplateforme/geocodage",
+  "hosts": {
+    "exact": [
+      "data.geopf.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://data.geopf.fr",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 50,
+    "level": "installation"
+  },
+  "test": {
+    "operation": "geocoding_capabilities_get"
+  },
+  "services": [
+    {
+      "id": "geocoding",
+      "labels": {
+        "fr": "Géocodage",
+        "en": "Geocoding"
+      }
+    },
+    {
+      "id": "completion",
+      "labels": {
+        "fr": "Autocomplétion",
+        "en": "Autocompletion"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche dans les index",
+        "en": "Index search"
+      }
+    }
+  ]
+}

@@ -1,0 +1,874 @@
+{
+  "operations": [
+    {
+      "id": "company_near_point_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les entreprises autour d'un point",
+        "en": "Search companies around a point"
+      },
+      "input": {
+        "fields": {
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "long": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "radius": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "activite_principale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "section_activite_principale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limite_matching_etablissements": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minimal": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_etablissements": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by_size": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "near_point"
+        ],
+        "query": {
+          "lat": "input.lat",
+          "long": "input.long",
+          "radius": "input.radius",
+          "activite_principale": "input.activite_principale",
+          "section_activite_principale": "input.section_activite_principale",
+          "limite_matching_etablissements": "input.limite_matching_etablissements",
+          "minimal": "input.minimal",
+          "include": "input.include",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "page_etablissements": "input.page_etablissements",
+          "sort_by_size": "input.sort_by_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "near_point"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des entreprises (nom, SIREN, SIRET, dirigeant, adresse, filtres)",
+        "en": "Search companies (name, SIREN, SIRET, executive, address, filters)"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activite_principale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie_entreprise": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PME",
+                    "ETI",
+                    "GE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_collectivite_territoriale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "convention_collective_renseignee": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "code_postal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_commune": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "departement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\b([013-8]\\d?|2[aAbB1-9]?|9[0-59]?|97[12346])\\b"
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "epci": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "egapro_renseignee": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_achats_responsables": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_alim_confiance": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_association": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_bio": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_collectivite_territoriale": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_entrepreneur_individuel": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_entrepreneur_spectacle": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_ess": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_finess": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_organisme_formation": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_patrimoine_vivant": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_qualiopi": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_rge": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_siae": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_administration": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_societe_mission": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "est_uai": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "etat_administratif": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A",
+                    "C"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id_convention_collective": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_finess": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_rge": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_uai": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nature_juridique": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "section_activite_principale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tranche_effectif_salarie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nom_personne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prenoms_personne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_naissance_personne_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_naissance_personne_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type_personne": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dirigeant",
+                    "elu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ca_min": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ca_max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "resultat_net_min": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "resultat_net_max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limite_matching_etablissements": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minimal": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_etablissements": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by_size": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search"
+        ],
+        "query": {
+          "q": "input.q",
+          "activite_principale": "input.activite_principale",
+          "categorie_entreprise": "input.categorie_entreprise",
+          "code_collectivite_territoriale": "input.code_collectivite_territoriale",
+          "convention_collective_renseignee": "input.convention_collective_renseignee",
+          "code_postal": "input.code_postal",
+          "code_commune": "input.code_commune",
+          "departement": "input.departement",
+          "region": "input.region",
+          "epci": "input.epci",
+          "egapro_renseignee": "input.egapro_renseignee",
+          "est_achats_responsables": "input.est_achats_responsables",
+          "est_alim_confiance": "input.est_alim_confiance",
+          "est_association": "input.est_association",
+          "est_bio": "input.est_bio",
+          "est_collectivite_territoriale": "input.est_collectivite_territoriale",
+          "est_entrepreneur_individuel": "input.est_entrepreneur_individuel",
+          "est_entrepreneur_spectacle": "input.est_entrepreneur_spectacle",
+          "est_ess": "input.est_ess",
+          "est_finess": "input.est_finess",
+          "est_organisme_formation": "input.est_organisme_formation",
+          "est_patrimoine_vivant": "input.est_patrimoine_vivant",
+          "est_qualiopi": "input.est_qualiopi",
+          "est_rge": "input.est_rge",
+          "est_siae": "input.est_siae",
+          "est_administration": "input.est_administration",
+          "est_societe_mission": "input.est_societe_mission",
+          "est_uai": "input.est_uai",
+          "etat_administratif": "input.etat_administratif",
+          "id_convention_collective": "input.id_convention_collective",
+          "id_finess": "input.id_finess",
+          "id_rge": "input.id_rge",
+          "id_uai": "input.id_uai",
+          "nature_juridique": "input.nature_juridique",
+          "section_activite_principale": "input.section_activite_principale",
+          "tranche_effectif_salarie": "input.tranche_effectif_salarie",
+          "nom_personne": "input.nom_personne",
+          "prenoms_personne": "input.prenoms_personne",
+          "date_naissance_personne_min": "input.date_naissance_personne_min",
+          "date_naissance_personne_max": "input.date_naissance_personne_max",
+          "type_personne": "input.type_personne",
+          "ca_min": "input.ca_min",
+          "ca_max": "input.ca_max",
+          "resultat_net_min": "input.resultat_net_min",
+          "resultat_net_max": "input.resultat_net_max",
+          "limite_matching_etablissements": "input.limite_matching_etablissements",
+          "minimal": "input.minimal",
+          "include": "input.include",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "page_etablissements": "input.page_etablissements",
+          "sort_by_size": "input.sort_by_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès au service (recherche fixe)",
+        "en": "Check access to the service (fixed search)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search"
+        ],
+        "query": {
+          "q": "356000000",
+          "minimal": "true",
+          "per_page": "1"
+        }
+      },
+      "output": {
+        "pointer": "/total_results",
+        "key": "total_results"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

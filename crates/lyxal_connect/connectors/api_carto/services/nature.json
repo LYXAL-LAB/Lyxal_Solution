@@ -1,0 +1,634 @@
+{
+  "operations": [
+    {
+      "id": "natura2000_habitat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les sites Natura 2000 (directive Habitats)",
+        "en": "Search Natura 2000 sites (Habitats directive)"
+      },
+      "input": {
+        "fields": {
+          "sitecode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "natura-habitat"
+        ],
+        "query": {
+          "sitecode": "input.sitecode",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "natura_habitat"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "natura2000_bird_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les sites Natura 2000 (directive Oiseaux)",
+        "en": "Search Natura 2000 sites (Birds directive)"
+      },
+      "input": {
+        "fields": {
+          "sitecode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "natura-oiseaux"
+        ],
+        "query": {
+          "sitecode": "input.sitecode",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "natura_oiseaux"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "national_park_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les parcs nationaux",
+        "en": "Search national parks"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "pn"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "pn"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "regional_park_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les parcs naturels régionaux",
+        "en": "Search regional nature parks"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "pnr"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "pnr"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "corsica_reserve_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les réserves naturelles de Corse",
+        "en": "Search Corsican nature reserves"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "rnc"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "rnc"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hunting_reserve_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les réserves nationales de chasse et de faune sauvage",
+        "en": "Search national hunting and wildlife reserves"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "rncf"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "rncf"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "national_reserve_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les réserves naturelles nationales",
+        "en": "Search national nature reserves"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "rnn"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "rnn"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "znieff1_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les ZNIEFF de type 1",
+        "en": "Search type 1 ZNIEFF areas"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "znieff1"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "znieff1"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "znieff2_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les ZNIEFF de type 2",
+        "en": "Search type 2 ZNIEFF areas"
+      },
+      "input": {
+        "fields": {
+          "id_mnhn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "nature",
+          "znieff2"
+        ],
+        "query": {
+          "id_mnhn": "input.id_mnhn",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "znieff2"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

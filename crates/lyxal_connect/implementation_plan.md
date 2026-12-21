@@ -1741,6 +1741,57 @@ Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
   annuaire du portail public de facturation, Cegid, EBP, Odoo, Sage, noCRM.io, Sellsy, Procore.
 * **Écarts au plan, soumis au CTO** : README, « Décisions prises au lot C1, absentes du plan ».
 
+### 8.1 septies. Lot C2 : administrations ouvertes, sans compte (fait)
+
+Premier lot du programme France (`ROADMAP.md`, « Programme France » ; inventaire, « Services
+français »). Validation du CTO déléguée : plan tenu pour validé tant qu'il reste dans la chaîne
+existante (aucun moyen d'authentification, aucune règle du Core, aucune primitive
+cryptographique ni dépendance nouvelle) ; tout le reste est reporté avec sa raison.
+
+* **Connecteurs** générés puis relus, version `0.1.0`, catégorie `public_data`, moyen `none`
+  seul :
+
+  | Connecteur | Opérations | Description |
+  | :--- | ---: | :--- |
+  | `recherche_entreprises` | 3 (2 générées, 1 propre : `service_check`) | OpenAPI de la DINUM, MIT : recopiée avec sa licence (`specs/recherche_entreprises/`) |
+  | `api_geo` | 13 | Swagger 2.0, sans licence : téléchargée |
+  | `geoplateforme` | 11 (12 exclues) | trois descriptions OpenAPI de l'IGN réunies (géocodage, autocomplétion : Licence Ouverte 2.0 ; recherche : sans licence) : téléchargées |
+  | `api_carto` | 38 (37 générées, 1 propre : `service_check`) | six descriptions OpenAPI 3.1 des modules, sans licence : téléchargées |
+  | `jours_feries` | 2 | OpenAPI YAML, sans licence : téléchargée |
+  | `bodacc`, `boamp`, `journal_officiel`, `annuaire_administration`, `open_urssaf`, `data_economie`, `info_financiere` | 7 chacun (9 exclues chacun) | Explore API v2.1 d'Opendatasoft de chaque portail, « Copyright Opendatasoft » : téléchargée |
+  | `data_ademe`, `data_laposte` | 17 chacun (62 exclues chacun) | API Data Fair de chaque instance, sans licence : téléchargée |
+  | `mon_entreprise` | 6 | OpenAPI de l'Urssaf, sans licence : téléchargée |
+
+  Quinze connecteurs, 156 opérations. Un cas enregistré par opération, plus un `404` et un `429`
+  par service, rejoués (`recorded_cases_lot_c2`) ; `tests/connectors/<id>.test.surql`.
+* **Un connecteur par portail** (Opendatasoft, Data Fair) : une étiquette d'adresse ne remplace
+  qu'un label DNS ou un segment de chemin ; les portails ont des domaines propres et un suffixe
+  commun (`gouv.fr`) serait trop large.
+* **Exclusions** : exports et fichiers entiers (au-delà de 4 Mio), écritures, administration et
+  données d'un compte (Data Fair), géocodage par lot `multipart/form-data` et projets asynchrones
+  à jeton de la Géoplateforme, opérations modèles mal décrites (recherches des données de
+  référence de Data Fair) ; raisons dans chaque `coverage.md`.
+* **Socle** : aucune table, fonction publique, code d'erreur, droit ni catégorie nouveaux ; noms
+  et descriptions dans `seeds/connect_i18n.surql`. La table « Possibilités SurrealDB évaluées »
+  est sans objet (aucun schéma changé). Rejeu : connexion `none` créée par
+  `fn::connect_connection_create` puis activée.
+* **Générateur** (réglages généraux, sortie des connecteurs existants inchangée, essais de la
+  classe `LotC2` de `scripts/connect/tests/test_generate.py`) : descriptions réunies d'un même
+  hôte à chemins différents (adresse au plus long chemin commun, chemins préfixés) ; extension
+  collée à un paramètre de chemin (`{annee}.json`) ; `[inputs.defaults.<opération>]` (valeur par
+  défaut d'un paramètre : opération d'essai appelable sans entrée) ; codes de réponse YAML entiers
+  ramenés au texte ; `collectionFormat` des listes de requête de Swagger 2.0.
+* **Primitives** : aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound`.
+* **Reportés** (README, ROADMAP, inventaire) : RNB (barre oblique finale des chemins exigée, `301`
+  sinon : extension du format déclaré, segment final vide, **à soumettre au CTO**), Gels des
+  avoirs (hôte injoignable le 2026-12-21), Sitadel (aucune description lisible par machine),
+  Cadastre d'Etalab (fichiers entiers).
+* **Questions ouvertes au CTO** : barre oblique finale des chemins déclarés (RNB, et toute API
+  Django REST Framework) ; pagination par décalage sans indicateur de fin ni taille par défaut
+  documentée (API Carto : laissée à l'appelant) ; règle `uuid` du Core pour un texte (signalée
+  par le générateur, remplacée par `regex` dans la Géoplateforme, comme avant).
+* **Écarts au plan** : README, « Décisions prises au lot C2, absentes du plan ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

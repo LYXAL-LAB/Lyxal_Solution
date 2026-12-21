@@ -1,0 +1,119 @@
+{
+  "operations": [
+    {
+      "id": "holiday_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jours fériés d'une zone (20 ans passés, 5 ans à venir)",
+        "en": "List the public holidays of a zone (20 years back, 5 years ahead)"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alsace-moselle",
+                    "guadeloupe",
+                    "guyane",
+                    "la-reunion",
+                    "martinique",
+                    "mayotte",
+                    "metropole",
+                    "nouvelle-caledonie",
+                    "polynesie-francaise",
+                    "saint-barthelemy",
+                    "saint-martin",
+                    "saint-pierre-et-miquelon",
+                    "wallis-et-futuna"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "metropole"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          {
+            "join": [
+              "input.zone",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "holiday_year_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jours fériés d'une zone pour une année",
+        "en": "List the public holidays of a zone for a year"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alsace-moselle",
+                    "guadeloupe",
+                    "guyane",
+                    "la-reunion",
+                    "martinique",
+                    "mayotte",
+                    "metropole",
+                    "nouvelle-caledonie",
+                    "polynesie-francaise",
+                    "saint-barthelemy",
+                    "saint-martin",
+                    "saint-pierre-et-miquelon",
+                    "wallis-et-futuna"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "metropole"
+          },
+          "annee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.zone",
+          {
+            "join": [
+              "input.annee",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
