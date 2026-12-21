@@ -1225,6 +1225,83 @@ class LotC2(unittest.TestCase):
         self.assertNotIn("style", parameters["seul"])
 
 
+class LotC2Complements(unittest.TestCase):
+    """Compléments du lot C2 : motifs des paramètres remplacés par les réglages
+    ([inputs.patterns] : codes INSEE et de département de la Corse), barre oblique finale des
+    chemins gardée ([paths] trailing_slash : RNB)."""
+
+    def test_input_patterns_replace_the_source_patterns(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "code_insee", "in": "query", "schema": {"type": "string", "pattern": "\\d{5}"}},
+            {"name": "code_dep", "in": "query", "schema": {"type": ["string", "null"], "pattern": "\\d{2,3}"}},
+        ]
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["schema"]["pattern"] = "\\d{5}"
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["name"] = "code_insee"
+        spec["paths"]["/v1/widgets/{code_insee}"] = spec["paths"].pop("/v1/widgets/{widget_id}")
+        settings = SETTINGS.replace("[test]", "[inputs.patterns]\ncode_insee = '^(?:\\d{5}|2[AB]\\d{3})$'\n"
+                                    "code_dep = '^(?:\\d{2}|2[AB])$'\n\n[cases.input.widget_list]\ncode_insee = \"2A004\"\n\n[test]")
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            fields = operations["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["code_insee"]["pipeline"][-1], {"rule": "regex", "options": {"pattern": "^(?:\\d{5}|2[AB]\\d{3})$"}})
+            self.assertEqual(fields["code_dep"]["pipeline"][-1], {"rule": "regex", "options": {"pattern": "^(?:\\d{2}|2[AB])$"}})
+            self.assertTrue(fields["code_dep"]["nullable"])
+            path_field = operations["widget_get"]["input"]["fields"]["code_insee"]
+            self.assertEqual(path_field["pipeline"][-1]["options"]["pattern"], "^(?:\\d{5}|2[AB]\\d{3})$")
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["code_insee"], "2A004")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("widget_list.code_insee : motif remplacé par les réglages ([inputs.patterns])", coverage)
+        finally:
+            workspace.close()
+        for wrong in ("[inputs.patterns]\ninconnu = '^a$'",          # paramètre jamais rencontré
+                      "[inputs.patterns]\ncursor = '\\d{5}'",          # motif non ancré
+                      "[inputs.patterns]\ncursor = '^(?!x)a$'",       # anticipation
+                      "[inputs.patterns]\ncursor = '^(a$'",           # motif invalide
+                      "[inputs.patterns]\ncursor = 5",                # motif qui n'est pas un texte
+                      "[inputs.patterns]\ncursor = '^a\\$'"):        # fin d'ancrage échappée
+            workspace = Workspace(spec, SETTINGS.replace("[test]", wrong + "\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, wrong)
+            finally:
+                workspace.close()
+        # Paramètre qui n'est pas un texte : refusé
+        typed = copy.deepcopy(MINIMAL)
+        typed["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "rang", "in": "query", "schema": {"type": "integer"}})
+        workspace = Workspace(typed, SETTINGS.replace("[test]", "[inputs.patterns]\nrang = '^1$'\n\n[test]"))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_trailing_slash_is_kept_when_asked(self):
+        # Chemins de Django REST Framework (RNB) : barre oblique finale gardée par [paths]
+        # trailing_slash, pour les seuls chemins qui la portent ; sans le réglage, sortie inchangée
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/"] = spec["paths"].pop("/v1/widgets")
+        for setting, expected in (("[paths]\ntrailing_slash = true\n\n", True), ("", False)):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", setting + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                operations = workspace.operations()
+                self.assertEqual(operations["widget_list"]["http"].get("trailing_slash", False), expected)
+                self.assertNotIn("trailing_slash", operations["widget_get"]["http"])
+                case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+                self.assertEqual(case["request"]["path"], "/v1/widgets/" if expected else "/v1/widgets")
+                other = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+                self.assertFalse(other["request"]["path"].endswith("/"))
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", "[paths]\ntrailing_slash = \"oui\"\n\n[test]"))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

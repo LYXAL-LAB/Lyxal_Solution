@@ -74,12 +74,23 @@ en = "Index search"
 per_second = 50
 level = "installation"
 
+# Coordonnées de l'autocomplétion : les motifs de la description (\d+\.?\d*) refusent les
+# longitudes négatives, à l'ouest de Greenwich (Bretagne, Antilles, Guyane) ; le service les accepte
+[inputs.patterns]
+lonlat = '^-?\d+\.?\d*,-?\d+\.?\d*$'
+bbox = '^-?\d+\.?\d*,-?\d+\.?\d*,-?\d+\.?\d*,-?\d+\.?\d*$'
+
 # Essai : capacités du service de géocodage (aucune entrée, réponse courte)
 [test]
 operation = "geocoding_capabilities_get"
 
 [cases]
 auth = "none"
+
+# Cas d'une longitude négative : autour de Pointe-à-Pitre (Guadeloupe)
+[cases.input.address_autocomplete]
+lonlat = "-61.53,16.24"
+bbox = "-61.9,15.8,-61.0,16.6"
 
 [labels_fr]
 address_search = "Géocoder une adresse, un lieu-dit ou une parcelle (BAN, cadastre)"

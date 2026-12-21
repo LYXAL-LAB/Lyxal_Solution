@@ -278,11 +278,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     LET $request = object::extend($base, fn::connect_declared_compact({
         base_url: $http.base_url,
         path: array::map($http.path ?? [], |$segment| fn::connect_declared_segment($segment, $p)),
+        trailing_slash: IF $http.trailing_slash = true { true } ELSE { NONE },
         query: IF $paged { object::extend($query, object::from_entries([[$pagination.param, fn::connect_declared_text($page[$pagination.param])]])) } ELSE { $query }
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments, paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response

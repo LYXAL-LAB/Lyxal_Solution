@@ -64,12 +64,28 @@ en = "Protected natural areas"
 fr = "Registre parcellaire graphique"
 en = "Agricultural parcel register"
 
+# Codes de la Corse (2A, 2B) : les motifs de la description du cadastre (\d{5}, \d{2,3}) les
+# refusent. Code INSEE : cinq chiffres, ou 2A / 2B et trois chiffres ; département : deux chiffres,
+# 2A ou 2B (l'API refuse les codes à trois chiffres : outre-mer en 97 et code_com à trois chiffres,
+# convention du cadastre)
+[inputs.patterns]
+code_insee = '^(?:\d{5}|2[AB]\d{3})$'
+code_dep = '^(?:\d{2}|2[AB])$'
+
 # Essai : communes d'un code postal fixe (opération écrite à la main, réponse courte)
 [test]
 operation = "service_check"
 
 [cases]
 auth = "none"
+
+# Cas des codes de la Corse : commune d'Ajaccio (2A004), département de Haute-Corse (2B)
+[cases.input.cadastre_commune_list]
+code_insee = "2A004"
+
+[cases.input.cadastre_division_list]
+code_dep = "2B"
+code_com = "033"
 
 [labels_fr]
 cadastre_commune_list = "Rechercher les communes du cadastre (code INSEE ou géométrie)"

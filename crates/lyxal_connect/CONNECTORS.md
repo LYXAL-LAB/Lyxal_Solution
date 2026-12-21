@@ -171,7 +171,8 @@ entier, nombre décimal sans suffixe, liste de textes.
 | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
 | `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; sans étiquette `{…}`, paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
-| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google), 32 au plus, jamais `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google), 32 au plus, jamais vides ni `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `trailing_slash` | `true` : barre oblique finale après le dernier segment (chemin non vide), posée par Rust au transport ; fournisseur qui l'exige et redirige sans elle (Django REST Framework : RNB), les redirections n'étant jamais suivies ; sans effet sur une page suivante à adresse complète |
 | `query` | nom → liaison ou littéral |
 | `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
 | `json_headers` | nom → **gabarit d'objet**, sérialisé en JSON par Rust dans l'en-tête (caractères hors ASCII en `\uXXXX`), contrôlé comme un en-tête (`Dropbox-API-Arg`, décision L45) |
@@ -273,7 +274,8 @@ complète. Elle rend une **description de requête** :
 | Champ | Forme | Contrôle de Rust |
 | :--- | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | liste fermée ; l'effet (reprises) vient de l'opération, pas de la méthode |
-| `path` | liste de segments | encodés par Rust, joints à `base_url` ; jamais `.` ni `..` ; 32 segments, 1 024 octets chacun |
+| `path` | liste de segments | encodés par Rust, joints à `base_url` ; jamais vides, ni `.` ni `..` ; 32 segments, 1 024 octets chacun |
+| `trailing_slash` | booléen | barre oblique finale ajoutée par Rust après le dernier segment ; chemin non vide, jamais avec `url` |
 | `base_url` | adresse HTTPS | adresse de base propre à l'opération (§5), à la place de celle du connecteur ; jamais avec `url` ; hôte contrôlé comme celui de l'adresse de base |
 | `url` | adresse HTTPS complète | à la place de `path` et `query` : page suivante, ou première requête vers un autre hôte déclaré du connecteur (hôte de contenu de Dropbox, `content.dropboxapi.com`, sous le suffixe `dropboxapi.com`) ; hôte contrôlé comme celui de l'adresse de base ; 8 Kio au plus |
 | `query` | objet de textes ou de listes de textes | 64 paramètres, 8 Kio au plus |
@@ -602,7 +604,15 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `[inputs.defaults.<opération>]` (`<entrée> = valeur` : texte, nombre ou booléen ; paramètre
   rendu facultatif avec cette valeur par défaut, pour une opération d'essai appelable sans entrée
   (zone `metropole` des jours fériés) ; une entrée inconnue arrête la génération ; noté dans le
-  rapport), et en dernier la table `[names]`, tenue par le générateur.
+  rapport), `[inputs.patterns]` (`<paramètre> = "^…$"` : motif d'un paramètre de chemin, de
+  requête ou d'en-tête qui remplace celui de la description, pour toutes les opérations où il
+  apparaît ; motif ancré, la règle `regex` du Core cherchant le motif dans la valeur ; compilé,
+  sans anticipation ni référence arrière, refusées par SurrealDB ; un paramètre jamais rencontré
+  ou qui n'est pas un texte arrête la génération ; noté dans le rapport : codes INSEE et de
+  département de la Corse de l'API Carto, longitudes négatives de la Géoplateforme), `[paths]
+  trailing_slash` (`true` : barre oblique finale d'un chemin de la description gardée,
+  `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB), et en dernier la
+  table `[names]`, tenue par le générateur.
 * **Extension collée à un paramètre** : `{annee}.json` se déclare comme `{name}:batchUpdate` de
   Google, segment composé `{ "join": ["input.annee", ".json"] }`.
 * **Listes de Swagger 2.0** : paramètre de requête `type: array` en `collectionFormat` `csv` (par
@@ -802,11 +812,12 @@ téléchargement).
 | [`recherche_entreprises`](connectors/recherche_entreprises/) | `companies` (généré, licence MIT recopiée dans `specs/recherche_entreprises/`) | aucune | 3 : 2 générées, plus `service_check` (essai : recherche fixe) (propre) | Recherche par nom, identifiant, activité, territoire ou dirigeant ; pages par `page` ; 7 appels par seconde par adresse IP |
 | [`api_geo`](connectors/api_geo/) | 5 services du découpage administratif (généré depuis Swagger 2.0 ; non recopiée, aucune licence) | aucune | 13 : générées | Listes `fields`, `type`, `zone` en textes à virgules ; 50 appels par seconde par adresse IP |
 | [`geoplateforme`](connectors/geoplateforme/) | `geocoding`, `completion`, `search` (généré depuis trois descriptions réunies ; non recopiées) | aucune | 11 : générées ; 12 exclues (géocodage par lot CSV, projets asynchrones à jeton) | Adresse `https://data.geopf.fr`, chemins `/geocodage…`, `/recherche…` ; recherche dans un index par `POST` en lecture ; 50 appels par seconde par adresse IP |
-| [`api_carto`](connectors/api_carto/) | 6 modules (cadastre, codes postaux, urbanisme, limites administratives, nature, RPG ; généré depuis six descriptions réunies ; non recopiées) | aucune | 38 : 37 générées, plus `service_check` (essai : code postal fixe) (propre) | Géométries GeoJSON en texte (`geom`) ; pages `_start` / `_limit` laissées à l'appelant |
+| [`api_carto`](connectors/api_carto/) | 6 modules (cadastre, codes postaux, urbanisme, limites administratives, nature, RPG ; généré depuis six descriptions réunies ; non recopiées) | aucune | 38 : 37 générées, plus `service_check` (essai : code postal fixe) (propre) | Géométries GeoJSON en texte (`geom`) ; pages `_start` / `_limit` laissées à l'appelant ; codes INSEE et de département de la Corse acceptés (`[inputs.patterns]`) |
 | [`jours_feries`](connectors/jours_feries/) | `holidays` (généré ; non recopiée) | aucune | 2 : générées | Zone `metropole` par défaut (`[inputs.defaults]`) ; chemin `/{zone}/{annee}.json` |
 | [`bodacc`](connectors/bodacc/), [`boamp`](connectors/boamp/), [`journal_officiel`](connectors/journal_officiel/), [`annuaire_administration`](connectors/annuaire_administration/), [`open_urssaf`](connectors/open_urssaf/), [`data_economie`](connectors/data_economie/), [`info_financiere`](connectors/info_financiere/) | `catalog`, `datasets` de l'API Explore v2.1 d'Opendatasoft (généré depuis la description de chaque portail ; « Copyright Opendatasoft », non recopiée) | aucune | 7 chacun : générées ; 9 exclues (exports de fichiers entiers) | Un connecteur par portail (adresse fixe) ; filtres ODSQL (`where`, `select`, `refine`) ; pages par `offset` ; erreurs au pointeur `/error_code` ; jeux privés (clé `apikey`) non faits |
 | [`data_ademe`](connectors/data_ademe/), [`data_laposte`](connectors/data_laposte/) | `catalog`, `datasets`, `lines` d'une instance Data Fair (généré ; non recopiée, aucune licence) | aucune | 17 chacun : générées (périmètre `[scope]` : lectures publiques) | Un connecteur par instance ; jeu de données en entrée `id` (RGE `liste-des-entreprises-rge-2`, DPE, codes postaux `laposte-hexasmal`) ; pages des lignes par l'adresse complète `next` ; fichiers entiers et écritures exclus |
 | [`mon_entreprise`](connectors/mon_entreprise/) | `api` (généré ; non recopiée, aucune licence) | aucune | 6 : générées | Évaluations publicodes par `POST` en lecture (`[effects]`) ; modèles `as` (assimilé salarié) et `ti` (travailleur indépendant) |
+| [`rnb`](connectors/rnb/) | `buildings`, `ogc` (généré ; non recopiée, aucune licence) | aucune | 18 : générées ; 11 exclues (écritures et double facteur d'un compte RNB, connexion par mot de passe) | Barre oblique finale des chemins (`[paths] trailing_slash`) ; listes par l'adresse complète `next` ; emprise `bbox` en texte `a,b,c,d` contrôlé ; essai : page d'accueil OGC |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

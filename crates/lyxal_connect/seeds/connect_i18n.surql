@@ -10,7 +10,7 @@
 -- shopify), du lot C1 (payfit, lucca, yousign, dropcontact, insee_sirene) et du lot C2
 -- (administrations ouvertes : recherche_entreprises, api_geo, geoplateforme, api_carto,
 -- jours_feries, bodacc, boamp, journal_officiel, annuaire_administration, open_urssaf,
--- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise) : nom,
+-- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -1253,4 +1253,24 @@ IF !record::exists(i18n_translation:["connect.mon_entreprise.description", "fr",
 ) END;
 IF !record::exists(i18n_translation:["connect.mon_entreprise.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.mon_entreprise.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mon_entreprise.description⟩, locale: i18n_locale:⟨en⟩, text: "Mon entreprise (Urssaf): simulations of employee cost, contributions and self-employed income with publicodes rules", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mon entreprise (Urssaf) : simulations de coût d'un salarié, de cotisations et de revenus des indépendants par les règles publicodes"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.rnb.name⟩) THEN (
+    CREATE i18n_key:⟨connect.rnb.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "rnb.name", full_key: "connect.rnb.name", description: "Nom du connecteur rnb", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.rnb.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.rnb.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.rnb.name⟩, locale: i18n_locale:⟨fr⟩, text: "Référentiel national des bâtiments (RNB)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.rnb.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.rnb.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.rnb.name⟩, locale: i18n_locale:⟨en⟩, text: "French national building register (RNB)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.rnb.description⟩) THEN (
+    CREATE i18n_key:⟨connect.rnb.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "rnb.description", full_key: "connect.rnb.description", description: "Description du connecteur rnb", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.rnb.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.rnb.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.rnb.description⟩, locale: i18n_locale:⟨fr⟩, text: "Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.rnb.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.rnb.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.rnb.description⟩, locale: i18n_locale:⟨en⟩, text: "French national building register (rnb-api.beta.gouv.fr): buildings by RNB identifier, address, parcel, point or shape, changes, OGC API Features", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
 ) END;

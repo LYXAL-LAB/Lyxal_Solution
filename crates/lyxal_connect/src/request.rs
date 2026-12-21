@@ -93,6 +93,9 @@ pub struct RequestDescription {
     pub method: String,
     /// Segments du chemin, relatifs à l'adresse de base déclarée (encodés par le transport).
     pub path: Vec<String>,
+    /// Barre oblique finale après le dernier segment (chemin non vide, jamais avec `url`) :
+    /// chemins de Django REST Framework (RNB), qui redirigent sans elle.
+    pub trailing_slash: bool,
     /// Adresse complète d'une page suivante (`next_url`, `link_header`) à la place du chemin et
     /// des paramètres : HTTPS, hôte contrôlé par le transport comme celui de l'adresse de base.
     pub url: Option<String>,
@@ -142,6 +145,7 @@ impl RequestDescription {
                 k.as_str(),
                 "method"
                     | "path"
+                    | "trailing_slash"
                     | "url"
                     | "base_url"
                     | "query"
@@ -185,6 +189,16 @@ impl RequestDescription {
                 Self::query(object.get("query"))?,
             )
         };
+        let trailing_slash = match object.get("trailing_slash") {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(flag)) => *flag,
+            Some(_) => return Err(invalid("trailing_slash : booléen attendu")),
+        };
+        if trailing_slash && (url.is_some() || path.is_empty()) {
+            return Err(invalid(
+                "trailing_slash : chemin non vide, jamais avec une adresse complète",
+            ));
+        }
         let mut headers = Self::headers(object.get("headers"), rules)?;
         Self::json_headers(object.get("json_headers"), rules, &mut headers)?;
         let body = match object.get("body") {
@@ -201,6 +215,7 @@ impl RequestDescription {
         Ok(Self {
             method: method.to_string(),
             path,
+            trailing_slash,
             url,
             base_url,
             query,
@@ -498,7 +513,13 @@ mod tests {
             next.url.as_deref(),
             Some("https://api.test/v1/items?page=2")
         );
-        assert!(next.path.is_empty() && next.query.is_empty());
+        assert!(next.path.is_empty() && next.query.is_empty() && !next.trailing_slash);
+        let slash = RequestDescription::parse(
+            &json!({ "method": "GET", "path": ["api", "alpha", "buildings"], "trailing_slash": true, "auth": "default" }),
+            &RULES,
+        )
+        .expect("barre oblique finale");
+        assert!(slash.trailing_slash && slash.path == vec!["api", "alpha", "buildings"]);
         let other = RequestDescription::parse(
             &json!({ "method": "GET", "base_url": "https://sheets.api.test/v4", "path": ["spreadsheets", "s 1"],
                      "query": { "ranges": "A1" }, "auth": "default" }),
@@ -533,6 +554,16 @@ mod tests {
     fn refuses_out_of_contract() {
         refused(json!({ "method": "TRACE", "path": [], "auth": "default" }));
         refused(json!({ "method": "GET", "path": ["..", "admin"], "auth": "default" }));
+        // Barre oblique finale : jamais un segment vide, ni sans chemin, ni avec une adresse
+        // complète, ni autre chose qu'un booléen
+        refused(json!({ "method": "GET", "path": ["a", ""], "auth": "default" }));
+        refused(json!({ "method": "GET", "path": [], "trailing_slash": true, "auth": "default" }));
+        refused(
+            json!({ "method": "GET", "url": "https://api.test/a", "trailing_slash": true, "auth": "default" }),
+        );
+        refused(
+            json!({ "method": "GET", "path": ["a"], "trailing_slash": "oui", "auth": "default" }),
+        );
         refused(json!({ "method": "GET", "path": "/admin", "auth": "default" }));
         refused(json!({ "method": "GET", "path": [], "auth": "default", "host": "evil.test" }));
         assert!(

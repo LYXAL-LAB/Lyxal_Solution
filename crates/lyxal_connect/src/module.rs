@@ -142,6 +142,9 @@ pub const DATA_ADEME: EmbeddedPackage = embedded!("data_ademe");
 pub const DATA_LAPOSTE: EmbeddedPackage = embedded!("data_laposte");
 /// Connecteur Mon entreprise de l'Urssaf (règles et simulations publicodes, sans compte).
 pub const MON_ENTREPRISE: EmbeddedPackage = embedded!("mon_entreprise");
+/// Connecteur du Référentiel national des bâtiments (bâtiments par identifiant RNB, adresse,
+/// parcelle, point ou forme, OGC API Features ; lectures sans compte).
+pub const RNB: EmbeddedPackage = embedded!("rnb");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -184,6 +187,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     DATA_ADEME,
     DATA_LAPOSTE,
     MON_ENTREPRISE,
+    RNB,
 ];
 
 /// Module `lyxal_connect`.

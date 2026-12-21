@@ -1,0 +1,794 @@
+{
+  "operations": [
+    {
+      "id": "building_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des bâtiments (commune, zone, statut)",
+        "en": "Search buildings (municipality, area, status)"
+      },
+      "input": {
+        "fields": {
+          "insee_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cle_interop_ban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ban_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "with_plots": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "geojson"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+(?:\\.\\d+)?(?:,-?\\d+(?:\\.\\d+)?){3}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "insee_code": "input.insee_code",
+          "status": "input.status",
+          "cle_interop_ban": "input.cle_interop_ban",
+          "ban_id": "input.ban_id",
+          "withPlots": "input.with_plots",
+          "format": "input.format",
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "bbox": "input.bbox"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les bâtiments d'une adresse",
+        "en": "Search the buildings of an address"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "min_score": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "ban_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "cle_interop_ban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "address"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "q": "input.q",
+          "min_score": "input.min_score",
+          "ban_id": "input.ban_id",
+          "cle_interop_ban": "input.cle_interop_ban",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "address"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_change_stats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques de changements de bâtiments",
+        "en": "Read building change statistics"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "change_stats"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_closest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bâtiments proches d'un point",
+        "en": "List buildings near a point"
+      },
+      "input": {
+        "fields": {
+          "point": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "radius": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "closest"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "point": "input.point",
+          "radius": "input.radius",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "closest"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_diff_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements de bâtiments depuis une date",
+        "en": "List building changes since a date"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "insee_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "diff"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "since": "input.since",
+          "insee_code": "input.insee_code"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_intersect_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bâtiments qui coupent une forme",
+        "en": "List buildings that intersect a shape"
+      },
+      "input": {
+        "fields": {
+          "shape": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "intersect"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "shape": "input.shape",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "intersect"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_plot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bâtiments d'une parcelle cadastrale",
+        "en": "List the buildings of a land parcel"
+      },
+      "input": {
+        "fields": {
+          "plot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "plot",
+          "input.plot_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "buildings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bâtiment par son identifiant RNB",
+        "en": "Read a building by its RNB identifier"
+      },
+      "input": {
+        "fields": {
+          "rnb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_plots": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "input.rnb_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "withPlots": "input.with_plots",
+          "format": "input.format"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "building_about_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique d'un identifiant RNB",
+        "en": "Read the history of an RNB identifier"
+      },
+      "input": {
+        "fields": {
+          "rnb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "buildings",
+          "input.rnb_id",
+          "about_id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contribution_ranking_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le classement des contributions",
+        "en": "Read the contribution rankings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "contributions",
+          "rankings"
+        ],
+        "trailing_slash": true
+      },
+      "output": {
+        "pointer": "/rankings",
+        "key": "rankings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contribution_summary_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les résumés des contributions",
+        "en": "List contribution summaries"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "contributions",
+          "summaries"
+        ],
+        "trailing_slash": true
+      },
+      "output": {
+        "pointer": "/summaries",
+        "key": "summaries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contribution_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé des contributions",
+        "en": "Read the contribution summary"
+      },
+      "input": {
+        "fields": {
+          "days": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "7",
+                    "30",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "contributions",
+          "summary"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "days": "input.days"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

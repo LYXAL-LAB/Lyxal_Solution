@@ -2676,6 +2676,26 @@ class Generator:
                 and ("minimum" not in b or "maximum" not in b or b["minimum"] <= b["maximum"])
                 for name, b in self.integer_bounds.items()):
             raise GenerateError("[inputs.integer_bounds] : { <paramètre de [inputs] integers> = { minimum, maximum } } attendu")
+        # Motif d'un paramètre de chemin, de requête ou d'en-tête qui remplace celui de la
+        # spécification ([inputs.patterns] : { <paramètre> = "^…$" } ; lot C2 : codes INSEE et de
+        # département de la Corse, 2A et 2B, refusés par les motifs à chiffres seuls de l'IGN).
+        # Motif ancré (la règle regex de lyxal_core cherche le motif dans la valeur), compilé, sans
+        # anticipation ni référence arrière (refusées par les expressions de SurrealDB) ; un
+        # paramètre jamais rencontré en texte arrête la génération
+        self.input_patterns: dict[str, str] = inputs_settings.get("patterns", {})
+        if not isinstance(self.input_patterns, dict) or not all(
+                isinstance(k, str) and k and isinstance(v, str) for k, v in self.input_patterns.items()):
+            raise GenerateError("[inputs.patterns] : { <paramètre> = \"^<motif>$\" } attendu")
+        for name, motif in self.input_patterns.items():
+            if not (motif.startswith("^") and motif.endswith("$") and not motif.endswith("\\$")):
+                raise GenerateError(f"[inputs.patterns] {name} : motif ancré ^…$ attendu")
+            if re.search(r"\(\?[=!<]|\\[1-9]|\\k<", motif):
+                raise GenerateError(f"[inputs.patterns] {name} : anticipation ou référence arrière refusées par SurrealDB")
+            try:
+                re.compile(motif)
+            except re.error as error:
+                raise GenerateError(f"[inputs.patterns] {name} : motif invalide ({error})") from None
+        self.patterns_used: set[str] = set()
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -2904,6 +2924,15 @@ class Generator:
             if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value):
                 raise GenerateError(f"[paths.fixed] {name} : segment littéral attendu")
         return dict(fixed)
+
+    def trailing_slash(self, operation: Operation) -> bool:
+        """Barre oblique finale d'un chemin de la spécification gardée (`[paths] trailing_slash`,
+        lot C2 : API de Django REST Framework, qui répond par une redirection sans elle) ;
+        jamais pour un chemin sans segment."""
+        keep = (self.settings.get("paths") or {}).get("trailing_slash", False)
+        if not isinstance(keep, bool):
+            raise GenerateError("[paths] trailing_slash : booléen attendu")
+        return keep and operation.path.endswith("/") and bool(operation.segments)
 
     def service_of(self, operation: Operation) -> str:
         scoped = getattr(self, "scope_services", None)
@@ -3305,6 +3334,10 @@ class Generator:
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
+        if self.trailing_slash(operation):
+            # Barre oblique finale du chemin de la spécification gardée ([paths] trailing_slash :
+            # Django REST Framework, qui redirige sans elle, RNB)
+            http["trailing_slash"] = True
         query, headers = {}, {}
         idempotency = None
         fixed = self.fixed_headers()
@@ -3367,6 +3400,14 @@ class Generator:
             if where == "query" and resolved.get("type") == "object":
                 self.ctx.note("inputs", f"{where_label} : paramètre objet {original} (deepObject) non repris")
                 continue
+            if original in self.input_patterns:
+                if resolved.get("type") != "string":
+                    raise GenerateError(f"[inputs.patterns] {original} : paramètre {where_label} qui n'est pas un texte")
+                # Motif des réglages ([inputs.patterns]) à la place de celui de la spécification
+                flat, flat_nullable, _ = self.spec.flatten(schema)
+                schema = resolved = {**flat, "pattern": self.input_patterns[original], **({"nullable": True} if flat_nullable else {})}
+                self.patterns_used.add(original)
+                self.ctx.note("inputs", f"{where_label}.{original} : motif remplacé par les réglages ([inputs.patterns])")
             field_name = inputs[(where, original)]
             steps, nullable = pipeline(self.ctx, schema, field_name, f"{where_label}.{field_name}")
             entry = {"pipeline": steps}
@@ -3637,6 +3678,8 @@ class Generator:
                 continue
             segments.append(quote(as_text(value), safe="!$&'()*+,;=:@-._~"))
         request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
+        if self.trailing_slash(operation):
+            request["path"] += "/"
         query = {}
         for original, field_name in model["query"].items():
             if values.get(field_name) is not None:
@@ -3830,6 +3873,9 @@ class Generator:
         unknown_defaults = sorted(f"{o}.{f}" for o, given in self.input_defaults.items() for f in given if (o, f) not in self.defaults_used)
         if unknown_defaults:
             raise GenerateError(f"[inputs.defaults] : entrées inconnues : {', '.join(unknown_defaults)}")
+        unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
+        if unknown_patterns:
+            raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
         for section, configured, used in (("[inputs.keep_marked]", self.keep_marked, self.keep_used),
                                           ("[inputs.odata_bind]", self.odata_bind, self.bind_used)):
             unknown = sorted(set(configured) - used)

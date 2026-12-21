@@ -32,3 +32,19 @@
         AND $check.ok AND $check.data.output.communes[0].codeCommune = "75101"
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: codes de la Corse et de l'outre-mer acceptés, codes mal formés refusés (motifs des réglages)
+-- en tant que: runner
+{
+    LET $pkg = fn::test_connector_api_carto();
+    LET $check = |$id: string, $input: object| fn::connect_input_check($input, (array::find($pkg.operations, |$o| $o.id = $id)).input).valid;
+    LET $division = fn::connect_declared_request(array::find($pkg.operations, |$o| $o.id = "cadastre_division_list"), { input: { code_dep: "2B", code_com: "033" }, config: {}, account: {}, language: "fr" });
+    RETURN $check("cadastre_commune_list", { code_insee: "2A004" }) AND $check("cadastre_parcel_list", { code_insee: "2B033" })
+        AND $check("cadastre_commune_list", { code_insee: "97101" }) AND $check("cadastre_commune_list", { code_insee: "75056" })
+        AND $check("cadastre_commune_list", { code_dep: "2A" }) AND $check("cadastre_sheet_list", { code_dep: "2B" })
+        AND $check("cadastre_division_list", { code_dep: "97", code_com: "101" })
+        AND !$check("cadastre_commune_list", { code_insee: "2C004" }) AND !$check("cadastre_commune_list", { code_insee: "750560" })
+        AND !$check("cadastre_commune_list", { code_insee: "2A04" }) AND !$check("cadastre_commune_list", { code_dep: "971" })
+        AND !$check("cadastre_commune_list", { code_dep: "2a" })
+        AND $division.query == { code_dep: "2B", code_com: "033" };
+};

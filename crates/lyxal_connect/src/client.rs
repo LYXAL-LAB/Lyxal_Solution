@@ -1435,10 +1435,17 @@ impl ConnectClient {
                 let base = description.base_url.as_deref().unwrap_or(target.base_url);
                 let mut url = Url::parse(base)
                     .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
-                url.path_segments_mut()
-                    .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?
-                    .pop_if_empty()
-                    .extend(description.path.iter());
+                {
+                    let mut segments = url
+                        .path_segments_mut()
+                        .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?;
+                    segments.pop_if_empty().extend(description.path.iter());
+                    // Barre oblique finale (chemins de Django REST Framework) : segment vide
+                    // ajouté par le transport seul, jamais reçu d'une description
+                    if description.trailing_slash {
+                        segments.push("");
+                    }
+                }
                 url
             }
         };

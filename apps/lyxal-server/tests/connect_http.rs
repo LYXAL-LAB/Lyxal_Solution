@@ -750,6 +750,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "pennylane",
             "qonto",
             "recherche_entreprises",
+            "rnb",
             "shopify",
             "slack",
             "stripe",

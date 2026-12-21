@@ -1,0 +1,151 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur rnb (lot C2 ; plan §8.1
+# septies). API du Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par
+# identifiant RNB, adresse, parcelle, point ou forme, différences depuis une date, accès OGC API
+# Features, générée depuis la description OpenAPI publiée par le service, puis relue (plan §6.3).
+# Lectures seules : les écritures (création, modification, fusion, scission de bâtiments) exigent
+# le jeton d'un compte RNB, hors du lot C2.
+#
+# Description sans licence déclarée : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/rnb --spec <fichier>.yaml
+
+[connector]
+id = "rnb"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://rnb.beta.gouv.fr/outils-services/api"
+
+[source]
+url = "https://rnb-api.beta.gouv.fr/api/alpha/schema/ (version alpha, téléchargée le 2026-12-21, non recopiée)"
+download = "https://rnb-api.beta.gouv.fr/api/alpha/schema/"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Lectures ouvertes, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Chemins de Django REST Framework : barre oblique finale exigée (redirection 301 sans elle,
+# jamais suivie) ; gardée pour les chemins qui la portent dans la description (OGC API Features
+# n'en porte que sur sa page d'accueil)
+[paths]
+trailing_slash = true
+
+# Emprise OGC (liste de quatre nombres, style form sans explode) écrite « a,b,c,d » : le service
+# refuse le paramètre répété ; emprise de la liste des bâtiments, même forme. Paramètre bb déclaré
+# obsolète par la description (remplacé par bbox) : non repris
+[inputs]
+comma_lists = true
+query_omitted = ["bb"]
+
+[inputs.patterns]
+bbox = '^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){3}$'
+
+[exclude]
+"POST /api/alpha/buildings/" = "écriture : jeton d'un compte RNB (« Token … » dans Authorization, hors du lot C2, sans compte)"
+"PATCH /api/alpha/buildings/{rnb_id}/" = "écriture : jeton d'un compte RNB (« Token … » dans Authorization, hors du lot C2, sans compte)"
+"POST /api/alpha/buildings/merge/" = "écriture : jeton d'un compte RNB (« Token … » dans Authorization, hors du lot C2, sans compte)"
+"POST /api/alpha/buildings/{rnb_id}/split/" = "écriture : jeton d'un compte RNB (« Token … » dans Authorization, hors du lot C2, sans compte)"
+"GET /api/alpha/auth/mfa/status/" = "état du double facteur d'un compte RNB (jeton du compte)"
+"POST /api/alpha/login/" = "connexion par identifiant et mot de passe d'un compte RNB (session d'une personne, pas un service)"
+"POST /api/alpha/auth/mfa/setup/" = "mise en place du double facteur d'un compte RNB (session d'une personne)"
+"POST /api/alpha/auth/mfa/confirm/" = "confirmation du double facteur d'un compte RNB (session d'une personne)"
+"POST /api/alpha/auth/mfa/replace/setup/" = "remplacement du double facteur d'un compte RNB (session d'une personne)"
+"POST /api/alpha/auth/mfa/replace/confirm/" = "remplacement du double facteur d'un compte RNB (session d'une personne)"
+"POST /api/alpha/auth/mfa/backup_codes/" = "codes de secours du double facteur d'un compte RNB (session d'une personne)"
+
+[services.map]
+"OGC" = "ogc"
+"Bâtiments" = "buildings"
+
+[services.labels.ogc]
+fr = "OGC API Features"
+en = "OGC API Features"
+
+[services.labels.buildings]
+fr = "Bâtiments"
+en = "Buildings"
+
+# Listes paginées : la réponse porte l'adresse complète de la page suivante (next, curseur déjà
+# posé), pas le seul curseur ; liste des bâtiments sans pagination décrite (curseur cursor rendu
+# dans next de la même façon)
+[pagination.operations]
+building_list = { style = "next_url", next = "/next" }
+building_address_list = { style = "next_url", next = "/next" }
+building_closest_list = { style = "next_url", next = "/next" }
+building_intersect_list = { style = "next_url", next = "/next" }
+building_plot_list = { style = "next_url", next = "/next" }
+
+# Bâtiments d'une parcelle : page { next, previous, results }, liste projetée (chemin terminé par
+# un paramètre, non déduite). Liste des bâtiments : corps entier, page JSON ou FeatureCollection
+# selon format
+[output.operations]
+building_plot_list = { pointer = "/results", key = "buildings" }
+
+# Essai : page d'accueil OGC (aucune entrée, réponse courte)
+[test]
+operation = "ogc_landing_get"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+ogc_landing_get = "Lire la page d'accueil OGC API Features"
+ogc_conformance_get = "Lire les classes de conformité OGC"
+ogc_collection_list = "Lister les collections OGC"
+ogc_building_collection_get = "Lire la collection OGC des bâtiments"
+ogc_building_list = "Rechercher les bâtiments (OGC API Features)"
+ogc_building_get = "Lire un bâtiment (OGC API Features)"
+building_list = "Rechercher des bâtiments (commune, zone, statut)"
+building_closest_list = "Lister les bâtiments proches d'un point"
+building_intersect_list = "Lister les bâtiments qui coupent une forme"
+building_address_list = "Rechercher les bâtiments d'une adresse"
+building_plot_list = "Lister les bâtiments d'une parcelle cadastrale"
+building_diff_list = "Lister les changements de bâtiments depuis une date"
+building_change_stats_get = "Lire les statistiques de changements de bâtiments"
+building_about_id_get = "Lire l'historique d'un identifiant RNB"
+building_get = "Lire un bâtiment par son identifiant RNB"
+contribution_summary_get = "Lire le résumé des contributions"
+contribution_summary_list = "Lister les résumés des contributions"
+contribution_ranking_list = "Lire le classement des contributions"
+
+[labels_en]
+ogc_landing_get = "Read the OGC API Features landing page"
+ogc_conformance_get = "Read the OGC conformance classes"
+ogc_collection_list = "List OGC collections"
+ogc_building_collection_get = "Read the OGC buildings collection"
+ogc_building_list = "Search buildings (OGC API Features)"
+ogc_building_get = "Read a building (OGC API Features)"
+building_list = "Search buildings (municipality, area, status)"
+building_closest_list = "List buildings near a point"
+building_intersect_list = "List buildings that intersect a shape"
+building_address_list = "Search the buildings of an address"
+building_plot_list = "List the buildings of a land parcel"
+building_diff_list = "List building changes since a date"
+building_change_stats_get = "Read building change statistics"
+building_about_id_get = "Read the history of an RNB identifier"
+building_get = "Read a building by its RNB identifier"
+contribution_summary_get = "Read the contribution summary"
+contribution_summary_list = "List contribution summaries"
+contribution_ranking_list = "Read the contribution rankings"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /api/alpha/buildings/" = "building_list"
+"GET /api/alpha/buildings/address/" = "building_address_list"
+"GET /api/alpha/buildings/change_stats/" = "building_change_stats_get"
+"GET /api/alpha/buildings/closest/" = "building_closest_list"
+"GET /api/alpha/buildings/diff/" = "building_diff_list"
+"GET /api/alpha/buildings/intersect/" = "building_intersect_list"
+"GET /api/alpha/buildings/plot/{plot_id}/" = "building_plot_list"
+"GET /api/alpha/buildings/{rnb_id}/" = "building_get"
+"GET /api/alpha/buildings/{rnb_id}/about_id/" = "building_about_id_get"
+"GET /api/alpha/contributions/rankings/" = "contribution_ranking_list"
+"GET /api/alpha/contributions/summaries/" = "contribution_summary_list"
+"GET /api/alpha/contributions/summary/" = "contribution_summary_get"
+"GET /api/alpha/ogc/" = "ogc_landing_get"
+"GET /api/alpha/ogc/collections" = "ogc_collection_list"
+"GET /api/alpha/ogc/collections/buildings" = "ogc_building_collection_get"
+"GET /api/alpha/ogc/collections/buildings/items" = "ogc_building_list"
+"GET /api/alpha/ogc/collections/buildings/items/{featureId}" = "ogc_building_get"
+"GET /api/alpha/ogc/conformance" = "ogc_conformance_get"

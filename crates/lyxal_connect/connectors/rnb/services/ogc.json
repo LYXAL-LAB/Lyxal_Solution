@@ -1,0 +1,252 @@
+{
+  "operations": [
+    {
+      "id": "ogc_landing_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la page d'accueil OGC API Features",
+        "en": "Read the OGC API Features landing page"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc"
+        ],
+        "trailing_slash": true
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "ogc"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ogc_collection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collections OGC",
+        "en": "List OGC collections"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc",
+          "collections"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ogc_building_collection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la collection OGC des bâtiments",
+        "en": "Read the OGC buildings collection"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc",
+          "collections",
+          "buildings"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ogc_building_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les bâtiments (OGC API Features)",
+        "en": "Search buildings (OGC API Features)"
+      },
+      "input": {
+        "fields": {
+          "bbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?\\d+(?:\\.\\d+)?(?:,-?\\d+(?:\\.\\d+)?){3}$"
+                }
+              }
+            ]
+          },
+          "insee_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 5,
+                  "max_length": 5
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "with_plots": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc",
+          "collections",
+          "buildings",
+          "items"
+        ],
+        "query": {
+          "bbox": "input.bbox",
+          "insee_code": "input.insee_code",
+          "limit": "input.limit",
+          "withPlots": "input.with_plots"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ogc_building_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bâtiment (OGC API Features)",
+        "en": "Read a building (OGC API Features)"
+      },
+      "input": {
+        "fields": {
+          "feature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_plots": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc",
+          "collections",
+          "buildings",
+          "items",
+          "input.feature_id"
+        ],
+        "query": {
+          "withPlots": "input.with_plots"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ogc_conformance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les classes de conformité OGC",
+        "en": "Read the OGC conformance classes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "alpha",
+          "ogc",
+          "conformance"
+        ]
+      },
+      "output": {
+        "pointer": "/conformsTo",
+        "key": "conformance"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

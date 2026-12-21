@@ -998,6 +998,9 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
             );
         }
     }
+    if http.trailing_slash && http.path.is_empty() {
+        refuse("http.trailing_slash : chemin non vide attendu".into());
+    }
     if http.query.len() > crate::request::MAX_QUERY_PARAMS {
         refuse("http.query : trop de paramètres".into());
     }
