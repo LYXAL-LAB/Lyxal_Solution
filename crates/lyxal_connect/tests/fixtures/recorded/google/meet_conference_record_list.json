@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/meetings.space.readonly"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/conferenceRecords",
+    "query": {},
+    "host": "meet.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "conferenceRecords": [
+        {
+          "expireTime": "2026-01-15T10:00:00Z",
+          "name": "exemple",
+          "space": "exemple",
+          "startTime": "2026-01-15T10:00:00Z",
+          "endTime": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "conference_records": [
+      {
+        "expireTime": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "space": "exemple",
+        "startTime": "2026-01-15T10:00:00Z",
+        "endTime": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

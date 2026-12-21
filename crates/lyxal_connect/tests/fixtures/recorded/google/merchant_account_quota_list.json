@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/content"
+  ],
+  "input": {
+    "accounts_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/quota/v1/accounts/exemple/quotas",
+    "query": {},
+    "host": "merchantapi.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "quotaGroups": [
+        {
+          "methodDetails": [
+            {}
+          ],
+          "quotaUsage": "1",
+          "quotaLimit": "1",
+          "quotaMinuteLimit": "1",
+          "name": "exemple"
+        }
+      ],
+      "nextPageToken": "exemple"
+    }
+  },
+  "output": {
+    "quotas": [
+      {
+        "methodDetails": [
+          {}
+        ],
+        "quotaUsage": "1",
+        "quotaLimit": "1",
+        "quotaMinuteLimit": "1",
+        "name": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

@@ -1,22 +1,27 @@
 -- lyxal-test: assertions
--- Connecteur slack : cas enregistrés de chaque opération, joués sous l'identité sans droits des
--- fonctions de connecteurs (comme l'accès lyxal_connect_runner de ConnectorRunner) : la fonction
--- de requête rend exactement la description attendue, sans secret ; la fonction de réponse rend
--- le résultat attendu, erreurs de Slack (HTTP 200 avec ok faux), débit et page suivante comprises.
+-- Connecteur slack : en-tête et opérations déclarées (Web API générée : corps formulaire, page
+-- suivante par response_metadata.next_cursor, erreurs slack_ok en HTTP 200), et fonctions propres
+-- (auth.test, aide des erreurs), jouées sous l'identité sans droits des fonctions de connecteurs
+-- (comme l'accès lyxal_connect_runner de ConnectorRunner). Un cas enregistré par opération est
+-- rejoué par tests/it/execute.rs.
 -- connecteurs: slack
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : opérations, essai et « qui suis-je », OAuth à virgules sans PKCE, jeton de robot
+-- test: données : opérations, essai et « qui suis-je », OAuth à virgules sans PKCE, jeton saisi, webhook d'application
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_slack();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "slack" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["auth_test", "chat_post_message", "conversations_list"]
+    RETURN $data.id = "slack"
+        AND array::len($data.operations) = 306
+        AND $data.operations.id CONTAINSALL ["auth_test", "chat_post_message", "conversations_list", "conversations_history", "files_get_upload_url_external", "files_complete_upload_external", "bookmarks_add", "admin_users_list"]
+        AND $data.operations.id CONTAINSNONE ["files_upload", "stars_add", "reminders_add", "users_set_active", "oauth_v2_access", "rtm_connect", "auth_revoke"]
         AND $data.test.operation = "auth_test" AND $data.whoami.operation = "auth_test"
         AND $data.auth.kind == ["oauth2_code", "bearer"] AND $data.auth[0].pkce = "none" AND $data.auth[0].scope_separator = ","
-        AND $data.hosts.exact == ["slack.com"] AND $data.base_url = "https://slack.com/api";
+        AND $data.auth[0].offered_scopes CONTAINSALL ["groups:read", "im:read", "mpim:read"]
+        AND $data.hosts.exact == ["slack.com"] AND $data.base_url = "https://slack.com/api"
+        AND $data.triggers[0].kind = "webhook_app" AND $data.triggers[0].handshake = "slack_url_verification";
 };
 
 -- test: auth_test : requête attendue
@@ -30,45 +35,59 @@ RETURN fn::connect_op_slack_v0_auth_test_response({ response: { status: 200, hea
         == { ok: true, data: { output: { account_id: "T1", account_label: "Dupont", user_id: "U9", url: "https://dupont.slack.com/" } }, error: NONE }
     AND fn::connect_op_slack_v0_auth_test_response({ response: { status: 200, headers: {}, body: { ok: false, error: "token_revoked" } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED";
 
--- test: chat_post_message : requête attendue (texte nettoyé, fil facultatif)
--- en tant que: runner
-RETURN fn::connect_op_slack_v0_chat_post_message_request({ input: { channel: "C123", text: "  Bonjour  " }, config: {}, account: { id: "T1" }, language: "fr" })
-        == {
-            method: "POST",
-            path: ["chat.postMessage"],
-            headers: { "content-type": "application/json; charset=utf-8" },
-            body: { json: { channel: "C123", text: "Bonjour" } },
-            auth: "default"
-        }
-    AND fn::connect_op_slack_v0_chat_post_message_request({ input: { channel: "C123", text: "Réponse", thread_ts: "1700000000.000100" }, config: {}, account: {}, language: "fr" }).body.json.thread_ts == "1700000000.000100";
-
--- test: chat_post_message : succès, débit, portée manquante, canal inconnu, panne
+-- test: chat_post_message : corps formulaire (blocs en JSON encodé, fil facultatif), portée chat:write
 -- en tant que: runner
 {
-    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_slack_v0_chat_post_message_response({ response: { status: $status, headers: $headers, body: $body }, input: { channel: "C123", text: "x" }, language: "fr" });
-    RETURN ($call(200, {}, { ok: true, channel: "C123", ts: "1700000000.000100" })).data == { output: { channel: "C123", ts: "1700000000.000100" } }
+    LET $op = array::find(fn::test_connector_slack().operations, |$o| $o.id = "chat_post_message");
+    LET $request = fn::connect_declared_request($op, { input: { channel: "C123", text: "Bonjour", thread_ts: "1700000000.000100", unfurl_links: false, blocks: "[{\"type\":\"divider\"}]" }, config: {}, account: { id: "T1" }, language: "fr" });
+    RETURN $op.effect = "write" AND $op.scopes == ["chat:write"] AND $op.input.fields.channel.required = true
+        AND $request.method = "POST" AND $request.path == ["chat.postMessage"]
+        AND $request.body.form == { channel: "C123", text: "Bonjour", thread_ts: "1700000000.000100", unfurl_links: "false", blocks: "[{\"type\":\"divider\"}]" };
+};
+
+-- test: chat_post_message : succès rendu entier, débit, portée manquante, canal inconnu, panne
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_slack().operations, |$o| $o.id = "chat_post_message");
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_declared_response($op, { response: { status: $status, headers: $headers, body: $body }, input: { channel: "C123", text: "x" }, language: "fr" });
+    RETURN ($call(200, {}, { ok: true, channel: "C123", ts: "1700000000.000100" })).data == { output: { ok: true, channel: "C123", ts: "1700000000.000100" } }
         AND ($call(429, { "retry-after": "30" }, { ok: false, error: "ratelimited" })).error.details == { status: 429, provider_code: "ratelimited", retry_after: "30" }
-        AND ($call(200, {}, { ok: false, error: "missing_scope", needed: "chat:write,chat:write.public" })).error.details.missing == ["chat:write", "chat:write.public"]
+        AND ($call(200, { "retry-after": "1" }, { ok: false, error: "ratelimited" })).error.code == "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($call(200, {}, { ok: false, error: "missing_scope", needed: "chat:write.public" })).error.code == "CONNECT_SCOPE_MISSING"
         AND ($call(200, {}, { ok: false, error: "channel_not_found" })).error.details == { status: 200, provider_code: "channel_not_found" }
         AND ($call(503, {}, "panne")).error.code == "CONNECT_REMOTE_UNAVAILABLE";
 };
 
--- test: conversations_list : première page puis page suivante (curseur)
--- en tant que: runner
-RETURN fn::connect_declared_request(array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list"), { input: { limit: 200, exclude_archived: true }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["conversations.list"], query: { limit: "200", exclude_archived: "true", types: "public_channel" }, headers: {}, auth: "default" }
-    AND fn::connect_declared_request(array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list"), { input: { limit: 10, exclude_archived: false }, config: {}, account: {}, page: { cursor: "dGVhbTpD" }, language: "fr" }).query
-        == { limit: "10", exclude_archived: "false", types: "public_channel", cursor: "dGVhbTpD" };
-
--- test: conversations_list : canaux et curseur, dernière page, réponse illisible, jeton refusé
+-- test: conversations_list : première page puis page suivante (curseur), portées en alternatives
 -- en tant que: runner
 {
-    LET $call = |$body: any| fn::connect_op_slack_v0_conversations_list_response({ response: { status: 200, headers: {}, body: $body }, input: { limit: 200, exclude_archived: true }, language: "fr" });
-    RETURN ($call({ ok: true, channels: [{ id: "C1", name: "chantier", is_private: false, num_members: 4 }], response_metadata: { next_cursor: "c2" } })).data
-            == { output: { channels: [{ id: "C1", name: "chantier", is_private: false }] }, next: { cursor: "c2" } }
+    LET $op = array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list");
+    RETURN $op.scopes IS NONE AND $op.pagination == { style: "cursor_param", param: "cursor", next: "/response_metadata/next_cursor" }
+        AND fn::connect_declared_request($op, { input: { limit: 200, exclude_archived: true, types: "public_channel,private_channel" }, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["conversations.list"], query: { limit: "200", exclude_archived: "true", types: "public_channel,private_channel" }, headers: {}, auth: "default" }
+        AND fn::connect_declared_request($op, { input: { limit: 10 }, config: {}, account: {}, page: { cursor: "dGVhbTpD" }, language: "fr" }).query
+            == { limit: "10", cursor: "dGVhbTpD" };
+};
+
+-- test: conversations_list : canaux et curseur, dernière page, jeton refusé
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list");
+    LET $call = |$body: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    RETURN ($call({ ok: true, channels: [{ id: "C1", name: "chantier" }], response_metadata: { next_cursor: "c2" } })).data
+            == { output: { channels: [{ id: "C1", name: "chantier" }] }, next: { cursor: "c2" } }
         AND ($call({ ok: true, channels: [], response_metadata: { next_cursor: "" } })).data == { output: { channels: [] } }
-        AND ($call({ ok: true })).error.code == "CONNECT_RESPONSE_INVALID"
         AND ($call({ ok: false, error: "invalid_auth" })).error.code == "CONNECT_REMOTE_AUTH_FAILED";
+};
+
+-- test: lecture envoyée en POST (effet imposé) et écriture envoyée en GET (méthodes de la documentation)
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_slack().operations, |$o| $o.id = $id);
+    RETURN ($op("bookmarks_list")).effect = "read" AND ($op("bookmarks_list")).http.method = "POST"
+        AND ($op("users_delete_photo")).effect = "write" AND ($op("users_delete_photo")).http.method = "GET"
+        AND ($op("files_get_upload_url_external")).effect = "write"
+        AND ($op("admin_users_list")).scopes == ["admin.users:read"];
 };
 
 -- test: erreurs de Slack (aide) : débit en HTTP 200, compte désactivé, autre refus

@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/books"
+  ],
+  "input": {
+    "volume_id": "exemple",
+    "rating": "RATING_UNDEFINED"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/books/v1/volumes/recommended/rate",
+    "query": {
+      "volumeId": "exemple",
+      "rating": "RATING_UNDEFINED"
+    },
+    "host": "books.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "consistency_token": "exemple"
+    }
+  },
+  "output": {
+    "consistency_token": "exemple"
+  }
+}

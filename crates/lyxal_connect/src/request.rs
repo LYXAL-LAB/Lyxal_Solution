@@ -1,7 +1,9 @@
 //! Description de requête rendue par une fonction de requête (déclarée du module ou propre du
 //! connecteur, CONNECTORS.md) et son contrôle champ par champ avant tout envoi : méthode sur
 //! liste fermée, chemin en segments (jamais un hôte) ou adresse complète d'une page suivante
-//! (`url`, HTTPS, son hôte contrôlé comme celui de l'adresse de base), paramètres et en-têtes
+//! (`url`, HTTPS, son hôte contrôlé comme celui de l'adresse de base), adresse de base propre à
+//! l'opération (`base_url`, HTTPS, autre hôte déclaré du connecteur : API Google servies chacune
+//! par son hôte, PR V1-3), paramètres et en-têtes
 //! bornés, en-têtes réservés refusés, en-têtes JSON sérialisés ici (`json_headers`, décision
 //! L45), un seul genre de corps, moyen d'authentification désigné par son nom. Toute autre clé,
 //! ou une valeur hors forme, donne `CONNECT_REQUEST_INVALID` : rien n'est envoyé.
@@ -94,6 +96,10 @@ pub struct RequestDescription {
     /// Adresse complète d'une page suivante (`next_url`, `link_header`) à la place du chemin et
     /// des paramètres : HTTPS, hôte contrôlé par le transport comme celui de l'adresse de base.
     pub url: Option<String>,
+    /// Adresse de base propre à l'opération (HTTPS, hôte déclaré du connecteur, contrôlé par le
+    /// transport comme celui de l'adresse de base) à la place de celle du connecteur : les
+    /// segments et les paramètres s'y ajoutent. Jamais avec `url`.
+    pub base_url: Option<String>,
     /// Paramètres de requête (un nom peut revenir pour une liste).
     pub query: Vec<(String, String)>,
     /// En-têtes, noms en minuscules.
@@ -134,7 +140,15 @@ impl RequestDescription {
         if let Some(key) = object.keys().find(|k| {
             !matches!(
                 k.as_str(),
-                "method" | "path" | "url" | "query" | "headers" | "json_headers" | "body" | "auth"
+                "method"
+                    | "path"
+                    | "url"
+                    | "base_url"
+                    | "query"
+                    | "headers"
+                    | "json_headers"
+                    | "body"
+                    | "auth"
             )
         }) {
             return Err(invalid(format!("clé inconnue : {key}")));
@@ -145,8 +159,15 @@ impl RequestDescription {
         }
         let url = match object.get("url") {
             None | Some(Value::Null) => None,
-            Some(url) => Some(Self::url(url)?),
+            Some(url) => Some(Self::url(url, "url")?),
         };
+        let base_url = match object.get("base_url") {
+            None | Some(Value::Null) => None,
+            Some(base) => Some(Self::url(base, "base_url")?),
+        };
+        if url.is_some() && base_url.is_some() {
+            return Err(invalid("url : pas de base_url avec une adresse complète"));
+        }
         let (path, query) = if url.is_some() {
             let empty = |value: Option<&Value>| match value {
                 None | Some(Value::Null) => true,
@@ -181,6 +202,7 @@ impl RequestDescription {
             method: method.to_string(),
             path,
             url,
+            base_url,
             query,
             headers,
             body,
@@ -188,15 +210,15 @@ impl RequestDescription {
         })
     }
 
-    fn url(value: &Value) -> ConnectResult<String> {
-        let text = string(value, "url")?;
+    fn url(value: &Value, field: &str) -> ConnectResult<String> {
+        let text = string(value, field)?;
         let ok = text.len() <= MAX_URL_BYTES
             && text
                 .get(..8)
                 .is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://"))
             && !text.chars().any(|c| c.is_control() || c.is_whitespace());
         if !ok {
-            return Err(invalid("url : adresse HTTPS attendue"));
+            return Err(invalid(format!("{field} : adresse HTTPS attendue")));
         }
         Ok(text.to_string())
     }
@@ -477,6 +499,21 @@ mod tests {
             Some("https://api.test/v1/items?page=2")
         );
         assert!(next.path.is_empty() && next.query.is_empty());
+        let other = RequestDescription::parse(
+            &json!({ "method": "GET", "base_url": "https://sheets.api.test/v4", "path": ["spreadsheets", "s 1"],
+                     "query": { "ranges": "A1" }, "auth": "default" }),
+            &RULES,
+        )
+        .expect("adresse de base propre");
+        assert_eq!(
+            other.base_url.as_deref(),
+            Some("https://sheets.api.test/v4")
+        );
+        assert_eq!(
+            other.path,
+            vec!["spreadsheets".to_string(), "s 1".to_string()]
+        );
+        assert!(other.url.is_none());
         let arg = RequestDescription::parse(
             &json!({ "method": "POST", "path": ["files", "download"], "auth": "default",
                      "json_headers": { "dropbox-api-arg": { "path": "/Devis été.pdf" } } }),
@@ -518,6 +555,16 @@ mod tests {
         refused(json!({ "method": "GET", "url": "http://api.test/x", "auth": "default" }));
         refused(
             json!({ "method": "GET", "url": "https://api.test/x", "path": ["a"], "auth": "default" }),
+        );
+        refused(
+            json!({ "method": "GET", "base_url": "http://api.test/v4", "path": [], "auth": "default" }),
+        );
+        refused(
+            json!({ "method": "GET", "base_url": "https://api.test/v4", "url": "https://api.test/x",
+                        "auth": "default" }),
+        );
+        refused(
+            json!({ "method": "GET", "base_url": "https://api.test/ v4", "path": [], "auth": "default" }),
         );
         refused(json!({ "method": "GET", "path": [], "auth": "default",
                         "json_headers": { "authorization": { "a": 1 } } }));

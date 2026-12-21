@@ -1,0 +1,407 @@
+{
+  "operations": [
+    {
+      "id": "calls_add",
+      "effect": "write",
+      "scopes": [
+        "calls:write"
+      ],
+      "labels": {
+        "fr": "Déclarer un appel",
+        "en": "Registers a new Call."
+      },
+      "input": {
+        "fields": {
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "desktop_app_join_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_display_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "join_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.add"
+        ],
+        "body": {
+          "form": {
+            "created_by": "input.created_by",
+            "date_start": "input.date_start",
+            "desktop_app_join_url": "input.desktop_app_join_url",
+            "external_display_id": "input.external_display_id",
+            "external_unique_id": "input.external_unique_id",
+            "join_url": "input.join_url",
+            "title": "input.title",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "calls_end",
+      "effect": "write",
+      "scopes": [
+        "calls:write"
+      ],
+      "labels": {
+        "fr": "Terminer un appel",
+        "en": "Ends a Call."
+      },
+      "input": {
+        "fields": {
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.end"
+        ],
+        "body": {
+          "form": {
+            "duration": "input.duration",
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "calls_info",
+      "effect": "read",
+      "scopes": [
+        "calls:read"
+      ],
+      "labels": {
+        "fr": "Lire un appel",
+        "en": "Returns information about a Call."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.info"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "calls_participants_add",
+      "effect": "write",
+      "scopes": [
+        "calls:write"
+      ],
+      "labels": {
+        "fr": "Déclarer les participants ajoutés à un appel",
+        "en": "Registers new participants added to a Call."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.participants.add"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "calls_participants_remove",
+      "effect": "write",
+      "scopes": [
+        "calls:write"
+      ],
+      "labels": {
+        "fr": "Déclarer les participants retirés d'un appel",
+        "en": "Registers participants removed from a Call."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.participants.remove"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "calls_update",
+      "effect": "write",
+      "scopes": [
+        "calls:write"
+      ],
+      "labels": {
+        "fr": "Modifier un appel",
+        "en": "Updates information about a Call."
+      },
+      "input": {
+        "fields": {
+          "desktop_app_join_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "join_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls.update"
+        ],
+        "body": {
+          "form": {
+            "desktop_app_join_url": "input.desktop_app_join_url",
+            "id": "input.id",
+            "join_url": "input.join_url",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

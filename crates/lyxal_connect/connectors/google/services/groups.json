@@ -1,0 +1,3987 @@
+{
+  "operations": [
+    {
+      "id": "identity_group_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'un client",
+        "en": "Lists the `Group` resources under a customer or namespace"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "VIEW_UNSPECIFIED",
+                    "BASIC",
+                    "FULL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "view": "input.view",
+          "parent": "input.parent",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Créer un groupe",
+        "en": "Creates a Group"
+      },
+      "input": {
+        "fields": {
+          "initial_group_config": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "INITIAL_GROUP_CONFIG_UNSPECIFIED",
+                    "WITH_INITIAL_OWNER",
+                    "EMPTY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dynamic_group_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "queries": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "STATUS_UNSPECIFIED",
+                                            "UP_TO_DATE",
+                                            "UPDATING_MEMBERSHIPS",
+                                            "INVALID_QUERY"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "statusTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_key": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups"
+        ],
+        "query": {
+          "initialGroupConfig": "input.initial_group_config",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "displayName": "input.display_name",
+            "dynamicGroupMetadata": "input.dynamic_group_metadata",
+            "labels": "input.labels",
+            "externalIds": "input.external_ids",
+            "parent": "input.parent",
+            "description": "input.description",
+            "groupKey": "input.group_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un groupe",
+        "en": "Retrieves a `Group`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Modifier un groupe",
+        "en": "Updates a `Group`"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dynamic_group_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "queries": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "STATUS_UNSPECIFIED",
+                                            "UP_TO_DATE",
+                                            "UPDATING_MEMBERSHIPS",
+                                            "INVALID_QUERY"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "statusTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "namespace": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_key": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "displayName": "input.display_name",
+            "dynamicGroupMetadata": "input.dynamic_group_metadata",
+            "labels": "input.labels",
+            "externalIds": "input.external_ids",
+            "parent": "input.parent",
+            "description": "input.description",
+            "groupKey": "input.group_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Supprimer un groupe",
+        "en": "Deletes a `Group`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un groupe",
+        "en": "Lists the `Membership`s within a `Group`"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "VIEW_UNSPECIFIED",
+                    "BASIC",
+                    "FULL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "view": "input.view",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/memberships",
+        "key": "memberships"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Ajouter un membre à un groupe",
+        "en": "Creates a `Membership`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "restrictionEvaluations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "expiryDetail": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "preferred_member_key": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "namespace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "roles": "input.roles",
+            "preferredMemberKey": "input.preferred_member_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lire l'appartenance d'un membre à un groupe",
+        "en": "Retrieves a `Membership`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "memberships_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships",
+          "input.memberships_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un groupe",
+        "en": "Deletes a `Membership`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "memberships_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships",
+          "input.memberships_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_modify_membership_roles",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Modifier les rôles d'un membre d'un groupe",
+        "en": "Modifies the `MembershipRole`s of a `Membership`"
+      },
+      "input": {
+        "fields": {
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "memberships_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "update_roles_params": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "membershipRole": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "fieldMask": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "remove_roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "add_roles": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "restrictionEvaluations": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "expiryDetail": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships",
+          {
+            "join": [
+              "input.memberships_id",
+              ":modifyMembershipRoles"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "updateRolesParams": "input.update_roles_params",
+            "removeRoles": "input.remove_roles",
+            "addRoles": "input.add_roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_check_transitive_membership",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Vérifier l'appartenance indirecte d'un membre à un groupe",
+        "en": "Check a potential member for membership in a group"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:checkTransitiveMembership"
+        ],
+        "query": {
+          "query": "input.query",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_get_membership_graph",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lire le graphe d'appartenance d'un membre",
+        "en": "Get a membership graph of just a member or both a member and a group"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:getMembershipGraph"
+        ],
+        "query": {
+          "query": "input.query",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_lookup",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Retrouver l'identifiant d'une appartenance",
+        "en": "Looks up the [resource name](https://cloud.google.com/apis/design/resource_names) of a `Membership` by its `EntityKey`"
+      },
+      "input": {
+        "fields": {
+          "member_key_namespace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member_key_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:lookup"
+        ],
+        "query": {
+          "memberKey.namespace": "input.member_key_namespace",
+          "memberKey.id": "input.member_key_id",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_search_direct_groups",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Rechercher les groupes directs d'un membre",
+        "en": "Searches direct groups of a member"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:searchDirectGroups"
+        ],
+        "query": {
+          "query": "input.query",
+          "pageToken": "input.page_token",
+          "orderBy": "input.order_by",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/memberships",
+        "key": "memberships_search_direct_groups"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_search_transitive_groups",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Rechercher les groupes indirects d'un membre",
+        "en": "Search transitive groups of a member"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:searchTransitiveGroups"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "query": "input.query",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/memberships",
+        "key": "memberships_search_transitive_groups"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_membership_search_transitive_memberships",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Rechercher les membres indirects d'un groupe",
+        "en": "Search transitive memberships of a group"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "memberships:searchTransitiveMemberships"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/memberships",
+        "key": "memberships_search_transitive_memberships"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_get_security_settings",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de sécurité d'un groupe",
+        "en": "Get Security Settings"
+      },
+      "input": {
+        "fields": {
+          "read_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "securitySettings"
+        ],
+        "query": {
+          "readMask": "input.read_mask",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_update_security_settings",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de sécurité d'un groupe",
+        "en": "Update Security Settings"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member_restriction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "evaluation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "query": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups",
+          "input.groups_id",
+          "securitySettings"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "memberRestriction": "input.member_restriction"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_lookup",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Retrouver l'identifiant d'un groupe",
+        "en": "Looks up the [resource name](https://cloud.google.com/apis/design/resource_names) of a `Group` by its `EntityKey`"
+      },
+      "input": {
+        "fields": {
+          "group_key_namespace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_key_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups:lookup"
+        ],
+        "query": {
+          "groupKey.namespace": "input.group_key_namespace",
+          "groupKey.id": "input.group_key_id",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "identity_group_search",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
+      ],
+      "labels": {
+        "fr": "Rechercher des groupes",
+        "en": "Searches for `Group` resources matching a specified query"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "VIEW_UNSPECIFIED",
+                    "BASIC",
+                    "FULL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://cloudidentity.googleapis.com",
+        "path": [
+          "v1",
+          "groups:search"
+        ],
+        "query": {
+          "query": "input.query",
+          "pageToken": "input.page_token",
+          "view": "input.view",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups_search"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "groups_settings_group_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/apps.groups.settings"
+      ],
+      "labels": {
+        "fr": "Lire les réglages d'un groupe",
+        "en": "Gets one resource by id"
+      },
+      "input": {
+        "fields": {
+          "group_unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "v1",
+          "groups",
+          "input.group_unique_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "groups_settings_group_update",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/apps.groups.settings"
+      ],
+      "labels": {
+        "fr": "Remplacer les réglages d'un groupe",
+        "en": "Updates an existing resource"
+      },
+      "input": {
+        "fields": {
+          "group_unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "send_message_deny_notification": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_collaborative_inbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archive_only": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_message_deny_notification_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_duplicate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_assign_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_google_communication": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_lock_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_ban_users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_own_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_delete_any_post": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_no_response_needed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spam_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_references": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_roles_enabled_for_settings_to_be_merged": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_display_font": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_make_topics_sticky": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "members_can_post_as_the_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "favorite_replies_on_top": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unassign_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_invite": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_membership": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_delete_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_discover_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_tags_and_categories": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_announcements": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_footer_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_assist_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_in_global_address_list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_join": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_contact_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_take_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "primary_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_message_bytes": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "who_can_hide_abuse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_custom_footer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_web_posting": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_messages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_leave_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unmark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_enter_free_form_tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_in_group_directory": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "groups",
+          "v1",
+          "groups",
+          "input.group_unique_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "whoCanPostMessage": "input.who_can_post_message",
+            "whoCanAdd": "input.who_can_add",
+            "sendMessageDenyNotification": "input.send_message_deny_notification",
+            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
+            "archiveOnly": "input.archive_only",
+            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
+            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
+            "whoCanAssignTopics": "input.who_can_assign_topics",
+            "allowGoogleCommunication": "input.allow_google_communication",
+            "whoCanLockTopics": "input.who_can_lock_topics",
+            "whoCanModifyMembers": "input.who_can_modify_members",
+            "whoCanBanUsers": "input.who_can_ban_users",
+            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
+            "kind": "input.kind",
+            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
+            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
+            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
+            "spamModerationLevel": "input.spam_moderation_level",
+            "whoCanAddReferences": "input.who_can_add_references",
+            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
+            "messageDisplayFont": "input.message_display_font",
+            "allowExternalMembers": "input.allow_external_members",
+            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
+            "whoCanModerateContent": "input.who_can_moderate_content",
+            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
+            "replyTo": "input.reply_to",
+            "isArchived": "input.is_archived",
+            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
+            "whoCanUnassignTopic": "input.who_can_unassign_topic",
+            "whoCanInvite": "input.who_can_invite",
+            "whoCanViewMembership": "input.who_can_view_membership",
+            "whoCanDeleteTopics": "input.who_can_delete_topics",
+            "email": "input.email",
+            "whoCanDiscoverGroup": "input.who_can_discover_group",
+            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
+            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "customFooterText": "input.custom_footer_text",
+            "whoCanAssistContent": "input.who_can_assist_content",
+            "includeInGlobalAddressList": "input.include_in_global_address_list",
+            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
+            "whoCanAddExternalMembers": "input.who_can_add_external_members",
+            "whoCanJoin": "input.who_can_join",
+            "whoCanApproveMembers": "input.who_can_approve_members",
+            "default_sender": "input.default_sender",
+            "whoCanContactOwner": "input.who_can_contact_owner",
+            "whoCanTakeTopics": "input.who_can_take_topics",
+            "name": "input.name",
+            "primaryLanguage": "input.primary_language",
+            "maxMessageBytes": "input.max_message_bytes",
+            "whoCanHideAbuse": "input.who_can_hide_abuse",
+            "includeCustomFooter": "input.include_custom_footer",
+            "description": "input.description",
+            "allowWebPosting": "input.allow_web_posting",
+            "whoCanApproveMessages": "input.who_can_approve_messages",
+            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
+            "whoCanLeaveGroup": "input.who_can_leave_group",
+            "whoCanModerateMembers": "input.who_can_moderate_members",
+            "whoCanViewGroup": "input.who_can_view_group",
+            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
+            "customReplyTo": "input.custom_reply_to",
+            "messageModerationLevel": "input.message_moderation_level",
+            "whoCanEnterFreeFormTags": "input.who_can_enter_free_form_tags",
+            "showInGroupDirectory": "input.show_in_group_directory"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "groups_settings_group_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/apps.groups.settings"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages d'un groupe",
+        "en": "Updates an existing resource"
+      },
+      "input": {
+        "fields": {
+          "group_unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "send_message_deny_notification": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_collaborative_inbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archive_only": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_message_deny_notification_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_duplicate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_assign_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_google_communication": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_lock_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_ban_users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_own_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_delete_any_post": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_no_response_needed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spam_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_references": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_roles_enabled_for_settings_to_be_merged": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_display_font": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_make_topics_sticky": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "members_can_post_as_the_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "favorite_replies_on_top": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unassign_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_invite": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_membership": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_delete_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_discover_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_modify_tags_and_categories": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_post_announcements": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_footer_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_assist_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_in_global_address_list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_mark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_add_external_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_join": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_contact_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_take_topics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "primary_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_message_bytes": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "who_can_hide_abuse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_custom_footer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_web_posting": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_approve_messages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_move_topics_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_leave_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_moderate_members": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_view_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_unmark_favorite_reply_on_any_topic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_moderation_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "who_can_enter_free_form_tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_in_group_directory": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "groups",
+          "v1",
+          "groups",
+          "input.group_unique_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "whoCanPostMessage": "input.who_can_post_message",
+            "whoCanAdd": "input.who_can_add",
+            "sendMessageDenyNotification": "input.send_message_deny_notification",
+            "enableCollaborativeInbox": "input.enable_collaborative_inbox",
+            "archiveOnly": "input.archive_only",
+            "defaultMessageDenyNotificationText": "input.default_message_deny_notification_text",
+            "whoCanMarkDuplicate": "input.who_can_mark_duplicate",
+            "whoCanAssignTopics": "input.who_can_assign_topics",
+            "allowGoogleCommunication": "input.allow_google_communication",
+            "whoCanLockTopics": "input.who_can_lock_topics",
+            "whoCanModifyMembers": "input.who_can_modify_members",
+            "whoCanBanUsers": "input.who_can_ban_users",
+            "whoCanMarkFavoriteReplyOnOwnTopic": "input.who_can_mark_favorite_reply_on_own_topic",
+            "kind": "input.kind",
+            "whoCanDeleteAnyPost": "input.who_can_delete_any_post",
+            "whoCanMarkNoResponseNeeded": "input.who_can_mark_no_response_needed",
+            "whoCanMoveTopicsIn": "input.who_can_move_topics_in",
+            "spamModerationLevel": "input.spam_moderation_level",
+            "whoCanAddReferences": "input.who_can_add_references",
+            "customRolesEnabledForSettingsToBeMerged": "input.custom_roles_enabled_for_settings_to_be_merged",
+            "messageDisplayFont": "input.message_display_font",
+            "allowExternalMembers": "input.allow_external_members",
+            "whoCanMakeTopicsSticky": "input.who_can_make_topics_sticky",
+            "whoCanModerateContent": "input.who_can_moderate_content",
+            "membersCanPostAsTheGroup": "input.members_can_post_as_the_group",
+            "replyTo": "input.reply_to",
+            "isArchived": "input.is_archived",
+            "favoriteRepliesOnTop": "input.favorite_replies_on_top",
+            "whoCanUnassignTopic": "input.who_can_unassign_topic",
+            "whoCanInvite": "input.who_can_invite",
+            "whoCanViewMembership": "input.who_can_view_membership",
+            "whoCanDeleteTopics": "input.who_can_delete_topics",
+            "email": "input.email",
+            "whoCanDiscoverGroup": "input.who_can_discover_group",
+            "whoCanModifyTagsAndCategories": "input.who_can_modify_tags_and_categories",
+            "whoCanPostAnnouncements": "input.who_can_post_announcements",
+            "customFooterText": "input.custom_footer_text",
+            "whoCanAssistContent": "input.who_can_assist_content",
+            "includeInGlobalAddressList": "input.include_in_global_address_list",
+            "whoCanMarkFavoriteReplyOnAnyTopic": "input.who_can_mark_favorite_reply_on_any_topic",
+            "whoCanAddExternalMembers": "input.who_can_add_external_members",
+            "whoCanJoin": "input.who_can_join",
+            "whoCanApproveMembers": "input.who_can_approve_members",
+            "default_sender": "input.default_sender",
+            "whoCanContactOwner": "input.who_can_contact_owner",
+            "whoCanTakeTopics": "input.who_can_take_topics",
+            "name": "input.name",
+            "primaryLanguage": "input.primary_language",
+            "maxMessageBytes": "input.max_message_bytes",
+            "whoCanHideAbuse": "input.who_can_hide_abuse",
+            "includeCustomFooter": "input.include_custom_footer",
+            "description": "input.description",
+            "allowWebPosting": "input.allow_web_posting",
+            "whoCanApproveMessages": "input.who_can_approve_messages",
+            "whoCanMoveTopicsOut": "input.who_can_move_topics_out",
+            "whoCanLeaveGroup": "input.who_can_leave_group",
+            "whoCanModerateMembers": "input.who_can_moderate_members",
+            "whoCanViewGroup": "input.who_can_view_group",
+            "whoCanUnmarkFavoriteReplyOnAnyTopic": "input.who_can_unmark_favorite_reply_on_any_topic",
+            "customReplyTo": "input.custom_reply_to",
+            "messageModerationLevel": "input.message_moderation_level",
+            "whoCanEnterFreeFormTags": "input.who_can_enter_free_form_tags",
+            "showInGroupDirectory": "input.show_in_group_directory"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

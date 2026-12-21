@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "users": "U1234,W4567"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/dnd.teamInfo",
+    "query": {
+      "users": "U1234,W4567"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "users": {
+        "U023BECGF": {
+          "dnd_enabled": true,
+          "next_dnd_end_ts": 1450423800,
+          "next_dnd_start_ts": 1450387800
+        },
+        "W058CJVAA": {
+          "dnd_enabled": false,
+          "next_dnd_end_ts": 1,
+          "next_dnd_start_ts": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "ok": true,
+    "users": {
+      "U023BECGF": {
+        "dnd_enabled": true,
+        "next_dnd_end_ts": 1450423800,
+        "next_dnd_start_ts": 1450387800
+      },
+      "W058CJVAA": {
+        "dnd_enabled": false,
+        "next_dnd_end_ts": 1,
+        "next_dnd_start_ts": 1
+      }
+    }
+  }
+}

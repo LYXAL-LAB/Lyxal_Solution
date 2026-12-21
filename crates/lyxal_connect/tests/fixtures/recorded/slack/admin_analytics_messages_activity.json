@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "C0123456789",
+    "cursor": "cGFnZTo0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.messages.activity",
+    "query": {
+      "channel": "C0123456789",
+      "cursor": "cGFnZTo0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message_activities": [
+        {
+          "channel_id": "C123ABC456",
+          "timestamp": "1234567890.123456",
+          "unique_stats_by_department": [
+            {
+              "clicks": 12,
+              "department": "Engineering",
+              "reactions": 8,
+              "shares": 3,
+              "views": 45
+            },
+            {
+              "clicks": 7,
+              "department": "Product",
+              "reactions": 4,
+              "shares": 2,
+              "views": 32
+            }
+          ],
+          "unique_stats_by_org": [
+            {
+              "clicks": 18,
+              "reactions": 12,
+              "shares": 5,
+              "team_id": "T123ABC456",
+              "views": 98
+            }
+          ],
+          "unique_user_clicks_count": 23,
+          "unique_user_reactions_count": 15,
+          "unique_user_shares_count": 8,
+          "unique_user_views_count": 142,
+          "unique_views_client": {
+            "desktop_views_count": 89,
+            "mobile_views_count": 42,
+            "web_views_count": 11
+          }
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "abcd..."
+      }
+    }
+  },
+  "output": {
+    "message_activities": [
+      {
+        "channel_id": "C123ABC456",
+        "timestamp": "1234567890.123456",
+        "unique_stats_by_department": [
+          {
+            "clicks": 12,
+            "department": "Engineering",
+            "reactions": 8,
+            "shares": 3,
+            "views": 45
+          },
+          {
+            "clicks": 7,
+            "department": "Product",
+            "reactions": 4,
+            "shares": 2,
+            "views": 32
+          }
+        ],
+        "unique_stats_by_org": [
+          {
+            "clicks": 18,
+            "reactions": 12,
+            "shares": 5,
+            "team_id": "T123ABC456",
+            "views": 98
+          }
+        ],
+        "unique_user_clicks_count": 23,
+        "unique_user_reactions_count": 15,
+        "unique_user_shares_count": 8,
+        "unique_user_views_count": 142,
+        "unique_views_client": {
+          "desktop_views_count": 89,
+          "mobile_views_count": 42,
+          "web_views_count": 11
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "abcd..."
+  }
+}

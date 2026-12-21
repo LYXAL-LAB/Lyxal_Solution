@@ -1,0 +1,681 @@
+{
+  "operations": [
+    {
+      "id": "bots_info",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur robot",
+        "en": "Gets information about a bot user."
+      },
+      "input": {
+        "fields": {
+          "bot": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bots.info"
+        ],
+        "query": {
+          "bot": "input.bot",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "migration_exchange",
+      "effect": "read",
+      "scopes": [
+        "tokens.basic"
+      ],
+      "labels": {
+        "fr": "Traduire des identifiants d'utilisateurs locaux en identifiants globaux de l'organisation",
+        "en": "For Enterprise organization workspaces, map local user IDs to global user IDs"
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_old": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "migration.exchange"
+        ],
+        "query": {
+          "users": "input.users",
+          "team_id": "input.team_id",
+          "to_old": "input.to_old"
+        }
+      },
+      "output": {
+        "pointer": "/invalid_user_ids",
+        "key": "invalid_user_ids"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_conversations",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations de l'utilisateur",
+        "en": "List conversations the calling user is a member of."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_muted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.conversations"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "exclude_archived": "input.exclude_archived",
+          "exclude_muted": "input.exclude_muted",
+          "limit": "input.limit",
+          "team_id": "input.team_id",
+          "types": "input.types",
+          "user": "input.user"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_delete_photo",
+      "effect": "write",
+      "scopes": [
+        "users.profile:write"
+      ],
+      "labels": {
+        "fr": "Supprimer la photo de profil de l'utilisateur",
+        "en": "Delete the user profile photo"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.deletePhoto"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_discoverable_contacts_lookup",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier si une adresse électronique est trouvable sur Slack",
+        "en": "Look up an email address to see if someone is discoverable on Slack"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users.discoverableContacts.lookup"
+        ],
+        "body": {
+          "form": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_get_presence",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lire la présence d'un utilisateur",
+        "en": "Gets user presence information."
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.getPresence"
+        ],
+        "query": {
+          "user": "input.user"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_identity",
+      "effect": "read",
+      "scopes": [
+        "identity.basic"
+      ],
+      "labels": {
+        "fr": "Lire l'identité de l'utilisateur",
+        "en": "Get a user's identity."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.identity"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_info",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Gets information about a user."
+      },
+      "input": {
+        "fields": {
+          "include_locale": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.info"
+        ],
+        "query": {
+          "include_locale": "input.include_locale",
+          "user": "input.user"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_list",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs de l'espace de travail",
+        "en": "Lists all users in a Slack team."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_locale": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.list"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "include_locale": "input.include_locale",
+          "limit": "input.limit",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_lookup_by_email",
+      "effect": "read",
+      "scopes": [
+        "users:read.email"
+      ],
+      "labels": {
+        "fr": "Trouver un utilisateur par son adresse électronique",
+        "en": "Find a user with an email address."
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.lookupByEmail"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_profile_get",
+      "effect": "read",
+      "scopes": [
+        "users.profile:read"
+      ],
+      "labels": {
+        "fr": "Lire le profil d'un utilisateur (statut compris)",
+        "en": "Retrieve a user's profile information, including their custom status."
+      },
+      "input": {
+        "fields": {
+          "include_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users.profile.get"
+        ],
+        "query": {
+          "include_labels": "input.include_labels",
+          "user": "input.user"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_profile_set",
+      "effect": "write",
+      "scopes": [
+        "users.profile:write"
+      ],
+      "labels": {
+        "fr": "Modifier le profil d'un utilisateur (statut compris)",
+        "en": "Set a user's profile information, including custom status."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "profile": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users.profile.set"
+        ],
+        "body": {
+          "form": {
+            "name": "input.name",
+            "profile": "input.profile",
+            "user": "input.user",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "users_set_presence",
+      "effect": "write",
+      "scopes": [
+        "users:write"
+      ],
+      "labels": {
+        "fr": "Modifier la présence de l'utilisateur",
+        "en": "Manually sets user presence."
+      },
+      "input": {
+        "fields": {
+          "presence": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users.setPresence"
+        ],
+        "body": {
+          "form": {
+            "presence": "input.presence"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

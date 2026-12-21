@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_id": "A0000000001",
+    "channel_ids": "C00000001,C00000002",
+    "user_ids": "['U00000001', 'U00000002', 'U00000003']",
+    "usergroup_ids": "S00000001,S00000002"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.apps.permissions.remove",
+    "query": {},
+    "body_form": {
+      "app_id": "A0000000001",
+      "channel_ids": "C00000001,C00000002",
+      "user_ids": "['U00000001', 'U00000002', 'U00000003']",
+      "usergroup_ids": "S00000001,S00000002"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channel_ids": [
+        "C00000001"
+      ],
+      "channel_restriction_mode": "specific_channels",
+      "ok": true,
+      "permission_type": "everyone"
+    }
+  },
+  "output": {
+    "channel_ids": [
+      "C00000001"
+    ],
+    "channel_restriction_mode": "specific_channels",
+    "ok": true,
+    "permission_type": "everyone"
+  }
+}

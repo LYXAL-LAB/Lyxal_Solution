@@ -55,6 +55,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_text($data: any) -> any {
 } COMMENT "Interne (opérations déclarées) : texte d'un paramètre, d'un en-tête ou d'un segment : texte tel quel, booléen true / false, entier, nombre décimal sans suffixe, liste de textes ; NONE et NULL : NONE (omis)";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_declared_segment (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_declared_segment($segment: any, $p: object) -> any {
+    IF type::is_object($segment) AND object::keys($segment) = ["join"] {
+        -- Segment composé (identifiant suivi d'une action, {name}:batchUpdate de Google) : une
+        -- partie absente rend le segment absent (refusé par le contrôle de la description)
+        LET $parts = array::map($segment.join, |$part| fn::connect_declared_text(fn::connect_declared_bind($part, $p)));
+        RETURN IF array::any($parts, |$part| !type::is_string($part)) { NONE } ELSE { array::join($parts, "") };
+    };
+    RETURN fn::connect_declared_text(fn::connect_declared_bind($segment, $p));
+} COMMENT "Interne (opérations déclarées) : texte d'un segment de chemin : liaison ou littéral, ou segment composé { join: [parties] } dont les textes sont mis bout à bout (NONE si une partie manque)";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_declared_fields (interne)
 -- ----------------------------------------------------------------------------
 
@@ -261,13 +275,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
     LET $cursor = IF $page IS NOT NONE AND $style IN ["body_cursor", "graphql_cursor"] AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
-    LET $request = object::extend($base, {
-        path: array::map($http.path ?? [], |$segment| fn::connect_declared_text(fn::connect_declared_bind($segment, $p))),
+    LET $request = object::extend($base, fn::connect_declared_compact({
+        base_url: $http.base_url,
+        path: array::map($http.path ?? [], |$segment| fn::connect_declared_segment($segment, $p)),
         query: IF $paged { object::extend($query, object::from_entries([[$pagination.param, fn::connect_declared_text($page[$pagination.param])]])) } ELSE { $query }
-    });
+    }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, segments, paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments, paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response

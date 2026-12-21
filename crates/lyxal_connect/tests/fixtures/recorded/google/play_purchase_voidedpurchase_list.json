@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/androidpublisher"
+  ],
+  "input": {
+    "package_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/androidpublisher/v3/applications/exemple/purchases/voidedpurchases",
+    "query": {},
+    "host": "androidpublisher.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "voidedPurchases": [
+        {
+          "orderId": "exemple",
+          "voidedReason": 1,
+          "kind": "exemple",
+          "voidedSource": 1,
+          "voidedTimeMillis": "1",
+          "voidedQuantity": 1,
+          "purchaseTimeMillis": "1",
+          "purchaseToken": "exemple"
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultPerPage": 1,
+        "startIndex": 1
+      },
+      "tokenPagination": {
+        "previousPageToken": "exemple",
+        "nextPageToken": "exemple"
+      }
+    }
+  },
+  "output": {
+    "voidedpurchases": [
+      {
+        "orderId": "exemple",
+        "voidedReason": 1,
+        "kind": "exemple",
+        "voidedSource": 1,
+        "voidedTimeMillis": "1",
+        "voidedQuantity": 1,
+        "purchaseTimeMillis": "1",
+        "purchaseToken": "exemple"
+      }
+    ]
+  }
+}

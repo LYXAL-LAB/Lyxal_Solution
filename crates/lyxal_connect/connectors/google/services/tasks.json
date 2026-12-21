@@ -1,0 +1,1778 @@
+{
+  "operations": [
+    {
+      "id": "tasks_task_clear",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Effacer les tâches terminées d'une liste",
+        "en": "Clears all completed tasks from the specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "clear"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les tâches d'une liste",
+        "en": "Returns all tasks in the specified task list"
+      },
+      "input": {
+        "fields": {
+          "completed_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_completed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_assigned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "due_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "completed_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks"
+        ],
+        "query": {
+          "completedMin": "input.completed_min",
+          "showCompleted": "input.show_completed",
+          "showAssigned": "input.show_assigned",
+          "dueMax": "input.due_max",
+          "pageToken": "input.page_token",
+          "showDeleted": "input.show_deleted",
+          "showHidden": "input.show_hidden",
+          "dueMin": "input.due_min",
+          "updatedMin": "input.updated_min",
+          "maxResults": "input.max_results",
+          "completedMax": "input.completed_max",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_insert",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Créer une tâche",
+        "en": "Creates a new task on the specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "previous": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignment_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "spaceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "driveResourceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "due": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deadline": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "year": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "day": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks"
+        ],
+        "query": {
+          "parent": "input.parent",
+          "previous": "input.previous",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "assignmentInfo": "input.assignment_info",
+            "due": "input.due",
+            "hidden": "input.hidden",
+            "etag": "input.etag",
+            "deadline": "input.deadline",
+            "notes": "input.notes",
+            "completed": "input.completed",
+            "id": "input.id",
+            "status": "input.status",
+            "deleted": "input.deleted",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une tâche",
+        "en": "Returns the specified task"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks",
+          "input.task"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_update",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Remplacer une tâche",
+        "en": "Updates the specified task"
+      },
+      "input": {
+        "fields": {
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignment_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "spaceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "driveResourceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "due": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deadline": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "year": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "day": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks",
+          "input.task"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "assignmentInfo": "input.assignment_info",
+            "due": "input.due",
+            "hidden": "input.hidden",
+            "etag": "input.etag",
+            "deadline": "input.deadline",
+            "notes": "input.notes",
+            "completed": "input.completed",
+            "id": "input.id",
+            "status": "input.status",
+            "deleted": "input.deleted",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Modifier une tâche",
+        "en": "Updates the specified task"
+      },
+      "input": {
+        "fields": {
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignment_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "spaceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "driveResourceInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "due": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deadline": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "year": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "day": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks",
+          "input.task"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "assignmentInfo": "input.assignment_info",
+            "due": "input.due",
+            "hidden": "input.hidden",
+            "etag": "input.etag",
+            "deadline": "input.deadline",
+            "notes": "input.notes",
+            "completed": "input.completed",
+            "id": "input.id",
+            "status": "input.status",
+            "deleted": "input.deleted",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Supprimer une tâche",
+        "en": "Deletes the specified task from the task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks",
+          "input.task"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_task_move",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Déplacer une tâche",
+        "en": "Moves the specified task to another position in the destination task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "previous": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "destination_tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "lists",
+          "input.tasklist",
+          "tasks",
+          "input.task",
+          "move"
+        ],
+        "query": {
+          "previous": "input.previous",
+          "parent": "input.parent",
+          "destinationTasklist": "input.destination_tasklist",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les listes de tâches",
+        "en": "Returns all the authenticated user's task lists"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "maxResults": "input.max_results",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "lists"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_insert",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Créer une liste de tâches",
+        "en": "Creates a new task list and adds it to the authenticated user's task lists"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "etag": "input.etag",
+            "id": "input.id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une liste de tâches",
+        "en": "Returns the authenticated user's specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists",
+          "input.tasklist"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_update",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Remplacer une liste de tâches",
+        "en": "Updates the authenticated user's specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists",
+          "input.tasklist"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "etag": "input.etag",
+            "id": "input.id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Modifier une liste de tâches",
+        "en": "Updates the authenticated user's specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists",
+          "input.tasklist"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "etag": "input.etag",
+            "id": "input.id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "tasks_tasklist_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/tasks"
+      ],
+      "labels": {
+        "fr": "Supprimer une liste de tâches",
+        "en": "Deletes the authenticated user's specified task list"
+      },
+      "input": {
+        "fields": {
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://tasks.googleapis.com",
+        "path": [
+          "tasks",
+          "v1",
+          "users",
+          "@me",
+          "lists",
+          "input.tasklist"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

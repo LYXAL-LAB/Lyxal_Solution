@@ -250,6 +250,13 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 Trié par lot, puis intérêt, puis demande. Présence : N8 n8n, AP Activepieces, ZP Zapier, MK Make,
 PD Pipedream, NG Nango.
 
+Lignes « V1 (google) » couvertes par le connecteur `google` (PR V1-3, README « Connecteurs de la
+V1, PR V1-3 ») : 36 services ; Google+ arrêté par Google (aucune API, aucune opération) ; Google
+My Business couvert par les API Business Profile (`business_profile`) ; Google Workspace couvert
+par les services de l'espace et `workspace_events` ; Google Maps limité à Places et Address
+Validation (Routes et Geocoding absents de Discovery) ; Google Groups par Cloud Identity
+(`groups`) et l'API d'administration (`admin`).
+
 | # | Service | Catégorie | Authentification | OpenAPI ou spécification | Webhooks, déclencheurs | Présence | Rang Zapier | Intérêt FR | Lot |
 | --: | :-- | :-- | :-- | :-- | :-- | :-- | --: | :-- | :-- |
 | 1 | Pennylane | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | [référence](https://pennylane.readme.io/llms.txt) ✓ (≈ 190 op.) ; OpenAPI à confirmer | signature des abonnements (à confirmer) | 4 : MK NG PD ZP | 639 | très fort | B |
@@ -264,7 +271,7 @@ PD Pipedream, NG Nango.
 | 10 | Google Sheets | Bureautique, notes, tableurs, bases | OAuth2 / personnalisée | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | décl. N8, AP 4, PD 8 | 6 : AP MK N8 NG PD ZP | 1 | fort | V1 (google) |
 | 11 | Gmail | Messagerie, chat, visio | OAuth2 / personnalisée | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | décl. N8, AP 4, PD 5 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 2 | fort | V1 (google) |
 | 12 | Google Drive | Fichiers, documents, GED | OAuth2 / personnalisée | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | décl. N8, AP 3, PD 17 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 13 | fort | V1 (google) |
-| 13 | Slack | Messagerie, chat, visio | OAuth2 / clé/jeton / deux étapes / personnalisée | [slack-api-specs](https://github.com/slackapi/slack-api-specs) (ancienne) | v0 (V1 ✓) | 6 : AP MK N8 NG PD ZP | 8 | fort | V1 (slack) |
+| 13 | Slack | Messagerie, chat, visio | OAuth2 / clé/jeton / deux étapes / personnalisée | [documentation des méthodes](https://docs.slack.dev/reference/methods) ✓ (384 méthodes, 306 op.) ; [slack-api-specs](https://github.com/slackapi/slack-api-specs) (ancienne, exemples) | v0 (V1 ✓) | 6 : AP MK N8 NG PD ZP | 8 | fort | V1 (slack) |
 | 14 | Google Calendar | Agenda, rendez-vous, réservation | OAuth2 / personnalisée | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | canal watch (V1 ✓) | 6 : AP MK N8 NG PD ZP | 11 | fort | V1 (google) |
 | 15 | Stripe | Paiement, encaissement | Basic / OAuth2 / clé/jeton | [stripe/openapi](https://github.com/stripe/openapi) ✓ (612 op.) | Stripe-Signature (HMAC-SHA256 horodaté) | 6 : AP MK N8 NG PD ZP | 20 | fort | V1 (stripe) |
 | 16 | Google Docs | Fichiers, documents, GED | OAuth2 / personnalisée | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | décl. AP 1, PD 2 | 6 : AP MK N8 NG PD ZP | 31 | fort | V1 (google) |

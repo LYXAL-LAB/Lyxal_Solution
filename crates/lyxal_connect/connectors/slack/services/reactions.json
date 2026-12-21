@@ -1,0 +1,350 @@
+{
+  "operations": [
+    {
+      "id": "reactions_add",
+      "effect": "write",
+      "scopes": [
+        "reactions:write"
+      ],
+      "labels": {
+        "fr": "Ajouter une réaction à un élément",
+        "en": "Adds a reaction to an item."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reactions.add"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "name": "input.name",
+            "timestamp": "input.timestamp"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "reactions_get",
+      "effect": "read",
+      "scopes": [
+        "reactions:read"
+      ],
+      "labels": {
+        "fr": "Lire les réactions d'un élément",
+        "en": "Gets reactions for an item."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "full": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reactions.get"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "file": "input.file",
+          "file_comment": "input.file_comment",
+          "full": "input.full",
+          "timestamp": "input.timestamp"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "reactions_list",
+      "effect": "read",
+      "scopes": [
+        "reactions:read"
+      ],
+      "labels": {
+        "fr": "Lister les réactions d'un utilisateur",
+        "en": "Lists reactions made by a user."
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "full": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reactions.list"
+        ],
+        "query": {
+          "user": "input.user",
+          "full": "input.full",
+          "count": "input.count",
+          "page": "input.page",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "reactions_remove",
+      "effect": "write",
+      "scopes": [
+        "reactions:write"
+      ],
+      "labels": {
+        "fr": "Retirer une réaction d'un élément",
+        "en": "Removes a reaction from an item."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reactions.remove"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "file": "input.file",
+            "file_comment": "input.file_comment",
+            "name": "input.name",
+            "timestamp": "input.timestamp"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

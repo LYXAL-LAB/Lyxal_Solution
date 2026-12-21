@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "dXNlcjpVMDYxTkZUVDI=",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/team.billableInfo",
+    "query": {
+      "cursor": "dXNlcjpVMDYxTkZUVDI=",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "billable_info": {
+        "U02UCPE1R": {
+          "billing_active": true
+        },
+        "U02UEBSD2": {
+          "billing_active": true
+        },
+        "U0632EWRW": {
+          "billing_active": false
+        }
+      },
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "billable_info": {
+      "U02UCPE1R": {
+        "billing_active": true
+      },
+      "U02UEBSD2": {
+        "billing_active": true
+      },
+      "U0632EWRW": {
+        "billing_active": false
+      }
+    },
+    "ok": true,
+    "response_metadata": {
+      "next_cursor": "c2"
+    }
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

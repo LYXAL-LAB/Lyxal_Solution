@@ -1,0 +1,334 @@
+{
+  "operations": [
+    {
+      "id": "search_all",
+      "effect": "read",
+      "scopes": [
+        "search:read"
+      ],
+      "labels": {
+        "fr": "Rechercher des messages et des fichiers",
+        "en": "Searches for messages and files matching a query."
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search.all"
+        ],
+        "query": {
+          "query": "input.query",
+          "count": "input.count",
+          "highlight": "input.highlight",
+          "page": "input.page",
+          "sort": "input.sort",
+          "sort_dir": "input.sort_dir",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "search_files",
+      "effect": "read",
+      "scopes": [
+        "search:read"
+      ],
+      "labels": {
+        "fr": "Rechercher des fichiers",
+        "en": "Searches for files matching a query."
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search.files"
+        ],
+        "query": {
+          "query": "input.query",
+          "count": "input.count",
+          "highlight": "input.highlight",
+          "page": "input.page",
+          "sort": "input.sort",
+          "sort_dir": "input.sort_dir",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "search_messages",
+      "effect": "read",
+      "scopes": [
+        "search:read"
+      ],
+      "labels": {
+        "fr": "Rechercher des messages",
+        "en": "Searches for messages matching a query."
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search.messages"
+        ],
+        "query": {
+          "query": "input.query",
+          "count": "input.count",
+          "highlight": "input.highlight",
+          "page": "input.page",
+          "cursor": "input.cursor",
+          "sort": "input.sort",
+          "sort_dir": "input.sort_dir",
+          "team_id": "input.team_id"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "date": "2026-09-30",
+    "team_id": "T1234567890",
+    "member_types": "single_channel_guests,multi_channel_guests",
+    "user_ids": "U0123ABCD,U0456EFGH",
+    "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.members.activity",
+    "query": {
+      "date": "2026-09-30",
+      "team_id": "T1234567890",
+      "member_types": "single_channel_guests,multi_channel_guests",
+      "user_ids": "U0123ABCD,U0456EFGH",
+      "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "available_date_range": {
+        "end_date": "2026-09-30",
+        "start_date": "2025-11-01"
+      },
+      "date": "2026-09-30",
+      "members": [
+        {
+          "account_type": "member",
+          "active_day_count": 1,
+          "ai_usage_count": 2,
+          "date_created": 1600000000,
+          "date_last_active": 1760054400,
+          "enterprise_id": "E0123ABCD",
+          "is_admin": false,
+          "is_owner": false,
+          "is_primary_owner": false,
+          "is_restricted": false,
+          "is_ultra_restricted": false,
+          "message_count": 14,
+          "reaction_count": 3,
+          "team_id": "E0123ABCD",
+          "user_id": "U0123ABCD"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+      },
+      "total_count": 1250
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "account_type": "member",
+        "active_day_count": 1,
+        "ai_usage_count": 2,
+        "date_created": 1600000000,
+        "date_last_active": 1760054400,
+        "enterprise_id": "E0123ABCD",
+        "is_admin": false,
+        "is_owner": false,
+        "is_primary_owner": false,
+        "is_restricted": false,
+        "is_ultra_restricted": false,
+        "message_count": 14,
+        "reaction_count": 3,
+        "team_id": "E0123ABCD",
+        "user_id": "U0123ABCD"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+  }
+}

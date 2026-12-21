@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/classroom.rosters.readonly"
+  ],
+  "input": {
+    "course_id": "exemple",
+    "student_group_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/courses/exemple/studentGroups/exemple/studentGroupMembers",
+    "query": {},
+    "host": "classroom.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "studentGroupMembers": [
+        {
+          "courseId": "exemple",
+          "studentGroupId": "exemple",
+          "userId": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "student_group_members": [
+      {
+        "courseId": "exemple",
+        "studentGroupId": "exemple",
+        "userId": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

@@ -44,6 +44,46 @@ const HOSTS: &[&str] = &[
     "slack.com",
     "api.stripe.com",
     "www.googleapis.com",
+    "addressvalidation.googleapis.com",
+    "admin.googleapis.com",
+    "aiplatform.googleapis.com",
+    "analyticsadmin.googleapis.com",
+    "analyticsdata.googleapis.com",
+    "androidpublisher.googleapis.com",
+    "bigquery.googleapis.com",
+    "books.googleapis.com",
+    "businessprofileperformance.googleapis.com",
+    "chat.googleapis.com",
+    "classroom.googleapis.com",
+    "cloudidentity.googleapis.com",
+    "commentanalyzer.googleapis.com",
+    "docs.googleapis.com",
+    "forms.googleapis.com",
+    "generativelanguage.googleapis.com",
+    "gmail.googleapis.com",
+    "googleads.googleapis.com",
+    "keep.googleapis.com",
+    "meet.googleapis.com",
+    "merchantapi.googleapis.com",
+    "mybusinessaccountmanagement.googleapis.com",
+    "mybusinessbusinessinformation.googleapis.com",
+    "mybusinesslodging.googleapis.com",
+    "mybusinessnotifications.googleapis.com",
+    "mybusinessplaceactions.googleapis.com",
+    "mybusinessverifications.googleapis.com",
+    "people.googleapis.com",
+    "photoslibrary.googleapis.com",
+    "places.googleapis.com",
+    "searchconsole.googleapis.com",
+    "sheets.googleapis.com",
+    "slides.googleapis.com",
+    "storage.googleapis.com",
+    "tasks.googleapis.com",
+    "translation.googleapis.com",
+    "vision.googleapis.com",
+    "workspaceevents.googleapis.com",
+    "youtube.googleapis.com",
+    "youtubeanalytics.googleapis.com",
     "graph.microsoft.com",
     "api.crm.exemple.test",
     "sso.crm.exemple.test",
@@ -728,7 +768,7 @@ async fn a_rate_limit_read_by_the_connector_is_retried_for_a_read_only() {
             json!({}),
         )
         .await;
-    // Lecture : débit rendu en HTTP 200 par Slack, lu par la fonction de réponse, repris
+    // Lecture : débit rendu en HTTP 200 par Slack, lu par le style d'erreur slack_ok, repris
     world.provider.reply(
         "/api/conversations.list",
         Reply::json(200, json!({ "ok": false, "error": "ratelimited" })).header("retry-after", "0"),
@@ -747,7 +787,7 @@ async fn a_rate_limit_read_by_the_connector_is_retried_for_a_read_only() {
         .expect("reprise");
     assert_eq!(
         listed.output,
-        json!({ "channels": [{ "id": "C1", "name": "chantier", "is_private": false }] })
+        json!({ "channels": [{ "id": "C1", "name": "chantier" }] })
     );
     assert_eq!(world.provider.received("/api/conversations.list").len(), 2);
 
@@ -1198,6 +1238,15 @@ fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Receiv
     let expected = &case["request"];
     assert_eq!(seen.method, expected["method"], "{world_name} : méthode");
     assert_eq!(seen.path, expected["path"], "{world_name} : chemin");
+    // Hôte propre à l'opération (adresse de base de l'opération, API Google) : en-tête Host reçu
+    if let Some(host) = expected.get("host").and_then(Value::as_str) {
+        assert_eq!(
+            seen.header("host")
+                .map(|h| h.split(':').next().unwrap_or(h)),
+            Some(host),
+            "{world_name} : hôte"
+        );
+    }
     if let Some(query) = expected.get("query").and_then(Value::as_object) {
         let mut got: HashMap<String, Vec<String>> = HashMap::new();
         for (name, value) in &seen.query {
@@ -1274,11 +1323,11 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["qonto", "pennylane"],
     &["dropbox", "notion"],
     &["stripe"],
+    &["slack"],
+    &["google"],
     &[
         "http",
-        "google",
         "microsoft",
-        "slack",
         "test_shop",
         "test_openapi",
         "test_graphql",
@@ -1365,8 +1414,18 @@ async fn recorded_cases_stripe() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_slack() {
     replay_group(7).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_google() {
+    replay_group(8).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(9).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

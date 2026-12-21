@@ -1,0 +1,6982 @@
+{
+  "operations": [
+    {
+      "id": "translate_project_location_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les régions du service",
+        "en": "Lists information about the supported locations for this service"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "extra_location_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "extraLocationTypes": "input.extra_location_types",
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/locations",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire une région du service",
+        "en": "Gets information about a location"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_adaptive_mt_dataset_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les jeux de données de traduction adaptative",
+        "en": "Lists all Adaptive MT datasets for which the caller has read permission"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "filter": "input.filter",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/adaptiveMtDatasets",
+        "key": "adaptive_mt_datasets"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_adaptive_mt_dataset_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Créer un jeu de données de traduction adaptative",
+        "en": "Creates an Adaptive MT dataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "example_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "targetLanguageCode": "input.target_language_code",
+            "sourceLanguageCode": "input.source_language_code",
+            "exampleCount": "input.example_count",
+            "displayName": "input.display_name",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_adaptive_mt_dataset_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire un jeu de données de traduction adaptative",
+        "en": "Gets the Adaptive MT dataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_adaptive_mt_dataset_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer un jeu de données de traduction adaptative",
+        "en": "Deletes an Adaptive MT dataset, including all its entries and associated metadata"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_file_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers d'un jeu de données de traduction adaptative",
+        "en": "Lists all AdaptiveMtFiles associated to an AdaptiveMtDataset"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id",
+          "adaptiveMtFiles"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/adaptiveMtFiles",
+        "key": "adaptive_mt_files"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_file_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire un fichier de traduction adaptative",
+        "en": "Gets and AdaptiveMtFile"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_files_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id",
+          "adaptiveMtFiles",
+          "input.adaptive_mt_files_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_file_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier de traduction adaptative",
+        "en": "Deletes an AdaptiveMtFile along with its sentences"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_files_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id",
+          "adaptiveMtFiles",
+          "input.adaptive_mt_files_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_file_sentence_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les phrases d'un fichier de traduction adaptative",
+        "en": "Lists all AdaptiveMtSentences under a given file/dataset"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_files_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id",
+          "adaptiveMtFiles",
+          "input.adaptive_mt_files_id",
+          "adaptiveMtSentences"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/adaptiveMtSentences",
+        "key": "adaptive_mt_sentences"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_dataset_sentence_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les phrases d'un jeu de données de traduction adaptative",
+        "en": "Lists all AdaptiveMtSentences under a given file/dataset"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          "input.adaptive_mt_datasets_id",
+          "adaptiveMtSentences"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/adaptiveMtSentences",
+        "key": "adaptive_mt_sentences"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_adaptive_mt_file_import",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Importer un fichier dans un jeu de données de traduction adaptative",
+        "en": "Imports an AdaptiveMtFile and adds all of its sentences into the AdaptiveMtDataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adaptive_mt_datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_input_source": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "displayName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "gcs_input_source": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "inputUri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "adaptiveMtDatasets",
+          {
+            "join": [
+              "input.adaptive_mt_datasets_id",
+              ":importAdaptiveMtFile"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "fileInputSource": "input.file_input_source",
+            "gcsInputSource": "input.gcs_input_source"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les jeux de données",
+        "en": "Lists datasets"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/datasets",
+        "key": "datasets"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Créer un jeu de données",
+        "en": "Creates a Dataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "sourceLanguageCode": "input.source_language_code",
+            "displayName": "input.display_name",
+            "name": "input.name",
+            "targetLanguageCode": "input.target_language_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire un jeu de données",
+        "en": "Gets a Dataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets",
+          "input.datasets_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer un jeu de données",
+        "en": "Deletes a dataset and all of its contents"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets",
+          "input.datasets_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_example_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les paires de phrases d'un jeu de données",
+        "en": "Lists sentence pairs in the dataset"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets",
+          "input.datasets_id",
+          "examples"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/examples",
+        "key": "examples"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_export_data",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Exporter un jeu de données",
+        "en": "Exports dataset's data to the provided output location"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "output_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsDestination": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "outputUriPrefix": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets",
+          {
+            "join": [
+              "input.datasets_id",
+              ":exportData"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "outputConfig": "input.output_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_dataset_import_data",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Importer des paires de phrases dans un jeu de données",
+        "en": "Import sentence pairs into translation Dataset"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datasets_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "inputFiles": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "datasets",
+          {
+            "join": [
+              "input.datasets_id",
+              ":importData"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "inputConfig": "input.input_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les glossaires",
+        "en": "Lists glossaries in a project"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/glossaries",
+        "key": "glossaries"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Créer un glossaire",
+        "en": "Creates a glossary and returns the long-running operation"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "language_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "targetLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "sourceLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "languageCodesSet": "input.language_codes_set",
+            "name": "input.name",
+            "displayName": "input.display_name",
+            "inputConfig": "input.input_config",
+            "languagePair": "input.language_pair"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire un glossaire",
+        "en": "Gets a glossary"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Modifier un glossaire",
+        "en": "Updates a glossary"
+      },
+      "input": {
+        "fields": {
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "language_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "targetLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "sourceLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id"
+        ],
+        "query": {
+          "updateMask": "input.update_mask",
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "languageCodesSet": "input.language_codes_set",
+            "name": "input.name",
+            "displayName": "input.display_name",
+            "inputConfig": "input.input_config",
+            "languagePair": "input.language_pair"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer un glossaire",
+        "en": "Deletes a glossary, or cancels glossary construction if the glossary isn't created yet"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_glossary_entry_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les entrées d'un glossaire",
+        "en": "List the entries for the glossary"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id",
+          "glossaryEntries"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/glossaryEntries",
+        "key": "glossary_entries"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_glossary_entry_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Créer une entrée de glossaire",
+        "en": "Creates a glossary entry"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "terms": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "targetTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id",
+          "glossaryEntries"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "termsSet": "input.terms_set",
+            "description": "input.description",
+            "termsPair": "input.terms_pair",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_glossary_entry_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire une entrée de glossaire",
+        "en": "Gets a single glossary entry by the given id"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossary_entries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id",
+          "glossaryEntries",
+          "input.glossary_entries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_glossary_entry_patch",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Modifier une entrée de glossaire",
+        "en": "Updates a glossary entry"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossary_entries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "terms": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "terms_pair": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "targetTerm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "languageCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id",
+          "glossaryEntries",
+          "input.glossary_entries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "termsSet": "input.terms_set",
+            "description": "input.description",
+            "termsPair": "input.terms_pair",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_glossary_glossary_entry_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer une entrée de glossaire",
+        "en": "Deletes a single entry from the glossary"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossaries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "glossary_entries_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "glossaries",
+          "input.glossaries_id",
+          "glossaryEntries",
+          "input.glossary_entries_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_model_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les modèles",
+        "en": "Lists models"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "models"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/models",
+        "key": "models"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_model_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Créer un modèle",
+        "en": "Creates a Model"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dataset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "models"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "displayName": "input.display_name",
+            "dataset": "input.dataset"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_model_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire un modèle",
+        "en": "Gets a model"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "models_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "models",
+          "input.models_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_model_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer un modèle",
+        "en": "Deletes a model"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "models_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "models",
+          "input.models_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_operation_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les opérations longues",
+        "en": "Lists operations that match the specified filter in the request"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "return_partial_success": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "operations"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
+          "filter": "input.filter",
+          "returnPartialSuccess": "input.return_partial_success",
+          "fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_operation_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lire une opération longue",
+        "en": "Gets the latest state of a long-running operation"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "operations",
+          "input.operations_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_operation_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Supprimer une opération longue",
+        "en": "Deletes a long-running operation"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "operations",
+          "input.operations_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_operation_cancel",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Annuler une opération longue",
+        "en": "Starts asynchronous cancellation on a long-running operation"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "operations",
+          {
+            "join": [
+              "input.operations_id",
+              ":cancel"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_operation_wait",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Attendre la fin d'une opération longue",
+        "en": "Waits until the specified long-running operation is done or reaches at most a specified timeout, returning the latest state"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timeout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "operations",
+          {
+            "join": [
+              "input.operations_id",
+              ":wait"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "timeout": "input.timeout"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_get_supported_languages",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les langues prises en charge dans une région",
+        "en": "Returns a list of supported languages for translation"
+      },
+      "input": {
+        "fields": {
+          "display_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          "input.locations_id",
+          "supportedLanguages"
+        ],
+        "query": {
+          "displayLanguageCode": "input.display_language_code",
+          "model": "input.model",
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "pointer": "/languages",
+        "key": "supported_languages"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_adaptive_mt_translate",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire un texte par traduction adaptative",
+        "en": "Translate text using Adaptive MT"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "glossary_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "glossary": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dataset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_sentence_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "targetLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "referenceSentencePairLists": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "sourceLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":adaptiveMtTranslate"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "mimeType": "input.mime_type",
+            "glossaryConfig": "input.glossary_config",
+            "dataset": "input.dataset",
+            "referenceSentenceConfig": "input.reference_sentence_config",
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_batch_translate_document",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire des documents par lot",
+        "en": "Translates a large volume of document in asynchronous batch mode"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pdf_native_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_rotation_correction": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "input_configs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "gcsSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "output_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsDestination": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "outputUriPrefix": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_language_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "customized_attribution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_shadow_removal_native_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "format_conversions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "glossaries": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":batchTranslateDocument"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "pdfNativeOnly": "input.pdf_native_only",
+            "sourceLanguageCode": "input.source_language_code",
+            "enableRotationCorrection": "input.enable_rotation_correction",
+            "models": "input.models",
+            "inputConfigs": "input.input_configs",
+            "outputConfig": "input.output_config",
+            "targetLanguageCodes": "input.target_language_codes",
+            "customizedAttribution": "input.customized_attribution",
+            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf",
+            "formatConversions": "input.format_conversions",
+            "glossaries": "input.glossaries"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_batch_translate_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire des textes par lot",
+        "en": "Translates a large volume of text in asynchronous batch mode"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "input_configs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "gcsSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "mimeType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "output_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsDestination": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "outputUriPrefix": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "glossaries": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":batchTranslateText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "inputConfigs": "input.input_configs",
+            "outputConfig": "input.output_config",
+            "glossaries": "input.glossaries",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCodes": "input.target_language_codes",
+            "labels": "input.labels",
+            "models": "input.models"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_detect_language",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Détecter la langue d'un texte dans une région",
+        "en": "Detects the language of text within a request"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":detectLanguage"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "content": "input.content",
+            "labels": "input.labels",
+            "model": "input.model",
+            "mimeType": "input.mime_type",
+            "documentInputConfig": "input.document_input_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_refine_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Améliorer un texte traduit",
+        "en": "Refines the input translated text to improve the quality"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "refinement_entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "sourceText": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "originalTranslation": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":refineText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "refinementEntries": "input.refinement_entries",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_romanize_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Translittérer un texte en alphabet latin dans une région",
+        "en": "Romanize input text written in non-Latin scripts to Latin text"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contents": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":romanizeText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "sourceLanguageCode": "input.source_language_code",
+            "contents": "input.contents"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_translate_document",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire un document",
+        "en": "Translates documents in synchronous mode"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "document_output_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "gcsDestination": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "outputUriPrefix": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "customized_attribution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_translate_native_pdf_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_rotation_correction": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "glossary_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "glossary": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "document_input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_shadow_removal_native_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":translateDocument"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "model": "input.model",
+            "targetLanguageCode": "input.target_language_code",
+            "labels": "input.labels",
+            "documentOutputConfig": "input.document_output_config",
+            "customizedAttribution": "input.customized_attribution",
+            "isTranslateNativePdfOnly": "input.is_translate_native_pdf_only",
+            "enableRotationCorrection": "input.enable_rotation_correction",
+            "glossaryConfig": "input.glossary_config",
+            "documentInputConfig": "input.document_input_config",
+            "sourceLanguageCode": "input.source_language_code",
+            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_location_translate_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire un texte dans une région",
+        "en": "Translates input text and returns translated text"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "glossary_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "glossary": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transliteration_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enableTransliteration": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "contents": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "locations",
+          {
+            "join": [
+              "input.locations_id",
+              ":translateText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "mimeType": "input.mime_type",
+            "glossaryConfig": "input.glossary_config",
+            "targetLanguageCode": "input.target_language_code",
+            "labels": "input.labels",
+            "sourceLanguageCode": "input.source_language_code",
+            "transliterationConfig": "input.transliteration_config",
+            "contents": "input.contents",
+            "model": "input.model"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_get_supported_languages",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Lister les langues prises en charge",
+        "en": "Returns a list of supported languages for translation"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          "input.projects_id",
+          "supportedLanguages"
+        ],
+        "query": {
+          "model": "input.model",
+          "displayLanguageCode": "input.display_language_code",
+          "fields": "input.fields"
+        }
+      },
+      "output": {
+        "pointer": "/languages",
+        "key": "supported_languages"
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_detect_language",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Détecter la langue d'un texte",
+        "en": "Detects the language of text within a request"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_input_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          {
+            "join": [
+              "input.projects_id",
+              ":detectLanguage"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "content": "input.content",
+            "labels": "input.labels",
+            "model": "input.model",
+            "mimeType": "input.mime_type",
+            "documentInputConfig": "input.document_input_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_romanize_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Translittérer un texte en alphabet latin",
+        "en": "Romanize input text written in non-Latin scripts to Latin text"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contents": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          {
+            "join": [
+              "input.projects_id",
+              ":romanizeText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "sourceLanguageCode": "input.source_language_code",
+            "contents": "input.contents"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "translate_project_translate_text",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-translation"
+      ],
+      "labels": {
+        "fr": "Traduire un texte",
+        "en": "Translates input text and returns translated text"
+      },
+      "input": {
+        "fields": {
+          "projects_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "glossary_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "glossary": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transliteration_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enableTransliteration": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "contents": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://translation.googleapis.com",
+        "path": [
+          "v3",
+          "projects",
+          {
+            "join": [
+              "input.projects_id",
+              ":translateText"
+            ]
+          }
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "body": {
+          "json": {
+            "mimeType": "input.mime_type",
+            "glossaryConfig": "input.glossary_config",
+            "targetLanguageCode": "input.target_language_code",
+            "labels": "input.labels",
+            "sourceLanguageCode": "input.source_language_code",
+            "transliterationConfig": "input.transliteration_config",
+            "contents": "input.contents",
+            "model": "input.model"
+          }
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

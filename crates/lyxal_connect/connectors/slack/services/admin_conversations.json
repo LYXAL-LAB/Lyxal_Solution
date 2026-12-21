@@ -1,0 +1,1848 @@
+{
+  "operations": [
+    {
+      "id": "admin_conversations_archive",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Archiver un canal public ou privé",
+        "en": "Archive a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.archive"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_bulk_archive",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Archiver des canaux publics ou privés par lot",
+        "en": "Archive public or private channels in bulk."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.bulkArchive"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_bulk_delete",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Supprimer des canaux publics ou privés par lot",
+        "en": "Delete public or private channels in bulk"
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.bulkDelete"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_bulk_move",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Déplacer des canaux publics ou privés par lot",
+        "en": "Move public or private channels in bulk."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.bulkMove"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "target_team_id": "input.target_team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_bulk_set_exclude_from_slack_ai",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Exclure des canaux de Slack AI par lot",
+        "en": "Exclude channels from Slack AI in bulk"
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.conversations.bulkSetExcludeFromSlackAi"
+        ],
+        "query": {
+          "channel_ids": "input.channel_ids",
+          "exclude": "input.exclude"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_bulk_set_properties",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Modifier les propriétés de canaux par lot",
+        "en": "Set properties on channels in bulk"
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.bulkSetProperties"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "property": "input.property"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_convert_to_private",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Rendre privé un canal public",
+        "en": "Convert a public channel to a private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.convertToPrivate"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_convert_to_public",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Rendre public un canal privé",
+        "en": "Convert a private channel to a public channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.convertToPublic"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_create",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Créer un canal public ou privé",
+        "en": "Create a public or private channel-based conversation."
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org_wide": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.create"
+        ],
+        "body": {
+          "form": {
+            "description": "input.description",
+            "is_private": "input.is_private",
+            "name": "input.name",
+            "org_wide": "input.org_wide",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_create_for_objects",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:manage_objects"
+      ],
+      "labels": {
+        "fr": "Créer un canal Salesforce pour un objet",
+        "en": "Create a Salesforce channel for the corresponding object provided."
+      },
+      "input": {
+        "fields": {
+          "invite_object_team": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "salesforce_org_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.createForObjects"
+        ],
+        "body": {
+          "form": {
+            "invite_object_team": "input.invite_object_team",
+            "object_id": "input.object_id",
+            "salesforce_org_id": "input.salesforce_org_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_delete",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un canal public ou privé",
+        "en": "Delete a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.delete"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_disconnect_shared",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Déconnecter un canal partagé d'un ou plusieurs espaces de travail",
+        "en": "Disconnect a connected channel from one or more workspaces."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "leaving_team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.disconnectShared"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "leaving_team_ids": "input.leaving_team_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_ekm_list_original_connected_channel_info",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Lister les canaux déconnectés et leurs identifiants d'origine (révocation des clés EKM)",
+        "en": "List all disconnected channels—i.e., channels that were once connected to other workspaces and then disconnected—and the corresponding original channel IDs for key revocation with EKM."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.ekm.listOriginalConnectedChannelInfo"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "team_ids": "input.team_ids"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_get_conversation_prefs",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Lire les préférences d'un canal public ou privé",
+        "en": "Get conversation preferences for a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.getConversationPrefs"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_get_custom_retention",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Lire la politique de conservation d'un canal",
+        "en": "This API endpoint can be used by any admin to get a conversation's retention policy."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.getCustomRetention"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_get_teams",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail de l'organisation reliés à un canal",
+        "en": "Get all the workspaces a given public or private channel is connected to within this Enterprise org."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.getTeams"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "cursor": "input.cursor",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/team_ids",
+        "key": "team_ids"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_invite",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Inviter des utilisateurs dans un canal public ou privé",
+        "en": "Invite a user to a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.invite"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_kick",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Retirer plusieurs utilisateurs d'un canal",
+        "en": "Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user removal."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.kick"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_link_objects",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:manage_objects"
+      ],
+      "labels": {
+        "fr": "Relier un enregistrement Salesforce à un canal",
+        "en": "Link a Salesforce record to a channel"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "salesforce_org_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.linkObjects"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "record_id": "input.record_id",
+            "salesforce_org_id": "input.salesforce_org_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_lookup",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Rechercher les canaux d'un espace de travail par filtres",
+        "en": "Returns channels on the given team using the filters."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_message_activity_before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "max_member_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.lookup"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "last_message_activity_before": "input.last_message_activity_before",
+            "limit": "input.limit",
+            "max_member_count": "input.max_member_count",
+            "team_ids": "input.team_ids"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_remove_custom_retention",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Supprimer la politique de conservation d'un canal",
+        "en": "This API endpoint can be used by any admin to remove a conversation's retention policy."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.removeCustomRetention"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_rename",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Renommer un canal public ou privé",
+        "en": "Rename a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.rename"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_restrict_access_add_group",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un groupe du fournisseur d'identité à la liste d'accès d'un canal",
+        "en": "Add an allowlist of IDP groups for accessing a channel"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.conversations.restrictAccess.addGroup"
+        ],
+        "query": {
+          "group_id": "input.group_id",
+          "channel_id": "input.channel_id",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_restrict_access_list_groups",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes du fournisseur d'identité reliés à un canal",
+        "en": "List all IDP Groups linked to a channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.conversations.restrictAccess.listGroups"
+        ],
+        "query": {
+          "channel_id": "input.channel_id",
+          "team_id": "input.team_id"
+        }
+      },
+      "output": {
+        "pointer": "/group_ids",
+        "key": "group_ids"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_restrict_access_remove_group",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Retirer un groupe du fournisseur d'identité d'un canal privé",
+        "en": "Remove a linked IDP group linked from a private channel"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.conversations.restrictAccess.removeGroup"
+        ],
+        "query": {
+          "team_id": "input.team_id",
+          "group_id": "input.group_id",
+          "channel_id": "input.channel_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_search",
+      "effect": "read",
+      "scopes": [
+        "admin.conversations:read"
+      ],
+      "labels": {
+        "fr": "Rechercher les canaux publics ou privés de l'organisation",
+        "en": "Search for public or private channels in an Enterprise organization."
+      },
+      "input": {
+        "fields": {
+          "connected_team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 20
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_channel_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_dir": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "total_count_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.search"
+        ],
+        "body": {
+          "form": {
+            "connected_team_ids": "input.connected_team_ids",
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "query": "input.query",
+            "search_channel_types": "input.search_channel_types",
+            "sort": "input.sort",
+            "sort_dir": "input.sort_dir",
+            "team_ids": "input.team_ids",
+            "total_count_only": "input.total_count_only"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/conversations",
+        "key": "conversations"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_set_conversation_prefs",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Modifier les droits de publication d'un canal public ou privé",
+        "en": "Set the posting permissions for a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.setConversationPrefs"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "prefs": "input.prefs"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_set_custom_retention",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Modifier la politique de conservation d'un canal",
+        "en": "This API endpoint can be used by any admin to set a conversation's retention policy."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.setCustomRetention"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "duration_days": "input.duration_days"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_set_teams",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Choisir les espaces de travail de l'organisation reliés à un canal",
+        "en": "Set the workspaces in an Enterprise org that connect to a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org_channel": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "target_team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.setTeams"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id",
+            "org_channel": "input.org_channel",
+            "target_team_ids": "input.target_team_ids",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_unarchive",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un canal public ou privé",
+        "en": "Unarchive a public or private channel."
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.unarchive"
+        ],
+        "body": {
+          "form": {
+            "channel_id": "input.channel_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_conversations_unlink_objects",
+      "effect": "write",
+      "scopes": [
+        "admin.conversations:manage_objects"
+      ],
+      "labels": {
+        "fr": "Délier un enregistrement Salesforce d'un canal",
+        "en": "Unlink a Salesforce record from a channel"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.conversations.unlinkObjects"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "new_name": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

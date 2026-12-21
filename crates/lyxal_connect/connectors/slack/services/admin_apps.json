@@ -1,0 +1,1479 @@
+{
+  "operations": [
+    {
+      "id": "admin_apps_activities_list",
+      "effect": "read",
+      "scopes": [
+        "admin.app_activities:read"
+      ],
+      "labels": {
+        "fr": "Lister le journal des applications d'un espace ou d'une organisation",
+        "en": "Get logs for a specified team/org"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "component_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "component_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "log_event_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_date_created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_date_created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_log_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.activities.list"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "component_id": "input.component_id",
+            "component_type": "input.component_type",
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "log_event_type": "input.log_event_type",
+            "max_date_created": "input.max_date_created",
+            "min_date_created": "input.min_date_created",
+            "min_log_level": "input.min_log_level",
+            "sort_direction": "input.sort_direction",
+            "source": "input.source",
+            "team_id": "input.team_id",
+            "trace_id": "input.trace_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/activities",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_approve",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Approuver l'installation d'une application dans un espace de travail",
+        "en": "Approve an app for installation on a workspace."
+      },
+      "input": {
+        "fields": {
+          "allow_child_auto_install": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bot_scopes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_scopes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.approve"
+        ],
+        "body": {
+          "form": {
+            "allow_child_auto_install": "input.allow_child_auto_install",
+            "app_id": "input.app_id",
+            "bot_scopes": "input.bot_scopes",
+            "enterprise_id": "input.enterprise_id",
+            "request_id": "input.request_id",
+            "team_id": "input.team_id",
+            "user_scopes": "input.user_scopes"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_approved_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lister les applications approuvées d'une organisation ou d'un espace de travail",
+        "en": "List approved apps for an org or workspace."
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.apps.approved.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "team_id": "input.team_id",
+          "enterprise_id": "input.enterprise_id",
+          "certified": "input.certified"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/approved_apps",
+        "key": "approved_apps"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_clear_resolution",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Effacer la décision prise sur une application",
+        "en": "Clear an app resolution"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.clearResolution"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "enterprise_id": "input.enterprise_id",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_config_lookup",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lire la configuration d'applications connecteurs par leurs identifiants",
+        "en": "Look up the app config for connectors by their IDs"
+      },
+      "input": {
+        "fields": {
+          "app_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "rich_link_preview_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.config.lookup"
+        ],
+        "body": {
+          "form": {
+            "app_ids": "input.app_ids",
+            "rich_link_preview_types": "input.rich_link_preview_types"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/configs",
+        "key": "configs"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_config_set",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Modifier la configuration d'une application connecteur",
+        "en": "Set the app config for a connector"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain_restrictions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "rich_link_preview_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workflow_auth_strategy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.config.set"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "domain_restrictions": "input.domain_restrictions",
+            "rich_link_preview_type": "input.rich_link_preview_type",
+            "workflow_auth_strategy": "input.workflow_auth_strategy"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_mcp_servers_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lister les serveurs MCP d'applications tierces approuvés pour l'organisation",
+        "en": "List third-party app MCP servers approved for an organization."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.mcp.servers.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_mcp_servers_permissions_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lister les serveurs MCP d'une application et leurs droits d'accès",
+        "en": "List MCP servers for an app with their access control permissions."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.mcp.servers.permissions.list"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_mcp_servers_permissions_set",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Modifier qui peut utiliser un serveur MCP",
+        "en": "Set the access control permission for who can use an MCP server."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "permission_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "server_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.mcp.servers.permissions.set"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "permission_type": "input.permission_type",
+            "server_id": "input.server_id",
+            "user_ids": "input.user_ids",
+            "usergroup_ids": "input.usergroup_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_permissions_add",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Accorder l'accès à une application réservée à des entités nommées",
+        "en": "Grant permission for entities to access an app that has its permission type set to named_entities."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.permissions.add"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "channel_ids": "input.channel_ids",
+            "user_ids": "input.user_ids",
+            "usergroup_ids": "input.usergroup_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_permissions_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lire le type d'accès d'une application et les entités autorisées",
+        "en": "Returns the permission type of an app and the entities that have been granted access."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.permissions.list"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_permissions_remove",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Retirer l'accès d'une entité à une application réservée à des entités nommées",
+        "en": "Revoke an entity's access to an app that has its permission type set to named_entities."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.permissions.remove"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "channel_ids": "input.channel_ids",
+            "user_ids": "input.user_ids",
+            "usergroup_ids": "input.usergroup_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_permissions_set",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Modifier le type d'accès à une application",
+        "en": "Set the permission type for who can access an app."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "channel_restriction_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "permission_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "usergroup_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.permissions.set"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "channel_ids": "input.channel_ids",
+            "channel_restriction_mode": "input.channel_restriction_mode",
+            "permission_type": "input.permission_type",
+            "user_ids": "input.user_ids",
+            "usergroup_ids": "input.usergroup_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_requests_cancel",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Annuler une demande d'application d'un espace de travail",
+        "en": "Cancel app request for team"
+      },
+      "input": {
+        "fields": {
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.requests.cancel"
+        ],
+        "body": {
+          "form": {
+            "enterprise_id": "input.enterprise_id",
+            "request_id": "input.request_id",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_requests_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'applications d'un espace de travail",
+        "en": "List app requests for a team/workspace."
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.apps.requests.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "team_id": "input.team_id",
+          "enterprise_id": "input.enterprise_id",
+          "certified": "input.certified"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/app_requests",
+        "key": "app_requests"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_restrict",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Restreindre l'installation d'une application dans un espace de travail",
+        "en": "Restrict an app for installation on a workspace."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.restrict"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "enterprise_id": "input.enterprise_id",
+            "request_id": "input.request_id",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_restricted_list",
+      "effect": "read",
+      "scopes": [
+        "admin.apps:read"
+      ],
+      "labels": {
+        "fr": "Lister les applications restreintes d'une organisation ou d'un espace de travail",
+        "en": "List restricted apps for an org or workspace."
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.apps.restricted.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "team_id": "input.team_id",
+          "enterprise_id": "input.enterprise_id",
+          "certified": "input.certified"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/restricted_apps",
+        "key": "restricted_apps"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_apps_uninstall",
+      "effect": "write",
+      "scopes": [
+        "admin.apps:write"
+      ],
+      "labels": {
+        "fr": "Désinstaller une application d'un ou plusieurs espaces de travail ou de toute l'organisation",
+        "en": "Uninstall an app from one or many workspaces, or an entire enterprise organization."
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.apps.uninstall"
+        ],
+        "body": {
+          "form": {
+            "app_id": "input.app_id",
+            "enterprise_id": "input.enterprise_id",
+            "team_ids": "input.team_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

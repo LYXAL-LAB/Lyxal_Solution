@@ -46,9 +46,9 @@
 -- test: textes de recherche : identifiants et libellés traduits (fr, en), services
 {
     LET $search = fn::connect_definition_search("slack", fn::test_connector_slack().header);
-    LET $row = (SELECT search FROM ONLY connect_definition:["slack", "0.1.0"]);
-    RETURN string::contains($search, "API Web de Slack") AND string::contains($search, "Slack Web API")
-        AND string::contains($search, "web api") AND string::contains($search, "Communication")
+    LET $row = (SELECT search FROM ONLY connect_definition:["slack", "0.1.1"]);
+    RETURN string::contains($search, "Administration : canaux") AND string::contains($search, "Admin: conversations")
+        AND string::contains($search, "admin conversations") AND string::contains($search, "Communication")
         AND $row.search = $search
         AND fn::connect_definition_search("x", { labels: { name: "connect.absent.name" } }) = "x x connect.absent.name connect.absent.name";
 };

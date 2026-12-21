@@ -74,11 +74,34 @@ Shopify) sont faites : voir le `README.md` (« Connecteurs du lot B, PR B1 », �
 
 ## Complétion des connecteurs de la V1
 
-Slack (Web API), Google (35 services), Microsoft (29 services de Graph). Stripe (toute l'API) est
+Microsoft (29 services de Graph). Stripe (toute l'API) est
 fait (PR V1-1 : voir le `README.md`) ; restent pour Stripe l'envoi d'un fichier
 (`POST /v1/files`) et le PDF d'un devis (`GET /v1/quotes/{quote}/pdf`), servis par l'hôte de
 contenu `files.stripe.com`, à écrire à la main (encodeur `multipart_form_data`, sortie binaire),
 et le choix de la casse des codes de devise, à trancher aux essais réels.
+Slack (Web API) est fait (PR V1-2) ; restent l'envoi des octets d'un fichier à l'adresse rendue
+par `files_get_upload_url_external`, le jeton d'utilisateur obtenu par OAuth
+(`authed_user.access_token`, exigé par `search.*` et `admin.*`) et la désactivation par
+organisation des écritures sensibles d'administration, et le script qui construit la description
+de la Web API depuis la documentation de Slack, à commettre sous `scripts/connect/` pour une
+régénération reproductible (`spec_watch.py`).
+Google (36 services) est
+fait (PR V1-3 : README, « Connecteurs de la V1, PR V1-3 : Google complet » ; plan §8.1 quater) ;
+restent pour Google :
+
+* En-têtes `developer-token` et `login-customer-id` de Google Ads (réglage de l'application ou de
+  la connexion) : sans eux, les opérations Ads sont refusées par Google.
+* Hiérarchie des portées : une connexion qui n'a qu'une portée plus large que celle exigée
+  (`drive` au lieu de `drive.metadata.readonly`) est refusée (`CONNECT_SCOPE_MISSING`) ; table
+  des portées englobantes de Google à décider.
+* Téléversements et téléchargements au-delà de 4 Mio (téléversement reprenable de Google, flux
+  vers `lyxal_storage`, avec les fichiers en flux) ; téléversements à chemin `{+…}` exclus.
+* Ressources de Vertex AI hors inférence, Cloud Identity hors groupes, Routes et Geocoding de
+  Maps (hors Discovery) : à la demande.
+* Désactivation par organisation des écritures sensibles (suppressions), comme pour le lot B.
+* Entrées décrites au-delà de 2 niveaux d'objets (`[inputs] max_depth`) si la taille du paquet
+  le permet (découpage en plusieurs connecteurs ou paquet plus compact).
+* Tâche planifiée `spec_watch.py --fetch` sur l'annuaire Discovery.
 
 ## Lots C
 

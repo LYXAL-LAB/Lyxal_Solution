@@ -1,0 +1,197 @@
+{
+  "operations": [
+    {
+      "id": "dnd_end_dnd",
+      "effect": "write",
+      "scopes": [
+        "dnd:write"
+      ],
+      "labels": {
+        "fr": "Terminer tout de suite la période « Ne pas déranger » de l'utilisateur",
+        "en": "Ends the current user's Do Not Disturb session immediately."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dnd.endDnd"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "dnd_end_snooze",
+      "effect": "write",
+      "scopes": [
+        "dnd:write"
+      ],
+      "labels": {
+        "fr": "Terminer tout de suite la mise en pause des notifications de l'utilisateur",
+        "en": "Ends the current user's snooze mode immediately."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dnd.endSnooze"
+        ]
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "dnd_info",
+      "effect": "read",
+      "scopes": [
+        "dnd:read"
+      ],
+      "labels": {
+        "fr": "Lire l'état « Ne pas déranger » d'un utilisateur",
+        "en": "Retrieves a user's current Do Not Disturb status."
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dnd.info"
+        ],
+        "query": {
+          "user": "input.user",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "dnd_set_snooze",
+      "effect": "write",
+      "scopes": [
+        "dnd:write"
+      ],
+      "labels": {
+        "fr": "Activer ou prolonger « Ne pas déranger » pour l'utilisateur",
+        "en": "Turns on Do Not Disturb mode for the current user, or changes its duration."
+      },
+      "input": {
+        "fields": {
+          "num_minutes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dnd.setSnooze"
+        ],
+        "body": {
+          "form": {
+            "num_minutes": "input.num_minutes"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "dnd_team_info",
+      "effect": "read",
+      "scopes": [
+        "dnd:read"
+      ],
+      "labels": {
+        "fr": "Lire l'état « Ne pas déranger » de 50 utilisateurs au plus",
+        "en": "Retrieves the Do Not Disturb status for up to 50 users on a team."
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dnd.teamInfo"
+        ],
+        "query": {
+          "users": "input.users",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

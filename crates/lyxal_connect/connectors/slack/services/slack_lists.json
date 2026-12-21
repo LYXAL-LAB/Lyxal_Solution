@@ -1,0 +1,900 @@
+{
+  "operations": [
+    {
+      "id": "slack_lists_access_delete",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Retirer l'accès d'entités à une liste",
+        "en": "Revoke access to a List for specified entities."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.access.delete"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "list_id": "input.list_id",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_access_set",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Modifier le niveau d'accès d'entités à une liste",
+        "en": "Set the access level to a List for specified entities."
+      },
+      "input": {
+        "fields": {
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.access.set"
+        ],
+        "body": {
+          "form": {
+            "access_level": "input.access_level",
+            "channel_ids": "input.channel_ids",
+            "list_id": "input.list_id",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_create",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Créer une liste",
+        "en": "Create a List."
+      },
+      "input": {
+        "fields": {
+          "copy_from_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description_blocks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "include_copied_list_records": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "schema": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "todo_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.create"
+        ],
+        "body": {
+          "form": {
+            "copy_from_list_id": "input.copy_from_list_id",
+            "description_blocks": "input.description_blocks",
+            "include_copied_list_records": "input.include_copied_list_records",
+            "name": "input.name",
+            "schema": "input.schema",
+            "todo_mode": "input.todo_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_download_get",
+      "effect": "read",
+      "scopes": [
+        "lists:read"
+      ],
+      "labels": {
+        "fr": "Lire l'adresse de téléchargement de l'export d'une liste",
+        "en": "Retrieve List download URL from an export job to download List contents."
+      },
+      "input": {
+        "fields": {
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_threads": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.download.get"
+        ],
+        "body": {
+          "form": {
+            "format": "input.format",
+            "include_archived": "input.include_archived",
+            "include_attachments": "input.include_attachments",
+            "include_threads": "input.include_threads",
+            "job_id": "input.job_id",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_download_start",
+      "effect": "write",
+      "scopes": [
+        "lists:read"
+      ],
+      "labels": {
+        "fr": "Lancer l'export du contenu d'une liste",
+        "en": "Initiate a job to export List contents."
+      },
+      "input": {
+        "fields": {
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_threads": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.download.start"
+        ],
+        "body": {
+          "form": {
+            "format": "input.format",
+            "include_archived": "input.include_archived",
+            "include_attachments": "input.include_attachments",
+            "include_threads": "input.include_threads",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_create",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un élément à une liste",
+        "en": "Add a new item to an existing List."
+      },
+      "input": {
+        "fields": {
+          "duplicated_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "initial_fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.create"
+        ],
+        "body": {
+          "form": {
+            "duplicated_item_id": "input.duplicated_item_id",
+            "initial_fields": "input.initial_fields",
+            "list_id": "input.list_id",
+            "parent_item_id": "input.parent_item_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_delete",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un élément d'une liste",
+        "en": "Deletes an item from an existing List."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.delete"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_delete_multiple",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs éléments d'une liste",
+        "en": "Deletes multiple items from an existing List."
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.deleteMultiple"
+        ],
+        "body": {
+          "form": {
+            "ids": "input.ids",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_info",
+      "effect": "read",
+      "scopes": [
+        "lists:read"
+      ],
+      "labels": {
+        "fr": "Lire un élément d'une liste",
+        "en": "Get a row from a List."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_is_subscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.info"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "include_is_subscribed": "input.include_is_subscribed",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/subtasks",
+        "key": "subtasks"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_list",
+      "effect": "read",
+      "scopes": [
+        "lists:read"
+      ],
+      "labels": {
+        "fr": "Lister les éléments d'une liste",
+        "en": "Get records from a List."
+      },
+      "input": {
+        "fields": {
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_list": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 5000
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.list"
+        ],
+        "body": {
+          "form": {
+            "archived": "input.archived",
+            "cursor": "input.cursor",
+            "include_list": "input.include_list",
+            "limit": "input.limit",
+            "list_id": "input.list_id",
+            "view_id": "input.view_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_items_update",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Modifier des cellules d'une liste",
+        "en": "Updates cells in a List."
+      },
+      "input": {
+        "fields": {
+          "cells": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.items.update"
+        ],
+        "body": {
+          "form": {
+            "cells": "input.cells",
+            "list_id": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "slack_lists_update",
+      "effect": "write",
+      "scopes": [
+        "lists:write"
+      ],
+      "labels": {
+        "fr": "Modifier une liste",
+        "en": "Update a List."
+      },
+      "input": {
+        "fields": {
+          "description_blocks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "todo_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "slackLists.update"
+        ],
+        "body": {
+          "form": {
+            "description_blocks": "input.description_blocks",
+            "id": "input.id",
+            "name": "input.name",
+            "todo_mode": "input.todo_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

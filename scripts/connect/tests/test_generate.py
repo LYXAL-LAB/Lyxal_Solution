@@ -180,6 +180,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(steps[1]["rule"], "object")
         self.assertEqual(steps[1]["options"]["schema"], {"fields": {"a": {"pipeline": [{"rule": "boolean"}], "required": True}},
                                                          "unknown_keys": "reject"})
+        # Propriétés toutes en lecture seule : jamais un schéma sans champ (refusé par lyxal_core)
+        steps, _ = self.steps({"type": "object", "properties": {"b": {"type": "string", "readOnly": True}}})
+        self.assertEqual(steps, [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": generate.MAX_SERIALIZED}}])
+        self.assertIn("inputs", self.ctx.notes)
         steps, _ = self.steps({"type": "array", "maxItems": 5, "items": {"type": "string"}})
         self.assertEqual(steps, [{"rule": "array_of_strings", "options": {"allow_empty": True}},
                                  {"rule": "array_length", "options": {"max_length": 5}}])
@@ -638,6 +642,28 @@ class SeveralFiles(unittest.TestCase):
             self.assertIn("widget_list.per_page : texte de la spécification lu comme un entier (réglages [inputs] integers)", coverage)
             self.assertIn("en-tête X-Sandbox-Token non repris (réglages [inputs] headers_omitted)", coverage)
             self.assertIn("exemple du paramètre statuses[] contraire à son schéma, écarté", coverage)
+        finally:
+            workspace.close()
+
+    def test_joined_path_segments(self):
+        # Identifiant suivi d'une action collée ({name}:batchUpdate de Google) : paramètre puis
+        # suffixe, segment composé dans la déclaration, nom dérivé inchangé
+        segments = generate.path_segments("/v4/spreadsheets/{spreadsheetId}:batchUpdate", "/v4")
+        self.assertEqual(segments, [("lit", "spreadsheets"), ("param", "spreadsheetId"), ("suffix", ":batchUpdate")])
+        self.assertEqual(generate.plain_segments(segments), [("lit", "spreadsheets"), ("lit", "{spreadsheetId}:batchUpdate")])
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}:archive"] = {"post": {
+            "operationId": "archiveWidget", "tags": ["widgets"],
+            "parameters": [{"name": "widget_id", "in": "path", "required": True, "schema": {"type": "string"}, "example": "w 1"}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            found = [op for op in workspace.operations().values() if op["http"]["path"] and isinstance(op["http"]["path"][-1], dict)]
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0]["http"]["path"][-1], {"join": ["input.widget_id", ":archive"]})
+            case = json.loads((workspace.cases / f"{found[0]['id']}.json").read_text(encoding="utf-8"))
+            self.assertTrue(case["request"]["path"].endswith("/widgets/w%201:archive"), case["request"]["path"])
         finally:
             workspace.close()
 

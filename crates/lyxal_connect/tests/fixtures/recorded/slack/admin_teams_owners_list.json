@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "T0123456789",
+    "limit": 100,
+    "cursor": "5c3e53d5"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.teams.owners.list",
+    "query": {
+      "team_id": "T0123456789",
+      "limit": "100",
+      "cursor": "5c3e53d5"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "owner_ids": [
+        "U1234"
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "owner_ids": [
+      "U1234"
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

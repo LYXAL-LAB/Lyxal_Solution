@@ -1,0 +1,228 @@
+{
+  "operations": [
+    {
+      "id": "admin_auth_policy_assign_entities",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Rattacher des entités à une politique d'authentification",
+        "en": "Assign entities to a particular authentication policy."
+      },
+      "input": {
+        "fields": {
+          "entity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.auth.policy.assignEntities"
+        ],
+        "body": {
+          "form": {
+            "entity_ids": "input.entity_ids",
+            "entity_type": "input.entity_type",
+            "policy_name": "input.policy_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_auth_policy_get_entities",
+      "effect": "read",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Lister les entités rattachées à une politique d'authentification",
+        "en": "Fetch all the entities assigned to a particular authentication policy by name."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "policy_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.auth.policy.getEntities"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "entity_type": "input.entity_type",
+            "limit": "input.limit",
+            "policy_name": "input.policy_name"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/entities",
+        "key": "entities"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_auth_policy_remove_entities",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Retirer des entités d'une politique d'authentification",
+        "en": "Remove specified entities from a specified authentication policy."
+      },
+      "input": {
+        "fields": {
+          "entity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.auth.policy.removeEntities"
+        ],
+        "body": {
+          "form": {
+            "entity_ids": "input.entity_ids",
+            "entity_type": "input.entity_type",
+            "policy_name": "input.policy_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

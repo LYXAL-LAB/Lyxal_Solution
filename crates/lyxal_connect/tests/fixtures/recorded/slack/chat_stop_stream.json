@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "C0123456789",
+    "markdown_text": "**This is bold text**",
+    "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+    "session_status": "processing",
+    "ts": "1700000000.000100"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/chat.stopStream",
+    "query": {},
+    "body_form": {
+      "channel": "C0123456789",
+      "markdown_text": "**This is bold text**",
+      "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+      "session_status": "processing",
+      "ts": "1700000000.000100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channel": "C123ABC456",
+      "message": {
+        "bot_id": "B123ABC456",
+        "subtype": "bot_message",
+        "text": "Here's the final streamed message content",
+        "ts": "1503435956.000247",
+        "type": "message"
+      },
+      "ok": true,
+      "ts": "1503435956.000247"
+    }
+  },
+  "output": {
+    "channel": "C123ABC456",
+    "message": {
+      "bot_id": "B123ABC456",
+      "subtype": "bot_message",
+      "text": "Here's the final streamed message content",
+      "ts": "1503435956.000247",
+      "type": "message"
+    },
+    "ok": true,
+    "ts": "1503435956.000247"
+  }
+}

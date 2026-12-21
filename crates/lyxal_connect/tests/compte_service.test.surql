@@ -49,15 +49,15 @@
 {
     LET $pkg = fn::test_connector_google();
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
-    LET $with = |$entry: object| fn::connect_definition_check({ data: object::extend($pkg.header, { auth: array::concat(array::filter($pkg.header.auth, |$a| $a.kind != "oauth2_jwt_bearer"), [$entry]) }), connector: "google", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
-    LET $declared = fn::connect_definition_check({ data: $pkg.header, connector: "google", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| fn::connect_definition_check({ data: object::extend($pkg.header, { auth: array::concat(array::filter($pkg.header.auth, |$a| $a.kind != "oauth2_jwt_bearer"), [$entry]) }), connector: "google", version: "0.1.2", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $declared = fn::connect_definition_check({ data: $pkg.header, connector: "google", version: "0.1.2", major: 0, operations: $pkg.profiles, schemes: $schemes });
     LET $no_token = $with({ kind: "oauth2_jwt_bearer", apply: "bearer" });
     LET $authorize = $with({ kind: "oauth2_jwt_bearer", apply: "bearer", token_url: "https://oauth2.googleapis.com/token", authorize_url: "https://accounts.google.com/o/oauth2/v2/auth" });
     LET $revoke = $with({ kind: "oauth2_jwt_bearer", apply: "bearer", token_url: "https://oauth2.googleapis.com/token", revoke_url: "https://oauth2.googleapis.com/revoke" });
     RETURN $declared.valid
-        AND !$no_token.valid AND $no_token.by_field["auth[1]"] == ["CONNECT_OAUTH_URLS_REQUIRED"]
-        AND !$authorize.valid AND $authorize.by_field["auth[1]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
-        AND !$revoke.valid AND $revoke.by_field["auth[1]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"];
+        AND !$no_token.valid AND $no_token.by_field["auth[2]"] == ["CONNECT_OAUTH_URLS_REQUIRED"]
+        AND !$authorize.valid AND $authorize.by_field["auth[2]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
+        AND !$revoke.valid AND $revoke.by_field["auth[2]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"];
 };
 
 -- test: aide interne : compte et portées d'un compte de service, droit exigé, autres moyens sans compte
@@ -87,7 +87,7 @@ RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connec
     LET $key = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com", key_id: "clé/étrange" } });
     LET $extra = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com", private_key: "x" } });
     LET $subject = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com" }, subject: "personne" });
-    LET $scope = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com" }, scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
+    LET $scope = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com" }, scopes: ["https://www.googleapis.com/auth/inconnue"] });
     LET $app = $create({ service_account: { client_email: "robot@projet.iam.gserviceaccount.com" }, app: "connect_app:inconnue" });
     RETURN $absent.error.code = "CONNECT_INVALID_PARAMETERS" AND $absent.error.details.fields.service_account == ["CORE_VALIDATION_REQUIRED"]
         AND $email.error.code = "CONNECT_SERVICE_ACCOUNT_INVALID" AND $email.error.details.fields.client_email IS NOT NONE

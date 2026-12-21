@@ -1,0 +1,1268 @@
+{
+  "operations": [
+    {
+      "id": "admin_users_access_pause",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Suspendre l'accès de membres de terrain (1 000 au plus, demande mise en file)",
+        "en": "Pause access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed."
+      },
+      "input": {
+        "fields": {
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.access.pause"
+        ],
+        "body": {
+          "form": {
+            "reason": "input.reason",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_access_resume",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Rétablir l'accès de membres de terrain (1 000 au plus, demande mise en file)",
+        "en": "Resume access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed."
+      },
+      "input": {
+        "fields": {
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.access.resume"
+        ],
+        "body": {
+          "form": {
+            "reason": "input.reason",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_assign",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un utilisateur de l'organisation à un espace de travail",
+        "en": "Add an Enterprise user to a workspace."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_ultra_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.assign"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "is_restricted": "input.is_restricted",
+            "is_ultra_restricted": "input.is_ultra_restricted",
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_deactivate",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Désactiver un utilisateur dans l'organisation et tous ses espaces de travail",
+        "en": "Deactivate a user from an enterprise organization and all its workspaces."
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.deactivate"
+        ],
+        "body": {
+          "form": {
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_get_expiration",
+      "effect": "read",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Lire la date d'expiration d'un invité",
+        "en": "Fetches the expiration timestamp for a guest."
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.users.getExpiration"
+        ],
+        "query": {
+          "user_id": "input.user_id",
+          "target_team": "input.target_team"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_invite",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Inviter un utilisateur dans un espace de travail",
+        "en": "Invite a user to a workspace."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_password_policy_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "guest_expiration_ts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_ultra_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "real_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resend": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.invite"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "custom_message": "input.custom_message",
+            "email": "input.email",
+            "email_password_policy_enabled": "input.email_password_policy_enabled",
+            "guest_expiration_ts": "input.guest_expiration_ts",
+            "is_restricted": "input.is_restricted",
+            "is_ultra_restricted": "input.is_ultra_restricted",
+            "real_name": "input.real_name",
+            "resend": "input.resend",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_list",
+      "effect": "read",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs d'un espace de travail",
+        "en": "List users on a workspace"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_admins": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deactivated_user_workspaces": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_owners": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "only_guests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "include_admins": "input.include_admins",
+            "include_deactivated_user_workspaces": "input.include_deactivated_user_workspaces",
+            "include_owners": "input.include_owners",
+            "is_active": "input.is_active",
+            "limit": "input.limit",
+            "only_guests": "input.only_guests",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_remove",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Retirer un utilisateur d'un espace de travail",
+        "en": "Remove a user from a workspace."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.remove"
+        ],
+        "body": {
+          "form": {
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_clear_settings",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Effacer les réglages de session propres à des utilisateurs",
+        "en": "Clear user-specific session settings—the session duration and what happens when the client closes—for a list of users."
+      },
+      "input": {
+        "fields": {
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.clearSettings"
+        ],
+        "body": {
+          "form": {
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_get_settings",
+      "effect": "read",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de session propres à des utilisateurs",
+        "en": "Get user-specific session settings—the session duration and what happens when the client closes—given a list of users."
+      },
+      "input": {
+        "fields": {
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.getSettings"
+        ],
+        "body": {
+          "form": {
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_invalidate",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Révoquer une session d'un utilisateur",
+        "en": "Revoke a single session for a user. The user will be forced to login to Slack."
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.invalidate"
+        ],
+        "body": {
+          "form": {
+            "session_id": "input.session_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_list",
+      "effect": "read",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Lister les sessions actives de l'organisation",
+        "en": "List active user sessions for an organization"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/active_sessions",
+        "key": "active_sessions"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_reset",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Fermer toutes les sessions d'un utilisateur sur tous ses appareils",
+        "en": "Wipes all valid sessions on all devices for a given user"
+      },
+      "input": {
+        "fields": {
+          "mobile_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "web_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.reset"
+        ],
+        "body": {
+          "form": {
+            "mobile_only": "input.mobile_only",
+            "user_id": "input.user_id",
+            "web_only": "input.web_only"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_reset_bulk",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Fermer toutes les sessions d'une liste d'utilisateurs (tâche différée)",
+        "en": "Enqueues an asynchronous job to wipe all valid sessions on all devices for a given list of users"
+      },
+      "input": {
+        "fields": {
+          "mobile_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "web_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.resetBulk"
+        ],
+        "body": {
+          "form": {
+            "mobile_only": "input.mobile_only",
+            "user_ids": "input.user_ids",
+            "web_only": "input.web_only"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_session_set_settings",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de session d'utilisateurs",
+        "en": "Configure the user-level session settings—the session duration and what happens when the client closes—for one or more users."
+      },
+      "input": {
+        "fields": {
+          "desktop_app_browser_quit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 180,
+                  "max_value": 315569520
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.session.setSettings"
+        ],
+        "body": {
+          "form": {
+            "desktop_app_browser_quit": "input.desktop_app_browser_quit",
+            "duration": "input.duration",
+            "user_ids": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_set_admin",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Nommer un utilisateur administrateur d'un espace ou de l'organisation",
+        "en": "Set an existing regular user or owner to be a workspace or org admin."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.setAdmin"
+        ],
+        "body": {
+          "form": {
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_set_expiration",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Modifier la date d'expiration d'un invité",
+        "en": "Set an expiration for a guest user"
+      },
+      "input": {
+        "fields": {
+          "expiration_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.setExpiration"
+        ],
+        "body": {
+          "form": {
+            "expiration_ts": "input.expiration_ts",
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_set_owner",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Nommer un utilisateur propriétaire d'un espace ou de l'organisation",
+        "en": "Set an existing regular user or admin to be a workspace or org owner."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.setOwner"
+        ],
+        "body": {
+          "form": {
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_set_regular",
+      "effect": "write",
+      "scopes": [
+        "admin.users:write"
+      ],
+      "labels": {
+        "fr": "Rendre un utilisateur membre ordinaire",
+        "en": "Set an existing guest user, admin user, or owner to be a regular user."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.setRegular"
+        ],
+        "body": {
+          "form": {
+            "team_id": "input.team_id",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_users_unsupported_versions_export",
+      "effect": "write",
+      "scopes": [
+        "admin.users:read"
+      ],
+      "labels": {
+        "fr": "Demander l'export des membres qui utilisent un logiciel non pris en charge",
+        "en": "Ask Slack to send you an export listing all workspace members using unsupported software, presented as a zipped CSV file."
+      },
+      "input": {
+        "fields": {
+          "date_end_of_support": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "date_sessions_started": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.users.unsupportedVersions.export"
+        ],
+        "body": {
+          "form": {
+            "date_end_of_support": "input.date_end_of_support",
+            "date_sessions_started": "input.date_sessions_started"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

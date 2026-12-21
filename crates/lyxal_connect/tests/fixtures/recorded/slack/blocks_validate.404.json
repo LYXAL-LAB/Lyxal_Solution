@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+    "message": "{\"blocks\": [{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]}",
+    "view": "{\"type\": \"modal\", \"title\": {\"type\": \"plain_text\", \"text\": \"My Modal\"}, \"blocks\": [{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello\"}}]}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/blocks.validate",
+    "query": {},
+    "body_form": {
+      "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+      "message": "{\"blocks\": [{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]}",
+      "view": "{\"type\": \"modal\", \"title\": {\"type\": \"plain_text\", \"text\": \"My Modal\"}, \"blocks\": [{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello\"}}]}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": false,
+      "error": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

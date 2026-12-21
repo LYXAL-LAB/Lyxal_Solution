@@ -1,0 +1,259 @@
+{
+  "operations": [
+    {
+      "id": "admin_emoji_add",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un émoji",
+        "en": "Add an emoji."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.emoji.add"
+        ],
+        "query": {
+          "name": "input.name",
+          "url": "input.url"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_emoji_add_alias",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Ajouter un alias d'émoji",
+        "en": "Add an emoji alias."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alias_for": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.emoji.addAlias"
+        ],
+        "query": {
+          "name": "input.name",
+          "alias_for": "input.alias_for"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_emoji_list",
+      "effect": "read",
+      "scopes": [
+        "admin.teams:read"
+      ],
+      "labels": {
+        "fr": "Lister les émojis de l'organisation",
+        "en": "List emoji for an Enterprise organization."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.emoji.list"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_emoji_remove",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Retirer un émoji de toute l'organisation",
+        "en": "Remove an emoji across an Enterprise organization"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.emoji.remove"
+        ],
+        "query": {
+          "name": "input.name"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_emoji_rename",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Renommer un émoji",
+        "en": "Rename an emoji."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.emoji.rename"
+        ],
+        "query": {
+          "name": "input.name",
+          "new_name": "input.new_name"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

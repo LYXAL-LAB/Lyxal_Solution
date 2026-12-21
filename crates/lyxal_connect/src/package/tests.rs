@@ -149,6 +149,25 @@ fn declaration_rules() {
         &|s| s["operations"][2]["pagination"]["style"] = json!("magique"),
         "pagination.style",
     );
+    // Adresse de base propre à l'opération : hôte déclaré, HTTPS, sans étiquette ni paramètre
+    for refused_base in [
+        "https://autre.lyxal.test/v1",
+        "http://echo.lyxal.test/v2",
+        "https://echo.lyxal.test/{version}",
+        "https://echo.lyxal.test/v2?cle=1",
+        "https://jean@echo.lyxal.test/v2",
+        "https://echo.lyxal.test:8443/v2",
+    ] {
+        check(
+            &|s| s["operations"][2]["http"]["base_url"] = json!(refused_base),
+            "http.base_url",
+        );
+    }
+    let mut files = echo_files();
+    edit_service(&mut files, |s| {
+        s["operations"][2]["http"]["base_url"] = json!("https://ECHO.lyxal.test/v2");
+    });
+    ConnectorPackage::check(files, Some("test_echo")).expect("adresse de base d'un hôte déclaré");
     check(
         &|s| s["operations"][2]["pagination"] = json!({ "style": "cursor_param", "next": "/x" }),
         "pagination.param",
@@ -179,6 +198,15 @@ fn declaration_rules() {
     );
     check(
         &|s| s["operations"][2]["http"]["path"] = json!(["..", "admin"]),
+        "http.path",
+    );
+    // Segment composé : une seule partie, ou une partie qui contient « / »
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id"] }]),
+        "http.path",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id", ":a/b"] }]),
         "http.path",
     );
     // message_send : fonctions propres absentes ou non déclarées

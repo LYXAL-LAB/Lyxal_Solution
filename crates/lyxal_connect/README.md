@@ -20,8 +20,9 @@ index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application M
 main, abonnements du lot B), la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
 intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B1** (connecteurs
 générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
-Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) et la **PR V1-1**
-(Stripe complet, généré depuis sa spécification) ; la suite est dans
+Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la **PR V1-1**
+(Stripe complet, généré depuis sa spécification), la **PR V1-2** (Slack complet, Web API
+générée) et la **PR V1-3** (connecteur Google généré, 36 services) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -30,7 +31,7 @@ Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify) et 
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
 `notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
@@ -1062,6 +1063,134 @@ table, aucune fonction publique n'a changé.
 | Moyens | Clé secrète ou restreinte (Bearer) seulement : Basic (clé en nom d'utilisateur) non gardé (même effet) ; OAuth de Stripe Connect hors du périmètre |
 | Reportés | Envoi d'un fichier (`POST /v1/files`) et PDF d'un devis (`GET /v1/quotes/{quote}/pdf`) : hôte de contenu `files.stripe.com` ; à écrire à la main (encodeur `multipart_form_data`, sortie binaire) |
 | Écritures sensibles | Notées dans `coverage.md`, sans portée distincte (Stripe n'en a pas) |
+
+## Complétion des connecteurs de la V1, PR V1-2 : Slack
+
+Le connecteur `slack` couvre la **Web API complète**, **générée** par `scripts/connect/generate.py`
+(réglages `connectors/slack/generate.toml`, rapport `connectors/slack/coverage.md` hors du
+paquet), relue (points de `coverage.md` cochés), en version `0.1.1`. Un cas enregistré par
+opération (et un `404` et un `429` par service : 376 cas), rejoué par `tests/it/execute.rs`
+(`recorded_cases_slack`, groupe propre) ; fonctions propres et opérations déclarées jouées par
+`tests/connectors/slack.test.surql`.
+
+| Point | Contenu |
+| :--- | :--- |
+| Spécification | Description OpenAPI 3.0.3 **construite** à partir des fiches Markdown des 384 méthodes de la documentation actuelle (`docs.slack.dev/reference/methods/<méthode>.md` : méthode HTTP, arguments, portées des jetons de robot et d'utilisateur, palier de débit, méthodes dépréciées, exemples) et des exemples de réponse de `slackapi/slack-api-specs` (`web-api/slack_web_openapi_v2.json` 1.7.0, MIT) quand la documentation n'en donne pas. Ni l'une ni l'autre n'est recopiée (documentation sans licence) : empreinte notée dans `coverage.md`, régénération par `--spec` (`check_connectors.py` : « génération non rejouée ») |
+| Opérations | 306 dans 35 services (305 générées, `auth_test` gardée à la main) ; 79 méthodes exclues avec leur raison (`[exclude]`) ; 195 écritures |
+| Services | Famille de la méthode (`chat`, `conversations`, `users`, `files`, `reactions`, `pins`, `bookmarks`, `usergroups`, `views`, `team`, `search`, `canvases`, `slack_lists`, `calls`, `dnd`, `assistant`, `slackbot`, `workflows`, `todos`, `auth`) ; `admin.*` découpé par sous-famille (`admin_users`, `admin_conversations`, `admin_teams`… 15 services) ; petites familles regroupées (`api`, `apps`, `openid` → `auth` ; `bots`, `migration` → `users` ; `dialog` → `views` ; `blocks`, `entity` → `chat` ; `emoji` → `team` ; `agents` → `assistant`) |
+| Requêtes | Méthode HTTP de la documentation : `GET` en paramètres de requête ; `POST` toujours en **formulaire** (`application/x-www-form-urlencoded`, accepté par toutes les méthodes) ; listes et objets (blocs, pièces jointes, vues, métadonnées) passés en texte (liste à virgules ou JSON encodé, comme le demande Slack), bornés à 100 000 caractères (`text` 40 000, `markdown_text` 12 000) ; argument `token` jamais repris |
+| Pagination | `cursor_param` sur `cursor`, page suivante à `/response_metadata/next_cursor` (chaîne vide : fin) ; `files.list` en `page_number` (`page`, `count`) ; 12 listes sans pagination (rendues entières par Slack) |
+| Erreurs | Style déclaré `slack_ok` : `ok: false` en HTTP 200 lu comme une erreur (`ratelimited` → débit, repris pour une lecture ; `invalid_auth`, `token_revoked`… → identifiants refusés ; `missing_scope` → portée manquante) ; aide `fn::connect_op_slack_v0_error` gardée pour `auth_test` |
+| Portées | Portées du jeton de robot, sinon celles du jeton d'utilisateur ; plusieurs portées d'une méthode lues comme des alternatives (`scopes_any` : `channels:read` ou `groups:read`…) : seules les portées communes sont exigées, les autres offertes à l'autorisation |
+| Débit | Paliers de Slack (1 à 4 et « spécial ») notés par méthode dans la description construite ; débit déclaré de la connexion : 1 appel par seconde (limite de `chat.postMessage` par canal, la plus stricte des écritures courantes), `Retry-After` honoré |
+| Moyens, essai, webhooks | Inchangés : OAuth 2.0 v2 (portées à virgules, sans PKCE, jeton de robot), jeton saisi (Bearer) ; `auth_test` (essai et « qui suis-je » : espace de travail) ; déclencheur `events` (webhook d'application, signature `v0`, défi `url_verification`, routage par `team_id`) |
+| Envoi de fichiers | `files.upload` (retirée par Slack le 2025-11-12) remplacée par `files_get_upload_url_external` puis `files_complete_upload_external` ; l'envoi des octets à l'adresse rendue (`files.slack.com`, hors des hôtes déclarés) n'est pas fait par le connecteur |
+
+Libellés français des 305 opérations générées écrits un à un (`[labels_fr]`, glossaire
+`scripts/connect/glossaire.toml`), libellés des 35 services en français et en anglais. Les
+anciennes fonctions propres `chat_post_message` (requête et réponse) et `conversations_list`
+(réponse) sont remplacées par les opérations déclarées : même nom, sortie désormais rendue telle
+que Slack la donne (`conversations_list` : `{ channels }` sans projection ; `chat_post_message` :
+réponse entière).
+
+## Décisions prises en PR V1-2, absentes du plan (validées par le CTO le 2026-12-20, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Source | La documentation actuelle de Slack fait foi : `slack-api-specs` est figée (portées historiques, écritures déclarées en `GET`, argument `token`, méthodes retirées) et ne couvre que 174 méthodes ; 220 méthodes de la documentation y manquent. Description construite par un script hors du dépôt (non commis : lecture de pages sans licence) ; à commettre sous `scripts/connect/` si le CTO veut la régénération automatique |
+| Méthodes retirées | Absentes de la documentation, donc non générées : `apps.permissions.*` (6), `oauth.token`, `workflows.stepCompleted`, `workflows.stepFailed`, `workflows.updateStep` ; `files.upload` (retirée le 2025-11-12) exclue |
+| Rappels (`reminders.*`) | **Exclus**, contrairement au plan §8.1 : dépréciés par Slack en mars 2023 et sans effet aujourd'hui (fonction retirée du produit) ; de même `stars.*` (dépréciés en mars 2023) et `users.setActive` (sans effet) |
+| Autres exclusions | Parcours OAuth et OpenID (`oauth.*`, `openid.connect.token` : faits par `lyxal_connect`), `auth.revoke` et `apps.uninstall` (révocation par la suppression de la connexion), `rtm.*` et `apps.connections.open` (WebSocket), méthodes du jeton de configuration (`apps.manifest.*`, `apps.collaborators.*`, `apps.icon.set`, gestion d'applications, `tooling.tokens.rotate`), plateforme Deno (`apps.datastore.*`, `apps.auth.external.*`, `functions.*`, permissions des déclencheurs de flux), méthodes en aperçu (`agents.conversations.*`, `apps.user.connection.*`), `admin.analytics.getFile` (fichier gzip), envois `multipart` (`admin.usergroups.uploadUsers`, `users.setPhoto`), permissions de types de déclencheurs (portée `client`) |
+| Formulaire seulement | Tous les `POST` en formulaire, jamais en JSON : un seul format pour toutes les méthodes (le JSON n'est pas accepté par toutes) ; curseur de page passé en paramètre de requête aussi en `POST` (accepté par Slack ; à confirmer aux essais réels) |
+| Effets | Lectures envoyées en `POST` marquées `read` (listes, `info`, `get*`, `lookup`, recherches ; 56 méthodes) ; écritures envoyées en `GET` par Slack marquées `write` (12 : `admin.emoji.*`, `users.deletePhoto`, `files.remote.share`, `conversations.declineSharedInvite`…) ; `files.getUploadURLExternal` reste une écriture |
+| Jetons d'utilisateur | `search.*`, `admin.*` et quelques autres méthodes n'acceptent qu'un jeton d'utilisateur (`xoxp-`), avec des portées d'Enterprise pour `admin.*` : le parcours OAuth ne rend que le jeton de robot ; ces méthodes passent par une connexion à jeton saisi (Bearer). Jeton d'utilisateur par OAuth (`authed_user.access_token`) non fait |
+| Écritures sensibles | Suppressions et retraits listés dans `coverage.md` (35) ; s'y ajoutent, à surveiller, les écritures d'administration sans « delete » dans le nom (`admin_users_deactivate`, `admin_users_set_owner`, `admin_users_session_reset`, `admin_users_session_invalidate`, `admin_conversations_bulk_archive`, `admin_teams_settings_*`). Désactivation par organisation : n'existe pas encore (même point que la PR B3) |
+| Portée manquante | Le style `slack_ok` ne rend pas la liste `needed` que donnait l'ancienne fonction propre |
+| Exemples | Argument obligatoire sans exemple dans la documentation : valeur fictive (`C0123456789`, `U0123456789`, `marie@example.com`…) ; argument sans type dont la valeur par défaut est un entier lu comme entier (`count`, `page`) ; chaînes à l'allure de jetons remplacées par `jeton-exemple` |
+| Essais | Groupe de rejeu propre à Slack (`recorded_cases_slack`) pour garder chaque test sous quelques minutes |
+| Version | `0.1.1` (opérations ajoutées et modifiées) |
+
+## Connecteurs de la V1, PR V1-3 : Google complet
+
+Le connecteur `google` est désormais **généré** par `scripts/connect/generate.py` depuis
+55 documents Google Discovery réunis (chaîne G2 : Discovery → OpenAPI `x-lyxal-*` →
+générateur), relu (points de `coverage.md` cochés après relecture) et complété par les
+opérations écrites à la main de la V1, gardées telles quelles (`keep` de `generate.toml`,
+fonctions `connectors/google/functions/google.surql`). Les documents Discovery ne portent aucune
+licence : ils ne sont **pas recopiés** dans le dépôt (`[source] download` sur l'annuaire
+`https://www.googleapis.com/discovery/v1/apis`, empreinte du répertoire notée dans
+`coverage.md` ; régénération par `--spec <répertoire>`).
+
+| Élément | Valeur |
+| :--- | :--- |
+| Services | 36 services de l'inventaire (`CATALOGUE_INVENTAIRE.md`, lignes « V1 (google) ») plus `account` : `admin`, `ads`, `analytics`, `analytics_admin`, `bigquery`, `books`, `business_profile`, `calendar`, `chat`, `classroom`, `contacts`, `docs`, `drive`, `forms`, `gemini`, `gmail`, `groups`, `keep`, `maps`, `meet`, `merchant`, `perspective`, `photos`, `play`, `search_console`, `sheets`, `slides`, `storage`, `tasks`, `translate`, `vertex_ai`, `vision`, `workspace_events`, `youtube`, `youtube_analytics` |
+| Opérations | 1 769 : 1 755 générées, 14 écrites à la main ; 1 175 exclues avec leur raison (1 082 ressources de Vertex AI hors inférence, 50 de Cloud Identity hors groupes, 26 dépréciées, 5 téléversements à chemin `{+…}`, 5 `teamdrives` de Drive (remplacés par `drives`), 4 passerelles de Vertex AI, 1 méthode retirée par Google, 1 méthode d'essai de YouTube, 1 suppression d'événement d'Agenda déjà écrite à la main) |
+| Adresses | Adresse de base propre à chaque API (`http.base_url` de l'opération, nouveau), 43 hôtes déclarés (`hosts.exact`) |
+| Moyens | OAuth 2.0 (PKCE S256, accès hors ligne, autorisation progressive) ; compte de service (`oauth2_jwt_bearer`, PR A3) ; clé d'API dans `x-goog-api-key` (nouveau : Maps, Traduction, Gemini, Perspective) |
+| Portées | Une portée exigée par opération (portées de Discovery lues comme des alternatives : la première de `[discovery] scope_order`, sinon une portée de lecture pour une lecture, jamais `cloud-platform`) ; les autres offertes à l'autorisation (`offered_scopes`, 92) |
+| Pagination, erreurs | `pageToken` / `nextPageToken` (`page_token`), style d'erreur `google` |
+| Contenus | Variante `<nom>_upload` des méthodes qui reçoivent un contenu (`multipart_related`, `uploadType=multipart`), variante `<nom>_download` des méthodes qui rendent un contenu (`alt=media`, sortie binaire), export de Drive rendu directement ; 4 Mio au plus dans chaque sens |
+| Libellés | Libellés français des 1 755 opérations générées écrits un à un (`[labels_fr]`, glossaire `scripts/connect/glossaire.toml`) ; description `lyxal_i18n` du connecteur mise à jour |
+| Cas | Un cas enregistré par opération, plus un `404` et un `429` par service (1 839 fichiers), rejoués par `tests/it/execute.rs` (groupe propre `recorded_cases_google`, hôte reçu contrôlé) |
+| Version | `0.1.2` (régime pré-production) |
+
+Opérations écrites à la main gardées : `userinfo` (essai, « qui suis-je ») ; Agenda :
+`calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`,
+`calendar_event_changes` ; Drive : `drive_file_list`, `drive_file_upload`, `drive_changes_list` ;
+Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list`.
+`drive_file_get`, déclarée à la main jusqu'ici, est remplacée par l'opération générée du même nom
+(même entrée `file_id` ; masque des champs `fields` en entrée au lieu d'un masque fixe). Les
+déclencheurs (`calendar_events` par canal `watch`, `gmail_messages`, `calendar_changes`,
+`drive_changes` par interrogation) et le compte de service sont inchangés.
+
+Changements du socle (Rust, SurrealQL) :
+
+* **Adresse de base par opération** : `http.base_url` d'une opération déclarée (adresse HTTPS
+  littérale sans étiquette, paramètre, fragment ni identifiants, d'un hôte déclaré : contrôlé par
+  `ConnectorPackage` à la publication) recopiée par `fn::connect_declared_request` dans la
+  description de requête ; `RequestDescription::parse` la refuse avec `url` ou hors HTTPS ;
+  `ConnectClient` la joint aux segments à la place de l'adresse de base du connecteur, l'hôte
+  restant contrôlé par `lyxal_outbound` (destination déclarée). Essais : `src/request.rs`,
+  `src/package/tests.rs`, `tests/declarees.test.surql`.
+
+Générateur (`scripts/connect/generate.py`), changements de la PR V1-3, essayés par
+`scripts/connect/tests/test_discovery.py` (classe `MultiDocument`) :
+
+* réunion d'un répertoire de documents Discovery (`merge_discovery`), chaque API gardant son hôte
+  (`base_url` des opérations, hôtes ajoutés) ; `[discovery.apis.<fichier>]` : `name` (préfixe
+  des noms), `only` et `only_reason` (ressources retenues), `name_skip` (ressources écartées des
+  noms) ;
+* `[discovery] scopes = "one"` et `scope_order` (une portée exigée, les autres offertes),
+  `common_parameters` (paramètres communs repris en entrée : `fields`), `media` (variantes
+  `_upload`, `_download` et contenu rendu directement ; portées `.metadata` écartées d'un
+  téléchargement) ;
+* `[inputs] max_depth` (niveaux d'objets décrits champ par champ, 1 à 4 ; 2 pour Google, dont le
+  paquet dépasserait 16 Mio à 3 niveaux) ;
+* objet dont toutes les propriétés sont en lecture seule (champs « Output only » de Google) :
+  borné par sa taille sérialisée, jamais un schéma d'objet sans champ, refusé par `lyxal_core` à
+  l'installation (`CORE_INVALID_ARGUMENT`) ; noté dans le rapport.
+
+## Décisions prises en PR V1-3, absentes du plan (validées par le CTO le 2026-12-20, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Adresse de base par opération | Les API Google sont servies par 43 hôtes : `http.base_url` ajouté aux opérations déclarées (socle Rust et SurrealQL) plutôt qu'une adresse complète `url` (qui écarte `path` et `query`) ou un connecteur par API (le plan veut un connecteur `google`) |
+| Segments composés | Identifiant suivi d'une action collée (`{name}:batchUpdate`, 248 opérations dans 25 services) : segment `{ "join": [...] }` de la déclaration, mis bout à bout par `fn::connect_declared_segment` et contrôlé par `ConnectorPackage` (2 à 4 parties, sans `/`) ; relevé par la revue de la PR (le paramètre restait littéral) |
+| Générateur commun modifié | Changements nécessaires listés ci-dessus (réunion de documents, portées en alternatives, médias, `name_skip`, `max_depth`) ; aucun changement de comportement pour les autres connecteurs (`--check` rejoué) |
+| Spécifications non recopiées | Aucune licence déclarée par les documents Discovery (conditions d'utilisation des API Google seulement) |
+| Périmètre de Vertex AI | Ressources d'inférence seulement (modèles publiés, points de terminaison, contenus mis en cache, corpus RAG, travaux par lots et de réglage) ; 1 082 méthodes d'administration de la plateforme exclues (`only_reason`) ; passerelles `invoke` et `science` exclues |
+| Périmètre de Groupes | Cloud Identity limité aux groupes et appartenances (`groups`), 50 méthodes d'appareils, de règles et de fournisseurs SSO exclues ; API d'administration de l'espace dans `admin` |
+| Services de l'inventaire | Google+ : arrêté par Google, aucune API (ligne de l'inventaire sans opération) ; Google My Business : API Business Profile (`business_profile`, comme la ligne Google Business Profile) ; Google Workspace : ensemble des API de l'espace couvertes par leurs services, plus `workspace_events` ; Maps : seules Places et Address Validation sont décrites par Discovery (Routes, Geocoding hors Discovery, non faites) ; Photos : `sharedAlbums.get` retiré par Google le 2025-03-31, exclu |
+| Exclusions | `teamdrives` de Drive (dépréciés, remplacés par `drives`), méthodes dépréciées, téléversements à chemin `{+…}` sans `flatPath`, méthode d'essai de YouTube, suppression d'un événement d'Agenda (doublon de `calendar_event_delete`) |
+| Portées en alternatives | Le contrôle de `lyxal_connect` est une égalité exacte : une connexion qui n'a qu'une portée plus large que celle exigée (`drive` au lieu de `drive.metadata.readonly`) reçoit `CONNECT_SCOPE_MISSING` ; portée exigée choisie de la plus étroite à la plus large (`scope_order`), alignée sur les opérations écrites à la main ; hiérarchie des portées à reprendre (ROADMAP) |
+| Portées sensibles et restreintes | Portées Gmail et Drive restreintes ou sensibles chez Google (vérification de l'application, audit de sécurité) : exigées opération par opération comme les autres ; écritures sensibles (suppressions) listées dans `coverage.md` ; désactivation par organisation non faite (comme en PR B3) |
+| Clé d'API | Moyen `api_key_header` (`x-goog-api-key`) ajouté pour les API qui l'acceptent ; une opération qui exige OAuth refuse une connexion par clé chez Google |
+| Google Ads | L'API exige l'en-tête `developer-token` (et `login-customer-id` pour un compte gestionnaire) : non fourni par le connecteur, opérations Ads inutilisables en réel tant qu'il n'est pas ajouté (ROADMAP) |
+| Profondeur des entrées | `[inputs] max_depth = 2` : au-delà, objet contrôlé par sa taille sérialisée seulement (paquet de 27 Mio à 4 niveaux, 17,8 Mio à 3, environ 12 Mio à 2) |
+| Opérations générées et écrites à la main | Agenda, Drive et Gmail : les opérations générées (Gmail sur `gmail.googleapis.com`) coexistent avec les opérations écrites à la main, gardées sous leurs noms ; noms générés qui entraient en collision renommés (`calendar_event_search`, `calendar_event_replace`, `drive_file_search`) ; `drive_file_get` remplacée par l'opération générée |
+| Noms | Noms dérivés trompeurs corrigés dans `[names]` (pluriels mal tronqués, versions dans les noms, noms trop longs raccourcis) |
+| Cas enregistrés | Hôte de la requête reçue contrôlé quand le cas le déclare (adresse de base propre à l'opération) ; groupe de rejeu propre à Google (taille) |
+| Version | `0.1.2` (régénération sur la `0.1.0` de la V1, puis segments composés) |
 
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 

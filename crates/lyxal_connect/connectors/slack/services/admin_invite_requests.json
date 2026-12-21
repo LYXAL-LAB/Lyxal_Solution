@@ -1,0 +1,325 @@
+{
+  "operations": [
+    {
+      "id": "admin_invite_requests_approve",
+      "effect": "write",
+      "scopes": [
+        "admin.invites:write"
+      ],
+      "labels": {
+        "fr": "Approuver une demande d'invitation dans un espace de travail",
+        "en": "Approve a workspace invite request."
+      },
+      "input": {
+        "fields": {
+          "invite_request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.inviteRequests.approve"
+        ],
+        "body": {
+          "form": {
+            "invite_request_id": "input.invite_request_id",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_invite_requests_approved_list",
+      "effect": "read",
+      "scopes": [
+        "admin.invites:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'invitation approuvées",
+        "en": "List all approved workspace invite requests."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.inviteRequests.approved.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_invite_requests_denied_list",
+      "effect": "read",
+      "scopes": [
+        "admin.invites:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'invitation refusées",
+        "en": "List all denied workspace invite requests."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.inviteRequests.denied.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_invite_requests_deny",
+      "effect": "write",
+      "scopes": [
+        "admin.invites:write"
+      ],
+      "labels": {
+        "fr": "Refuser une demande d'invitation dans un espace de travail",
+        "en": "Deny a workspace invite request."
+      },
+      "input": {
+        "fields": {
+          "invite_request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.inviteRequests.deny"
+        ],
+        "body": {
+          "form": {
+            "invite_request_id": "input.invite_request_id",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_invite_requests_list",
+      "effect": "read",
+      "scopes": [
+        "admin.invites:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'invitation en attente",
+        "en": "List all pending workspace invite requests."
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.inviteRequests.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

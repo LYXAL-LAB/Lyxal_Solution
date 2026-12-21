@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_ids": "A02,A1234",
+    "cursor": "dXNlcjpVMDYxTkZUVDI=",
+    "limit": 20,
+    "team_id": "T00000001"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.functions.list",
+    "query": {},
+    "body_form": {
+      "app_ids": "A02,A1234",
+      "cursor": "dXNlcjpVMDYxTkZUVDI=",
+      "limit": "20",
+      "team_id": "T00000001"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "functions": [
+        {
+          "app_id": "789FGH1011IJ",
+          "callback_id": "sample_function",
+          "date_created": 1692283027,
+          "date_deleted": 0,
+          "date_updated": 1692725035,
+          "description": "A sample function.",
+          "id": "123ABC456DE",
+          "input_parameters": [
+            {
+              "description": "Message to be posted.",
+              "is_required": true,
+              "name": "message",
+              "title": "Message",
+              "type": "string"
+            },
+            {
+              "description": "The user invoking the workflow.",
+              "is_required": false,
+              "name": "user",
+              "title": "User",
+              "type": "slack#/reference/objects/user-object_id"
+            }
+          ],
+          "output_parameters": [
+            {
+              "description": "Updated message to be posted.",
+              "is_required": true,
+              "name": "updatedMsg",
+              "title": "Updated Msg",
+              "type": "string"
+            }
+          ],
+          "title": "Sample function",
+          "type": "app"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "aWQ6MTE3MDk1NTIzNDAxOQ=="
+      }
+    }
+  },
+  "output": {
+    "functions": [
+      {
+        "app_id": "789FGH1011IJ",
+        "callback_id": "sample_function",
+        "date_created": 1692283027,
+        "date_deleted": 0,
+        "date_updated": 1692725035,
+        "description": "A sample function.",
+        "id": "123ABC456DE",
+        "input_parameters": [
+          {
+            "description": "Message to be posted.",
+            "is_required": true,
+            "name": "message",
+            "title": "Message",
+            "type": "string"
+          },
+          {
+            "description": "The user invoking the workflow.",
+            "is_required": false,
+            "name": "user",
+            "title": "User",
+            "type": "slack#/reference/objects/user-object_id"
+          }
+        ],
+        "output_parameters": [
+          {
+            "description": "Updated message to be posted.",
+            "is_required": true,
+            "name": "updatedMsg",
+            "title": "Updated Msg",
+            "type": "string"
+          }
+        ],
+        "title": "Sample function",
+        "type": "app"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "aWQ6MTE3MDk1NTIzNDAxOQ=="
+  }
+}

@@ -351,6 +351,10 @@ pub struct GraphqlBody {
 pub struct Http {
     /// Méthode.
     pub method: String,
+    /// Adresse de base propre à l'opération (HTTPS, hôte déclaré par l'en-tête, sans étiquette
+    /// ni paramètre) à la place de celle du connecteur : API servie par un autre hôte du
+    /// connecteur (API Google, PR V1-3).
+    pub base_url: Option<String>,
     /// Segments du chemin (liaison ou littéral chacun).
     #[serde(default)]
     pub path: Vec<Value>,

@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/androidpublisher"
+  ],
+  "input": {
+    "package_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/androidpublisher/v3/applications/exemple/reviews",
+    "query": {},
+    "host": "androidpublisher.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageInfo": {
+        "totalResults": 1,
+        "resultPerPage": 1,
+        "startIndex": 1
+      },
+      "tokenPagination": {
+        "previousPageToken": "exemple",
+        "nextPageToken": "exemple"
+      },
+      "reviews": [
+        {
+          "comments": [
+            {}
+          ],
+          "reviewId": "exemple",
+          "authorName": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "reviews": [
+      {
+        "comments": [
+          {}
+        ],
+        "reviewId": "exemple",
+        "authorName": "exemple"
+      }
+    ]
+  }
+}

@@ -195,6 +195,142 @@ class Generation(unittest.TestCase):
         self.assertIn("Version `0.2.0` (spécification `20261205`) : rupture", coverage)
 
 
+FILES = {
+    "kind": "discovery#restDescription",
+    "id": "files:v1",
+    "name": "files",
+    "version": "v1",
+    "revision": "20261210",
+    "title": "Files",
+    "rootUrl": "https://files.notes.lyxal.test/",
+    "servicePath": "files/v1/",
+    "parameters": {"fields": {"type": "string", "location": "query"}},
+    "auth": {"oauth2": {"scopes": {
+        "https://auth.notes.lyxal.test/files": {"description": "Fichiers"},
+        "https://auth.notes.lyxal.test/files.readonly": {"description": "Lecture"},
+        "https://auth.notes.lyxal.test/files.metadata.readonly": {"description": "Métadonnées"},
+    }}},
+    "schemas": {"File": {"id": "File", "type": "object", "properties": {"name": {"type": "string"}}}},
+    "resources": {
+        "projects": {"resources": {"files": {"methods": {
+            "get": {"id": "files.projects.files.get", "path": "projects/{project}/files/{fileId}", "httpMethod": "GET",
+                    "description": "Gets a file.", "supportsMediaDownload": True,
+                    "parameters": {"project": {"type": "string", "location": "path", "required": True},
+                                   "fileId": {"type": "string", "location": "path", "required": True}},
+                    "response": {"$ref": "File"},
+                    "scopes": ["https://auth.notes.lyxal.test/files", "https://auth.notes.lyxal.test/files.metadata.readonly",
+                               "https://auth.notes.lyxal.test/files.readonly"]},
+            "create": {"id": "files.projects.files.create", "path": "projects/{project}/files", "httpMethod": "POST",
+                       "description": "Creates a file.", "supportsMediaUpload": True,
+                       "mediaUpload": {"accept": ["*/*"], "protocols": {"simple": {"multipart": True, "path": "/upload/files/v1/projects/{project}/files"}}},
+                       "parameters": {"project": {"type": "string", "location": "path", "required": True}},
+                       "request": {"$ref": "File"}, "response": {"$ref": "File"},
+                       "scopes": ["https://auth.notes.lyxal.test/files"]},
+            "export": {"id": "files.projects.files.export", "path": "projects/{project}/files/{fileId}/export", "httpMethod": "GET",
+                       "description": "Exports a file.", "supportsMediaDownload": True,
+                       "parameters": {"project": {"type": "string", "location": "path", "required": True},
+                                      "fileId": {"type": "string", "location": "path", "required": True}},
+                       "scopes": ["https://auth.notes.lyxal.test/files.readonly"]},
+        }}}},
+    },
+}
+
+MULTI_SETTINGS = """[connector]
+id = "essai"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+base_url = "https://api.notes.lyxal.test"
+
+[source]
+path = "discovery"
+license = "écrit pour les essais"
+
+[discovery]
+common_parameters = ["fields"]
+scopes = "one"
+media = true
+scope_order = ["files.metadata.readonly"]
+
+[discovery.apis.files_v1]
+name = "stockage"
+name_skip = ["projects"]
+
+[services.files]
+notes_v2 = "notes"
+files_v1 = "files"
+
+[services.labels.notes]
+fr = "Notes"
+en = "Notes"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[test]
+operation = "notes_note_list"
+"""
+
+
+class MultiDocument(unittest.TestCase):
+    """Plusieurs documents Discovery, chacun servi par son hôte (PR V1-3, connecteur google)."""
+
+    def setUp(self):
+        self.workspace = Workspace()
+        directory = self.workspace.directory
+        (directory / "discovery.json").unlink()
+        (directory / "discovery").mkdir()
+        (directory / "discovery" / "notes_v2.json").write_text(json.dumps(DOCUMENT), encoding="utf-8")
+        (directory / "discovery" / "files_v1.json").write_text(json.dumps(FILES), encoding="utf-8")
+        (directory / "generate.toml").write_text(MULTI_SETTINGS, encoding="utf-8")
+        self.assertEqual(self.workspace.run(), 0)
+        content = json.loads((directory / "services" / "files.json").read_text(encoding="utf-8"))
+        self.files = {op["id"]: op for op in content["operations"]}
+        self.header = json.loads((directory / "connector.json").read_text(encoding="utf-8"))
+
+    def tearDown(self):
+        self.workspace.close()
+
+    def test_own_host_and_names(self):
+        self.assertEqual(sorted(self.files), ["stockage_file_create", "stockage_file_create_upload", "stockage_file_export",
+                                              "stockage_file_get", "stockage_file_get_download"])
+        get = self.files["stockage_file_get"]
+        self.assertEqual(get["http"]["base_url"], "https://files.notes.lyxal.test/files/v1")
+        self.assertEqual(get["http"]["path"], ["projects", "input.project", "files", "input.file_id"])
+        self.assertIn("files.notes.lyxal.test", self.header["hosts"]["exact"])
+        notes = json.loads((self.workspace.directory / "services" / "notes.json").read_text(encoding="utf-8"))
+        self.assertNotIn("base_url", notes["operations"][0]["http"])
+
+    def test_scopes_are_alternatives(self):
+        self.assertEqual(self.files["stockage_file_get"]["scopes"], ["https://auth.notes.lyxal.test/files.metadata.readonly"])
+        # Contenu : une portée des seules métadonnées ne suffit pas
+        self.assertEqual(self.files["stockage_file_get_download"]["scopes"], ["https://auth.notes.lyxal.test/files.readonly"])
+        self.assertEqual(self.files["stockage_file_create"]["scopes"], ["https://auth.notes.lyxal.test/files"])
+
+    def test_media_upload_and_download(self):
+        upload = self.files["stockage_file_create_upload"]
+        self.assertEqual(upload["http"]["base_url"], "https://files.notes.lyxal.test")
+        self.assertEqual(upload["http"]["path"], ["upload", "files", "v1", "projects", "input.project", "files"])
+        self.assertEqual(upload["http"]["query"]["uploadType"], "multipart")
+        self.assertEqual(upload["http"]["body"]["encoder"], "multipart_related")
+        self.assertEqual(sorted(upload["input"]["fields"]), ["content_base64", "content_type", "fields", "metadata", "project"])
+        download = self.files["stockage_file_get_download"]
+        self.assertEqual(download["http"]["query"]["alt"], "media")
+        case = json.loads((self.workspace.cases / "stockage_file_get_download.json").read_text(encoding="utf-8"))
+        self.assertEqual(case["request"]["host"], "files.notes.lyxal.test")
+        self.assertIn("content_base64", case["output"])
+        export = json.loads((self.workspace.cases / "stockage_file_export.json").read_text(encoding="utf-8"))
+        self.assertIn("content_base64", export["output"])
+        self.assertNotIn("alt", self.files["stockage_file_export"]["http"].get("query") or {})
+
+    def test_reproduced_and_unknown_settings_refused(self):
+        self.assertEqual(self.workspace.run("--check"), 0)
+        settings = MULTI_SETTINGS.replace('name_skip = ["projects"]', 'inconnu = 1')
+        (self.workspace.directory / "generate.toml").write_text(settings, encoding="utf-8")
+        self.assertNotEqual(self.workspace.run(), 0)
+
+
 class TestDiscovery(unittest.TestCase):
     def test_test_discovery_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_DISCOVERY), "--check"]), 0)

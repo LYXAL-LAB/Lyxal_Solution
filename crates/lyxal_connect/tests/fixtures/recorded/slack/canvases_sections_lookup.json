@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "canvas_id": "F1234ABCD",
+    "criteria": "{\"section_types\": [\"any_header\"], \"contains_text\": \"CAN Report\"}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/canvases.sections.lookup",
+    "query": {},
+    "body_form": {
+      "canvas_id": "F1234ABCD",
+      "criteria": "{\"section_types\": [\"any_header\"], \"contains_text\": \"CAN Report\"}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "sections": [
+        {
+          "id": "temp:C:eBa219af721c664422cb90a52fac"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sections": [
+      {
+        "id": "temp:C:eBa219af721c664422cb90a52fac"
+      }
+    ]
+  }
+}

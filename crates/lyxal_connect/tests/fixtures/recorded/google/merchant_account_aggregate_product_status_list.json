@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/content"
+  ],
+  "input": {
+    "accounts_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/issueresolution/v1/accounts/exemple/aggregateProductStatuses",
+    "query": {},
+    "host": "merchantapi.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "aggregateProductStatuses": [
+        {
+          "reportingContext": "REPORTING_CONTEXT_ENUM_UNSPECIFIED",
+          "country": "FR",
+          "name": "exemple",
+          "itemLevelIssues": [
+            {}
+          ],
+          "stats": {
+            "pendingCount": "1",
+            "disapprovedCount": "1",
+            "expiringCount": "1",
+            "activeCount": "1"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "aggregate_product_statuses": [
+      {
+        "reportingContext": "REPORTING_CONTEXT_ENUM_UNSPECIFIED",
+        "country": "FR",
+        "name": "exemple",
+        "itemLevelIssues": [
+          {}
+        ],
+        "stats": {
+          "pendingCount": "1",
+          "disapprovedCount": "1",
+          "expiringCount": "1",
+          "activeCount": "1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

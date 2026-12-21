@@ -1634,9 +1634,57 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
 * **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
 * **Non fait** : envoi d'un fichier et PDF d'un devis (`files.stripe.com`) ; OAuth de Stripe
   Connect ; casse des codes de devise à vérifier aux essais réels.
-* **Écarts au plan, à valider par le CTO** : README, « Décisions prises en PR V1-1, absentes du
+* **Écarts au plan, validés par le CTO le 2026-12-20 (délégation)** : README, « Décisions prises en PR V1-1, absentes du
   plan » (encodeur `form_brackets`, `deepObject`, corps vides, spécification recopiée, version
   d'API, noms, `invoice_create`, idempotence, devises, moyens, reportés).
+### 8.1 ter. Exécution de la PR V1-2 (faite)
+
+Slack, Web API complète : 306 opérations dans 35 services (305 générées, `auth_test` gardée),
+79 méthodes exclues avec leur raison, 376 cas enregistrés rejoués, version `0.1.1`. Détail et
+décisions hors plan : `README.md`, sections « Complétion des connecteurs de la V1, PR V1-2 :
+Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
+
+* source : la documentation actuelle (`docs.slack.dev`, fiches Markdown des 384 méthodes) fait
+  foi ; `slack-api-specs` ne fournit que des exemples de réponse ; description construite non
+  recopiée (documentation sans licence), régénération par `--spec` ;
+* `reminders.*` **exclus** (dépréciés en mars 2023, sans effet), comme `stars.*` ;
+* `search.*` et `admin.*` (portées d'Enterprise) : jeton d'utilisateur saisi seulement, le
+  parcours OAuth ne rendant que le jeton de robot ;
+* générateur commun inchangé.
+
+### 8.1 quater. Exécution de la PR V1-3 (faite)
+
+* **Connecteur** `google` régénéré par la chaîne G2 depuis 55 documents Google Discovery réunis
+  (aucune licence : non recopiés, `[source] download` sur l'annuaire, empreinte notée) : 36
+  services (les 35 lignes « V1 (google) » de l'inventaire, Business Profile et My Business
+  réunis, Google+ sans API) plus `account` ; 1 769 opérations : 1 755 générées, 14 écrites à la
+  main gardées (`keep`), 1 175 exclues avec leur raison (Vertex AI hors inférence, Cloud Identity
+  hors groupes, dépréciées, `teamdrives`, téléversements `{+…}`, passerelles, méthode retirée,
+  méthode d'essai, doublon de l'Agenda) ; version `0.1.2`. OAuth 2.0 PKCE et compte de service
+  inchangés, clé d'API `x-goog-api-key` ajoutée ; une portée exigée par opération
+  (`scope_order`), les autres offertes ; pagination `page_token`, erreurs `google` ;
+  téléversements `multipart_related` et téléchargements `alt=media` en variantes, 4 Mio au plus.
+  Déclencheurs et webhooks `watch` inchangés ; `drive_file_get` remplacée par l'opération
+  générée du même nom (même entrée `file_id`).
+* **Socle** : adresse de base par opération (`http.base_url` : format du paquet et contrôle
+  d'hôte déclaré par `ConnectorPackage`, `fn::connect_declared_request`,
+  `RequestDescription::parse`, `ConnectClient`) ; aucune table, fonction publique, code d'erreur
+  ni droit nouveaux ; la table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma
+  changé).
+* **Générateur** : réunion de documents Discovery (`[discovery.apis.<fichier>]` : `name`,
+  `only`, `only_reason`, `name_skip`), `[discovery] scopes`, `scope_order`,
+  `common_parameters`, `media`, `[inputs] max_depth` ; objet aux propriétés toutes en lecture
+  seule borné par sa taille (schéma sans champ refusé par `lyxal_core`) ; essais dans
+  `scripts/connect/tests/test_discovery.py` et `test_generate.py`.
+* **Essais** : un cas enregistré par opération, plus un `404` et un `429` par service (1 839
+  cas), rejoués par `tests/it/execute.rs` (`recorded_cases_google`, 43 hôtes résolus vers le faux
+  fournisseur, hôte reçu contrôlé) ; `tests/connectors/google.test.surql` et
+  `tests/declarees.test.surql` (adresse de base par opération).
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto`.
+* **Non fait** (ROADMAP) : en-têtes `developer-token` et `login-customer-id` de Google Ads ;
+  hiérarchie des portées ; contenus au-delà de 4 Mio ; ressources exclues ; désactivation par
+  organisation des écritures sensibles.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR V1-3, absentes du plan ».
 
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
@@ -1817,7 +1865,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |
 | | B2 | HubSpot, Brevo, WhatsApp Business | grande (≈ 1 860) |
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
-| V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets | grandes |
+| V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 

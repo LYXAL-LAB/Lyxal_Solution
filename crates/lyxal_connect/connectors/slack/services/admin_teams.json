@@ -1,0 +1,603 @@
+{
+  "operations": [
+    {
+      "id": "admin_teams_admins_list",
+      "effect": "read",
+      "scopes": [
+        "admin.teams:read"
+      ],
+      "labels": {
+        "fr": "Lister les administrateurs d'un espace de travail",
+        "en": "List all of the admins on a given workspace."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.teams.admins.list"
+        ],
+        "query": {
+          "team_id": "input.team_id",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/admin_ids",
+        "key": "admin_ids"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_create",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail de l'organisation",
+        "en": "Create an Enterprise team."
+      },
+      "input": {
+        "fields": {
+          "team_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_discoverability": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.create"
+        ],
+        "body": {
+          "form": {
+            "team_description": "input.team_description",
+            "team_discoverability": "input.team_discoverability",
+            "team_domain": "input.team_domain",
+            "team_name": "input.team_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_list",
+      "effect": "read",
+      "scopes": [
+        "admin.teams:read"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail de l'organisation",
+        "en": "List all teams in an Enterprise organization"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.list"
+        ],
+        "body": {
+          "form": {
+            "cursor": "input.cursor",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/teams",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_owners_list",
+      "effect": "read",
+      "scopes": [
+        "admin.teams:read"
+      ],
+      "labels": {
+        "fr": "Lister les propriétaires d'un espace de travail",
+        "en": "List all of the owners on a given workspace."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.teams.owners.list"
+        ],
+        "query": {
+          "team_id": "input.team_id",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "next": "/response_metadata/next_cursor",
+        "param": "cursor",
+        "style": "cursor_param"
+      },
+      "max_pages": 20,
+      "output": {
+        "pointer": "/owner_ids",
+        "key": "owner_ids"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_info",
+      "effect": "read",
+      "scopes": [
+        "admin.teams:read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages d'un espace de travail",
+        "en": "Fetch information about settings in a workspace"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.settings.info"
+        ],
+        "body": {
+          "form": {
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_set_default_channels",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Modifier les canaux par défaut d'un espace de travail",
+        "en": "Set the default channels of a workspace."
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.teams.settings.setDefaultChannels"
+        ],
+        "query": {
+          "team_id": "input.team_id",
+          "channel_ids": "input.channel_ids"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_set_description",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Modifier la description d'un espace de travail",
+        "en": "Set the description of a given workspace."
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.settings.setDescription"
+        ],
+        "body": {
+          "form": {
+            "description": "input.description",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_set_discoverability",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Modifier la visibilité d'un espace de travail",
+        "en": "An API method that allows admins to set the discoverability of a given workspace"
+      },
+      "input": {
+        "fields": {
+          "discoverability": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.settings.setDiscoverability"
+        ],
+        "body": {
+          "form": {
+            "discoverability": "input.discoverability",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_set_icon",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Modifier l'icône d'un espace de travail",
+        "en": "Sets the icon of a workspace."
+      },
+      "input": {
+        "fields": {
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin.teams.settings.setIcon"
+        ],
+        "query": {
+          "image_url": "input.image_url",
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_teams_settings_set_name",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Renommer un espace de travail",
+        "en": "Set the name of a given workspace."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.teams.settings.setName"
+        ],
+        "body": {
+          "form": {
+            "name": "input.name",
+            "team_id": "input.team_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

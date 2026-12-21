@@ -1,7 +1,8 @@
 -- lyxal-test: assertions
--- Connecteur google : cas enregistrés de chaque opération (Agenda, Drive, Gmail, userinfo),
--- joués sous l'identité sans droits des fonctions de connecteurs : requêtes attendues (chemins
--- sous www.googleapis.com, pagination par pageToken, message Gmail confié à l'encodeur
+-- Connecteur google : opérations écrites à la main (Agenda, Drive, Gmail, userinfo) et une
+-- opération générée (drive_file_get) ; les cas enregistrés des 1 769 opérations sont rejoués par
+-- tests/it/execute.rs. Joués sous l'identité sans droits des fonctions de connecteurs :
+-- requêtes attendues (chemins sous www.googleapis.com, pagination par pageToken, message Gmail confié à l'encodeur
 -- mime_base64url, téléversement multipart), réponses (succès, jeton refusé, débit en 403,
 -- portée insuffisante, indisponibilité).
 -- connecteurs: google
@@ -13,12 +14,14 @@
 {
     LET $pkg = fn::test_connector_google();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
-    RETURN $data.id = "google" AND $data.version = "0.1.0"
-        AND array::len($data.operations) = 15
+    RETURN $data.id = "google" AND $data.version = "0.1.2"
+        AND array::len($data.operations) = 1769
         AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
         AND $data.auth[0].pkce = "S256" AND $data.auth[0].authorize_params.access_type = "offline"
         AND $data.auth[0].default_scopes == ["openid", "email"]
-        AND $data.hosts.exact == ["www.googleapis.com", "oauth2.googleapis.com", "accounts.google.com"];
+        AND array::map($data.auth, |$a| $a.kind) == ["oauth2_code", "oauth2_jwt_bearer", "api_key_header"]
+        AND array::len($data.hosts.exact) = 43
+        AND array::all(["www.googleapis.com", "oauth2.googleapis.com", "accounts.google.com", "sheets.googleapis.com", "gmail.googleapis.com"], |$h| $h IN $data.hosts.exact);
 };
 
 -- test: userinfo : requête, compte (sub, adresse), réponse sans sub, jeton refusé
@@ -100,10 +103,10 @@ RETURN fn::connect_op_google_v0_drive_file_list_request({ input: { query: "name 
         == { output: { files: [{ id: "f1" }] }, next: { page_token: "n" } }
     AND fn::connect_op_google_v0_drive_file_list_response({ response: { status: 429, headers: { "retry-after": "4" }, body: {} }, input: {}, language: "fr" }).error.details.retry_after == "4";
 
--- test: drive_file_get : requête des métadonnées et réponse
+-- test: drive_file_get (générée) : requête des métadonnées, masque des champs en entrée, et réponse
 -- en tant que: runner
-RETURN fn::connect_declared_request(array::find(fn::test_connector_google().operations, |$o| $o.id = "drive_file_get"), { input: { file_id: "f1" }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["drive", "v3", "files", "f1"], query: { fields: "id, name, mimeType, modifiedTime, size, parents, webViewLink" }, headers: {}, auth: "default" }
+RETURN fn::connect_declared_request(array::find(fn::test_connector_google().operations, |$o| $o.id = "drive_file_get"), { input: { file_id: "f1", fields: "id, name", supports_all_drives: true }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["drive", "v3", "files", "f1"], query: { fields: "id, name", supportsAllDrives: "true" }, headers: {}, auth: "default" }
     AND fn::connect_declared_response(array::find(fn::test_connector_google().operations, |$o| $o.id = "drive_file_get"), { response: { status: 200, headers: {}, body: { id: "f1", name: "Devis.pdf" } }, input: {}, language: "fr" }).data == { output: { id: "f1", name: "Devis.pdf" } };
 
 -- test: drive_file_upload : corps confié à l'encodeur multipart_related (métadonnées, contenu) ; réponse

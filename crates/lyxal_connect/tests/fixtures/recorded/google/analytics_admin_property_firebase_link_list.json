@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/analytics.readonly"
+  ],
+  "input": {
+    "properties_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1beta/properties/exemple/firebaseLinks",
+    "query": {},
+    "host": "analyticsadmin.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "firebaseLinks": [
+        {
+          "createTime": "2026-01-15T10:00:00Z",
+          "name": "exemple",
+          "project": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "firebase_links": [
+      {
+        "createTime": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "project": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_id": "C12345",
+    "cursor": "5c3e53d5",
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.getTeams",
+    "query": {},
+    "body_form": {
+      "channel_id": "C12345",
+      "cursor": "5c3e53d5",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "team_ids": [
+        "T1234",
+        "T5679"
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "team_ids": [
+      "T1234",
+      "T5679"
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

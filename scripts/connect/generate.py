@@ -57,6 +57,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -101,6 +102,9 @@ TOKEN_PREFIXES = (
 # une valeur d'exemple qui commence ainsi est remplacée (tests/it/execute.rs cherche « "EAA »).
 TOKEN_STARTS = ("EAA",)
 TOKEN_STAND_IN = "jeton-exemple"
+# Contenu des cas de téléversement et de téléchargement de fichier (PR V1-3)
+MEDIA_EXAMPLE_TEXT = "Bonjour !"
+MEDIA_EXAMPLE_BASE64 = "Qm9uam91ciAh"
 
 
 class GenerateError(Exception):
@@ -137,9 +141,22 @@ def singular(word: str) -> str:
     return word
 
 
+def plain_segments(segments: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Segments pour le nommage et la sortie : un paramètre suivi d'un suffixe collé redevient
+    un littéral (`{name}:batchUpdate`), comme un segment ordinaire du chemin."""
+    plain: list[tuple[str, str]] = []
+    for kind, text in segments:
+        if kind == "suffix":
+            plain[-1] = ("lit", "{" + plain[-1][1] + "}" + text)
+        else:
+            plain.append((kind, text))
+    return plain
+
+
 def derived_name(method: str, segments: list[tuple[str, str]]) -> str:
     """Nom `<ressource>_<action>` dérivé du chemin et de la méthode (`GET /customers/{id}` →
     `customer_get`)."""
+    segments = plain_segments(segments)
     # Segments de version écartés : v1, v2.1, et versions datées (2026-09, 2027-03-beta : HubSpot)
     literals = [snake(s) for kind, s in segments if kind == "lit" and not re.fullmatch(r"v[0-9]+(\.[0-9]+)*|[0-9]{4}-[0-9]{2}(-[a-z]+)?", s)]
     ends_param = bool(segments) and segments[-1][0] == "param"
@@ -306,6 +323,8 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
         files = spec_files(path)
         if not files:
             raise GenerateError("répertoire de la spécification : ni fichier .stone, ni description OpenAPI (.json, .yaml)")
+        if files[0].suffix.lower() == ".json" and load_document(files[0]).get("kind") == "discovery#restDescription":
+            return merge_discovery(files, settings), f"Google Discovery en {len(files)} documents"
         return merge_openapi(files), f"OpenAPI en {len(files)} fichiers"
     if path.is_dir() or suffix == ".stone":
         return stone_to_openapi(read_stone(path), settings), "Dropbox Stone"
@@ -1038,12 +1057,13 @@ DISCOVERY_STRING_FORMATS = {
 }
 
 
-def discovery_schema(node):
-    """Schéma Discovery (JSON Schema draft 3 de Google) → schéma OpenAPI."""
+def discovery_schema(node, prefix: str = ""):
+    """Schéma Discovery (JSON Schema draft 3 de Google) → schéma OpenAPI ; `prefix` : préfixe des
+    composants d'un document parmi plusieurs (`<document>__<nom>`, PR V1-3)."""
     if not isinstance(node, dict):
         return node
     if "$ref" in node:
-        return {"$ref": f"#/components/schemas/{node['$ref']}"}
+        return {"$ref": f"#/components/schemas/{prefix}{node['$ref']}"}
     out: dict = {}
     kind = node.get("type")
     if kind and kind != "any":
@@ -1063,27 +1083,59 @@ def discovery_schema(node):
         if key in node and key not in out:
             out[key] = node[key]
     if "properties" in node:
-        out["properties"] = {k: discovery_schema(v) for k, v in node["properties"].items()}
+        out["properties"] = {k: discovery_schema(v, prefix) for k, v in node["properties"].items()}
         out.setdefault("type", "object")
     if "items" in node:
-        out["items"] = discovery_schema(node["items"])
+        out["items"] = discovery_schema(node["items"], prefix)
     if isinstance(node.get("additionalProperties"), dict):
-        out["additionalProperties"] = discovery_schema(node["additionalProperties"])
+        out["additionalProperties"] = discovery_schema(node["additionalProperties"], prefix)
     return out
 
 
-def discovery_to_openapi(document: dict) -> dict:
+def discovery_to_openapi(document: dict, options: dict | None = None) -> dict:
+    """Document Discovery → OpenAPI 3. `options` (documents réunis par `merge_discovery`, PR
+    V1-3) : `file` (nom du fichier), `name` (préfixe des noms d'opération), `common` (paramètres
+    communs de Google repris en entrées), `only` (préfixes des ressources gardées, autres exclues
+    avec `only_reason`), `media` (téléversement multipart et téléchargement alt=media en
+    opérations à part), `scopes_one` (portées d'une méthode lues comme des alternatives).
+    Sans `options` : un seul document, comportement de la PR G2."""
+    multi = options is not None
+    options = options or {}
     root = str(document.get("rootUrl", "")).rstrip("/")
     service_path = str(document.get("servicePath", "")).strip("/")
     if not root:
         raise GenerateError("description Discovery : rootUrl absent")
     prefix = "/" + service_path if service_path else ""
+    host = urlparse(root).hostname or ""
+    stem = re.sub(r"[^A-Za-z0-9_]", "_", Path(options.get("file", "")).stem) if multi else ""
+    ref_prefix = f"{stem}__" if multi else ""
+    name_prefix = options.get("name") or ""
+    common = [c for c in options.get("common", []) if c in (document.get("parameters") or {})]
+    only = list(options.get("only") or [])
+    # Ressources de structure écartées des noms (projects, locations des API récentes)
+    drop = set(options.get("drop") or [])
     notes: list[list[str]] = []
     flattened, media = [], []
-    if document.get("parameters"):
-        notes.append(["inputs", "paramètres communs de Google (" + ", ".join(sorted(document["parameters"])) + ") non repris"])
+    skipped_common = sorted(k for k in (document.get("parameters") or {}) if k not in common)
+    if skipped_common:
+        what = f"{document.get('name')} : " if multi else ""
+        notes.append(["inputs", f"{what}paramètres communs de Google (" + ", ".join(skipped_common) + ") non repris"])
     paths: dict = {}
     api = str(document.get("name") or "")
+
+    def add(full: str, http: str, operation: dict, key_path: str) -> None:
+        if multi:
+            operation["servers"] = [{"url": operation.pop("x-lyxal-server", f"{root}{prefix}")}]
+            operation["x-lyxal-file"] = options.get("file")
+            operation["x-lyxal-path"] = full
+            operation["x-lyxal-key"] = f"{http.upper()} {host}{key_path}"
+            slot = f"/{stem}{key_path}"
+        else:
+            slot = full
+        paths.setdefault(slot, {})
+        if http in paths[slot]:
+            raise GenerateError(f"description Discovery : deux méthodes {http.upper()} {slot}")
+        paths[slot][http] = operation
 
     def walk(resources: dict, chain: list[str]) -> None:
         for resource, content in sorted(resources.items()):
@@ -1104,8 +1156,10 @@ def discovery_to_openapi(document: dict) -> dict:
                         flattened.append(identifier)
                         path = flat
                 http = str(method.get("httpMethod", "GET")).lower()
-                words = [singular(snake(w)) for w in [*chain, resource]]
+                words = [singular(snake(w)) for w in [*chain, resource] if w and w not in drop]
                 stable = snake("_".join(words + [snake(method_name)]))
+                if name_prefix:
+                    stable = f"{name_prefix}_{stable}"
                 operation: dict = {
                     "summary": first_sentence(method.get("description")) or identifier,
                     "operationId": stable,
@@ -1117,54 +1171,152 @@ def discovery_to_openapi(document: dict) -> dict:
                 if path is None:
                     operation["x-lyxal-exclude"] = "chemin à expansion réservée {+…} sans flatPath : fonction propre à écrire"
                     path = str(method.get("path", "")).replace("{+", "{")
-                if method.get("supportsMediaUpload") or method.get("supportsMediaDownload"):
+                resource_path = ".".join([*chain, resource]) if resource else ""
+                if only and not any(resource_path == o or resource_path.startswith(o + ".") for o in only):
+                    operation["x-lyxal-exclude"] = options.get("only_reason") or "ressource hors du périmètre retenu ([discovery.apis] only)"
+                if not multi and (method.get("supportsMediaUpload") or method.get("supportsMediaDownload")):
                     media.append(identifier)
                 operation["parameters"] = []
                 for name, parameter in parameters.items():
                     location = parameter.get("location")
                     if location not in ("path", "query"):
                         continue
-                    schema = discovery_schema({k: v for k, v in parameter.items() if k not in ("location", "required", "repeated", "description")})
+                    schema = discovery_schema({k: v for k, v in parameter.items() if k not in ("location", "required", "repeated", "description")}, ref_prefix)
                     if parameter.get("repeated"):
                         schema = {"type": "array", "items": schema}
                     operation["parameters"].append({"name": name, "in": location, "required": bool(parameter.get("required")) or location == "path", "schema": schema})
+                for name in common:
+                    if name not in parameters:
+                        parameter = document["parameters"][name]
+                        schema = discovery_schema({k: v for k, v in parameter.items() if k not in ("location", "required", "repeated", "description")}, ref_prefix)
+                        operation["parameters"].append({"name": name, "in": "query", "required": False, "schema": schema})
                 if isinstance(method.get("request"), dict):
-                    operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": discovery_schema(method["request"])}}}
+                    operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": discovery_schema(method["request"], ref_prefix)}}}
                 response = {"description": "ok"}
                 if isinstance(method.get("response"), dict):
-                    response["content"] = {"application/json": {"schema": discovery_schema(method["response"])}}
+                    response["content"] = {"application/json": {"schema": discovery_schema(method["response"], ref_prefix)}}
                 operation["responses"] = {"200": response}
                 if method.get("scopes"):
                     operation["security"] = [{"oauth2": list(method["scopes"])}]
+                    if options.get("scopes_one"):
+                        operation["x-lyxal-scope-alternatives"] = True
                 full = prefix + "/" + path.lstrip("/")
-                paths.setdefault(full, {})
-                if http in paths[full]:
-                    raise GenerateError(f"description Discovery : deux méthodes {http.upper()} {full}")
-                paths[full][http] = operation
+                add(full, http, operation, full)
+                if multi and options.get("media"):
+                    media_variants(method, operation, http, full, stable)
             walk(content.get("resources") or {}, [*chain, resource])
+
+    def media_variants(method: dict, operation: dict, http: str, full: str, stable: str) -> None:
+        """Téléversement multipart (multipart_related, 4 Mio) et téléchargement (alt=media) d'une
+        méthode qui les offre : opérations à part, noms <nom>_upload et <nom>_download."""
+        protocols = ((method.get("mediaUpload") or {}).get("protocols") or {}).get("simple") or {}
+        if method.get("supportsMediaUpload"):
+            upload = copy.deepcopy(operation)
+            upload["operationId"] = f"{stable}_upload"
+            upload["summary"] = f"{operation['summary']} (upload)"
+            upload["x-lyxal-media"] = "upload"
+            upload.pop("deprecated", None)
+            upath = str(protocols.get("path") or "")
+            upload.pop("x-lyxal-exclude", None)
+            if not protocols.get("multipart") or not upath:
+                upload["x-lyxal-exclude"] = "téléversement sans protocole multipart : fonction propre à écrire"
+                upath = full + ":upload"
+            elif "{+" in upath:
+                upload["x-lyxal-exclude"] = "téléversement à chemin à expansion réservée {+…} : fonction propre à écrire"
+                upath = upath.replace("{+", "{")
+            elif operation.get("x-lyxal-exclude"):
+                upload["x-lyxal-exclude"] = operation["x-lyxal-exclude"]
+            if "requestBody" not in upload:
+                upload["requestBody"] = {"required": True, "content": {"application/json": {"schema": {"type": "object"}}}}
+            upload["x-lyxal-server"] = root
+            add(upath, http, upload, upath)
+        if method.get("supportsMediaDownload") and http == "get" and not isinstance(method.get("response"), dict):
+            # Méthode qui rend le contenu lui-même (sous-titres de YouTube, export de Drive) :
+            # sortie binaire, sans alt=media
+            operation["x-lyxal-media"] = "content"
+        if method.get("supportsMediaDownload") and http == "get" and isinstance(method.get("response"), dict):
+            download = copy.deepcopy(operation)
+            download["operationId"] = f"{stable}_download"
+            download["summary"] = f"{operation['summary']} (download)"
+            download["x-lyxal-media"] = "download"
+            download["responses"] = {"200": {"description": "contenu"}}
+            add(full, http, download, full + "?alt=media")
 
     walk(document.get("resources") or {}, [])
     if document.get("methods"):
         walk({"": {"methods": document["methods"]}}, [])
     if flattened:
-        notes.append(["paths", "chemins à expansion réservée {+…} remplacés par flatPath (paramètres de chemin ajoutés) : " + ", ".join(sorted(flattened))])
+        what = f"{api} : " if multi else ""
+        notes.append(["paths", f"{what}chemins à expansion réservée {{+…}} remplacés par flatPath (paramètres de chemin ajoutés) : " + ", ".join(sorted(flattened))])
     if media:
         notes.append(["inputs", "envoi ou téléchargement de fichier (mediaUpload, supportsMediaDownload) non repris, seules les métadonnées le sont : " + ", ".join(sorted(media))])
     scopes = ((document.get("auth") or {}).get("oauth2") or {}).get("scopes") or {}
-    notes.append(["auth", "Discovery ne donne pas les adresses d'autorisation ni de jeton : moyens à écrire dans [auth] entries"])
+    if not multi:
+        notes.append(["auth", "Discovery ne donne pas les adresses d'autorisation ni de jeton : moyens à écrire dans [auth] entries"])
     return {
         "openapi": "3.0.3",
         "info": {"title": document.get("title") or document.get("name", "?"), "version": document.get("revision") or document.get("version", "?")},
         "servers": [{"url": f"{root}{prefix}"}],
         "paths": paths,
         "components": {
-            "schemas": {k: discovery_schema(v) for k, v in (document.get("schemas") or {}).items()},
+            "schemas": {f"{ref_prefix}{k}": discovery_schema(v, ref_prefix) for k, v in (document.get("schemas") or {}).items()},
             "securitySchemes": {"oauth2": {"type": "oauth2", "flows": {}}} if scopes else {},
         },
         "x-lyxal-names-from": "operation_id",
         "x-lyxal-errors": {"style": "google"},
         "x-lyxal-notes": notes,
     }
+
+
+def merge_discovery(files: list[Path], settings: dict) -> dict:
+    """Plusieurs documents Google Discovery (PR V1-3 : une API par document, chacune servie par
+    son hôte) réunis en une description : composants préfixés par le nom du fichier, chaque
+    opération avec son adresse (`servers` de l'opération : rootUrl et servicePath), sa clé
+    `<MÉTHODE> <hôte><chemin>` (`?alt=media` pour un téléchargement) et son fichier source
+    (`[services.files]`). Réglages `[discovery]` : `common_parameters`, `scopes` (`one`),
+    `scope_order`, `media`, `[discovery.apis.<fichier>]` (`name` : préfixe des noms ; `only`,
+    `only_reason` ; `name_skip` : ressources de structure écartées des noms, `projects`…)."""
+    config = settings.get("discovery") or {}
+    apis = config.get("apis") or {}
+    merged: dict = {"openapi": "3.0.3", "info": {}, "servers": None, "paths": {}, "components": {"schemas": {}, "securitySchemes": {}}}
+    revisions, notes = [], []
+    for file in files:
+        document = load_document(file)
+        if document.get("kind") != "discovery#restDescription":
+            raise GenerateError(f"{file.name} : document Google Discovery attendu")
+        own = apis.get(file.stem) or {}
+        unknown = sorted(set(own) - {"name", "only", "only_reason", "name_skip"})
+        if unknown:
+            raise GenerateError(f"[discovery.apis.{file.stem}] : clés inconnues {unknown}")
+        converted = discovery_to_openapi(document, {
+            "file": file.name,
+            "name": own.get("name") or snake(str(document.get("name") or file.stem)),
+            "common": list(config.get("common_parameters") or []),
+            "only": own.get("only"),
+            "only_reason": own.get("only_reason"),
+            "media": bool(config.get("media")),
+            "scopes_one": config.get("scopes") == "one",
+            "drop": list(own.get("name_skip") or []),
+        })
+        revisions.append(str(converted["info"]["version"]))
+        if merged["servers"] is None:
+            merged["servers"] = converted["servers"]
+        for slot, item in converted["paths"].items():
+            if slot in merged["paths"]:
+                raise GenerateError(f"{file.name} : chemin {slot} déjà décrit")
+            merged["paths"][slot] = item
+        merged["components"]["schemas"].update(converted["components"]["schemas"])
+        merged["components"]["securitySchemes"].update(converted["components"]["securitySchemes"])
+        notes += converted["x-lyxal-notes"]
+    unknown = sorted(set(apis) - {f.stem for f in files})
+    if unknown:
+        raise GenerateError(f"[discovery.apis] : documents absents {unknown}")
+    merged["info"] = {"title": f"{len(files)} documents Google Discovery", "version": max(revisions) if revisions else "?"}
+    merged["x-lyxal-names-from"] = "operation_id"
+    merged["x-lyxal-errors"] = {"style": "google"}
+    notes.append(["auth", "Discovery ne donne pas les adresses d'autorisation ni de jeton : moyens à écrire dans [auth] entries"])
+    merged["x-lyxal-notes"] = notes
+    return merged
 
 
 # ---------------------------------------------------------------------------
@@ -1726,6 +1878,9 @@ class Context:
         # tel champ seulement
         self.empty_strings = False
         self.in_body = False
+        # Profondeur des objets décrits champ par champ dans les entrées ([inputs] max_depth,
+        # au plus MAX_DEPTH : bornée pour tenir la taille d'un paquet, Google)
+        self.max_depth = MAX_DEPTH
 
     def note(self, key: str, text: str) -> None:
         self.notes.setdefault(key, set()).add(text)
@@ -1850,7 +2005,7 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
                 {"rule": "each", "options": {"pipeline": item_steps}}], nullable
     if kind == "object":
         properties = schema.get("properties") or {}
-        if properties and depth < MAX_DEPTH:
+        if properties and depth < ctx.max_depth:
             fields = {}
             required = set(schema.get("required", []))
             for key, sub in properties.items():
@@ -1864,11 +2019,16 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
                 if sub_nullable:
                     field["nullable"] = True
                 fields[key] = field
+            if not fields:
+                # Propriétés toutes en lecture seule : un schéma d'objet sans champ est refusé par
+                # lyxal_core ; objet borné par sa taille sérialisée
+                ctx.note("inputs", f"{where} : objet dont toutes les propriétés sont en lecture seule, taille sérialisée bornée")
+                return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
             extra = schema.get("additionalProperties")
             unknown = "keep" if extra not in (None, False) else "reject"
             return [{"rule": "is_object"}, {"rule": "object", "options": {"schema": {"fields": fields, "unknown_keys": unknown}}}], nullable
         if properties:
-            ctx.note("inputs", f"{where} : objet de plus de {MAX_DEPTH} niveaux, taille sérialisée bornée")
+            ctx.note("inputs", f"{where} : objet de plus de {ctx.max_depth} niveaux, taille sérialisée bornée")
         return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
     union = schema.get("x-lyxal-union")
     if union and not set(union) <= {"object", "array"}:
@@ -2047,6 +2207,12 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
         if not part:
             continue
         match = re.fullmatch(r"\{([^}]+)\}", part)
+        joined = re.fullmatch(r"\{([^}]+)\}(:[A-Za-z0-9_.~-]+)", part)
+        if joined:
+            # Identifiant suivi d'une action ({name}:batchUpdate de Google) : paramètre puis
+            # suffixe collé, segment composé { join: [...] } dans la déclaration
+            segments += [("param", joined.group(1)), ("suffix", joined.group(2))]
+            continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
     return segments
 
@@ -2094,6 +2260,11 @@ class Operation:
         self.rpc = bool(operation.get("x-lyxal-rpc"))
         self.pagination_hint = operation.get("x-lyxal-pagination")
         self.errors_hint = operation.get("x-lyxal-errors")
+        # Adresse propre à l'opération (servers de l'opération : documents Discovery réunis, une
+        # API par hôte) et téléversement / téléchargement de fichier (PR V1-3)
+        servers = operation.get("servers") or []
+        self.server = str(servers[0].get("url", "")).rstrip("/") if servers else None
+        self.media = operation.get("x-lyxal-media")
 
     def params(self, where: str) -> list[dict]:
         return [p for p in self.parameters if p.get("in") == where]
@@ -2158,6 +2329,10 @@ class Generator:
         document, self.spec_kind = read_spec(spec_path, settings)
         self.spec = Spec(document)
         self.ctx = Context(self.spec)
+        depth = (settings.get("inputs") or {}).get("max_depth", MAX_DEPTH)
+        if not isinstance(depth, int) or isinstance(depth, bool) or not 1 <= depth <= MAX_DEPTH:
+            raise GenerateError(f"[inputs] max_depth : entier de 1 à {MAX_DEPTH} attendu")
+        self.ctx.max_depth = depth
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
@@ -2259,7 +2434,7 @@ class Generator:
                 if raw.get("x-lyxal-exclude"):
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
-                operation = Operation(key, method, real_path, item, self.spec, base_path, self.fixed_path_params())
+                operation = Operation(key, method, real_path, item, self.spec, self.operation_base_path(raw, base_path), self.fixed_path_params())
                 effect = (self.settings.get("effects") or {}).get(key)
                 if effect is not None:
                     # Effet imposé par les réglages ([effects]) : requête POST qui ne fait que lire
@@ -2286,6 +2461,22 @@ class Generator:
         for key in unknown:
             self.ctx.note("excluded", f"exclusion des réglages sans opération dans la spécification : {key}")
         return kept, excluded
+
+    def operation_base(self, raw: dict) -> str | None:
+        """Adresse de base propre à une opération (`servers` de l'opération) quand son hôte n'est
+        pas celui de l'adresse de base du connecteur ; sinon aucune (chemin relatif à celle-ci)."""
+        servers = raw.get("servers") or []
+        if not servers:
+            return None
+        server = str(servers[0].get("url", "")).rstrip("/")
+        parsed = urlparse(server)
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise GenerateError(f"servers de l'opération : adresse HTTPS absolue attendue ({server})")
+        return None if parsed.netloc == urlparse(self.base).netloc else server
+
+    def operation_base_path(self, raw: dict, base_path: str) -> str:
+        own = self.operation_base(raw)
+        return urlparse(own).path.rstrip("/") if own else base_path
 
     def fixed_path_params(self) -> dict[str, str]:
         """Paramètres de chemin fixés (`[paths.fixed]`, nom → segment littéral : version de
@@ -2369,7 +2560,8 @@ class Generator:
         if operation.graphql:
             return dict(operation.graphql["output"])
         schema = operation.response_schema
-        ends_param = bool(operation.segments) and operation.segments[-1][0] == "param"
+        plain = plain_segments(operation.segments)
+        ends_param = bool(plain) and plain[-1][0] == "param"
         if operation.effect != "read" or ends_param or schema.get("type") == "array":
             return None
         properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
@@ -2381,7 +2573,7 @@ class Generator:
             chosen = arrays[0]
         if chosen is None:
             return None
-        literal = [s for kind, s in operation.segments if kind == "lit"]
+        literal = [s for kind, s in plain if kind == "lit"]
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
         key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
@@ -2560,7 +2752,37 @@ class Generator:
         security = operation.security if operation.security is not None else self.spec.document.get("security")
         return security == []
 
+    def chosen_scope(self, operation: Operation, scopes: list[str]) -> str:
+        """Portée exigée d'une méthode Discovery dont les portées sont des alternatives (une seule
+        suffit chez Google ; `[discovery] scopes = "one"`) : la première de `[discovery]
+        scope_order` (de la plus étroite à la plus large) qu'accepte la méthode ; à défaut, hors
+        cloud-platform, une portée de lecture pour une lecture, sinon la première."""
+        order = list((self.settings.get("discovery") or {}).get("scope_order") or [])
+        if operation.media in ("download", "content"):
+            # Contenu d'un fichier : une portée des seules métadonnées (drive.metadata.readonly)
+            # ne le donne pas, même si la méthode de métadonnées l'accepte
+            scopes = [s for s in scopes if not re.search(r"\.metadata(\.readonly)?$", s)] or scopes
+        for wanted in order:
+            for scope in scopes:
+                if scope == wanted or scope.endswith("/" + wanted):
+                    return scope
+        others = [s for s in scopes if not re.search(r"/auth/cloud-platform(\.read-only)?$", s)] or scopes
+        if operation.effect == "read":
+            readonly = [s for s in others if re.search(r"\.(readonly|read-only|read)$", s)]
+            if readonly:
+                return readonly[0]
+        return others[0]
+
     def scopes(self, operation: Operation, oauth_schemes: set[str]) -> list[str]:
+        if getattr(operation, "raw", {}).get("x-lyxal-scope-alternatives") and operation.key not in self.settings.get("scopes", {}):
+            listed = [s for r in operation.security or [] for scopes in r.values() for s in scopes]
+            if listed:
+                chosen = self.chosen_scope(operation, listed)
+                self.required_scopes.add(chosen)
+                self.alternative_scopes.update(listed)
+                if len(listed) > 1:
+                    self.ctx.note("scopes", "portées de Discovery lues comme des alternatives (une seule suffit) : une portée exigée par méthode, la première de [discovery] scope_order qu'elle accepte (sinon une portée de lecture pour une lecture, hors cloud-platform), les autres offertes à l'autorisation (offered_scopes)")
+                return [chosen]
         security = operation.security if operation.security is not None else self.spec.document.get("security", [])
         # Exigences alternatives (plusieurs objets de security, une seule suffit) : seules les
         # portées communes à toutes sont exigées (le contrôle de lyxal_connect exige chaque
@@ -2604,8 +2826,16 @@ class Generator:
         where_label = name
         inputs = self.input_names(operation)
         fields: dict = {}
-        http: dict = {"method": operation.method.upper(), "path": []}
+        http: dict = {"method": operation.method.upper()}
+        own_base = self.operation_base(operation.raw)
+        if own_base:
+            http["base_url"] = own_base
+        http["path"] = []
         for kind, text in operation.segments:
+            if kind == "suffix":
+                # Suffixe collé au paramètre précédent : segment composé
+                http["path"][-1] = {"join": [http["path"][-1], text]}
+                continue
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
@@ -2682,12 +2912,27 @@ class Generator:
             settings_header = self.settings.get("writes", {}).get("idempotency_header")
             if idempotency is None and settings_header:
                 idempotency = settings_header.lower()
+        fixed_query = {"upload": {"uploadType": "multipart"}, "download": {"alt": "media"}}.get(operation.media, {})
+        query.update(fixed_query)
+        model["fixed_query"] = fixed_query
         if query:
             http["query"] = query
         headers.update(fixed)
         if headers:
             http["headers"] = dict(sorted(headers.items()))
-        if operation.body_media:
+        if operation.media == "upload":
+            # Téléversement en une requête (uploadType=multipart) : métadonnées JSON et contenu
+            # en Base64, corps multipart/related fabriqué par l'encodeur (4 Mio au plus)
+            steps, _ = pipeline(self.ctx, operation.body_schema or {"type": "object"}, "metadata", f"{where_label}.metadata")
+            fields["metadata"] = {"pipeline": steps, "required": True}
+            fields["content_base64"] = {"pipeline": [{"rule": "max_length", "options": {"max_length": 5_600_000}},
+                                                     {"rule": "base64", "options": {"require_padding": False, "url_safe": False}}],
+                                        "required": True}
+            fields["content_type"] = {"pipeline": [{"rule": "mime_type"}], "required": True}
+            http["body"] = {"encoder": "multipart_related", "value": {
+                "metadata": "input.metadata", "content_base64": "input.content_base64", "content_type": "input.content_type"}}
+            model["body_kind"] = "multipart_related"
+        elif operation.body_media:
             schema = operation.body_schema
             required = set(schema.get("required", []))
             form = operation.body_media == "application/x-www-form-urlencoded"
@@ -2760,7 +3005,8 @@ class Generator:
         declaration["errors"] = self.errors(name, operation)
         if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
-        model.update({"inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
+        model.update({"media": operation.media, "base": own_base,
+                      "inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
                       "errors": declaration["errors"], "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
@@ -2794,7 +3040,9 @@ class Generator:
         size = pagination.get("size")
         if isinstance(size, str) and size.startswith("input."):
             values[size[len("input."):]] = 1
-        if model["body_kind"]:
+        if model["body_kind"] == "multipart_related":
+            values.update({"metadata": {}, "content_base64": MEDIA_EXAMPLE_BASE64, "content_type": "text/plain"})
+        elif model["body_kind"]:
             body = operation.body_example
             if body is None:
                 body = synthesize(self.spec, operation.body_schema, "body")
@@ -2845,10 +3093,13 @@ class Generator:
     def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
         """Requête attendue, calculée depuis la spécification et les entrées (sans les fonctions
         déclarées du module)."""
-        base_path = urlparse(self.base).path.rstrip("/")
+        base_path = urlparse(model.get("base") or self.base).path.rstrip("/")
         segments = []
         for kind, text in operation.segments:
             value = values.get(model["path"][text]) if kind == "param" else text
+            if kind == "suffix":
+                segments[-1] += quote(text, safe="!$&'()*+,;=:@-._~")
+                continue
             segments.append(quote(as_text(value), safe="!$&'()*+,;=:@-._~"))
         request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
         query = {}
@@ -2859,7 +3110,11 @@ class Generator:
             auth = {**auth, "apply": "none"}
         if auth["apply"] == "api_key_query":
             query[auth["param"]] = TEST_SECRET["api_key"]
+        query.update(model.get("fixed_query") or {})
         request["query"] = query
+        if model.get("base"):
+            # Hôte propre à l'opération : contrôlé par le rejeu (en-tête Host reçu)
+            request["host"] = urlparse(model["base"]).hostname
         headers = {}
         if auth["apply"] in ("bearer",):
             headers["authorization"] = f"Bearer {TEST_SECRET['bearer']}"
@@ -2884,6 +3139,14 @@ class Generator:
                               for k, f in model["body"].items() if values.get(f) is not None or "default" in model["fields"].get(f, {})},
                 "operationName": model["graphql"]["operation_name"],
             }
+        elif model["body_kind"] == "multipart_related":
+            # Séparation tirée au hasard par l'encodeur : parties cherchées dans le corps
+            metadata = json.dumps(values.get("metadata"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            content = base64.b64decode(values["content_base64"]).decode("utf-8")
+            request["body_contains"] = [
+                f"Content-Type: application/json; charset=UTF-8\r\n\r\n{metadata}",
+                f"Content-Type: {values['content_type']}\r\n\r\n{content}\r\n--lyxal_",
+            ]
         elif model["body_kind"] == "form":
             headers["content-type"] = "application/x-www-form-urlencoded"
             request["body_form"] = {k: as_text(values[f]) for k, f in model["body"].items() if values.get(f) is not None}
@@ -2932,6 +3195,10 @@ class Generator:
             body = without_tokens(self.response_body(operation, model))
             status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
             headers = {"content-type": "application/json"}
+            if model.get("media") in ("download", "content"):
+                # Contenu binaire : rendu { size, content_type, content_base64 } (le faux
+                # fournisseur sert le texte JSON du corps du cas)
+                body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "application/octet-stream"}
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.base}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
@@ -2946,7 +3213,12 @@ class Generator:
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
             case["response"] = {"status": status, "headers": headers, "body": body}
-            result, following, _ = self.expected_output(model, body, headers, values)
+            if model.get("media") in ("download", "content"):
+                served = json.dumps(body).encode("utf-8")
+                result, following = {"size": len(served), "content_type": "application/octet-stream",
+                                     "content_base64": base64.b64encode(served).decode("ascii")}, None
+            else:
+                result, following, _ = self.expected_output(model, body, headers, values)
             case["output"] = result
             if following is not None:
                 case["next"] = following
@@ -2983,6 +3255,10 @@ class Generator:
         operations, excluded = self.collect(parsed.path.rstrip("/"))
         names = self.names(operations)
         self.names_by_key = names
+        for operation in operations:
+            own = self.operation_base(operation.raw)
+            if own:
+                hosts.add(urlparse(own).hostname)
         services: dict[str, list[dict]] = {}
         models: dict[str, dict] = {}
         rows = []

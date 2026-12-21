@@ -42,7 +42,7 @@ use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
 use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::schemes;
 use format::{
-    GraphqlBody, Header, Http, Operation, ServiceFile, ADDRESS_SOURCES, ERROR_STYLES,
+    GraphqlBody, Header, Hosts, Http, Operation, ServiceFile, ADDRESS_SOURCES, ERROR_STYLES,
     PAGINATION_STYLES,
 };
 
@@ -331,6 +331,7 @@ impl ConnectorPackage {
                 &own,
                 &functions,
                 &parsed,
+                header.hosts.as_ref(),
                 &mut used,
                 &mut violations,
             );
@@ -777,12 +778,15 @@ fn labels_check(labels: &format::Labels, file: &str, violations: &mut Vec<Violat
 }
 
 /// Contrôle d'une opération déclarée.
+// Aide privée : chaque argument est une partie distincte du paquet lu
+#[allow(clippy::too_many_arguments)]
 fn operation_check(
     op: &Operation,
     file: &str,
     own: &str,
     functions: &BTreeSet<String>,
     all: &[(String, String, Operation)],
+    hosts: Option<&Hosts>,
     used: &mut BTreeSet<String>,
     violations: &mut Vec<Violation>,
 ) {
@@ -830,7 +834,7 @@ fn operation_check(
     match (&op.http, op.functions.request) {
         (None, false) => refuse("http attendu (ou fonction de requête propre)".into()),
         (Some(_), true) => refuse("http et fonction de requête propre exclusifs".into()),
-        (Some(http), false) => http_check(http, &op.effect, &mut refuse),
+        (Some(http), false) => http_check(http, &op.effect, hosts, &mut refuse),
         (None, true) => {}
     }
     if op.functions.response && (op.output.is_some() || op.errors.is_some()) {
@@ -954,9 +958,17 @@ fn operation_check(
 }
 
 /// Contrôle de la forme HTTP déclarée.
-fn http_check(http: &Http, effect: &str, refuse: &mut impl FnMut(String)) {
+fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut impl FnMut(String)) {
     if !METHODS.contains(&http.method.as_str()) {
         refuse(format!("http.method hors liste : {}", http.method));
+    }
+    if let Some(base_url) = &http.base_url {
+        if !base_url_declared(base_url, hosts) {
+            refuse(
+                "http.base_url : adresse HTTPS sans étiquette, paramètre ni identifiants, d'un hôte déclaré"
+                    .into(),
+            );
+        }
     }
     if http.path.len() > crate::request::MAX_PATH_SEGMENTS {
         refuse("http.path : trop de segments".into());
@@ -964,11 +976,26 @@ fn http_check(http: &Http, effect: &str, refuse: &mut impl FnMut(String)) {
     for segment in &http.path {
         let ok = match segment {
             Value::String(text) => !text.is_empty() && text != "." && text != "..",
-            Value::Object(_) => literal(segment).is_some_and(Value::is_string),
+            Value::Object(object) => match object.get("join") {
+                // Segment composé : 2 à 4 parties, liaisons ou textes (identifiant suivi d'une
+                // action, {name}:batchUpdate de Google)
+                Some(Value::Array(parts)) if object.len() == 1 => {
+                    (2..=4).contains(&parts.len())
+                        && parts.iter().all(|part| match part {
+                            Value::String(text) => !text.is_empty() && !text.contains('/'),
+                            Value::Object(_) => literal(part).is_some_and(Value::is_string),
+                            _ => false,
+                        })
+                }
+                _ => literal(segment).is_some_and(Value::is_string),
+            },
             _ => false,
         };
         if !ok {
-            refuse("http.path : segments textes, liaisons ou { \"$value\": texte }".into());
+            refuse(
+                "http.path : segments textes, liaisons, { \"$value\": texte } ou { \"join\": [parties] }"
+                    .into(),
+            );
         }
     }
     if http.query.len() > crate::request::MAX_QUERY_PARAMS {
@@ -1041,6 +1068,38 @@ fn http_check(http: &Http, effect: &str, refuse: &mut impl FnMut(String)) {
             refuse("http.body : pas de corps pour GET".into());
         }
     }
+}
+
+/// Adresse de base propre à une opération : HTTPS, sans étiquette (`{…}`), paramètre, fragment,
+/// port ni identifiants, dont l'hôte est un nom exact ou sous un suffixe déclaré par l'en-tête
+/// (même règle que `fn::connect_host_declared` et le transport).
+fn base_url_declared(url: &str, hosts: Option<&Hosts>) -> bool {
+    let Some(hosts) = hosts else {
+        return false;
+    };
+    if url.contains(['{', '}']) || url.len() > crate::request::MAX_URL_BYTES {
+        return false;
+    }
+    let Ok(parsed) = lyxal_outbound::Url::parse(url) else {
+        return false;
+    };
+    let Some(host) = parsed.host_str().map(str::to_ascii_lowercase) else {
+        return false;
+    };
+    if parsed.scheme() != "https"
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+    {
+        return false;
+    }
+    hosts.exact.iter().any(|h| h.eq_ignore_ascii_case(&host))
+        || hosts.suffixes.iter().any(|s| {
+            let s = s.to_ascii_lowercase();
+            host == s || host.ends_with(&format!(".{s}"))
+        })
 }
 
 /// Valeur littérale échappée `{ "$value": … }`.

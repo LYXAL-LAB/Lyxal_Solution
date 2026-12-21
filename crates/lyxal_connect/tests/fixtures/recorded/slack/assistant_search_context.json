@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "action_token": "12345.98765.abcd2358fdea",
+    "after": 1754670081,
+    "before": 1754670081,
+    "channel_types": "public_channel,private_channel",
+    "content_types": "messages,files",
+    "cursor": "asf91j9jfd",
+    "include_bots": true,
+    "include_context_messages": true,
+    "include_deleted_users": false,
+    "limit": 20,
+    "modifiers": "has:pin before:yesterday",
+    "query": "What is project gizmo?"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/assistant.search.context",
+    "query": {},
+    "body_form": {
+      "action_token": "12345.98765.abcd2358fdea",
+      "after": "1754670081",
+      "before": "1754670081",
+      "channel_types": "public_channel,private_channel",
+      "content_types": "messages,files",
+      "cursor": "asf91j9jfd",
+      "include_bots": "true",
+      "include_context_messages": "true",
+      "include_deleted_users": "false",
+      "limit": "20",
+      "modifiers": "has:pin before:yesterday",
+      "query": "What is project gizmo?"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "Q1VSUkVOVF9QQUdFOjI="
+      },
+      "results": {
+        "messages": [
+          {
+            "author_user_id": "U0123456",
+            "channel_id": "C0123456",
+            "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...",
+            "is_author_bot": false,
+            "message_ts": "123456.7890",
+            "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789",
+            "team_id": "T0123456"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "ok": true,
+    "response_metadata": {
+      "next_cursor": "Q1VSUkVOVF9QQUdFOjI="
+    },
+    "results": {
+      "messages": [
+        {
+          "author_user_id": "U0123456",
+          "channel_id": "C0123456",
+          "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...",
+          "is_author_bot": false,
+          "message_ts": "123456.7890",
+          "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789",
+          "team_id": "T0123456"
+        }
+      ]
+    }
+  },
+  "next": {
+    "cursor": "Q1VSUkVOVF9QQUdFOjI="
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/classroom.courses.readonly"
+  ],
+  "input": {
+    "course_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/courses/exemple/gradingPeriodSettings",
+    "query": {},
+    "host": "classroom.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "applyToExistingCoursework": false,
+      "gradingPeriods": [
+        {
+          "id": "exemple",
+          "endDate": {
+            "year": 1,
+            "month": 1,
+            "day": 1
+          },
+          "title": "exemple",
+          "startDate": {
+            "year": 1,
+            "month": 1,
+            "day": 1
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "grading_period_settings": [
+      {
+        "id": "exemple",
+        "endDate": {
+          "year": 1,
+          "month": 1,
+          "day": 1
+        },
+        "title": "exemple",
+        "startDate": {
+          "year": 1,
+          "month": 1,
+          "day": 1
+        }
+      }
+    ]
+  }
+}

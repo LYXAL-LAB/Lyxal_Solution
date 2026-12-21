@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "since": 1,
+    "until": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/slackbot.feedback.list",
+    "query": {},
+    "body_form": {
+      "since": "1",
+      "until": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "feedback": [
+        {
+          "conversation_id": "1791221475379849",
+          "date_created": 1791221500,
+          "feedback_selections": [
+            "inaccurate_information"
+          ],
+          "messages": [
+            {
+              "role": "user",
+              "text": "What were our Q3 sales numbers?"
+            },
+            {
+              "role": "assistant",
+              "text": "Q3 sales were $4.2M, up 8% from Q2."
+            }
+          ],
+          "messages_status": "shared",
+          "rating": "negative",
+          "team_id": "T0123ABCD",
+          "unique_id": "aQ3x7Kp2mZ9vB4nL8cR1tY6w",
+          "user_comments": "It used last quarter's numbers.",
+          "user_id": "U0123ABCD"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "dGVhbTpDMDYxRkE1UEI="
+      }
+    }
+  },
+  "output": {
+    "feedback": [
+      {
+        "conversation_id": "1791221475379849",
+        "date_created": 1791221500,
+        "feedback_selections": [
+          "inaccurate_information"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "text": "What were our Q3 sales numbers?"
+          },
+          {
+            "role": "assistant",
+            "text": "Q3 sales were $4.2M, up 8% from Q2."
+          }
+        ],
+        "messages_status": "shared",
+        "rating": "negative",
+        "team_id": "T0123ABCD",
+        "unique_id": "aQ3x7Kp2mZ9vB4nL8cR1tY6w",
+        "user_comments": "It used last quarter's numbers.",
+        "user_id": "U0123ABCD"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "dGVhbTpDMDYxRkE1UEI="
+  }
+}

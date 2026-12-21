@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "last_message_activity_before": 1,
+    "team_ids": "T0123456789"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.lookup",
+    "query": {},
+    "body_form": {
+      "last_message_activity_before": "1",
+      "team_ids": "T0123456789"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "ok": true,
+    "response_metadata": {
+      "next_cursor": "c2"
+    }
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

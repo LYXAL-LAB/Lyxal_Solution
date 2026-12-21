@@ -1,0 +1,622 @@
+{
+  "operations": [
+    {
+      "id": "admin_usergroups_add_channels",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Ajouter des canaux par défaut à un groupe du fournisseur d'identité",
+        "en": "Add up to one hundred default channels to an IDP group."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.addChannels"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "team_id": "input.team_id",
+            "usergroup_id": "input.usergroup_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_add_teams",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Associer des espaces de travail par défaut à un groupe de l'organisation",
+        "en": "Associate one or more default workspaces with an organization-wide IDP group."
+      },
+      "input": {
+        "fields": {
+          "auto_provision": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.addTeams"
+        ],
+        "body": {
+          "form": {
+            "auto_provision": "input.auto_provision",
+            "team_ids": "input.team_ids",
+            "usergroup_id": "input.usergroup_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_add_users",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à un groupe d'utilisateurs de l'organisation",
+        "en": "Add members to an existing organizational usergroup."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.addUsers"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_create",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Créer un groupe d'utilisateurs de l'organisation",
+        "en": "Create a new organizational usergroup."
+      },
+      "input": {
+        "fields": {
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.create"
+        ],
+        "body": {
+          "form": {
+            "handle": "input.handle",
+            "is_visible": "input.is_visible",
+            "name": "input.name",
+            "purpose": "input.purpose"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_fetch",
+      "effect": "read",
+      "scopes": [
+        "admin.usergroups:read"
+      ],
+      "labels": {
+        "fr": "Lire un groupe d'utilisateurs de l'organisation",
+        "en": "Fetch an organizational usergroup."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.fetch"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_list_channels",
+      "effect": "read",
+      "scopes": [
+        "admin.usergroups:read"
+      ],
+      "labels": {
+        "fr": "Lister les canaux reliés à un groupe d'utilisateurs de l'organisation",
+        "en": "List the channels linked to an org-level IDP group (user group)."
+      },
+      "input": {
+        "fields": {
+          "include_num_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.listChannels"
+        ],
+        "body": {
+          "form": {
+            "include_num_members": "input.include_num_members",
+            "team_id": "input.team_id",
+            "usergroup_id": "input.usergroup_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_remove_channels",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Retirer des canaux par défaut d'un groupe d'utilisateurs de l'organisation",
+        "en": "Remove one or more default channels from an org-level IDP group (user group)."
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.removeChannels"
+        ],
+        "body": {
+          "form": {
+            "channel_ids": "input.channel_ids",
+            "usergroup_id": "input.usergroup_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_remove_teams",
+      "effect": "write",
+      "scopes": [
+        "admin.teams:write"
+      ],
+      "labels": {
+        "fr": "Retirer des espaces de travail par défaut d'un groupe de l'organisation",
+        "en": "Remove one or more default workspaces from an organization-wide IDP Group or Admin Group"
+      },
+      "input": {
+        "fields": {
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "usergroup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.removeTeams"
+        ],
+        "body": {
+          "form": {
+            "team_ids": "input.team_ids",
+            "usergroup_id": "input.usergroup_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_remove_users",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Retirer des membres d'un groupe d'utilisateurs de l'organisation",
+        "en": "Remove members from an existing organizational usergroup."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.removeUsers"
+        ],
+        "body": {
+          "form": {
+            "id": "input.id",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "admin_usergroups_update",
+      "effect": "write",
+      "scopes": [
+        "admin.usergroups:write"
+      ],
+      "labels": {
+        "fr": "Modifier un groupe d'utilisateurs de l'organisation",
+        "en": "Update one or more properties of an existing organizational usergroup."
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "admin.usergroups.update"
+        ],
+        "body": {
+          "form": {
+            "description": "input.description",
+            "handle": "input.handle",
+            "id": "input.id",
+            "is_visible": "input.is_visible",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

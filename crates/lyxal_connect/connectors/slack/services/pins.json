@@ -1,0 +1,156 @@
+{
+  "operations": [
+    {
+      "id": "pins_add",
+      "effect": "write",
+      "scopes": [
+        "pins:write"
+      ],
+      "labels": {
+        "fr": "Épingler un élément dans un canal",
+        "en": "Pins an item to a channel."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pins.add"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "timestamp": "input.timestamp"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "pins_list",
+      "effect": "read",
+      "scopes": [
+        "pins:read"
+      ],
+      "labels": {
+        "fr": "Lister les éléments épinglés d'un canal",
+        "en": "Lists items pinned to a channel."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pins.list"
+        ],
+        "query": {
+          "channel": "input.channel"
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    },
+    {
+      "id": "pins_remove",
+      "effect": "write",
+      "scopes": [
+        "pins:write"
+      ],
+      "labels": {
+        "fr": "Désépingler un élément d'un canal",
+        "en": "Un-pins an item from a channel."
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pins.remove"
+        ],
+        "body": {
+          "form": {
+            "channel": "input.channel",
+            "timestamp": "input.timestamp"
+          }
+        }
+      },
+      "errors": {
+        "style": "slack_ok"
+      }
+    }
+  ]
+}

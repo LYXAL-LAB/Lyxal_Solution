@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_ids": "A0A2R51A5,A0A2R51A6",
+    "rich_link_preview_types": "limited_details, no_preview"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.apps.config.lookup",
+    "query": {},
+    "body_form": {
+      "app_ids": "A0A2R51A5,A0A2R51A6",
+      "rich_link_preview_types": "limited_details, no_preview"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "configs": [
+        {
+          "app_id": "A123",
+          "domain_restrictions": {
+            "emails": [
+              "my-corp.com",
+              "yourcorp.com"
+            ],
+            "urls": [
+              "mycorp.company.com",
+              "mycorp2.company.com"
+            ]
+          },
+          "rich_link_preview_type": "limited_details",
+          "workflow_auth_strategy": "end_user_only"
+        },
+        {
+          "app_id": "A456",
+          "domain_restrictions": {
+            "emails": [],
+            "urls": []
+          },
+          "rich_link_preview_type": "no_preview",
+          "workflow_auth_strategy": "builder_choice"
+        }
+      ],
+      "ok": true
+    }
+  },
+  "output": {
+    "configs": [
+      {
+        "app_id": "A123",
+        "domain_restrictions": {
+          "emails": [
+            "my-corp.com",
+            "yourcorp.com"
+          ],
+          "urls": [
+            "mycorp.company.com",
+            "mycorp2.company.com"
+          ]
+        },
+        "rich_link_preview_type": "limited_details",
+        "workflow_auth_strategy": "end_user_only"
+      },
+      {
+        "app_id": "A456",
+        "domain_restrictions": {
+          "emails": [],
+          "urls": []
+        },
+        "rich_link_preview_type": "no_preview",
+        "workflow_auth_strategy": "builder_choice"
+      }
+    ]
+  }
+}

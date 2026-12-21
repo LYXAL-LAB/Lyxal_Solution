@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "barriered_from_usergroup_ids": "S0123456789",
+    "primary_usergroup_id": "S0123456789",
+    "restricted_subjects": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.barriers.create",
+    "query": {},
+    "body_form": {
+      "barriered_from_usergroup_ids": "S0123456789",
+      "primary_usergroup_id": "S0123456789",
+      "restricted_subjects": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "barrier": {
+        "barriered_from_usergroups": [
+          {
+            "id": "S03TNHGAUGZ",
+            "name": "Another External Contracting Team"
+          },
+          {
+            "id": "S03TNHF56UR",
+            "name": "External Contracting Team"
+          }
+        ],
+        "date_update": 1660224825,
+        "enterprise_id": "E03055H6DAS",
+        "id": "Ba03T70KB2H3",
+        "primary_usergroup": {
+          "id": "S03TZK4A9H6",
+          "name": "Company That Pays Contracting Teams"
+        },
+        "restricted_subjects": [
+          "im",
+          "mpim",
+          "call"
+        ]
+      },
+      "ok": true
+    }
+  },
+  "output": {
+    "barrier": {
+      "barriered_from_usergroups": [
+        {
+          "id": "S03TNHGAUGZ",
+          "name": "Another External Contracting Team"
+        },
+        {
+          "id": "S03TNHF56UR",
+          "name": "External Contracting Team"
+        }
+      ],
+      "date_update": 1660224825,
+      "enterprise_id": "E03055H6DAS",
+      "id": "Ba03T70KB2H3",
+      "primary_usergroup": {
+        "id": "S03TZK4A9H6",
+        "name": "Company That Pays Contracting Teams"
+      },
+      "restricted_subjects": [
+        "im",
+        "mpim",
+        "call"
+      ]
+    },
+    "ok": true
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "app_id": "A12345",
+    "component_id": "Wf013SMGL4V9",
+    "component_type": "workflows",
+    "cursor": "bG9nX2lkOjc5NjQ1NA==",
+    "limit": 100,
+    "log_event_type": "test_log_event",
+    "max_date_created": 1646665572336299,
+    "min_date_created": 1646665572336251,
+    "min_log_level": "info",
+    "sort_direction": "asc",
+    "source": "slack",
+    "team_id": "T12345",
+    "trace_id": "Tr432f2"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.apps.activities.list",
+    "query": {},
+    "body_form": {
+      "app_id": "A12345",
+      "component_id": "Wf013SMGL4V9",
+      "component_type": "workflows",
+      "cursor": "bG9nX2lkOjc5NjQ1NA==",
+      "limit": "100",
+      "log_event_type": "test_log_event",
+      "max_date_created": "1646665572336299",
+      "min_date_created": "1646665572336251",
+      "min_log_level": "info",
+      "sort_direction": "asc",
+      "source": "slack",
+      "team_id": "T12345",
+      "trace_id": "Tr432f2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "activities": [
+        {
+          "app_id": "A123456789",
+          "component_id": "Fn123",
+          "component_type": "functions",
+          "created": 1650463798824317,
+          "event_type": "function_execution_started",
+          "level": "info",
+          "payload": {
+            "function_name": "Reverse",
+            "function_type": "app"
+          },
+          "source": "slack",
+          "trace_id": "Tr123"
+        }
+      ],
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "activities": [
+      {
+        "app_id": "A123456789",
+        "component_id": "Fn123",
+        "component_type": "functions",
+        "created": 1650463798824317,
+        "event_type": "function_execution_started",
+        "level": "info",
+        "payload": {
+          "function_name": "Reverse",
+          "function_type": "app"
+        },
+        "source": "slack",
+        "trace_id": "Tr123"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

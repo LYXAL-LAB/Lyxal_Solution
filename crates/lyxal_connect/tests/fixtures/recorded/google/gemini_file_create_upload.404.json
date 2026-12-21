@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/devstorage.read_only"
+  ],
+  "input": {
+    "metadata": {},
+    "content_base64": "Qm9uam91ciAh",
+    "content_type": "text/plain"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/upload/v1beta/files",
+    "query": {
+      "uploadType": "multipart"
+    },
+    "host": "generativelanguage.googleapis.com",
+    "body_contains": [
+      "Content-Type: application/json; charset=UTF-8\r\n\r\n{}",
+      "Content-Type: text/plain\r\n\r\nBonjour !\r\n--lyxal_"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": 404,
+        "status": "NOT_FOUND",
+        "message": "Erreur d'essai"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

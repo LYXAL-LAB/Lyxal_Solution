@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel_id": "C12345"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.getConversationPrefs",
+    "query": {},
+    "body_form": {
+      "channel_id": "C12345"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "prefs": {
+        "can_thread": {
+          "type": "admin, owner",
+          "user": "U1234,U5678"
+        },
+        "who_can_post": {
+          "type": "admin",
+          "user": "U1234"
+        }
+      }
+    }
+  },
+  "output": {
+    "ok": true,
+    "prefs": {
+      "can_thread": {
+        "type": "admin, owner",
+        "user": "U1234,U5678"
+      },
+      "who_can_post": {
+        "type": "admin",
+        "user": "U1234"
+      }
+    }
+  }
+}

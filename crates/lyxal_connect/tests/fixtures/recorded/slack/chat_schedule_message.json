@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "as_user": true,
+    "attachments": "[{\"pretext\": \"pre-hello\", \"text\": \"text-world\"}]",
+    "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+    "channel": "C0123456789",
+    "link_names": true,
+    "markdown_text": "**This is bold text**",
+    "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+    "parse": "full",
+    "post_at": 299876400,
+    "reply_broadcast": true,
+    "text": "Hello world",
+    "unfurl_links": true,
+    "unfurl_media": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/chat.scheduleMessage",
+    "query": {},
+    "body_form": {
+      "as_user": "true",
+      "attachments": "[{\"pretext\": \"pre-hello\", \"text\": \"text-world\"}]",
+      "blocks": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
+      "channel": "C0123456789",
+      "link_names": "true",
+      "markdown_text": "**This is bold text**",
+      "metadata": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
+      "parse": "full",
+      "post_at": "299876400",
+      "reply_broadcast": "true",
+      "text": "Hello world",
+      "unfurl_links": "true",
+      "unfurl_media": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channel": "C123ABC456",
+      "message": {
+        "attachments": [
+          {
+            "fallback": "This is an attachment's fallback",
+            "id": 1,
+            "text": "This is an attachment"
+          }
+        ],
+        "bot_id": "B123ABC456",
+        "subtype": "bot_message",
+        "text": "Here's a message for you in the future",
+        "type": "delayed_message",
+        "username": "ecto1"
+      },
+      "ok": true,
+      "post_at": "1562180400",
+      "scheduled_message_id": "Q1298393284"
+    }
+  },
+  "output": {
+    "channel": "C123ABC456",
+    "message": {
+      "attachments": [
+        {
+          "fallback": "This is an attachment's fallback",
+          "id": 1,
+          "text": "This is an attachment"
+        }
+      ],
+      "bot_id": "B123ABC456",
+      "subtype": "bot_message",
+      "text": "Here's a message for you in the future",
+      "type": "delayed_message",
+      "username": "ecto1"
+    },
+    "ok": true,
+    "post_at": "1562180400",
+    "scheduled_message_id": "Q1298393284"
+  }
+}

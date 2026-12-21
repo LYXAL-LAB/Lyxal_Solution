@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "T1234567890",
+    "privacy": "all",
+    "query": "launch",
+    "cursor": "Y2hhbm5lbHNfbWV0YWRhdGE6QW9JSUtqWTA="
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/admin.analytics.channels.metadata",
+    "query": {
+      "team_id": "T1234567890",
+      "privacy": "all",
+      "query": "launch",
+      "cursor": "Y2hhbm5lbHNfbWV0YWRhdGE6QW9JSUtqWTA="
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channels": [
+        {
+          "channel_id": "C0123ABCD",
+          "date_created": 1693526400,
+          "date_last_message_posted": 1790798400,
+          "full_member_count": 110,
+          "guest_member_count": 10,
+          "is_ext_shared": false,
+          "is_org_shared": false,
+          "is_private": false,
+          "name": "launch-planning",
+          "purpose": "Coordinating the fall launch",
+          "team_id": "T0123ABCD",
+          "topic": "Launch on Oct 15",
+          "total_member_count": 120
+        }
+      ],
+      "date": "2026-09-30",
+      "ok": true,
+      "response_metadata": {
+        "next_cursor": "Y2hhbm5lbHNfbWV0YWRhdGE6QW9JSUtqWTA="
+      },
+      "total_count": 3
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "channel_id": "C0123ABCD",
+        "date_created": 1693526400,
+        "date_last_message_posted": 1790798400,
+        "full_member_count": 110,
+        "guest_member_count": 10,
+        "is_ext_shared": false,
+        "is_org_shared": false,
+        "is_private": false,
+        "name": "launch-planning",
+        "purpose": "Coordinating the fall launch",
+        "team_id": "T0123ABCD",
+        "topic": "Launch on Oct 15",
+        "total_member_count": 120
+      }
+    ]
+  },
+  "next": {
+    "cursor": "Y2hhbm5lbHNfbWV0YWRhdGE6QW9JSUtqWTA="
+  }
+}

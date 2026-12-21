@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "description": "It's a good channel, Bront.",
+    "is_private": true,
+    "name": "mychannel",
+    "org_wide": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/admin.conversations.create",
+    "query": {},
+    "body_form": {
+      "description": "It's a good channel, Bront.",
+      "is_private": "true",
+      "name": "mychannel",
+      "org_wide": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channel_id": "C12345",
+      "ok": true
+    }
+  },
+  "output": {
+    "channel_id": "C12345",
+    "ok": true
+  }
+}

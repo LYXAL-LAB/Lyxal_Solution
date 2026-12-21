@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/androidpublisher"
+  ],
+  "input": {
+    "app_store_package_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/androidpublisher/v3/appstorecatalog/exemple/recentUpdateEvents",
+    "query": {},
+    "host": "androidpublisher.googleapis.com",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextPageToken": "exemple",
+      "recentUpdateEvents": [
+        {
+          "playAppPackageName": "exemple",
+          "eventTime": "2026-01-15T10:00:00Z",
+          "updateType": "UPDATE_TYPE_UNSPECIFIED"
+        }
+      ]
+    }
+  },
+  "output": {
+    "recent_update_events": [
+      {
+        "playAppPackageName": "exemple",
+        "eventTime": "2026-01-15T10:00:00Z",
+        "updateType": "UPDATE_TYPE_UNSPECIFIED"
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}
