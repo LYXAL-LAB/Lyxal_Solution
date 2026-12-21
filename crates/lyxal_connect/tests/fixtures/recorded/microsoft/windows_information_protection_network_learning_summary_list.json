@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "DeviceManagementApps.Read.All"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/deviceManagement/windowsInformationProtectionNetworkLearningSummaries",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "deviceCount": -2147483648,
+          "url": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "windows_information_protection_network_learning_summaries": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "deviceCount": -2147483648,
+        "url": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

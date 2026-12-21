@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Policy.Read.HybridAuthentication"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/policies/featureRolloutPolicies",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "description": "exemple",
+          "displayName": "exemple",
+          "feature": "passthroughAuthentication",
+          "isAppliedToOrganization": false,
+          "isEnabled": false,
+          "appliesTo": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "feature_rollout_policies": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "description": "exemple",
+        "displayName": "exemple",
+        "feature": "passthroughAuthentication",
+        "isAppliedToOrganization": false,
+        "isEnabled": false,
+        "appliesTo": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

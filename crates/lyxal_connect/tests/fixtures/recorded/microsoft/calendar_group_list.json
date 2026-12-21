@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Calendars.ReadBasic"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/calendarGroups",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "changeKey": "exemple",
+          "classId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "exemple",
+          "calendars": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "calendar_groups": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "changeKey": "exemple",
+        "classId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "name": "exemple",
+        "calendars": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

@@ -1,6 +1,5244 @@
 {
   "operations": [
     {
+      "id": "me_update",
+      "effect": "write",
+      "scopes": [
+        "User.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Modifier les propriétés du compte connecté",
+        "en": "Update the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "about_me": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "age_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assigned_licenses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "disabledPlans": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "skuId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "assigned_plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "assignedDateTime": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "capabilityStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "service": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "servicePlanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "authorization_info": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "birthday": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "business_phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "consent_provided_for_minor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "creation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_security_attributes": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "device_enrollment_limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_hire_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_leave_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_org_data": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "employee_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_user_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_user_state_change_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fax_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "given_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hire_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "identities": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "issuer": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "issuerAssignedId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "signInType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "identity_parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "im_addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "is_management_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "is_resource_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_password_change_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "legal_age_group_classification": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "license_assignment_states": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "assignedByGroup": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "disabledPlans": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "error": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "lastUpdatedDateTime": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "skuId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "state": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "mail": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mailbox_settings": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "mail_nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mobile_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "office_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_distinguished_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_extension_attributes": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "on_premises_immutable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_last_sync_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_provisioning_errors": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "category": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "occurredDateTime": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "propertyCausingError": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "on_premises_sam_account_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_security_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_sync_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "on_premises_user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "other_mails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "password_policies": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "password_profile": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "past_projects": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preferred_data_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preferred_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preferred_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "print": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "provisioned_plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "capabilityStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "provisioningStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "service": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "proxy_addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "responsibilities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "schools": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "security_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "service_provisioning_errors": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "createdDateTime": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "isResolved": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "serviceInstance": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "show_in_address_list": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sign_in_activity": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "sign_in_sessions_valid_from_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "skills": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "street_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "surname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "usage_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "deletedDateTime": "input.deleted_date_time",
+            "aboutMe": "input.about_me",
+            "accountEnabled": "input.account_enabled",
+            "ageGroup": "input.age_group",
+            "assignedLicenses": "input.assigned_licenses",
+            "assignedPlans": "input.assigned_plans",
+            "authorizationInfo": "input.authorization_info",
+            "birthday": "input.birthday",
+            "businessPhones": "input.business_phones",
+            "city": "input.city",
+            "companyName": "input.company_name",
+            "consentProvidedForMinor": "input.consent_provided_for_minor",
+            "country": "input.country",
+            "createdDateTime": "input.created_date_time",
+            "creationType": "input.creation_type",
+            "customSecurityAttributes": "input.custom_security_attributes",
+            "department": "input.department",
+            "deviceEnrollmentLimit": "input.device_enrollment_limit",
+            "displayName": "input.display_name",
+            "employeeHireDate": "input.employee_hire_date",
+            "employeeId": "input.employee_id",
+            "employeeLeaveDateTime": "input.employee_leave_date_time",
+            "employeeOrgData": "input.employee_org_data",
+            "employeeType": "input.employee_type",
+            "externalUserState": "input.external_user_state",
+            "externalUserStateChangeDateTime": "input.external_user_state_change_date_time",
+            "faxNumber": "input.fax_number",
+            "givenName": "input.given_name",
+            "hireDate": "input.hire_date",
+            "identities": "input.identities",
+            "identityParentId": "input.identity_parent_id",
+            "imAddresses": "input.im_addresses",
+            "interests": "input.interests",
+            "isManagementRestricted": "input.is_management_restricted",
+            "isResourceAccount": "input.is_resource_account",
+            "jobTitle": "input.job_title",
+            "lastPasswordChangeDateTime": "input.last_password_change_date_time",
+            "legalAgeGroupClassification": "input.legal_age_group_classification",
+            "licenseAssignmentStates": "input.license_assignment_states",
+            "mail": "input.mail",
+            "mailboxSettings": "input.mailbox_settings",
+            "mailNickname": "input.mail_nickname",
+            "mobilePhone": "input.mobile_phone",
+            "mySite": "input.my_site",
+            "officeLocation": "input.office_location",
+            "onPremisesDistinguishedName": "input.on_premises_distinguished_name",
+            "onPremisesDomainName": "input.on_premises_domain_name",
+            "onPremisesExtensionAttributes": "input.on_premises_extension_attributes",
+            "onPremisesImmutableId": "input.on_premises_immutable_id",
+            "onPremisesLastSyncDateTime": "input.on_premises_last_sync_date_time",
+            "onPremisesProvisioningErrors": "input.on_premises_provisioning_errors",
+            "onPremisesSamAccountName": "input.on_premises_sam_account_name",
+            "onPremisesSecurityIdentifier": "input.on_premises_security_identifier",
+            "onPremisesSyncEnabled": "input.on_premises_sync_enabled",
+            "onPremisesUserPrincipalName": "input.on_premises_user_principal_name",
+            "otherMails": "input.other_mails",
+            "passwordPolicies": "input.password_policies",
+            "passwordProfile": "input.password_profile",
+            "pastProjects": "input.past_projects",
+            "postalCode": "input.postal_code",
+            "preferredDataLocation": "input.preferred_data_location",
+            "preferredLanguage": "input.preferred_language",
+            "preferredName": "input.preferred_name",
+            "print": "input.print",
+            "provisionedPlans": "input.provisioned_plans",
+            "proxyAddresses": "input.proxy_addresses",
+            "responsibilities": "input.responsibilities",
+            "schools": "input.schools",
+            "securityIdentifier": "input.security_identifier",
+            "serviceProvisioningErrors": "input.service_provisioning_errors",
+            "showInAddressList": "input.show_in_address_list",
+            "signInActivity": "input.sign_in_activity",
+            "signInSessionsValidFromDateTime": "input.sign_in_sessions_valid_from_date_time",
+            "skills": "input.skills",
+            "state": "input.state",
+            "streetAddress": "input.street_address",
+            "surname": "input.surname",
+            "usageLocation": "input.usage_location",
+            "userPrincipalName": "input.user_principal_name",
+            "userType": "input.user_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "app_role_assignment_list",
+      "effect": "read",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Lister les attributions de rôle d'application",
+        "en": "List the app role assignments"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "appRoleAssignments"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "app_role_assignments"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "app_role_assignment_create",
+      "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Créer une attribution de rôle d'application",
+        "en": "Create an app role assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "app_role_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "appRoleAssignments"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "deletedDateTime": "input.deleted_date_time",
+            "appRoleId": "input.app_role_id",
+            "createdDateTime": "input.created_date_time",
+            "principalDisplayName": "input.principal_display_name",
+            "principalId": "input.principal_id",
+            "principalType": "input.principal_type",
+            "resourceDisplayName": "input.resource_display_name",
+            "resourceId": "input.resource_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "app_role_assignment_get",
+      "effect": "read",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Lire une attribution de rôle d'application",
+        "en": "Get an app role assignment"
+      },
+      "input": {
+        "fields": {
+          "app_role_assignment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "appRoleAssignments",
+          "input.app_role_assignment_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "app_role_assignment_update",
+      "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Modifier une attribution de rôle d'application",
+        "en": "Update an app role assignment"
+      },
+      "input": {
+        "fields": {
+          "app_role_assignment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "app_role_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "appRoleAssignments",
+          "input.app_role_assignment_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "deletedDateTime": "input.deleted_date_time",
+            "appRoleId": "input.app_role_id",
+            "createdDateTime": "input.created_date_time",
+            "principalDisplayName": "input.principal_display_name",
+            "principalId": "input.principal_id",
+            "principalType": "input.principal_type",
+            "resourceDisplayName": "input.resource_display_name",
+            "resourceId": "input.resource_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "app_role_assignment_delete",
+      "effect": "write",
+      "scopes": [
+        "AppRoleAssignment.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Supprimer une attribution de rôle d'application",
+        "en": "Delete an app role assignment"
+      },
+      "input": {
+        "fields": {
+          "app_role_assignment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "appRoleAssignments",
+          "input.app_role_assignment_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_change_password",
+      "effect": "write",
+      "scopes": [
+        "User-PasswordProfile.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Changer le mot de passe du compte connecté",
+        "en": "Change password: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "current_password": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "new_password": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "changePassword"
+        ],
+        "body": {
+          "json": {
+            "currentPassword": "input.current_password",
+            "newPassword": "input.new_password"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_check_member_groups",
+      "effect": "read",
+      "scopes": [
+        "Application.Read.All"
+      ],
+      "labels": {
+        "fr": "Vérifier l'appartenance du compte connecté à des groupes",
+        "en": "Check member groups: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "checkMemberGroups"
+        ],
+        "body": {
+          "json": {
+            "groupIds": "input.group_ids"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "check_member_groups"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_check_member_objects",
+      "effect": "read",
+      "scopes": [
+        "Application.Read.All"
+      ],
+      "labels": {
+        "fr": "Vérifier l'appartenance du compte connecté à des objets",
+        "en": "Check member objects: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "checkMemberObjects"
+        ],
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "check_member_objects"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "created_object_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les objets créés",
+        "en": "List the created objects"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "createdObjects"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "created_objects"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "created_object_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire un objet créé",
+        "en": "Get a created object"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "createdObjects",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "direct_report_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les subordonnés directs",
+        "en": "List the direct reports"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "directReports"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "direct_reports"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "direct_report_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire un subordonné direct",
+        "en": "Get a direct report"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "directReports",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_export_personal_data",
+      "effect": "write",
+      "scopes": [
+        "User.Export.All"
+      ],
+      "labels": {
+        "fr": "Exporter les données personnelles du compte connecté",
+        "en": "Export personal data: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "storage_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "exportPersonalData"
+        ],
+        "body": {
+          "json": {
+            "storageLocation": "input.storage_location"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_get_member_groups",
+      "effect": "read",
+      "scopes": [
+        "Application.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les groupes du compte connecté",
+        "en": "Get member groups: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "security_enabled_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "getMemberGroups"
+        ],
+        "body": {
+          "json": {
+            "securityEnabledOnly": "input.security_enabled_only"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "get_member_groups"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_get_member_objects",
+      "effect": "read",
+      "scopes": [
+        "Application.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les objets dont le compte connecté est membre",
+        "en": "Get member objects: the signed-in user"
+      },
+      "input": {
+        "fields": {
+          "security_enabled_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "getMemberObjects"
+        ],
+        "body": {
+          "json": {
+            "securityEnabledOnly": "input.security_enabled_only"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "get_member_objects"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "license_detail_list",
+      "effect": "read",
+      "scopes": [
+        "LicenseAssignment.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les détails de licence",
+        "en": "List the license details"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "licenseDetails"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "license_details"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "license_detail_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un détail de licence",
+        "en": "Create a license detail"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "service_plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "appliesTo": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "provisioningStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "servicePlanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "servicePlanName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sku_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sku_part_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "licenseDetails"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "servicePlans": "input.service_plans",
+            "skuId": "input.sku_id",
+            "skuPartNumber": "input.sku_part_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "license_detail_get",
+      "effect": "read",
+      "scopes": [
+        "LicenseAssignment.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire un détail de licence",
+        "en": "Get a license detail"
+      },
+      "input": {
+        "fields": {
+          "license_details_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "licenseDetails",
+          "input.license_details_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "license_detail_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un détail de licence",
+        "en": "Update a license detail"
+      },
+      "input": {
+        "fields": {
+          "license_details_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "service_plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "appliesTo": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "provisioningStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "servicePlanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "servicePlanName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sku_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sku_part_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "licenseDetails",
+          "input.license_details_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "servicePlans": "input.service_plans",
+            "skuId": "input.sku_id",
+            "skuPartNumber": "input.sku_part_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "license_detail_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un détail de licence",
+        "en": "Delete a license detail"
+      },
+      "input": {
+        "fields": {
+          "license_details_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "licenseDetails",
+          "input.license_details_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "manager_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire le responsable",
+        "en": "Get the manager"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "manager"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "member_of_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les appartenances directes",
+        "en": "List the memberships"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "memberOf"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "member_of"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "member_of_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire une appartenance directe",
+        "en": "Get a membership"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "memberOf",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "owned_device_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les appareils possédés",
+        "en": "List the owned devices"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "ownedDevices"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "owned_devices"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "owned_device_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire un appareil possédé",
+        "en": "Get an owned device"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "ownedDevices",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "owned_object_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les objets possédés",
+        "en": "List the owned objects"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "ownedObjects"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "owned_objects"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "owned_object_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire un objet possédé",
+        "en": "Get an owned object"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "ownedObjects",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_default_photo_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire la photo",
+        "en": "Get the photo"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "photo"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "photo_update",
+      "effect": "write",
+      "scopes": [
+        "User.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier la photo",
+        "en": "Update the photo"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "height": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "photo"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "height": "input.height",
+            "width": "input.width"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "photo_delete",
+      "effect": "write",
+      "scopes": [
+        "User.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Supprimer la photo",
+        "en": "Delete the photo"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "photo"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "photo_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les photos",
+        "en": "List the photos"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "photos"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "photos"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_photo_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire une photo",
+        "en": "Get a photo"
+      },
+      "input": {
+        "fields": {
+          "profile_photo_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "photos",
+          "input.profile_photo_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "registered_device_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les appareils inscrits",
+        "en": "List the registered devices"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "registeredDevices"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "registered_devices"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "registered_device_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire un appareil inscrit",
+        "en": "Get a registered device"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "registeredDevices",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_reprocess_license_assignment",
+      "effect": "write",
+      "scopes": [
+        "User.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Réappliquer les licences du compte connecté",
+        "en": "Reprocess license assignment: the signed-in user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "reprocessLicenseAssignment"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_revoke_sign_in_sessions",
+      "effect": "write",
+      "scopes": [
+        "User.RevokeSessions.All"
+      ],
+      "labels": {
+        "fr": "Révoquer les sessions de connexion du compte connecté",
+        "en": "Revoke sign in sessions: the signed-in user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "revokeSignInSessions"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "transitive_member_of_list",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lister les appartenances directes ou indirectes",
+        "en": "List the transitive memberships"
+      },
+      "input": {
+        "fields": {
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "transitiveMemberOf"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "transitive_member_of"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "transitive_member_of_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire une appartenance directe ou indirecte",
+        "en": "Get a transitive membership"
+      },
+      "input": {
+        "fields": {
+          "directory_object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consistency_level": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "transitiveMemberOf",
+          "input.directory_object_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistency_level"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
       "id": "me",
       "effect": "read",
       "scopes": [

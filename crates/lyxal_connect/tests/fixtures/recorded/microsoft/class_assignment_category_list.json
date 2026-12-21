@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "EduAssignments.ReadBasic"
+  ],
+  "input": {
+    "education_class_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/education/classes/exemple/assignmentCategories",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "displayName": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "assignment_categories": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "displayName": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

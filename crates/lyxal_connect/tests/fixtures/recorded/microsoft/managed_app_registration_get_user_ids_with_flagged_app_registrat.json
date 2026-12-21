@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "DeviceManagementApps.Read.All"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/deviceAppManagement/managedAppRegistrations/getUserIdsWithFlaggedAppRegistration()",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "get_user_ids_with_flagged_app_registration": [
+      "exemple"
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Mail.ReadBasic"
+  ],
+  "input": {
+    "mail_folder_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/mailFolders/exemple/childFolders",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "childFolderCount": -2147483648,
+          "displayName": "exemple",
+          "isHidden": false,
+          "parentFolderId": "exemple",
+          "totalItemCount": -2147483648,
+          "unreadItemCount": -2147483648,
+          "childFolders": [
+            {}
+          ],
+          "messageRules": [
+            {}
+          ],
+          "messages": [
+            {}
+          ],
+          "multiValueExtendedProperties": [
+            {}
+          ],
+          "singleValueExtendedProperties": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "child_folders": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "childFolderCount": -2147483648,
+        "displayName": "exemple",
+        "isHidden": false,
+        "parentFolderId": "exemple",
+        "totalItemCount": -2147483648,
+        "unreadItemCount": -2147483648,
+        "childFolders": [
+          {}
+        ],
+        "messageRules": [
+          {}
+        ],
+        "messages": [
+          {}
+        ],
+        "multiValueExtendedProperties": [
+          {}
+        ],
+        "singleValueExtendedProperties": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

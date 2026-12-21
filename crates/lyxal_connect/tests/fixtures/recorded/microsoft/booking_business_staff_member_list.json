@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Bookings.Read.All"
+  ],
+  "input": {
+    "booking_business_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/solutions/bookingBusinesses/exemple/staffMembers",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "staff_members": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

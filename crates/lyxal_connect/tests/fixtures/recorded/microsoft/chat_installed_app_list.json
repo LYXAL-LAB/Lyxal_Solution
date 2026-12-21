@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "TeamsAppInstallation.ReadForChat"
+  ],
+  "input": {
+    "chat_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/chats/exemple/installedApps",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "consentedPermissionSet": {},
+          "teamsApp": {},
+          "teamsAppDefinition": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "installed_apps": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "consentedPermissionSet": {},
+        "teamsApp": {},
+        "teamsAppDefinition": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

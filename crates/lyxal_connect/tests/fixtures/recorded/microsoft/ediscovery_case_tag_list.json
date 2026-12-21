@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "eDiscovery.Read.All"
+  ],
+  "input": {
+    "ediscovery_case_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/security/cases/ediscoveryCases/exemple/tags",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "createdBy": {},
+          "description": "exemple",
+          "displayName": "exemple",
+          "lastModifiedDateTime": "2026-01-15T10:00:00Z",
+          "childSelectability": {},
+          "childTags": [
+            {}
+          ],
+          "parent": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "createdBy": {},
+        "description": "exemple",
+        "displayName": "exemple",
+        "lastModifiedDateTime": "2026-01-15T10:00:00Z",
+        "childSelectability": {},
+        "childTags": [
+          {}
+        ],
+        "parent": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

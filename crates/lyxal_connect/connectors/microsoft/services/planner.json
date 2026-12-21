@@ -1,0 +1,7212 @@
+{
+  "operations": [
+    {
+      "id": "group_planner_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés de Planner d'un groupe",
+        "en": "Get the groups planner root"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés de Planner d'un groupe",
+        "en": "Update the groups planner root"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les propriétés de Planner d'un groupe",
+        "en": "Delete the groups planner root"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_plan_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les plans d'un groupe",
+        "en": "List the plans of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner",
+          "plans"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "plans"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan d'un groupe",
+        "en": "Create a plan of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner",
+          "plans"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "container": "input.container",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "owner": "input.owner",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_plan_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire un plan d'un groupe",
+        "en": "Get a plan of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan d'un groupe",
+        "en": "Update a plan of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "container": "input.container",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "owner": "input.owner",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "group_planner_plan_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un plan d'un groupe",
+        "en": "Delete a plan of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "groups",
+          "input.group_id",
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire les propriétés de Planner du compte connecté",
+        "en": "Get the me planner root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "planner"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier les propriétés de Planner du compte connecté",
+        "en": "Update the me planner root"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "me",
+          "planner"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les propriétés de Planner du compte connecté",
+        "en": "Delete the me planner root"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "me",
+          "planner"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_plan_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les plans du compte connecté",
+        "en": "List the plans (me/planner/plans)"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "planner",
+          "plans"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "plans"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan du compte connecté",
+        "en": "Create a plan (me/planner/plans)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "planner",
+          "plans"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "container": "input.container",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "owner": "input.owner",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_task_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les tâches du compte connecté",
+        "en": "List the tasks (me/planner/tasks)"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me",
+          "planner",
+          "tasks"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_planner_task_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une tâche du compte connecté",
+        "en": "Create a task (me/planner/tasks)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "me",
+          "planner",
+          "tasks"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés de Planner",
+        "en": "Get the planner root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés de Planner",
+        "en": "Update the planner root"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_bucket_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les compartiments",
+        "en": "List the buckets"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "buckets"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "buckets"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_bucket_create",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer un compartiment",
+        "en": "Create a bucket"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "buckets"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "name": "input.name",
+            "orderHint": "input.order_hint",
+            "planId": "input.plan_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_bucket_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire un compartiment",
+        "en": "Get a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_bucket_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier un compartiment",
+        "en": "Update a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "name": "input.name",
+            "orderHint": "input.order_hint",
+            "planId": "input.plan_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_bucket_delete",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Supprimer un compartiment",
+        "en": "Delete a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "bucket_task_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les tâches d'un compartiment",
+        "en": "List the tasks of a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id",
+          "tasks"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "bucket_task_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une tâche d'un compartiment",
+        "en": "Create a task of a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id",
+          "tasks"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "bucket_task_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire une tâche d'un compartiment",
+        "en": "Get a task of a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "bucket_task_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une tâche d'un compartiment",
+        "en": "Update a task of a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "bucket_task_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une tâche d'un compartiment",
+        "en": "Delete a task of a bucket"
+      },
+      "input": {
+        "fields": {
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "buckets",
+          "input.planner_bucket_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_plan_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les plans",
+        "en": "List the plans (planner/plans)"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "plans"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_plan_create",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer un plan",
+        "en": "Create a plan (planner/plans)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "plans"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "container": "input.container",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "owner": "input.owner",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_plan_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire un plan",
+        "en": "Get a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_plan_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier un plan",
+        "en": "Update a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "container": "input.container",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "owner": "input.owner",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_plan_delete",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Supprimer un plan",
+        "en": "Delete a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_bucket_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les compartiments d'un plan",
+        "en": "List the buckets of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "buckets"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "buckets"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_bucket_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compartiment d'un plan",
+        "en": "Create a bucket of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "buckets"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "name": "input.name",
+            "orderHint": "input.order_hint",
+            "planId": "input.plan_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_bucket_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire un compartiment d'un plan",
+        "en": "Get a bucket of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_bucket_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compartiment d'un plan",
+        "en": "Update a bucket of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "name": "input.name",
+            "orderHint": "input.order_hint",
+            "planId": "input.plan_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_bucket_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un compartiment d'un plan",
+        "en": "Delete a bucket of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "buckets",
+          "input.planner_bucket_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_detail_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire le détail d'un plan",
+        "en": "Get the detail of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "details"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_detail_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier le détail d'un plan",
+        "en": "Update the detail of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_descriptions": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "shared_with": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "details"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "categoryDescriptions": "input.category_descriptions",
+            "sharedWith": "input.shared_with"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_detail_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le détail d'un plan",
+        "en": "Delete the detail of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "details"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_task_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les tâches d'un plan",
+        "en": "List the tasks of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "tasks"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_task_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une tâche d'un plan",
+        "en": "Create a task of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "tasks"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_task_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire une tâche d'un plan",
+        "en": "Get a task of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_task_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une tâche d'un plan",
+        "en": "Update a task of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "plan_task_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une tâche d'un plan",
+        "en": "Delete a task of a plan"
+      },
+      "input": {
+        "fields": {
+          "planner_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "plans",
+          "input.planner_plan_id",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_task_list",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lister les tâches",
+        "en": "List the tasks (planner/tasks)"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_task_create",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer une tâche",
+        "en": "Create a task (planner/tasks)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "planner",
+          "tasks"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_task_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire une tâche",
+        "en": "Get a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_task_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier une tâche",
+        "en": "Update a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_categories": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "assignee_priority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignments": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "bucket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "checklist_item_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "completed_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conversation_thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reference_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activeChecklistItemCount": "input.active_checklist_item_count",
+            "appliedCategories": "input.applied_categories",
+            "assigneePriority": "input.assignee_priority",
+            "assignments": "input.assignments",
+            "bucketId": "input.bucket_id",
+            "checklistItemCount": "input.checklist_item_count",
+            "completedBy": "input.completed_by",
+            "completedDateTime": "input.completed_date_time",
+            "conversationThreadId": "input.conversation_thread_id",
+            "createdBy": "input.created_by",
+            "createdDateTime": "input.created_date_time",
+            "dueDateTime": "input.due_date_time",
+            "hasDescription": "input.has_description",
+            "orderHint": "input.order_hint",
+            "percentComplete": "input.percent_complete",
+            "planId": "input.plan_id",
+            "previewType": "input.preview_type",
+            "priority": "input.priority",
+            "referenceCount": "input.reference_count",
+            "startDateTime": "input.start_date_time",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "planner_task_delete",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Supprimer une tâche",
+        "en": "Delete a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_assigned_to_task_board_format_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire le format du tableau par personne assignée d'une tâche",
+        "en": "Get the assigned to task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "assignedToTaskBoardFormat"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_assigned_to_task_board_format_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier le format du tableau par personne assignée d'une tâche",
+        "en": "Update the assigned to task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hints_by_assignee": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "unassigned_order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "assignedToTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "orderHintsByAssignee": "input.order_hints_by_assignee",
+            "unassignedOrderHint": "input.unassigned_order_hint"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_assigned_to_task_board_format_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le format du tableau par personne assignée d'une tâche",
+        "en": "Delete the assigned to task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "assignedToTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_bucket_task_board_format_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire le format du tableau par compartiment d'une tâche",
+        "en": "Get the bucket task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "bucketTaskBoardFormat"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_bucket_task_board_format_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier le format du tableau par compartiment d'une tâche",
+        "en": "Update the bucket task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "bucketTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "orderHint": "input.order_hint"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_bucket_task_board_format_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le format du tableau par compartiment d'une tâche",
+        "en": "Delete the bucket task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "bucketTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_detail_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire le détail d'une tâche",
+        "en": "Get the detail of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "details"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_detail_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier le détail d'une tâche",
+        "en": "Update the detail of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "checklist": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "preview_type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "references": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "details"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "checklist": "input.checklist",
+            "description": "input.description",
+            "previewType": "input.preview_type",
+            "references": "input.references"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_detail_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le détail d'une tâche",
+        "en": "Delete the detail of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "details"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_progress_task_board_format_get",
+      "effect": "read",
+      "scopes": [
+        "Tasks.Read"
+      ],
+      "labels": {
+        "fr": "Lire le format du tableau par avancement d'une tâche",
+        "en": "Get the progress task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "progressTaskBoardFormat"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_progress_task_board_format_update",
+      "effect": "write",
+      "scopes": [
+        "Tasks.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier le format du tableau par avancement d'une tâche",
+        "en": "Update the progress task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_hint": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "progressTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "orderHint": "input.order_hint"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "task_progress_task_board_format_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le format du tableau par avancement d'une tâche",
+        "en": "Delete the progress task board format of a task"
+      },
+      "input": {
+        "fields": {
+          "planner_task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "planner",
+          "tasks",
+          "input.planner_task_id",
+          "progressTaskBoardFormat"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    }
+  ]
+}

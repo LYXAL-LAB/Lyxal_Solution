@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "GroupMember.ReadBasic.All"
+  ],
+  "input": {
+    "group_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/groups/exemple/getMemberGroups",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "get_member_groups": [
+      "exemple"
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

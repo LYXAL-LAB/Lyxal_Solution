@@ -1,0 +1,6699 @@
+{
+  "operations": [
+    {
+      "id": "audit_log_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés des journaux d'audit",
+        "en": "Get the audit logs root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés des journaux d'audit",
+        "en": "Update the audit logs root"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "auditLogs"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_directory_audit_list",
+      "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les audits de l'annuaire",
+        "en": "List the directory audits"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "directoryAudits"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "directory_audits"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_directory_audit_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un audit de l'annuaire",
+        "en": "Create a directory audit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activity_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "activity_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "additional_details": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "correlation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "initiated_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "app": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "user": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "@odata.type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "logged_by_service": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "operation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "result": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "result_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "target_resources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "groupType": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "modifiedProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "userPrincipalName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "auditLogs",
+          "directoryAudits"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activityDateTime": "input.activity_date_time",
+            "activityDisplayName": "input.activity_display_name",
+            "additionalDetails": "input.additional_details",
+            "category": "input.category",
+            "correlationId": "input.correlation_id",
+            "initiatedBy": "input.initiated_by",
+            "loggedByService": "input.logged_by_service",
+            "operationType": "input.operation_type",
+            "result": "input.result",
+            "resultReason": "input.result_reason",
+            "targetResources": "input.target_resources"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_directory_audit_get",
+      "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire un audit de l'annuaire",
+        "en": "Get a directory audit"
+      },
+      "input": {
+        "fields": {
+          "directory_audit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "directoryAudits",
+          "input.directory_audit_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_directory_audit_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un audit de l'annuaire",
+        "en": "Update a directory audit"
+      },
+      "input": {
+        "fields": {
+          "directory_audit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activity_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "activity_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "additional_details": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "correlation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "initiated_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "app": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "user": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "@odata.type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "logged_by_service": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "operation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "result": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "result_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "target_resources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "groupType": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "modifiedProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "userPrincipalName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "auditLogs",
+          "directoryAudits",
+          "input.directory_audit_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activityDateTime": "input.activity_date_time",
+            "activityDisplayName": "input.activity_display_name",
+            "additionalDetails": "input.additional_details",
+            "category": "input.category",
+            "correlationId": "input.correlation_id",
+            "initiatedBy": "input.initiated_by",
+            "loggedByService": "input.logged_by_service",
+            "operationType": "input.operation_type",
+            "result": "input.result",
+            "resultReason": "input.result_reason",
+            "targetResources": "input.target_resources"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_directory_audit_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un audit de l'annuaire",
+        "en": "Delete a directory audit"
+      },
+      "input": {
+        "fields": {
+          "directory_audit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "auditLogs",
+          "directoryAudits",
+          "input.directory_audit_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_provisioning_list",
+      "effect": "read",
+      "scopes": [
+        "ProvisioningLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les approvisionnements",
+        "en": "List the provisioning"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "provisioning"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "provisioning"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_provisioning_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un approvisionnement",
+        "en": "Create a provisioning"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activity_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "change_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cycle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "duration_in_milliseconds": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "initiated_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "modified_properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "newValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "oldValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "provisioning_action": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "provisioning_status_info": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "provisioning_steps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "details": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "provisioningStepType": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "service_principal": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_identity": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_system": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "target_identity": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "target_system": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "auditLogs",
+          "provisioning"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activityDateTime": "input.activity_date_time",
+            "changeId": "input.change_id",
+            "cycleId": "input.cycle_id",
+            "durationInMilliseconds": "input.duration_in_milliseconds",
+            "initiatedBy": "input.initiated_by",
+            "jobId": "input.job_id",
+            "modifiedProperties": "input.modified_properties",
+            "provisioningAction": "input.provisioning_action",
+            "provisioningStatusInfo": "input.provisioning_status_info",
+            "provisioningSteps": "input.provisioning_steps",
+            "servicePrincipal": "input.service_principal",
+            "sourceIdentity": "input.source_identity",
+            "sourceSystem": "input.source_system",
+            "targetIdentity": "input.target_identity",
+            "targetSystem": "input.target_system",
+            "tenantId": "input.tenant_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_provisioning_get",
+      "effect": "read",
+      "scopes": [
+        "ProvisioningLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire un approvisionnement",
+        "en": "Get a provisioning"
+      },
+      "input": {
+        "fields": {
+          "provisioning_object_summary_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "provisioning",
+          "input.provisioning_object_summary_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_provisioning_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un approvisionnement",
+        "en": "Update a provisioning"
+      },
+      "input": {
+        "fields": {
+          "provisioning_object_summary_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activity_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "change_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cycle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "duration_in_milliseconds": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "initiated_by": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "modified_properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "newValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "oldValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "provisioning_action": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "provisioning_status_info": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "provisioning_steps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "details": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "provisioningStepType": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "service_principal": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_identity": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source_system": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "target_identity": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "target_system": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "auditLogs",
+          "provisioning",
+          "input.provisioning_object_summary_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "activityDateTime": "input.activity_date_time",
+            "changeId": "input.change_id",
+            "cycleId": "input.cycle_id",
+            "durationInMilliseconds": "input.duration_in_milliseconds",
+            "initiatedBy": "input.initiated_by",
+            "jobId": "input.job_id",
+            "modifiedProperties": "input.modified_properties",
+            "provisioningAction": "input.provisioning_action",
+            "provisioningStatusInfo": "input.provisioning_status_info",
+            "provisioningSteps": "input.provisioning_steps",
+            "servicePrincipal": "input.service_principal",
+            "sourceIdentity": "input.source_identity",
+            "sourceSystem": "input.source_system",
+            "targetIdentity": "input.target_identity",
+            "targetSystem": "input.target_system",
+            "tenantId": "input.tenant_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_provisioning_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un approvisionnement",
+        "en": "Delete a provisioning"
+      },
+      "input": {
+        "fields": {
+          "provisioning_object_summary_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "auditLogs",
+          "provisioning",
+          "input.provisioning_object_summary_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_sign_ins_list",
+      "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les connexions",
+        "en": "List the sign ins"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "signIns"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "sign_ins"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_sign_ins_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une connexion",
+        "en": "Create a sign ins"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "app_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_conditional_access_policies": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enforcedGrantControls": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "enforcedSessionControls": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "result": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "authentication_app_device_details": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "client_app_used": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conditional_access_status": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "correlation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "device_detail": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "home_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_interactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "resource_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "risk_detail": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_event_types": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "allowed_types",
+                      "options": {
+                        "allowed_types": [
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_event_types_v2": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "risk_level_aggregated": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_level_during_sign_in": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_state": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "service_principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "service_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "auditLogs",
+          "signIns"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "appDisplayName": "input.app_display_name",
+            "appId": "input.app_id",
+            "appliedConditionalAccessPolicies": "input.applied_conditional_access_policies",
+            "authenticationAppDeviceDetails": "input.authentication_app_device_details",
+            "clientAppUsed": "input.client_app_used",
+            "conditionalAccessStatus": "input.conditional_access_status",
+            "correlationId": "input.correlation_id",
+            "createdDateTime": "input.created_date_time",
+            "deviceDetail": "input.device_detail",
+            "homeTenantId": "input.home_tenant_id",
+            "ipAddress": "input.ip_address",
+            "isInteractive": "input.is_interactive",
+            "location": "input.location",
+            "resourceDisplayName": "input.resource_display_name",
+            "resourceId": "input.resource_id",
+            "resourceTenantId": "input.resource_tenant_id",
+            "riskDetail": "input.risk_detail",
+            "riskEventTypes": "input.risk_event_types",
+            "riskEventTypes_v2": "input.risk_event_types_v2",
+            "riskLevelAggregated": "input.risk_level_aggregated",
+            "riskLevelDuringSignIn": "input.risk_level_during_sign_in",
+            "riskState": "input.risk_state",
+            "servicePrincipalId": "input.service_principal_id",
+            "servicePrincipalName": "input.service_principal_name",
+            "status": "input.status",
+            "userAgent": "input.user_agent",
+            "userDisplayName": "input.user_display_name",
+            "userId": "input.user_id",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_sign_ins_get",
+      "effect": "read",
+      "scopes": [
+        "AuditLog.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire une connexion",
+        "en": "Get a sign ins"
+      },
+      "input": {
+        "fields": {
+          "sign_in_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditLogs",
+          "signIns",
+          "input.sign_in_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_sign_ins_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une connexion",
+        "en": "Update a sign ins"
+      },
+      "input": {
+        "fields": {
+          "sign_in_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "app_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "applied_conditional_access_policies": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enforcedGrantControls": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "enforcedSessionControls": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "result": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "authentication_app_device_details": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "client_app_used": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "conditional_access_status": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "correlation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ]
+          },
+          "device_detail": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "home_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_interactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "resource_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "risk_detail": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_event_types": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "allowed_types",
+                      "options": {
+                        "allowed_types": [
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_event_types_v2": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "risk_level_aggregated": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_level_during_sign_in": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "risk_state": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "service_principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "service_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "auditLogs",
+          "signIns",
+          "input.sign_in_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "appDisplayName": "input.app_display_name",
+            "appId": "input.app_id",
+            "appliedConditionalAccessPolicies": "input.applied_conditional_access_policies",
+            "authenticationAppDeviceDetails": "input.authentication_app_device_details",
+            "clientAppUsed": "input.client_app_used",
+            "conditionalAccessStatus": "input.conditional_access_status",
+            "correlationId": "input.correlation_id",
+            "createdDateTime": "input.created_date_time",
+            "deviceDetail": "input.device_detail",
+            "homeTenantId": "input.home_tenant_id",
+            "ipAddress": "input.ip_address",
+            "isInteractive": "input.is_interactive",
+            "location": "input.location",
+            "resourceDisplayName": "input.resource_display_name",
+            "resourceId": "input.resource_id",
+            "resourceTenantId": "input.resource_tenant_id",
+            "riskDetail": "input.risk_detail",
+            "riskEventTypes": "input.risk_event_types",
+            "riskEventTypes_v2": "input.risk_event_types_v2",
+            "riskLevelAggregated": "input.risk_level_aggregated",
+            "riskLevelDuringSignIn": "input.risk_level_during_sign_in",
+            "riskState": "input.risk_state",
+            "servicePrincipalId": "input.service_principal_id",
+            "servicePrincipalName": "input.service_principal_name",
+            "status": "input.status",
+            "userAgent": "input.user_agent",
+            "userDisplayName": "input.user_display_name",
+            "userId": "input.user_id",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "audit_log_sign_ins_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une connexion",
+        "en": "Delete a sign ins"
+      },
+      "input": {
+        "fields": {
+          "sign_in_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "auditLogs",
+          "signIns",
+          "input.sign_in_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_get",
+      "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire les propriétés des rapports d'utilisation",
+        "en": "Get the reports root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_update",
+      "effect": "write",
+      "scopes": [
+        "DeviceManagementConfiguration.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Modifier les propriétés des rapports d'utilisation",
+        "en": "Update the reports root"
+      },
+      "input": {
+        "fields": {
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports"
+        ],
+        "body": {
+          "json": {
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_authentication_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la méthode d'authentification",
+        "en": "Get the authentication method"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "authenticationMethods"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_authentication_method_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la méthode d'authentification",
+        "en": "Update the authentication method"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "authenticationMethods"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_authentication_method_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la méthode d'authentification",
+        "en": "Delete the authentication method"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "authenticationMethods"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_printer_list",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les utilisations quotidiennes par imprimante",
+        "en": "List the daily print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "dailyPrintUsageByPrinter"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "daily_print_usage_by_printer"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_printer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une utilisation quotidienne par imprimante",
+        "en": "Create a daily print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "printer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reports",
+          "dailyPrintUsageByPrinter"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "printerId": "input.printer_id",
+            "printerName": "input.printer_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_printer_get",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire une utilisation quotidienne par imprimante",
+        "en": "Get a daily print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "dailyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_printer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une utilisation quotidienne par imprimante",
+        "en": "Update a daily print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "printer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "dailyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "printerId": "input.printer_id",
+            "printerName": "input.printer_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_printer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une utilisation quotidienne par imprimante",
+        "en": "Delete a daily print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "dailyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_user_list",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les utilisations quotidiennes par utilisateur",
+        "en": "List the daily print usage by user"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "dailyPrintUsageByUser"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "daily_print_usage_by_user"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une utilisation quotidienne par utilisateur",
+        "en": "Create a daily print usage by user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reports",
+          "dailyPrintUsageByUser"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_user_get",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire une utilisation quotidienne par utilisateur",
+        "en": "Get a daily print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "dailyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une utilisation quotidienne par utilisateur",
+        "en": "Update a daily print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "dailyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_daily_print_usage_by_user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une utilisation quotidienne par utilisateur",
+        "en": "Delete a daily print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "dailyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_device_configuration_device_activity",
+      "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire l'activité de configuration par appareil",
+        "en": "Device configuration device activity"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "deviceConfigurationDeviceActivity()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_device_configuration_user_activity",
+      "effect": "read",
+      "scopes": [
+        "DeviceManagementConfiguration.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire l'activité de configuration par utilisateur",
+        "en": "Device configuration user activity"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "deviceConfigurationUserActivity()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_get_office365_activation_counts",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire les nombres d'activations de Microsoft 365",
+        "en": "Get office365 activation counts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "getOffice365ActivationCounts()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_get_office365_activations_user_counts",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire les nombres d'utilisateurs ayant activé Microsoft 365",
+        "en": "Get office365 activations user counts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "getOffice365ActivationsUserCounts()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_get_office365_activations_user_detail",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire le détail des activations de Microsoft 365 par utilisateur",
+        "en": "Get office365 activations user detail"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "getOffice365ActivationsUserDetail()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_managed_device_enrollment_failure_details",
+      "effect": "read",
+      "scopes": [
+        "DeviceManagementManagedDevices.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Lire le détail des échecs d'inscription des appareils gérés",
+        "en": "Managed device enrollment failure details"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "managedDeviceEnrollmentFailureDetails()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_managed_device_enrollment_top_failures",
+      "effect": "read",
+      "scopes": [
+        "DeviceManagementManagedDevices.ReadWrite.All"
+      ],
+      "labels": {
+        "fr": "Lire les principaux échecs d'inscription des appareils gérés",
+        "en": "Managed device enrollment top failures"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "managedDeviceEnrollmentTopFailures()"
+        ]
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_printer_list",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les utilisations mensuelles par imprimante",
+        "en": "List the monthly print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByPrinter"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "monthly_print_usage_by_printer"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_printer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une utilisation mensuelle par imprimante",
+        "en": "Create a monthly print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "printer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByPrinter"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "printerId": "input.printer_id",
+            "printerName": "input.printer_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_printer_get",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire une utilisation mensuelle par imprimante",
+        "en": "Get a monthly print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_printer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une utilisation mensuelle par imprimante",
+        "en": "Update a monthly print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "printer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "printerId": "input.printer_id",
+            "printerName": "input.printer_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_printer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une utilisation mensuelle par imprimante",
+        "en": "Delete a monthly print usage by printer"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_printer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByPrinter",
+          "input.print_usage_by_printer_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_user_list",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lister les utilisations mensuelles par utilisateur",
+        "en": "List the monthly print usage by user"
+      },
+      "input": {
+        "fields": {
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByUser"
+        ],
+        "query": {
+          "$top": "input.top",
+          "$skip": "input.skip",
+          "$search": "input.search",
+          "$filter": "input.filter",
+          "$count": "input.count",
+          "$orderby": "input.orderby",
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/@odata.nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/value",
+        "key": "monthly_print_usage_by_user"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une utilisation mensuelle par utilisateur",
+        "en": "Create a monthly print usage by user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByUser"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_user_get",
+      "effect": "read",
+      "scopes": [
+        "Reports.Read.All"
+      ],
+      "labels": {
+        "fr": "Lire une utilisation mensuelle par utilisateur",
+        "en": "Get a monthly print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une utilisation mensuelle par utilisateur",
+        "en": "Update a monthly print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "black_and_white_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "color_page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "completed_black_and_white_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_color_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "completed_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "double_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "incomplete_job_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "media_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "page_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "single_sided_sheet_count": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "usage_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "user_principal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type",
+            "blackAndWhitePageCount": "input.black_and_white_page_count",
+            "colorPageCount": "input.color_page_count",
+            "completedBlackAndWhiteJobCount": "input.completed_black_and_white_job_count",
+            "completedColorJobCount": "input.completed_color_job_count",
+            "completedJobCount": "input.completed_job_count",
+            "doubleSidedSheetCount": "input.double_sided_sheet_count",
+            "incompleteJobCount": "input.incomplete_job_count",
+            "mediaSheetCount": "input.media_sheet_count",
+            "pageCount": "input.page_count",
+            "singleSidedSheetCount": "input.single_sided_sheet_count",
+            "usageDate": "input.usage_date",
+            "userPrincipalName": "input.user_principal_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_monthly_print_usage_by_user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une utilisation mensuelle par utilisateur",
+        "en": "Delete a monthly print usage by user"
+      },
+      "input": {
+        "fields": {
+          "print_usage_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "monthlyPrintUsageByUser",
+          "input.print_usage_by_user_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_partner_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le partenaire",
+        "en": "Get the partner"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "partners"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_partner_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le partenaire",
+        "en": "Update the partner"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "partners"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_partner_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le partenaire",
+        "en": "Delete the partner"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "partners"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_security_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les propriétés des rapports de sécurité",
+        "en": "Get the reports security root"
+      },
+      "input": {
+        "fields": {
+          "select": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reports",
+          "security"
+        ],
+        "query": {
+          "$select": "input.select",
+          "$expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_security_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les propriétés des rapports de sécurité",
+        "en": "Update the reports security root"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "odata_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "reports",
+          "security"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "@odata.type": "input.odata_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "report_security_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les propriétés des rapports de sécurité",
+        "en": "Delete the reports security root"
+      },
+      "input": {
+        "fields": {
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reports",
+          "security"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    }
+  ]
+}

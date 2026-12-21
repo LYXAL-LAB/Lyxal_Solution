@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "User.Read"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/outlook/supportedLanguages()",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "displayName": "exemple",
+          "locale": "exemple",
+          "@odata.type": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "supported_languages": [
+      {
+        "displayName": "exemple",
+        "locale": "exemple",
+        "@odata.type": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

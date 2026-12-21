@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "CustomAuthenticationExtension.Read.All"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/identity/customAuthenticationExtensions",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "authenticationConfiguration": {},
+          "clientConfiguration": {},
+          "description": "exemple",
+          "displayName": "exemple",
+          "endpointConfiguration": {},
+          "behaviorOnError": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "custom_authentication_extensions": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "authenticationConfiguration": {},
+        "clientConfiguration": {},
+        "description": "exemple",
+        "displayName": "exemple",
+        "endpointConfiguration": {},
+        "behaviorOnError": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

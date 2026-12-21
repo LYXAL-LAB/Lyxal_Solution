@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "CustomSecAttributeDefinition.Read.All"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/directory/customSecurityAttributeDefinitions",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "attributeSet": "exemple",
+          "description": "exemple",
+          "isCollection": false,
+          "isSearchable": false,
+          "name": "exemple",
+          "status": "exemple",
+          "type": "exemple",
+          "usePreDefinedValuesOnly": false,
+          "allowedValues": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "custom_security_attribute_definitions": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "attributeSet": "exemple",
+        "description": "exemple",
+        "isCollection": false,
+        "isSearchable": false,
+        "name": "exemple",
+        "status": "exemple",
+        "type": "exemple",
+        "usePreDefinedValuesOnly": false,
+        "allowedValues": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

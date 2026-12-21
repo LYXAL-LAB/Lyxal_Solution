@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "managed_device_id": "exemple",
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/deviceManagement/managedDevices/exemple/deviceCompliancePolicyStates",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "displayName": "exemple",
+          "platformType": "android",
+          "settingCount": -2147483648,
+          "settingStates": [
+            {}
+          ],
+          "state": "unknown",
+          "version": -2147483648
+        }
+      ]
+    }
+  },
+  "output": {
+    "device_compliance_policy_states": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "displayName": "exemple",
+        "platformType": "android",
+        "settingCount": -2147483648,
+        "settingStates": [
+          {}
+        ],
+        "state": "unknown",
+        "version": -2147483648
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "SecurityIdentitiesSensors.Read.All"
+  ],
+  "input": {
+    "top": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/security/identities/sensors",
+    "query": {
+      "$top": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "@odata.count": 1,
+      "@odata.nextLink": "exemple",
+      "value": [
+        {
+          "id": "exemple",
+          "@odata.type": "exemple",
+          "createdDateTime": "2026-01-15T10:00:00Z",
+          "deploymentStatus": "upToDate",
+          "displayName": "exemple",
+          "domainName": "exemple",
+          "healthStatus": "healthy",
+          "openHealthIssuesCount": 2,
+          "sensorType": "adConnectIntegrated",
+          "serviceStatus": "stopped",
+          "settings": {
+            "description": "exemple",
+            "domainControllerDnsNames": [],
+            "isDelayedDeploymentEnabled": false,
+            "networkAdapters": [],
+            "@odata.type": "exemple"
+          },
+          "version": "exemple",
+          "healthIssues": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "sensors": [
+      {
+        "id": "exemple",
+        "@odata.type": "exemple",
+        "createdDateTime": "2026-01-15T10:00:00Z",
+        "deploymentStatus": "upToDate",
+        "displayName": "exemple",
+        "domainName": "exemple",
+        "healthStatus": "healthy",
+        "openHealthIssuesCount": 2,
+        "sensorType": "adConnectIntegrated",
+        "serviceStatus": "stopped",
+        "settings": {
+          "description": "exemple",
+          "domainControllerDnsNames": [],
+          "isDelayedDeploymentEnabled": false,
+          "networkAdapters": [],
+          "@odata.type": "exemple"
+        },
+        "version": "exemple",
+        "healthIssues": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "exemple"
+  }
+}
