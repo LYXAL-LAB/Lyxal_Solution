@@ -339,3 +339,54 @@ fn every_rule_fires() {
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
 }
+
+/// Dimensions d'image démesurées : bornées, sans débordement, image liée vue comme grande.
+#[test]
+fn huge_image_dimensions_are_bounded() {
+    let rules = test_rules();
+    let raw = "From: a@example.org\r\nTo: user@example.net\r\nSubject: image\r\n\
+               Content-Type: text/html\r\n\r\n<html><body><a href=\"https://example.org/\">\
+               <img width=\"18446744073709551615\" height=\"1\"></a>\
+               <img width=\"18446744073709551615%\" height=\"18446744073709551615%\">\
+               </body></html>\r\n";
+    let tags = analyze(&rules, raw, base_input(), &[]);
+    assert!(tags.contains("HAS_LINK_TO_LARGE_IMG"), "{tags:?}");
+}
+
+/// Expéditeur d'enveloppe du même domaine que l'auteur, EHLO d'un hébergeur : pas de
+/// `FORGED_SENDER` ; EHLO du domaine de l'auteur et enveloppe étrangère : `FORGED_SENDER`.
+#[test]
+fn sender_domain_compared_with_envelope() {
+    let rules = test_rules();
+    let raw = "From: alice@example.org\r\nTo: user@example.net\r\nSubject: hello\r\n\r\nHello.\r\n";
+    let mut input = base_input();
+    input.env_from = "bounce@example.org";
+    input.ehlo_domain = Some("mx.provider.net");
+    let tags = analyze(&rules, raw, input, &[]);
+    assert!(tags.contains("FROMTLD_EQ_ENV_FROMTLD"), "{tags:?}");
+    assert!(!tags.contains("FORGED_SENDER"), "{tags:?}");
+
+    let mut input = base_input();
+    input.env_from = "bounce@other.example";
+    input.ehlo_domain = Some("mx.example.org");
+    let tags = analyze(&rules, raw, input, &[]);
+    assert!(tags.contains("FORGED_SENDER"), "{tags:?}");
+}
+
+/// L'attente du DNS entre les deux temps n'entame pas l'échéance de l'analyse.
+#[test]
+fn dns_wait_excluded_from_deadline() {
+    use crate::spam::Analysis;
+    use std::time::{Duration, Instant};
+
+    let rules = test_rules();
+    let raw = "From: a@example.org\r\nTo: user@example.net\r\nSubject: hello\r\n\r\nHello.\r\n";
+    let message = MessageParser::new().parse(raw.as_bytes()).expect("message");
+    let texts = MessageTexts::new(&message, TextLimits::default());
+    let mut input = base_input();
+    input.deadline = Some(Instant::now() + Duration::from_secs(2));
+    let analysis = Analysis::new(&rules, &message, &texts, input);
+    std::thread::sleep(Duration::from_millis(2_100));
+    let tags = analysis.finish(&[]);
+    assert!(!tags.timed_out());
+}

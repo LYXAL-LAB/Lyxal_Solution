@@ -20,7 +20,21 @@ pub(crate) fn analyze_ip(ctx: &mut SpamContext<'_>) {
     // IP Address RBL
     let mut ips = AHashSet::new();
 
-    ips.insert(ElementLocation::new(ctx.input.remote_ip, Location::Tcp));
+    // Adresse du client SMTP vérifiée la première : les adresses lues dans le message
+    // partagent le budget de vérifications et ne doivent pas l'épuiser avant elle.
+    let remote = ElementLocation::new(ctx.input.remote_ip, Location::Tcp);
+    if !remote.element.is_loopback()
+        && !remote.element.is_multicast()
+        && !remote.element.is_unspecified()
+    {
+        check_dnsbl(
+            ctx,
+            &IpResolver::new(remote.element),
+            Element::Ip,
+            remote.location,
+        );
+    }
+    ips.insert(remote);
 
     // Obtain IP addresses from Received headers
     for received in ctx.input.message.headers().all_received() {
@@ -71,7 +85,11 @@ pub(crate) fn analyze_ip(ctx: &mut SpamContext<'_>) {
 
     // Validate IP addresses
     for ip in &ips {
-        if ip.element.is_loopback() || ip.element.is_multicast() || ip.element.is_unspecified() {
+        if ip.location == Location::Tcp
+            || ip.element.is_loopback()
+            || ip.element.is_multicast()
+            || ip.element.is_unspecified()
+        {
             continue;
         }
 

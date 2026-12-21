@@ -18,6 +18,9 @@ use crate::spam::{
 use http::Uri;
 use std::borrow::Cow;
 
+/// Plus grande dimension d'image retenue (en pixels) : les attributs plus grands sont bornés.
+const IMG_MAX_DIMENSION: u64 = 100_000;
+
 #[derive(Debug)]
 struct Href<'x> {
     url_parsed: Option<Cow<'x, Uri>>,
@@ -113,8 +116,8 @@ pub(crate) fn analyze_html(ctx: &mut SpamContext<'_>) {
                         }
                     }
                     IMG if is_body_part => {
-                        let mut img_width = 800;
-                        let mut img_height = 600;
+                        let mut img_width: u64 = 800;
+                        let mut img_height: u64 = 600;
 
                         for (attr, value) in attributes {
                             if let Some(value) =
@@ -141,16 +144,18 @@ pub(crate) fn analyze_html(ctx: &mut SpamContext<'_>) {
                                         continue;
                                     }
                                 };
+                                // Dimensions bornées : un attribut démesuré ne déborde jamais.
                                 if let Some(pct) = value.strip_suffix('%') {
                                     if let Ok(pct) = pct.trim().parse::<u64>() {
-                                        *dimension = (*dimension * pct) / 100;
+                                        *dimension = (dimension.saturating_mul(pct) / 100)
+                                            .min(IMG_MAX_DIMENSION);
                                     }
                                 } else if let Ok(value) = value.parse::<u64>() {
-                                    *dimension = value;
+                                    *dimension = value.min(IMG_MAX_DIMENSION);
                                 }
                             }
                         }
-                        let dimensions = img_width + img_height;
+                        let dimensions = img_width.saturating_add(img_height);
 
                         if last_href.is_some() {
                             if dimensions >= 210 {

@@ -47,10 +47,14 @@ use ahash::AHashSet;
 use context::SpamContext;
 use mail_parser::Message;
 use resolve::ScoreVariables;
+use std::time::{Duration, Instant};
 
 /// Analyse d'un message, entre la lecture (temps 1) et les règles (temps 3).
 pub struct Analysis<'x> {
     ctx: SpamContext<'x>,
+    /// Temps d'analyse restant à la fin du temps 1 : l'attente du DNS n'est pas comptée
+    /// ([`SpamInput::deadline`]), l'échéance du temps 3 repart de [`Analysis::finish`].
+    remaining: Option<Duration>,
 }
 
 impl<'x> Analysis<'x> {
@@ -69,7 +73,12 @@ impl<'x> Analysis<'x> {
             // Route locale (décision J12) : aucune question DNS.
             ctx.pending = Default::default();
         }
-        Analysis { ctx }
+        let remaining = ctx
+            .input
+            .params
+            .deadline
+            .map(|deadline| deadline.saturating_duration_since(Instant::now()));
+        Analysis { ctx, remaining }
     }
 
     /// Questions DNS à poser (sans doublon, [`MAX_QUESTIONS`] au plus).
@@ -80,6 +89,7 @@ impl<'x> Analysis<'x> {
     /// Temps 3 : applique les réponses (dans l'ordre de [`Analysis::questions`] ; une réponse
     /// manquante vaut [`Answer::Unknown`]) puis évalue les règles.
     pub fn finish(mut self, answers: &[Answer]) -> Tags {
+        self.ctx.input.params.deadline = self.remaining.map(|remaining| Instant::now() + remaining);
         let refused_dnsbl = resolve::apply_answers(&mut self.ctx, answers);
         rules::analyze_rules(&mut self.ctx, ScoreVariables::default());
         Tags {

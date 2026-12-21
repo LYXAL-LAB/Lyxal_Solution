@@ -119,7 +119,13 @@ pub(crate) fn analyze_from_headers(ctx: &mut SpamContext<'_>) {
         if !env_from_empty && ctx.output.env_from_addr == *from_addr {
             ctx.result.add_tag("FROM_EQ_ENV_FROM");
         } else if from_addr_is_valid {
-            if from_addr.domain_part.sld == ctx.output.ehlo_host.sld {
+            // Domaine de l'enveloppe quand elle en a un, sinon celui d'EHLO (retour vide).
+            let sender_sld = if env_from_empty {
+                &ctx.output.ehlo_host.sld
+            } else {
+                &ctx.output.env_from_addr.domain_part.sld
+            };
+            if from_addr.domain_part.sld == *sender_sld {
                 ctx.result.add_tag("FROMTLD_EQ_ENV_FROMTLD");
             } else if !ctx.output.env_from_postmaster {
                 ctx.result.add_tag("FORGED_SENDER");

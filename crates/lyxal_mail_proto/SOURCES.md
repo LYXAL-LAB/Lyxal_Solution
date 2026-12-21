@@ -646,7 +646,13 @@ vérifiés) ; seules les copies figées sont versées.
 * **échéance** (`SpamInput::deadline`, vérifiée entre deux étapes et avant chaque règle,
   `Tags::timed_out`) et comparaison des destinataires deux à deux **bornée aux 100 premiers**
   (`MAX_SIMILAR_RECIPIENTS` : 20 000 destinataires coûtaient 26,7 s, 64 ms après la borne,
-  décision J29).
+  décision J29) ; l'attente du DNS entre les deux temps n'entame pas l'échéance (temps
+  restant gardé par `Analysis::new` et repris par `Analysis::finish`) ;
+* corrections relevées à la relecture : adresse du client SMTP vérifiée par les listes DNS
+  avant les adresses lues dans le message (budget commun de vérifications) ; domaine de
+  l'auteur comparé à celui de l'enveloppe (`FROMTLD_EQ_ENV_FROMTLD`, `FORGED_SENDER`), à
+  celui d'EHLO seulement pour un retour vide ; dimensions d'image bornées à 100 000 pixels,
+  sans débordement d'entier.
 
 Corpus : 18 des 25 fichiers de `tests/resources/smtp/antispam/` de Stalwart 0.15.5 (commit
 `9aecfc1`) sont copiés et rejoués par `src/spam/tests/corpus.rs` (235 cas) ; les sept autres
