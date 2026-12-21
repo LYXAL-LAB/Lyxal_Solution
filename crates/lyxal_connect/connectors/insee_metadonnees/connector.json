@@ -1,0 +1,63 @@
+{
+  "id": "insee_metadonnees",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.insee_metadonnees.name",
+    "description": "connect.insee_metadonnees.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://portail-api.insee.fr/catalog/api/5029cf12-e930-4d24-a9cf-12e9307d241d/doc",
+  "hosts": {
+    "exact": [
+      "api.insee.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.insee.fr/metadonnees/V2",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 100,
+    "level": "installation"
+  },
+  "test": {
+    "operation": "region_list"
+  },
+  "services": [
+    {
+      "id": "geography",
+      "labels": {
+        "fr": "Code officiel géographique",
+        "en": "Official geographic code"
+      }
+    },
+    {
+      "id": "structures",
+      "labels": {
+        "fr": "Structures des fichiers",
+        "en": "File structures"
+      }
+    },
+    {
+      "id": "concepts",
+      "labels": {
+        "fr": "Définitions des concepts",
+        "en": "Concept definitions"
+      }
+    },
+    {
+      "id": "classifications",
+      "labels": {
+        "fr": "Nomenclatures",
+        "en": "Classifications"
+      }
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur bdnb (lot C3 ; plan §8.1
+# octies). Base de données nationale des bâtiments (BDNB) du CSTB : API « BDNB Open » (tables de
+# la base par groupe de bâtiments : DPE, fichiers fonciers, DVF, copropriétés, risques, urbanisme,
+# réseaux ; référentiels administratifs ; métadonnées), générée depuis la description OpenAPI 3.0
+# du portail des API de la BDNB, puis relue (plan §6.3). Accès libre sans compte (plan « Open » :
+# 120 appels par minute, 10 000 par mois).
+#
+# Tables servies par PostgREST : chaque colonne est un filtre de requête écrit « opérateur.valeur »
+# (code_departement_insee = "eq.75", annee_construction = "gte.2000"), select choisit les
+# colonnes, order l'ordre, limit et offset la page.
+#
+# Description sans licence déclarée : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/bdnb --spec <fichier>.json
+
+[connector]
+id = "bdnb"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://api-portail.bdnb.io/catalog/api/f4905edc-db58-3a3b-a8e5-c5dfc6692ee5/doc"
+
+[source]
+url = "https://api-management-api.bdnb.io/portal/environments/DEFAULT/apis/f4905edc-db58-3a3b-a8e5-c5dfc6692ee5/pages/b0208817-6494-4c1b-a088-1764941c1b7e/content (API BDNB Open 1.0, téléchargée le 2026-12-21, non recopiée)"
+download = "https://api-management-api.bdnb.io/portal/environments/DEFAULT/apis/f4905edc-db58-3a3b-a8e5-c5dfc6692ee5/pages/b0208817-6494-4c1b-a088-1764941c1b7e/content"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Plan « Open » : aucun compte, aucune clé. Les plans à clé (Open Plus, Expert) et leurs tables
+# propres sont reportés (ROADMAP)
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Réponses décrites en JSON, en objet PostgREST et en CSV : JSON demandé
+[headers]
+accept = "application/json"
+
+# Pagination par limit et offset : les en-têtes Range, Range-Unit et Prefer de PostgREST (autre
+# écriture de la même page, décompte) ne sont pas des entrées ; limit et offset, déclarés en
+# texte, sont des entiers
+[inputs]
+headers_omitted = ["range", "range-unit", "prefer"]
+integers = ["offset", "limit"]
+# Filtres de colonnes écrits « opérateur.valeur » (siren = "eq.552100554", date_mutation =
+# "gte.2020-01-01") : ni règle d'identifiant déduite du nom, ni format de date
+plain = ["siren", "l_siren", "siren_parent", "siren_demandeur", "siret_demandeur", "l_siret", "date_mutation", "date_reelle_achevement_travaux", "date_reelle_autorisation", "date_reelle_ouverture_chantier", "dpc_derniere_maj", "date_publication"]
+
+# Décalage compté depuis 0
+[inputs.integer_bounds]
+offset = { minimum = 0 }
+
+[services.map]
+"Tables BDNB" = "tables"
+"Données bâtiments" = "buildings"
+"Meta Données" = "metadata"
+"Autocomplétion de noms" = "autocomplete"
+
+[services.labels.tables]
+fr = "Tables de la BDNB"
+en = "BDNB tables"
+
+[services.labels.buildings]
+fr = "Données complètes des groupes de bâtiments"
+en = "Complete building group data"
+
+[services.labels.metadata]
+fr = "Métadonnées de la base"
+en = "Database metadata"
+
+[services.labels.autocomplete]
+fr = "Autocomplétion de noms"
+en = "Name autocompletion"
+
+# Tuiles, géocodage à clé, tables dépréciées ; tables et jointures de plus de 64 colonnes (limite
+# des paramètres de requête par opération déclarée, MAX_QUERY_PARAMS)
+[exclude]
+"GET /donnees/batiment_groupe_audit_energetique_logement" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_complet" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_complet_adresse" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_complet_parcelle" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_complet_proprietaire" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_complet_proprietaire_cascade" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_dle_elec_2020" = "table dépréciée par la BDNB"
+"GET /donnees/batiment_groupe_dle_gaz_2020" = "table dépréciée par la BDNB"
+"GET /donnees/batiment_groupe_dle_reseaux_2020" = "table dépréciée par la BDNB"
+"GET /donnees/batiment_groupe_dpe_representatif_logement" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/batiment_groupe_merimee" = "table dépréciée par la BDNB"
+"GET /donnees/rel_batiment_groupe_audit_energetique_logement_complet" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/rel_batiment_groupe_dpe_logement_complet" = "plus de 64 colonnes filtrables : au-delà du nombre de paramètres de requête d'une opération déclarée (ROADMAP) ; mêmes données par les tables de chaque thème"
+"GET /donnees/rel_batiment_groupe_qpv" = "table dépréciée par la BDNB"
+"GET /geocodage" = "géocodage : clé d'API exigée par la description (plans à clé, reportés) ; géocodage sans compte : connecteur geoplateforme"
+"GET /tuiles/batiment_construction/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/batiment_groupe/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/commune/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/departement/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/epci/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/iris/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+"GET /tuiles/region/{zoom}/{x}/{y}.pbf" = "tuile vectorielle (contenu binaire de carte, hors des lectures de données)"
+
+# Plan « Open » : 120 appels par minute (2 par seconde) et 10 000 par mois, comptés par adresse
+[rate_limit]
+per_second = 2
+level = "installation"
+
+# Essai : table des fournisseurs de données (courte, aucune entrée)
+[test]
+operation = "metadata_fournisseur_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+adresse_list = "Lister les lignes de la table adresse"
+ancqpv_list = "Lister les lignes de la table ancqpv"
+batiment_construction_list = "Lister les lignes de la table batiment_construction"
+batiment_groupe_list = "Lister les lignes de la table batiment_groupe"
+batiment_groupe_adresse_list = "Lister les lignes de la table batiment_groupe_adresse"
+batiment_groupe_bdtopo_bat_list = "Lister les lignes de la table batiment_groupe_bdtopo_bat"
+batiment_groupe_bdtopo_equ_list = "Lister les lignes de la table batiment_groupe_bdtopo_equ"
+batiment_groupe_bdtopo_zoac_list = "Lister les lignes de la table batiment_groupe_bdtopo_zoac"
+batiment_groupe_bpe_list = "Lister les lignes de la table batiment_groupe_bpe"
+batiment_groupe_certification_list = "Lister les lignes de la table batiment_groupe_certification"
+batiment_groupe_complet_bbox_list = "Lister les groupes de bâtiments d'une emprise géographique"
+batiment_groupe_contrainte_opportunite_renovation_list = "Lister les lignes de la table batiment_groupe_contrainte_opportunite_renovation"
+batiment_groupe_dle_elec_multimillesime_list = "Lister les lignes de la table batiment_groupe_dle_elec_multimillesime"
+batiment_groupe_dle_gaz_multimillesime_list = "Lister les lignes de la table batiment_groupe_dle_gaz_multimillesime"
+batiment_groupe_dle_reseaux_multimillesime_list = "Lister les lignes de la table batiment_groupe_dle_reseaux_multimillesime"
+batiment_groupe_dpe_statistique_logement_list = "Lister les lignes de la table batiment_groupe_dpe_statistique_logement"
+batiment_groupe_dpe_tertiaire_list = "Lister les lignes de la table batiment_groupe_dpe_tertiaire"
+batiment_groupe_dvf_open_representatif_list = "Lister les lignes de la table batiment_groupe_dvf_open_representatif"
+batiment_groupe_dvf_open_statistique_list = "Lister les lignes de la table batiment_groupe_dvf_open_statistique"
+batiment_groupe_ffo_bat_list = "Lister les lignes de la table batiment_groupe_ffo_bat"
+batiment_groupe_geospx_list = "Lister les lignes de la table batiment_groupe_geospx"
+batiment_groupe_hthd_list = "Lister les lignes de la table batiment_groupe_hthd"
+batiment_groupe_indicateur_reseau_chaud_froid_list = "Lister les lignes de la table batiment_groupe_indicateur_reseau_chaud_froid"
+batiment_groupe_qpv_list = "Lister les lignes de la table batiment_groupe_qpv"
+batiment_groupe_risques_list = "Lister les lignes de la table batiment_groupe_risques"
+batiment_groupe_rnc_list = "Lister les lignes de la table batiment_groupe_rnc"
+batiment_groupe_rpls_list = "Lister les lignes de la table batiment_groupe_rpls"
+batiment_groupe_synthese_propriete_usage_list = "Lister les lignes de la table batiment_groupe_synthese_propriete_usage"
+batiment_groupe_urbanisme_list = "Lister les lignes de la table batiment_groupe_urbanisme"
+parcelle_sitadel_list = "Lister les lignes de la table parcelle_sitadel"
+referentiel_administratif_commune_list = "Lister les lignes de la table referentiel_administratif_commune"
+referentiel_administratif_departement_list = "Lister les lignes de la table referentiel_administratif_departement"
+referentiel_administratif_epci_list = "Lister les lignes de la table referentiel_administratif_epci"
+referentiel_administratif_iris_list = "Lister les lignes de la table referentiel_administratif_iris"
+referentiel_administratif_region_list = "Lister les lignes de la table referentiel_administratif_region"
+referentiel_administratif_rel_commune_epci_list = "Lister les lignes de la table referentiel_administratif_rel_commune_epci"
+rel_batiment_construction_adresse_list = "Lister les lignes de la table rel_batiment_construction_adresse"
+rel_batiment_groupe_adresse_list = "Lister les lignes de la table rel_batiment_groupe_adresse"
+rel_batiment_groupe_dpe_tertiaire_complet_list = "Lister les lignes de la table rel_batiment_groupe_dpe_tertiaire_complet"
+rel_batiment_groupe_parcelle_list = "Lister les lignes de la table rel_batiment_groupe_parcelle"
+rel_batiment_groupe_proprietaire_siren_open_list = "Lister les lignes de la table rel_batiment_groupe_proprietaire_siren_open"
+rel_batiment_groupe_propsiren_cascade_open_list = "Lister les lignes de la table rel_batiment_groupe_propsiren_cascade_open"
+rel_batiment_groupe_rnc_list = "Lister les lignes de la table rel_batiment_groupe_rnc"
+rel_parcelle_sitadel_list = "Lister les lignes de la table rel_parcelle_sitadel"
+sitadel_list = "Lister les lignes de la table sitadel"
+metadata_api_openapi3_specs_list = "Lister les lignes de la table de métadonnées api_openapi3_specs"
+metadata_autocompletion_entites_texte_list = "Lister les lignes de la table de métadonnées autocompletion_entites_texte"
+metadata_colonne_list = "Lister les lignes de la table de métadonnées colonne"
+metadata_contrainte_acces_list = "Lister les lignes de la table de métadonnées contrainte_acces"
+metadata_fournisseur_list = "Lister les lignes de la table de métadonnées fournisseur"
+metadata_jeu_de_donnees_list = "Lister les lignes de la table de métadonnées jeu_de_donnees"
+metadata_rel_colonne_jeu_de_donnees_list = "Lister les lignes de la table de métadonnées rel_colonne_jeu_de_donnees"
+metadata_table_list = "Lister les lignes de la table de métadonnées table"
+
+[labels_en]
+adresse_list = "List the rows of the adresse table"
+ancqpv_list = "List the rows of the ancqpv table"
+batiment_construction_list = "List the rows of the batiment_construction table"
+batiment_groupe_list = "List the rows of the batiment_groupe table"
+batiment_groupe_adresse_list = "List the rows of the batiment_groupe_adresse table"
+batiment_groupe_bdtopo_bat_list = "List the rows of the batiment_groupe_bdtopo_bat table"
+batiment_groupe_bdtopo_equ_list = "List the rows of the batiment_groupe_bdtopo_equ table"
+batiment_groupe_bdtopo_zoac_list = "List the rows of the batiment_groupe_bdtopo_zoac table"
+batiment_groupe_bpe_list = "List the rows of the batiment_groupe_bpe table"
+batiment_groupe_certification_list = "List the rows of the batiment_groupe_certification table"
+batiment_groupe_complet_bbox_list = "List the building groups of a bounding box"
+batiment_groupe_contrainte_opportunite_renovation_list = "List the rows of the batiment_groupe_contrainte_opportunite_renovation table"
+batiment_groupe_dle_elec_multimillesime_list = "List the rows of the batiment_groupe_dle_elec_multimillesime table"
+batiment_groupe_dle_gaz_multimillesime_list = "List the rows of the batiment_groupe_dle_gaz_multimillesime table"
+batiment_groupe_dle_reseaux_multimillesime_list = "List the rows of the batiment_groupe_dle_reseaux_multimillesime table"
+batiment_groupe_dpe_statistique_logement_list = "List the rows of the batiment_groupe_dpe_statistique_logement table"
+batiment_groupe_dpe_tertiaire_list = "List the rows of the batiment_groupe_dpe_tertiaire table"
+batiment_groupe_dvf_open_representatif_list = "List the rows of the batiment_groupe_dvf_open_representatif table"
+batiment_groupe_dvf_open_statistique_list = "List the rows of the batiment_groupe_dvf_open_statistique table"
+batiment_groupe_ffo_bat_list = "List the rows of the batiment_groupe_ffo_bat table"
+batiment_groupe_geospx_list = "List the rows of the batiment_groupe_geospx table"
+batiment_groupe_hthd_list = "List the rows of the batiment_groupe_hthd table"
+batiment_groupe_indicateur_reseau_chaud_froid_list = "List the rows of the batiment_groupe_indicateur_reseau_chaud_froid table"
+batiment_groupe_qpv_list = "List the rows of the batiment_groupe_qpv table"
+batiment_groupe_risques_list = "List the rows of the batiment_groupe_risques table"
+batiment_groupe_rnc_list = "List the rows of the batiment_groupe_rnc table"
+batiment_groupe_rpls_list = "List the rows of the batiment_groupe_rpls table"
+batiment_groupe_synthese_propriete_usage_list = "List the rows of the batiment_groupe_synthese_propriete_usage table"
+batiment_groupe_urbanisme_list = "List the rows of the batiment_groupe_urbanisme table"
+parcelle_sitadel_list = "List the rows of the parcelle_sitadel table"
+referentiel_administratif_commune_list = "List the rows of the referentiel_administratif_commune table"
+referentiel_administratif_departement_list = "List the rows of the referentiel_administratif_departement table"
+referentiel_administratif_epci_list = "List the rows of the referentiel_administratif_epci table"
+referentiel_administratif_iris_list = "List the rows of the referentiel_administratif_iris table"
+referentiel_administratif_region_list = "List the rows of the referentiel_administratif_region table"
+referentiel_administratif_rel_commune_epci_list = "List the rows of the referentiel_administratif_rel_commune_epci table"
+rel_batiment_construction_adresse_list = "List the rows of the rel_batiment_construction_adresse table"
+rel_batiment_groupe_adresse_list = "List the rows of the rel_batiment_groupe_adresse table"
+rel_batiment_groupe_dpe_tertiaire_complet_list = "List the rows of the rel_batiment_groupe_dpe_tertiaire_complet table"
+rel_batiment_groupe_parcelle_list = "List the rows of the rel_batiment_groupe_parcelle table"
+rel_batiment_groupe_proprietaire_siren_open_list = "List the rows of the rel_batiment_groupe_proprietaire_siren_open table"
+rel_batiment_groupe_propsiren_cascade_open_list = "List the rows of the rel_batiment_groupe_propsiren_cascade_open table"
+rel_batiment_groupe_rnc_list = "List the rows of the rel_batiment_groupe_rnc table"
+rel_parcelle_sitadel_list = "List the rows of the rel_parcelle_sitadel table"
+sitadel_list = "List the rows of the sitadel table"
+metadata_api_openapi3_specs_list = "List the rows of the api_openapi3_specs metadata table"
+metadata_autocompletion_entites_texte_list = "List the rows of the autocompletion_entites_texte metadata table"
+metadata_colonne_list = "List the rows of the colonne metadata table"
+metadata_contrainte_acces_list = "List the rows of the contrainte_acces metadata table"
+metadata_fournisseur_list = "List the rows of the fournisseur metadata table"
+metadata_jeu_de_donnees_list = "List the rows of the jeu_de_donnees metadata table"
+metadata_rel_colonne_jeu_de_donnees_list = "List the rows of the rel_colonne_jeu_de_donnees metadata table"
+metadata_table_list = "List the rows of the table metadata table"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /donnees/adresse" = "adresse_list"
+"GET /donnees/ancqpv" = "ancqpv_list"
+"GET /donnees/batiment_construction" = "batiment_construction_list"
+"GET /donnees/batiment_groupe" = "batiment_groupe_list"
+"GET /donnees/batiment_groupe_adresse" = "batiment_groupe_adresse_list"
+"GET /donnees/batiment_groupe_bdtopo_bat" = "batiment_groupe_bdtopo_bat_list"
+"GET /donnees/batiment_groupe_bdtopo_equ" = "batiment_groupe_bdtopo_equ_list"
+"GET /donnees/batiment_groupe_bdtopo_zoac" = "batiment_groupe_bdtopo_zoac_list"
+"GET /donnees/batiment_groupe_bpe" = "batiment_groupe_bpe_list"
+"GET /donnees/batiment_groupe_certification" = "batiment_groupe_certification_list"
+"GET /donnees/batiment_groupe_complet/bbox" = "batiment_groupe_complet_bbox_list"
+"GET /donnees/batiment_groupe_contrainte_opportunite_renovation" = "batiment_groupe_contrainte_opportunite_renovation_list"
+"GET /donnees/batiment_groupe_dle_elec_multimillesime" = "batiment_groupe_dle_elec_multimillesime_list"
+"GET /donnees/batiment_groupe_dle_gaz_multimillesime" = "batiment_groupe_dle_gaz_multimillesime_list"
+"GET /donnees/batiment_groupe_dle_reseaux_multimillesime" = "batiment_groupe_dle_reseaux_multimillesime_list"
+"GET /donnees/batiment_groupe_dpe_statistique_logement" = "batiment_groupe_dpe_statistique_logement_list"
+"GET /donnees/batiment_groupe_dpe_tertiaire" = "batiment_groupe_dpe_tertiaire_list"
+"GET /donnees/batiment_groupe_dvf_open_representatif" = "batiment_groupe_dvf_open_representatif_list"
+"GET /donnees/batiment_groupe_dvf_open_statistique" = "batiment_groupe_dvf_open_statistique_list"
+"GET /donnees/batiment_groupe_ffo_bat" = "batiment_groupe_ffo_bat_list"
+"GET /donnees/batiment_groupe_geospx" = "batiment_groupe_geospx_list"
+"GET /donnees/batiment_groupe_hthd" = "batiment_groupe_hthd_list"
+"GET /donnees/batiment_groupe_indicateur_reseau_chaud_froid" = "batiment_groupe_indicateur_reseau_chaud_froid_list"
+"GET /donnees/batiment_groupe_qpv" = "batiment_groupe_qpv_list"
+"GET /donnees/batiment_groupe_risques" = "batiment_groupe_risques_list"
+"GET /donnees/batiment_groupe_rnc" = "batiment_groupe_rnc_list"
+"GET /donnees/batiment_groupe_rpls" = "batiment_groupe_rpls_list"
+"GET /donnees/batiment_groupe_synthese_propriete_usage" = "batiment_groupe_synthese_propriete_usage_list"
+"GET /donnees/batiment_groupe_urbanisme" = "batiment_groupe_urbanisme_list"
+"GET /donnees/parcelle_sitadel" = "parcelle_sitadel_list"
+"GET /donnees/referentiel_administratif_commune" = "referentiel_administratif_commune_list"
+"GET /donnees/referentiel_administratif_departement" = "referentiel_administratif_departement_list"
+"GET /donnees/referentiel_administratif_epci" = "referentiel_administratif_epci_list"
+"GET /donnees/referentiel_administratif_iris" = "referentiel_administratif_iris_list"
+"GET /donnees/referentiel_administratif_region" = "referentiel_administratif_region_list"
+"GET /donnees/referentiel_administratif_rel_commune_epci" = "referentiel_administratif_rel_commune_epci_list"
+"GET /donnees/rel_batiment_construction_adresse" = "rel_batiment_construction_adresse_list"
+"GET /donnees/rel_batiment_groupe_adresse" = "rel_batiment_groupe_adresse_list"
+"GET /donnees/rel_batiment_groupe_dpe_tertiaire_complet" = "rel_batiment_groupe_dpe_tertiaire_complet_list"
+"GET /donnees/rel_batiment_groupe_parcelle" = "rel_batiment_groupe_parcelle_list"
+"GET /donnees/rel_batiment_groupe_proprietaire_siren_open" = "rel_batiment_groupe_proprietaire_siren_open_list"
+"GET /donnees/rel_batiment_groupe_propsiren_cascade_open" = "rel_batiment_groupe_propsiren_cascade_open_list"
+"GET /donnees/rel_batiment_groupe_rnc" = "rel_batiment_groupe_rnc_list"
+"GET /donnees/rel_parcelle_sitadel" = "rel_parcelle_sitadel_list"
+"GET /donnees/sitadel" = "sitadel_list"
+"GET /metadonnees/api_openapi3_specs" = "metadata_api_openapi3_specs_list"
+"GET /metadonnees/autocompletion_entites_texte" = "metadata_autocompletion_entites_texte_list"
+"GET /metadonnees/colonne" = "metadata_colonne_list"
+"GET /metadonnees/contrainte_acces" = "metadata_contrainte_acces_list"
+"GET /metadonnees/fournisseur" = "metadata_fournisseur_list"
+"GET /metadonnees/jeu_de_donnees" = "metadata_jeu_de_donnees_list"
+"GET /metadonnees/rel_colonne_jeu_de_donnees" = "metadata_rel_colonne_jeu_de_donnees_list"
+"GET /metadonnees/table" = "metadata_table_list"

@@ -1,0 +1,56 @@
+{
+  "operations": [
+    {
+      "id": "concept_definition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les définitions des concepts",
+        "en": "List concept definitions"
+      },
+      "input": {
+        "fields": {
+          "libelle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "collection": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "concepts",
+          "definitions"
+        ],
+        "query": {
+          "libelle": "input.libelle",
+          "collection": "input.collection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1152 @@
+{
+  "operations": [
+    {
+      "id": "bocc_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les bulletins officiels des conventions collectives",
+        "en": "List the official bulletins of collective agreements"
+      },
+      "input": {
+        "fields": {
+          "id_global_bocc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "interval_publication": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "search_for_single_global_bocc": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "bocc"
+        ],
+        "body": {
+          "json": {
+            "idGlobalBocc": "input.id_global_bocc",
+            "intervalPublication": "input.interval_publication",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "searchForSingleGlobalBocc": "input.search_for_single_global_bocc",
+            "sortValue": "input.sort_value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bocc_text_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les textes des bulletins officiels des conventions collectives",
+        "en": "List the texts of the official bulletins of collective agreements"
+      },
+      "input": {
+        "fields": {
+          "departments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "id_main_bocc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "idccs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "interval_publication": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "search_for_global_bocc": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "search_for_texts_bocc": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "boccTexts"
+        ],
+        "body": {
+          "json": {
+            "departments": "input.departments",
+            "idMainBocc": "input.id_main_bocc",
+            "idccs": "input.idccs",
+            "intervalPublication": "input.interval_publication",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "searchForGlobalBocc": "input.search_for_global_bocc",
+            "searchForTextsBocc": "input.search_for_texts_bocc",
+            "sortValue": "input.sort_value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les codes",
+        "en": "List codes"
+      },
+      "input": {
+        "fields": {
+          "code_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TITLE_ASC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "states": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "VIGUEUR",
+                          "ABROGE_DIFF",
+                          "VIGUEUR_DIFF",
+                          "VIGUEUR_ETEN",
+                          "ABROGE",
+                          "PERIME",
+                          "ANNULE",
+                          "MODIFIE",
+                          "DISJOINT",
+                          "SUBSTITUE",
+                          "TRANSFERE",
+                          "INITIALE",
+                          "MODIFIE_MORT_NE",
+                          "SANS_ETAT",
+                          "DENONCE",
+                          "REMPLACE",
+                          "VIGUEUR_NON_ETEN"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "code"
+        ],
+        "body": {
+          "json": {
+            "codeName": "input.code_name",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "sort": "input.sort",
+            "states": "input.states"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les conventions collectives",
+        "en": "List collective agreements"
+      },
+      "input": {
+        "fields": {
+          "idcc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "key_words": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "legal_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "VIGUEUR",
+                          "ABROGE_DIFF",
+                          "VIGUEUR_DIFF",
+                          "VIGUEUR_ETEN",
+                          "ABROGE",
+                          "PERIME",
+                          "ANNULE",
+                          "MODIFIE",
+                          "DISJOINT",
+                          "SUBSTITUE",
+                          "TRANSFERE",
+                          "INITIALE",
+                          "MODIFIE_MORT_NE",
+                          "SANS_ETAT",
+                          "DENONCE",
+                          "REMPLACE",
+                          "VIGUEUR_NON_ETEN"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "second_sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DATE_UPDATE",
+                    "DATE_PUBLI_ASC",
+                    "DATE_PUBLI_DESC",
+                    "SIGNATURE_DATE_ASC",
+                    "SIGNATURE_DATE_DESC",
+                    "ID_DESC",
+                    "ID_ASC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DATE_UPDATE",
+                    "DATE_PUBLI_ASC",
+                    "DATE_PUBLI_DESC",
+                    "SIGNATURE_DATE_ASC",
+                    "SIGNATURE_DATE_DESC",
+                    "ID_DESC",
+                    "ID_ASC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "textes_base": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TEXTE_BASE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "titre": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "conventions"
+        ],
+        "body": {
+          "json": {
+            "idcc": "input.idcc",
+            "keyWords": "input.key_words",
+            "legalStatus": "input.legal_status",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "secondSort": "input.second_sort",
+            "sort": "input.sort",
+            "textesBase": "input.textes_base",
+            "titre": "input.titre"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "parliamentary_debate_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les débats parlementaires",
+        "en": "List parliamentary debates"
+      },
+      "input": {
+        "fields": {
+          "date_parution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types_publication": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "debatsParlementaires"
+        ],
+        "body": {
+          "json": {
+            "dateParution": "input.date_parution",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "sortValue": "input.sort_value",
+            "typesPublication": "input.types_publication"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "administrative_document_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les documents administratifs",
+        "en": "List administrative documents"
+      },
+      "input": {
+        "fields": {
+          "years": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "docsAdmins"
+        ],
+        "body": {
+          "json": {
+            "years": "input.years"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legislative_file_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers législatifs d'une législature",
+        "en": "List the legislative files of a legislature"
+      },
+      "input": {
+        "fields": {
+          "legislature_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "LOI_PUBLIEE",
+                    "ORDONNANCE_PUBLIEE",
+                    "PROJET_LOI",
+                    "PROPOSITION_LOI"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "dossiersLegislatifs"
+        ],
+        "body": {
+          "json": {
+            "legislatureId": "input.legislature_id",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legislature_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les législatures",
+        "en": "List legislatures"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "legislatures"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "law_decree_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les lois, ordonnances, décrets et arrêtés (LODA)",
+        "en": "List laws, ordinances, decrees and orders (LODA)"
+      },
+      "input": {
+        "fields": {
+          "legal_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "VIGUEUR",
+                          "ABROGE_DIFF",
+                          "VIGUEUR_DIFF",
+                          "VIGUEUR_ETEN",
+                          "ABROGE",
+                          "PERIME",
+                          "ANNULE",
+                          "MODIFIE",
+                          "DISJOINT",
+                          "SUBSTITUE",
+                          "TRANSFERE",
+                          "INITIALE",
+                          "MODIFIE_MORT_NE",
+                          "SANS_ETAT",
+                          "DENONCE",
+                          "REMPLACE",
+                          "VIGUEUR_NON_ETEN"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "natures": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "LOI",
+                          "ORDONNANCE",
+                          "DECRET",
+                          "DECRET_LOI",
+                          "ARRETE",
+                          "CONSTITUTION",
+                          "DECISION",
+                          "CONVENTION",
+                          "DECLARATION"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "publication_date": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "second_sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PUBLICATION_DATE_ASC",
+                    "PUBLICATION_DATE_DESC",
+                    "SIGNATURE_DATE_DESC",
+                    "SIGNATURE_DATE_ASC",
+                    "ID_ASC",
+                    "ID_DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "signature_date": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PUBLICATION_DATE_ASC",
+                    "PUBLICATION_DATE_DESC",
+                    "SIGNATURE_DATE_DESC",
+                    "SIGNATURE_DATE_ASC",
+                    "ID_ASC",
+                    "ID_DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "loda"
+        ],
+        "body": {
+          "json": {
+            "legalStatus": "input.legal_status",
+            "natures": "input.natures",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "publicationDate": "input.publication_date",
+            "secondSort": "input.second_sort",
+            "signatureDate": "input.signature_date",
+            "sort": "input.sort"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "list_ping_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Vérifier l'accès au service de listes",
+        "en": "Check access to the list service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "list",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "parliamentary_written_question_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les questions écrites parlementaires",
+        "en": "List parliamentary written questions"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "parlement_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "periode_publication": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "list",
+          "questionsEcritesParlementaires"
+        ],
+        "body": {
+          "json": {
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "parlementTypes": "input.parlement_types",
+            "periodePublication": "input.periode_publication",
+            "sortValue": "input.sort_value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

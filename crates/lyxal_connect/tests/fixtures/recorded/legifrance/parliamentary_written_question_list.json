@@ -1,0 +1,107 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "openid"
+  ],
+  "input": {
+    "page_number": 1,
+    "page_size": 10,
+    "periode_publication": "01/01/2020 > 31/01/2020",
+    "sort_value": "QUESTION_ECRITE_PARLEMENTAIRE_DESC"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/dila/legifrance/lf-engine-app/list/questionsEcritesParlementaires",
+    "query": {},
+    "body_json": {
+      "pageNumber": 1,
+      "pageSize": 10,
+      "periodePublication": "01/01/2020 > 31/01/2020",
+      "sortValue": "QUESTION_ECRITE_PARLEMENTAIRE_DESC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "displaySize": "45,24 Ko",
+      "executionTime": 1,
+      "results": [
+        {
+          "dateParution": "2026-01-15T10:00:00Z",
+          "displaySize": "exemple",
+          "emetteur": "exemple",
+          "id": "exemple",
+          "idTechInjection": "exemple",
+          "numeroParution": "exemple",
+          "origine": "exemple",
+          "pathToFile": "exemple",
+          "pdfName": "exemple",
+          "refInjection": "exemple",
+          "url": "exemple"
+        }
+      ],
+      "totalResultNumber": 20,
+      "typesParlement": {
+        "childs": {
+          "TRIBUNAL_ADMINISTATIF": {
+            "values": {
+              "Bordeaux": 2,
+              "Lille": 8
+            }
+          }
+        },
+        "facetElem": "JURIDICTION_NATURE",
+        "field": "natureJuridiction",
+        "values": {
+          "COURS_COMPTES": 3295,
+          "COURS_APPEL": 35,
+          "TRIBUNAL_ADMINISTATIF": 10
+        }
+      }
+    }
+  },
+  "output": {
+    "displaySize": "45,24 Ko",
+    "executionTime": 1,
+    "results": [
+      {
+        "dateParution": "2026-01-15T10:00:00Z",
+        "displaySize": "exemple",
+        "emetteur": "exemple",
+        "id": "exemple",
+        "idTechInjection": "exemple",
+        "numeroParution": "exemple",
+        "origine": "exemple",
+        "pathToFile": "exemple",
+        "pdfName": "exemple",
+        "refInjection": "exemple",
+        "url": "exemple"
+      }
+    ],
+    "totalResultNumber": 20,
+    "typesParlement": {
+      "childs": {
+        "TRIBUNAL_ADMINISTATIF": {
+          "values": {
+            "Bordeaux": 2,
+            "Lille": 8
+          }
+        }
+      },
+      "facetElem": "JURIDICTION_NATURE",
+      "field": "natureJuridiction",
+      "values": {
+        "COURS_COMPTES": 3295,
+        "COURS_APPEL": 35,
+        "TRIBUNAL_ADMINISTATIF": 10
+      }
+    }
+  }
+}

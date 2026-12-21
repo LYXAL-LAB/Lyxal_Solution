@@ -819,6 +819,49 @@ class SeveralFiles(unittest.TestCase):
             workspace.close()
         self.assertEqual(generate.bracket_pairs({"a": {"b": [1, None, True]}, "c": None}), {"a[b][0]": "1", "a[b][2]": "true"})
 
+    def test_form_objects_become_one_query_parameter_per_declared_member(self):
+        # Objet de style form éclaté (lot C3, filtres de Melodi) : sans le réglage, non repris
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "filter", "in": "query", "schema": {"type": "object", "properties": {
+                "GEO": {"type": "string", "maxLength": 40}, "maxResult": {"type": "integer", "minimum": 1},
+                "extra": {"type": "object"}}}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertNotIn("GEO", workspace.operations()["widget_list"]["http"]["query"])
+        finally:
+            workspace.close()
+        # Colonne de date filtrée « opérateur.valeur » ([inputs] plain, BDNB) : format écarté
+        dated = copy.deepcopy(MINIMAL)
+        # « type: date » (Insee) : texte au format date
+        dated["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "date_mutation", "in": "query", "schema": {"type": "string", "format": "date"}},
+            {"name": "dateProjection", "in": "query", "schema": {"type": "date", "example": "1950-01-01"}}]
+        for plain, rule in (("", "date_string"), ('[inputs]\nplain = ["date_mutation"]\n\n', "required_string")):
+            workspace = Workspace(dated, SETTINGS.replace("[test]", plain + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                steps = workspace.operations()["widget_list"]["input"]["fields"]["date_mutation"]["pipeline"]
+                self.assertEqual(steps[0]["rule"], rule)
+                projected = workspace.operations()["widget_list"]["input"]["fields"]["date_projection"]["pipeline"]
+                self.assertEqual(projected, [{"rule": "date_string"}])
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", "[inputs]\nform_objects = true\n\n[test]"))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            listed = workspace.operations()["widget_list"]
+            self.assertEqual(listed["http"]["query"]["GEO"], "input.geo")
+            self.assertEqual(listed["http"]["query"]["maxResult"], "input.max_result")
+            self.assertNotIn("extra", listed["http"]["query"])
+            self.assertNotIn("filter", listed["http"]["query"])
+            self.assertIn("geo", listed["input"]["fields"])
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
 
 class LargeApi(unittest.TestCase):
     """Réglages d'une grande API (PR V1-4, Microsoft Graph) : périmètre, propriétés écartées,

@@ -1,0 +1,146 @@
+{
+  "operations": [
+    {
+      "id": "series_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter des séries par idBank",
+        "en": "Get series by idBank"
+      },
+      "input": {
+        "fields": {
+          "idbanks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data",
+          "series",
+          "input.idbanks"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "data_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les données d'un jeu de données",
+        "en": "Read the data of a dataset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "geo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_result": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data",
+          "input.id"
+        ],
+        "query": {
+          "GEO": "input.geo",
+          "maxResult": "input.max_result"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dimension_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dimensions et modalités d'un jeu de données",
+        "en": "List the dimensions and values of a dataset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "range",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

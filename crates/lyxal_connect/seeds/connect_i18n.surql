@@ -10,7 +10,9 @@
 -- shopify), du lot C1 (payfit, lucca, yousign, dropcontact, insee_sirene) et du lot C2
 -- (administrations ouvertes : recherche_entreprises, api_geo, geoplateforme, api_carto,
 -- jours_feries, bodacc, boamp, journal_officiel, annuaire_administration, open_urssaf,
--- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) : nom,
+-- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) et du lot C3
+-- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
+-- insee_metadonnees, webstat, bdnb) : nom,
 -- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
@@ -1273,4 +1275,164 @@ IF !record::exists(i18n_translation:["connect.rnb.description", "fr", "installat
 ) END;
 IF !record::exists(i18n_translation:["connect.rnb.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.rnb.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.rnb.description⟩, locale: i18n_locale:⟨en⟩, text: "French national building register (rnb-api.beta.gouv.fr): buildings by RNB identifier, address, parcel, point or shape, changes, OGC API Features", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.la_bonne_alternance.name⟩) THEN (
+    CREATE i18n_key:⟨connect.la_bonne_alternance.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "la_bonne_alternance.name", full_key: "connect.la_bonne_alternance.name", description: "Nom du connecteur la_bonne_alternance", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_bonne_alternance.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_bonne_alternance.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.la_bonne_alternance.name⟩, locale: i18n_locale:⟨fr⟩, text: "La bonne alternance (API Apprentissage)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_bonne_alternance.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_bonne_alternance.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.la_bonne_alternance.name⟩, locale: i18n_locale:⟨en⟩, text: "La bonne alternance (Apprenticeship API)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.la_bonne_alternance.description⟩) THEN (
+    CREATE i18n_key:⟨connect.la_bonne_alternance.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "la_bonne_alternance.description", full_key: "connect.la_bonne_alternance.description", description: "Description du connecteur la_bonne_alternance", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_bonne_alternance.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_bonne_alternance.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.la_bonne_alternance.description⟩, locale: i18n_locale:⟨fr⟩, text: "Offres d'emploi et formations en alternance, candidatures, certifications professionnelles et organismes de formation de l'API Apprentissage.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_bonne_alternance.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_bonne_alternance.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.la_bonne_alternance.description⟩, locale: i18n_locale:⟨en⟩, text: "Apprenticeship job offers and training courses, applications, professional certifications and training organizations of the French Apprenticeship API.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.judilibre.name⟩) THEN (
+    CREATE i18n_key:⟨connect.judilibre.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "judilibre.name", full_key: "connect.judilibre.name", description: "Nom du connecteur judilibre", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.judilibre.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.judilibre.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.judilibre.name⟩, locale: i18n_locale:⟨fr⟩, text: "Judilibre (Cour de cassation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.judilibre.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.judilibre.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.judilibre.name⟩, locale: i18n_locale:⟨en⟩, text: "Judilibre (French Court of Cassation)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.judilibre.description⟩) THEN (
+    CREATE i18n_key:⟨connect.judilibre.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "judilibre.description", full_key: "connect.judilibre.description", description: "Description du connecteur judilibre", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.judilibre.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.judilibre.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.judilibre.description⟩, locale: i18n_locale:⟨fr⟩, text: "Recherche et consultation des décisions de justice en accès ouvert (Cour de cassation, cours d'appel, tribunaux) par l'API Judilibre de PISTE.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.judilibre.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.judilibre.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.judilibre.description⟩, locale: i18n_locale:⟨en⟩, text: "Search and retrieval of open-access French court decisions (Court of Cassation, courts of appeal, tribunals) through the Judilibre API on PISTE.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.legifrance.name⟩) THEN (
+    CREATE i18n_key:⟨connect.legifrance.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "legifrance.name", full_key: "connect.legifrance.name", description: "Nom du connecteur legifrance", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.legifrance.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.legifrance.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.legifrance.name⟩, locale: i18n_locale:⟨fr⟩, text: "Légifrance", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.legifrance.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.legifrance.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.legifrance.name⟩, locale: i18n_locale:⟨en⟩, text: "Légifrance", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.legifrance.description⟩) THEN (
+    CREATE i18n_key:⟨connect.legifrance.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "legifrance.description", full_key: "connect.legifrance.description", description: "Description du connecteur legifrance", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.legifrance.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.legifrance.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.legifrance.description⟩, locale: i18n_locale:⟨fr⟩, text: "Consultation et recherche du droit français par l'API Légifrance de PISTE : codes, lois et décrets, Journal officiel, conventions collectives, jurisprudence.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.legifrance.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.legifrance.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.legifrance.description⟩, locale: i18n_locale:⟨en⟩, text: "Lookup and search of French law through the Légifrance API on PISTE: codes, laws and decrees, Official Journal, collective agreements, case law.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_melodi.name⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_melodi.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_melodi.name", full_key: "connect.insee_melodi.name", description: "Nom du connecteur insee_melodi", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_melodi.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_melodi.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_melodi.name⟩, locale: i18n_locale:⟨fr⟩, text: "Insee Melodi", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_melodi.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_melodi.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_melodi.name⟩, locale: i18n_locale:⟨en⟩, text: "Insee Melodi", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_melodi.description⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_melodi.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_melodi.description", full_key: "connect.insee_melodi.description", description: "Description du connecteur insee_melodi", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_melodi.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_melodi.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_melodi.description⟩, locale: i18n_locale:⟨fr⟩, text: "Catalogue des jeux de données de l'Insee, données filtrées par territoire, séries par idBank et listes de codes (API Melodi, sans compte).", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_melodi.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_melodi.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_melodi.description⟩, locale: i18n_locale:⟨en⟩, text: "Insee dataset catalogue, data filtered by territory, series by idBank and code lists (Melodi API, no account needed).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_series.name⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_series.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_series.name", full_key: "connect.insee_series.name", description: "Nom du connecteur insee_series", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_series.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_series.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_series.name⟩, locale: i18n_locale:⟨fr⟩, text: "Insee Séries chronologiques (BDM)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_series.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_series.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_series.name⟩, locale: i18n_locale:⟨en⟩, text: "Insee Time series (BDM)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_series.description⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_series.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_series.description", full_key: "connect.insee_series.description", description: "Description du connecteur insee_series", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_series.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_series.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_series.description⟩, locale: i18n_locale:⟨fr⟩, text: "Indices et séries chronologiques de la Banque de données macroéconomiques de l'Insee (index BT et TP du bâtiment, prix, emploi), par idBank ou par regroupement, en SDMX.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_series.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_series.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_series.description⟩, locale: i18n_locale:⟨en⟩, text: "Indices and time series of the Insee macroeconomic database (construction cost indices, prices, employment), by idBank or thematic group, in SDMX.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_metadonnees.name⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_metadonnees.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_metadonnees.name", full_key: "connect.insee_metadonnees.name", description: "Nom du connecteur insee_metadonnees", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_metadonnees.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_metadonnees.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_metadonnees.name⟩, locale: i18n_locale:⟨fr⟩, text: "Insee Métadonnées", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_metadonnees.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_metadonnees.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_metadonnees.name⟩, locale: i18n_locale:⟨en⟩, text: "Insee Metadata", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_metadonnees.description⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_metadonnees.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_metadonnees.description", full_key: "connect.insee_metadonnees.description", description: "Description du connecteur insee_metadonnees", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_metadonnees.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_metadonnees.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_metadonnees.description⟩, locale: i18n_locale:⟨fr⟩, text: "Code officiel géographique (communes, départements, régions, intercommunalités et leur historique), nomenclatures et définitions des concepts de l'Insee.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_metadonnees.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_metadonnees.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_metadonnees.description⟩, locale: i18n_locale:⟨en⟩, text: "French official geographic code (municipalities, departments, regions, intercommunalities and their history), classifications and concept definitions from Insee.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webstat.name⟩) THEN (
+    CREATE i18n_key:⟨connect.webstat.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "webstat.name", full_key: "connect.webstat.name", description: "Nom du connecteur webstat", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webstat.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webstat.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webstat.name⟩, locale: i18n_locale:⟨fr⟩, text: "Webstat (Banque de France)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webstat.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webstat.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webstat.name⟩, locale: i18n_locale:⟨en⟩, text: "Webstat (Banque de France)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webstat.description⟩) THEN (
+    CREATE i18n_key:⟨connect.webstat.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "webstat.description", full_key: "connect.webstat.description", description: "Description du connecteur webstat", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webstat.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webstat.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webstat.description⟩, locale: i18n_locale:⟨fr⟩, text: "Séries statistiques de la Banque de France (taux, monnaie, crédit, balance des paiements, entreprises) : jeux de données et enregistrements du portail Webstat.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webstat.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webstat.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webstat.description⟩, locale: i18n_locale:⟨en⟩, text: "Banque de France statistical series (rates, money, credit, balance of payments, companies): datasets and records of the Webstat portal.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bdnb.name⟩) THEN (
+    CREATE i18n_key:⟨connect.bdnb.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "bdnb.name", full_key: "connect.bdnb.name", description: "Nom du connecteur bdnb", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bdnb.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bdnb.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bdnb.name⟩, locale: i18n_locale:⟨fr⟩, text: "Base de données nationale des bâtiments (BDNB)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bdnb.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bdnb.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bdnb.name⟩, locale: i18n_locale:⟨en⟩, text: "French national buildings database (BDNB)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (RNB)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bdnb.description⟩) THEN (
+    CREATE i18n_key:⟨connect.bdnb.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "bdnb.description", full_key: "connect.bdnb.description", description: "Description du connecteur bdnb", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bdnb.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bdnb.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bdnb.description⟩, locale: i18n_locale:⟨fr⟩, text: "Données des bâtiments de France par groupe de bâtiments (DPE, fichiers fonciers, valeurs foncières, copropriétés, risques, urbanisme) de la BDNB du CSTB, API Open sans compte.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bdnb.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bdnb.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bdnb.description⟩, locale: i18n_locale:⟨en⟩, text: "French building data by building group (energy performance, land files, property values, co-ownerships, risks, urban planning) from the CSTB BDNB, Open API without an account.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
 ) END;

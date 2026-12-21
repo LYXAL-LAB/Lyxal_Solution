@@ -1,0 +1,5504 @@
+{
+  "operations": [
+    {
+      "id": "attraction_area_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une aire d'attraction des villes 2020",
+        "en": "Get a 2020 urban attraction area"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Z]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "aireDAttractionDesVilles2020",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attraction_area_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une aire d'attraction des villes 2020",
+        "en": "List the territories included in a 2020 urban attraction area"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Z]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "aireDAttractionDesVilles2020",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attraction_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les aires d'attraction des villes 2020",
+        "en": "List 2020 urban attraction areas"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "airesDAttractionDesVilles2020"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un arrondissement",
+        "en": "Get an arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{1,2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un arrondissement",
+        "en": "List the territories containing an arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{1,2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans un arrondissement",
+        "en": "List the territories included in an arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{1,2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un arrondissement",
+        "en": "List the predecessors of an arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{1,2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'un arrondissement à une date",
+        "en": "List the projections of an arrondissement at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{1,2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un arrondissement",
+        "en": "List the successors of an arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]{3,4}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissement",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un arrondissement municipal",
+        "en": "Get a municipal arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(132|693|751)[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementMunicipal",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un arrondissement municipal",
+        "en": "List the territories containing a municipal arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(132|693|751)[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement",
+                    "Arrondissement",
+                    "Commune",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "Canton",
+                    "CantonOuVille",
+                    "Intercommunalite",
+                    "UniteUrbaine2020",
+                    "ZoneDEmploi2020"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementMunicipal",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un arrondissement municipal",
+        "en": "List the predecessors of a municipal arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(132|693|751)[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementMunicipal",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'un arrondissement municipal à une date",
+        "en": "List the projections of a municipal arrondissement at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(132|693|751)[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementMunicipal",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un arrondissement municipal",
+        "en": "List the successors of a municipal arrondissement"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(132|693|751)[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementMunicipal",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "arrondissement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les arrondissements",
+        "en": "List arrondissements"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissements"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipal_arrondissement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les arrondissements municipaux",
+        "en": "List municipal arrondissements"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "arrondissementsMunicipaux"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "living_area_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un bassin de vie 2022",
+        "en": "Get a 2022 living area"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "bassinDeVie2022",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "living_area_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans un bassin de vie 2022",
+        "en": "List the territories included in a 2022 living area"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "bassinDeVie2022",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "living_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bassins de vie 2022",
+        "en": "List 2022 living areas"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "bassinsDeVie2022"
+        ],
+        "query": {
+          "date": "input.date",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un canton",
+        "en": "Get a canton"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un canton",
+        "en": "List the territories containing a canton"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_intersection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires liés à un canton",
+        "en": "List the territories linked to a canton"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Canton",
+                    "CantonOuVille",
+                    "Arrondissement",
+                    "ArrondissementMunicipal",
+                    "Departement",
+                    "Pays",
+                    "Region",
+                    "Intercommunalite",
+                    "District",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "CollectiviteDOutreMer",
+                    "CirconscriptionTerritoriale",
+                    "Iris",
+                    "QuartierPrioritaireDeLaPolitiqueDeLaVille2024",
+                    "ZoneDEmploi2020",
+                    "UniteUrbaine2020",
+                    "Territoire"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code",
+          "intersections"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un canton",
+        "en": "List the predecessors of a canton"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}|[0-9]{5}|2[ABab][0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'un canton à une date",
+        "en": "List the projections of a canton at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}|[0-9]{5}|2[ABab][0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un canton",
+        "en": "List the successors of a canton"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}|[0-9]{5}|2[ABab][0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "canton",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un canton-ou-ville",
+        "en": "Get a canton-or-city"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un canton-ou-ville",
+        "en": "List the territories containing a canton-or-city"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans un canton-ou-ville",
+        "en": "List the territories included in a canton-or-city"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "Iris"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un canton-ou-ville",
+        "en": "List the predecessors of a canton-or-city"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'un canton-ou-ville à une date",
+        "en": "List the projections of a canton-or-city at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un canton-ou-ville",
+        "en": "List the successors of a canton-or-city"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{2,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonOuVille",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cantons",
+        "en": "List cantons"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantons"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "canton_or_city_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cantons-ou-villes",
+        "en": "List cantons-or-cities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "cantonsEtVilles"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "territorial_constituency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une circonscription territoriale",
+        "en": "Get a territorial constituency"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "circonscriptionTerritoriale",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "territorial_constituency_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent une circonscription territoriale",
+        "en": "List the territories containing a territorial constituency"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CollectiviteDOutreMer"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "circonscriptionTerritoriale",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "overseas_collectivity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une collectivité d'outre-mer",
+        "en": "Get an overseas collectivity"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^9[78][0-9]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "collectiviteDOutreMer",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "overseas_collectivity_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une collectivité d'outre-mer",
+        "en": "List the territories included in an overseas collectivity"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^9[78][0-9]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CirconscriptionTerritoriale",
+                    "Iris",
+                    "District"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "collectiviteDOutreMer",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "overseas_collectivity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collectivités d'outre-mer",
+        "en": "List overseas collectivities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "collectivitesDOutreMer"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une commune",
+        "en": "Get a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent une commune",
+        "en": "List the territories containing a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Departement",
+                    "Region",
+                    "Arrondissement",
+                    "CollectiviteDOutreMer",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "Canton",
+                    "CantonOuVille",
+                    "Intercommunalite",
+                    "ZoneDEmploi2020"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une commune",
+        "en": "List the territories included in a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_intersection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires liés à une commune",
+        "en": "List the territories linked to a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Canton",
+                    "CantonOuVille",
+                    "Arrondissement",
+                    "ArrondissementMunicipal",
+                    "Departement",
+                    "Pays",
+                    "Region",
+                    "Intercommunalite",
+                    "District",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "CollectiviteDOutreMer",
+                    "CirconscriptionTerritoriale",
+                    "Iris",
+                    "QuartierPrioritaireDeLaPolitiqueDeLaVille2024",
+                    "ZoneDEmploi2020",
+                    "UniteUrbaine2020",
+                    "Territoire"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "intersections"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'une commune",
+        "en": "List the predecessors of a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'une commune à une date",
+        "en": "List the projections of a municipality at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'une commune",
+        "en": "List the successors of a municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "commune",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "associated_municipality_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une commune associée",
+        "en": "Get an associated municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communeAssociee",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "associated_municipality_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent une commune associée",
+        "en": "List the territories containing an associated municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement",
+                    "Arrondissement",
+                    "Commune"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communeAssociee",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "delegated_municipality_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une commune déléguée",
+        "en": "Get a delegated municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communeDeleguee",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "delegated_municipality_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent une commune déléguée",
+        "en": "List the territories containing a delegated municipality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement",
+                    "Arrondissement",
+                    "Commune"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communeDeleguee",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "municipality_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les communes",
+        "en": "List municipalities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "com": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communes"
+        ],
+        "query": {
+          "date": "input.date",
+          "filtreNom": "input.filtre_nom",
+          "com": "input.com"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "associated_municipality_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les communes associées",
+        "en": "List associated municipalities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communesAssociees"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "delegated_municipality_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les communes déléguées",
+        "en": "List delegated municipalities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "communesDeleguees"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un département",
+        "en": "Get a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un département",
+        "en": "List the territories containing a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans un département",
+        "en": "List the territories included in a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "Arrondissement",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un département",
+        "en": "List the predecessors of a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'un département à une date",
+        "en": "List the projections of a department at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un département",
+        "en": "List the successors of a department"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[013-8][0-9]|2[0-9AB]|9[0-5]|97[1-6]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departement",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les départements",
+        "en": "List departments"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "departements"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "district_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un district",
+        "en": "Get a district"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "district",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "district_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un district",
+        "en": "List the territories containing a district"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{5}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CollectiviteDOutreMer"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "district",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une intercommunalité",
+        "en": "Get an intercommunality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{9}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalite",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une intercommunalité",
+        "en": "List the territories included in an intercommunality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{9}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalite",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'une intercommunalité",
+        "en": "List the predecessors of an intercommunality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{9}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalite",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'une intercommunalité à une date",
+        "en": "List the projections of an intercommunality at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{9}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalite",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'une intercommunalité",
+        "en": "List the successors of an intercommunality"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{9}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalite",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "intercommunality_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intercommunalités",
+        "en": "List intercommunalities"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "intercommunalites"
+        ],
+        "query": {
+          "date": "input.date",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "iris_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les IRIS",
+        "en": "List IRIS"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "com": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "iris"
+        ],
+        "query": {
+          "date": "input.date",
+          "com": "input.com"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "iris_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un IRIS",
+        "en": "Get an IRIS"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{7}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "iris",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "iris_ascendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires qui contiennent un IRIS",
+        "en": "List the territories containing an IRIS"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9][0-9AB][0-9]{7}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Region",
+                    "Departement",
+                    "Arrondissement",
+                    "Commune",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "Canton",
+                    "CantonOuVille",
+                    "Intercommunalite",
+                    "UniteUrbaine2020",
+                    "ZoneDEmploi2020"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "iris",
+          "input.code",
+          "ascendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "List countries"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "pays"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un pays",
+        "en": "Get a country"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^99[0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "pays",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans un pays",
+        "en": "List the territories included in a country"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^99[0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Territoire"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "pays",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'un pays",
+        "en": "List the predecessors of a country"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^99[0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "pays",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'un pays",
+        "en": "List the successors of a country"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^99[0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "pays",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_district_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter un quartier prioritaire de la politique de la ville 2024",
+        "en": "Get a 2024 priority urban district"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QN(0[013-8][0-9]|02[0-9AB]|09[0-5]|97[1-9]|98[1-9])\\d{2}[NMI]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "quartierPrioritaireDeLaPolitiqueDeLaVille2024",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_district_intersection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires liés à un quartier prioritaire de la politique de la ville 2024",
+        "en": "List the territories linked to a 2024 priority urban district"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^QN(0[013-8][0-9]|02[0-9AB]|09[0-5]|97[1-9]|98[1-9])\\d{2}[NMI]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Canton",
+                    "CantonOuVille",
+                    "Arrondissement",
+                    "ArrondissementMunicipal",
+                    "Departement",
+                    "Pays",
+                    "Region",
+                    "Intercommunalite",
+                    "District",
+                    "AireDAttractionDesVilles2020",
+                    "BassinDeVie2022",
+                    "CollectiviteDOutreMer",
+                    "CirconscriptionTerritoriale",
+                    "Iris",
+                    "QuartierPrioritaireDeLaPolitiqueDeLaVille2024",
+                    "ZoneDEmploi2020",
+                    "UniteUrbaine2020",
+                    "Territoire"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "quartierPrioritaireDeLaPolitiqueDeLaVille2024",
+          "input.code",
+          "intersections"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_district_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les quartiers prioritaires de la politique de la ville 2024",
+        "en": "List 2024 priority urban districts"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "quartiersPrioritairesDeLaPolitiqueDeLaVille2024"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une région",
+        "en": "Get a region"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "region",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une région",
+        "en": "List the territories included in a region"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "Arrondissement",
+                    "ArrondissementMunicipal",
+                    "Departement",
+                    "Canton",
+                    "CantonOuVille"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filtre_nom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "region",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type",
+          "filtreNom": "input.filtre_nom"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_predecessor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prédécesseurs d'une région",
+        "en": "List the predecessors of a region"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "region",
+          "input.code",
+          "precedents"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_projection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projections d'une région à une date",
+        "en": "List the projections of a region at a date"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_projection": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "region",
+          "input.code",
+          "projetes"
+        ],
+        "query": {
+          "date": "input.date",
+          "dateProjection": "input.date_projection"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_successor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les successeurs d'une région",
+        "en": "List the successors of a region"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{2}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "region",
+          "input.code",
+          "suivants"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions",
+        "en": "List regions"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "regions"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_unit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une unité urbaine 2020",
+        "en": "Get a 2020 urban unit"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([0-9][0-9A-Z][0-9]{3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "uniteUrbaine2020",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_unit_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une unité urbaine 2020",
+        "en": "List the territories included in a 2020 urban unit"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([0-9][0-9A-Z][0-9]{3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "Arrondissement",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "uniteUrbaine2020",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_unit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les unités urbaines 2020",
+        "en": "List 2020 urban units"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "unitesUrbaines2020"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employment_zone_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une zone d'emploi 2020",
+        "en": "Get a 2020 employment zone"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "zoneDEmploi2020",
+          "input.code"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employment_zone_descendant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les territoires inclus dans une zone d'emploi 2020",
+        "en": "List the territories included in a 2020 employment zone"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Commune",
+                    "CommuneAssociee",
+                    "CommuneDeleguee",
+                    "Iris",
+                    "Arrondissement",
+                    "ArrondissementMunicipal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "zoneDEmploi2020",
+          "input.code",
+          "descendants"
+        ],
+        "query": {
+          "date": "input.date",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employment_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones d'emploi 2020",
+        "en": "List 2020 employment zones"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$|\\*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geo",
+          "zonesDEmploi2020"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

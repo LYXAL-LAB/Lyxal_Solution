@@ -1,0 +1,56 @@
+{
+  "id": "insee_series",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.insee_series.name",
+    "description": "connect.insee_series.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://portail-api.insee.fr/catalog/api/eebab65a-9aef-4da5-bab6-5a9aefeda552/doc",
+  "hosts": {
+    "exact": [
+      "api.insee.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.insee.fr/series/BDM",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "installation"
+  },
+  "test": {
+    "operation": "structure_get"
+  },
+  "services": [
+    {
+      "id": "series",
+      "labels": {
+        "fr": "Séries chronologiques",
+        "en": "Time series"
+      }
+    },
+    {
+      "id": "dataflows",
+      "labels": {
+        "fr": "Regroupements thématiques",
+        "en": "Thematic groups"
+      }
+    },
+    {
+      "id": "structures",
+      "labels": {
+        "fr": "Métadonnées structurelles",
+        "en": "Structural metadata"
+      }
+    }
+  ]
+}

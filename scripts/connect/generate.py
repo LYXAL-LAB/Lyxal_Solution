@@ -2113,6 +2113,11 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
         # longueur
         ctx.note("inputs", f"{where} : format {fmt} contredit par l'exemple, écarté")
         fmt = None
+    if fmt in ("date", "date-time") and ctx.spec and name in ctx.spec.plain_names:
+        # Filtre écrit « opérateur.valeur » sur une colonne de date ([inputs] plain, lot C3 :
+        # tables PostgREST de la BDNB, « gte.2020-01-01 ») : texte libre, format écarté
+        ctx.note("inputs", f"{where} : format {fmt} écarté (réglages [inputs] plain)")
+        fmt = None
     if fmt is None and not low and ctx.empty_strings and ctx.in_body and not where.endswith("[]"):
         # Champ facultatif d'un corps d'écriture sans longueur minimale ([inputs]
         # empty_strings) : « "" » efface la valeur chez le fournisseur ; seule la longueur
@@ -2182,6 +2187,11 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
     kind = schema.get("type")
     if kind is None and "properties" in schema:
         kind = "object"
+    if kind == "date":
+        # « type: date » (type inconnu d'OpenAPI, dates de projection de l'API Métadonnées de
+        # l'Insee, lot C3) : lu comme un texte au format date, jamais comme une valeur sans type
+        kind, schema = "string", {**schema, "type": "string", "format": "date"}
+        ctx.note("inputs", f"{where} : type date de la spécification lu comme un texte au format date")
     enum = [v for v in schema.get("enum") or [] if v is not None]
     if schema.get("enum") is not None and None in schema["enum"]:
         nullable = True
@@ -3172,6 +3182,28 @@ class Generator:
             fixed[lower] = value
         return fixed
 
+    def form_object_query(self, parameter: dict, flat: dict, where_label: str, fields: dict, query: dict, model: dict) -> None:
+        """Paramètre de requête objet de style `form` éclaté ([inputs] form_objects) : une entrée et
+        un paramètre de requête par membre simple déclaré, au nom du membre (`GEO=DEP-44`)."""
+        original = parameter["name"]
+        for member, sub in (flat.get("properties") or {}).items():
+            sub_flat = self.spec.flatten(sub)[0]
+            if sub_flat.get("type") in ("object", "array", None) or "properties" in sub_flat:
+                self.ctx.note("inputs", f"{where_label} : membre {member} de l'objet {original} non simple non repris")
+                continue
+            name = snake(member)
+            if name in fields or member in query:
+                self.ctx.note("inputs", f"{where_label} : entrée {name} déjà prise, membre {member} de l'objet {original} non repris")
+                continue
+            steps, nullable = pipeline(self.ctx, sub, member, f"{where_label}.{name}")
+            entry = {"pipeline": steps}
+            if nullable:
+                entry["nullable"] = True
+            fields[name] = entry
+            query[member] = f"input.{name}"
+            model["query"][member] = name
+        self.ctx.note("inputs", f"{where_label} : objet {original} éclaté en paramètres de requête (réglages [inputs] form_objects)")
+
     def deep_query(self, parameter: dict, field_name: str, where_label: str, fields: dict, query: dict, model: dict) -> None:
         """Paramètre de requête `deepObject` en clés à crochets ([inputs] deep_object) : liste de
         valeurs simples en `nom[]` (paramètre répété), objet en `nom[membre]` (une entrée
@@ -3350,6 +3382,7 @@ class Generator:
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
         comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
+        form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
@@ -3396,6 +3429,13 @@ class Generator:
                 # liste en « nom[] » (répétée), objet en « nom[clé] » (une entrée nom_clé par
                 # membre simple), forme simple d'une union en « nom »
                 self.deep_query(parameter, inputs[(where, original)], where_label, fields, query, model)
+                continue
+            if where == "query" and form_objects and resolved.get("type") == "object" and resolved.get("properties") \
+                    and parameter.get("style", "form") == "form" and parameter.get("explode", True) is not False:
+                # Objet de style form éclaté ([inputs] form_objects, lot C3 : filtres de Melodi) :
+                # chaque membre simple déclaré est un paramètre de requête à son nom ; un membre
+                # non déclaré (additionalProperties) n'est pas une entrée
+                self.form_object_query(parameter, resolved, where_label, fields, query, model)
                 continue
             if where == "query" and resolved.get("type") == "object":
                 self.ctx.note("inputs", f"{where_label} : paramètre objet {original} (deepObject) non repris")

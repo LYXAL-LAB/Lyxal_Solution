@@ -1,0 +1,125 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur insee_melodi (lot C3 ; plan
+# §8.1 octies). API Melodi de l'Insee (catalogue des jeux de données, données filtrées, séries
+# par idBank, listes de codes), générée depuis la description OpenAPI 3.0 du portail des API de
+# l'Insee, puis relue (plan §6.3). Accès libre sans compte (plan « libre » du portail).
+#
+# Licence Ouverte 2.0 (déclarée par la description) : description recopiée dans
+# crates/lyxal_connect/specs/insee_melodi/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/insee_melodi
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+
+[connector]
+id = "insee_melodi"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://portail-api.insee.fr/catalog/api/a890b735-159c-4c91-90b7-35159c7c9126/doc"
+
+[source]
+path = "../../specs/insee_melodi/openapi.json"
+url = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/a890b735-159c-4c91-90b7-35159c7c9126/pages/ee625968-272a-4637-a259-68272aa63766/content (Melodi 1.13.1, lue le 2026-12-21)"
+download = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/a890b735-159c-4c91-90b7-35159c7c9126/pages/ee625968-272a-4637-a259-68272aa63766/content"
+license = "Licence Ouverte 2.0 (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/insee_melodi/LICENSE"
+
+# Plan « libre » du portail : aucun compte, aucune clé. Le plan « API Key » est réservé par
+# l'Insee à des partenaires institutionnels : non offert
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Réponses décrites en JSON et en XML : JSON demandé
+[headers]
+accept = "application/json"
+
+# Filtres déclarés de la lecture des données (GEO, maxResult) : objets de style form éclatés,
+# un paramètre de requête par membre déclaré. Les filtres par dimension propre à un jeu de
+# données (noms de paramètres libres) ne sont pas des entrées déclarables (ROADMAP)
+[inputs]
+form_objects = true
+
+[services.map]
+"Données" = "data"
+Catalogue = "catalog"
+"Référentiels" = "references"
+
+[services.labels.data]
+fr = "Données"
+en = "Data"
+
+[services.labels.catalog]
+fr = "Catalogue"
+en = "Catalogue"
+
+[services.labels.references]
+fr = "Référentiels"
+en = "Reference lists"
+
+[exclude]
+"GET /data/{id}/to-csv" = "données en CSV sans pagination (jusqu'à 100 000 observations dans un fichier) ; lecture par pages : data_list"
+"GET /file/{idDataset}/{idFichier}" = "fichier entier d'un jeu de données (ZIP, XLSX : au-delà de la taille de réponse permise)"
+
+# Corps entier rendu : observations, dimensions et pagination (paging) de la lecture des données
+[output.operations]
+data_list = {}
+series_get = {}
+catalog_dcat_get = {}
+
+# Page suivante : adresse complète rendue dans paging.next
+[pagination.operations]
+data_list = { style = "next_url", next = "/paging/next" }
+
+# Plan « libre » : 20 appels par seconde
+[rate_limit]
+per_second = 20
+level = "installation"
+
+[test]
+operation = "frequency_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+data_list = "Lire les données d'un jeu de données"
+dimension_list = "Lister les dimensions et modalités d'un jeu de données"
+series_get = "Consulter des séries par idBank"
+dataset_list = "Lister les jeux de données du catalogue"
+dataset_get = "Consulter les métadonnées d'un jeu de données"
+dataset_id_list = "Lister les identifiants des jeux de données"
+catalog_dcat_get = "Consulter le catalogue au format DCAT"
+code_list_list = "Lister les listes de codes"
+code_list_get = "Consulter une liste de codes"
+geo_object_type_list = "Lister les types d'objets géographiques"
+frequency_list = "Lister les fréquences"
+observation_status_list = "Lister les statuts d'observation"
+confidentiality_status_list = "Lister les statuts de confidentialité"
+
+[labels_en]
+data_list = "Read the data of a dataset"
+dimension_list = "List the dimensions and values of a dataset"
+series_get = "Get series by idBank"
+dataset_list = "List the datasets of the catalogue"
+dataset_get = "Get the metadata of a dataset"
+dataset_id_list = "List dataset identifiers"
+catalog_dcat_get = "Get the catalogue in DCAT format"
+code_list_list = "List code lists"
+code_list_get = "Get a code list"
+geo_object_type_list = "List geographic object types"
+frequency_list = "List frequencies"
+observation_status_list = "List observation statuses"
+confidentiality_status_list = "List confidentiality statuses"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /catalog/all" = "dataset_list"
+"GET /catalog/dcat" = "catalog_dcat_get"
+"GET /catalog/ids" = "dataset_id_list"
+"GET /catalog/{id}" = "dataset_get"
+"GET /data/series/{idbanks}" = "series_get"
+"GET /data/{id}" = "data_list"
+"GET /range/{id}" = "dimension_list"
+"GET /referentiel/frequences" = "frequency_list"
+"GET /referentiel/geo_object" = "geo_object_type_list"
+"GET /referentiel/obs_status_fr" = "observation_status_list"
+"GET /referentiel/statut_diffusion" = "confidentiality_status_list"
+"GET /rmes/listeCode/{id}" = "code_list_get"
+"GET /rmes/listesCodes" = "code_list_list"

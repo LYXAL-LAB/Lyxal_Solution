@@ -1,0 +1,92 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur insee_series (lot C3 ; plan
+# §8.1 octies). API « Séries chronologiques (BDM) » de l'Insee (Banque de données
+# macroéconomiques : indices et séries par idBank ou par regroupement thématique, dont les index
+# du bâtiment BT et des travaux publics TP ; métadonnées structurelles SDMX), générée depuis la
+# description OpenAPI 3.0 du portail des API de l'Insee, puis relue (plan §6.3). Accès libre sans
+# compte (plan « Api BDM » du portail). Réponses en SDMX-ML (XML), rendues en texte.
+#
+# Description sans licence déclarée : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/insee_series --spec <fichier>.json
+
+[connector]
+id = "insee_series"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://portail-api.insee.fr/catalog/api/eebab65a-9aef-4da5-bab6-5a9aefeda552/doc"
+
+[source]
+url = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/eebab65a-9aef-4da5-bab6-5a9aefeda552/pages/dac9f53b-b63d-4710-89f5-3bb63d071056/content (version V1, téléchargée le 2026-12-21, non recopiée)"
+download = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/eebab65a-9aef-4da5-bab6-5a9aefeda552/pages/dac9f53b-b63d-4710-89f5-3bb63d071056/content"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Plan « Api BDM » du portail : aucun compte, aucune clé
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Barre oblique finale de « /data/{dataflow}/ », gardée telle que la description l'écrit
+[paths]
+trailing_slash = true
+
+# Nombres d'observations déclarés en texte par la description : entiers positifs
+[inputs]
+integers = ["firstNObservations", "lastNObservations"]
+
+# Essai : liste de codes des périodicités (réponse courte), valeurs par défaut de la lecture des
+# métadonnées structurelles
+[inputs.defaults.structure_get]
+ressource = "codelist"
+identifiant = "CL_PERIODICITE"
+
+[services.map]
+"Series chronologiques" = "series"
+"Regroupements thematiques" = "dataflows"
+Metadonnees = "structures"
+
+[services.labels.series]
+fr = "Séries chronologiques"
+en = "Time series"
+
+[services.labels.dataflows]
+fr = "Regroupements thématiques"
+en = "Thematic groups"
+
+[services.labels.structures]
+fr = "Métadonnées structurelles"
+en = "Structural metadata"
+
+# Plan « Api BDM » : 100 appels par minute ; 1 par seconde (entier)
+[rate_limit]
+per_second = 1
+level = "installation"
+
+[test]
+operation = "structure_get"
+
+[cases]
+auth = "none"
+
+# Entrées du cas de la lecture des métadonnées (aucun exemple dans la description)
+[cases.input.structure_get]
+ressource = "codelist"
+identifiant = "CL_PERIODICITE"
+
+[labels_fr]
+series_get = "Consulter des séries par idBank"
+dataflow_series_list = "Lister les séries d'un regroupement thématique"
+dataflow_series_get = "Consulter des séries d'un regroupement thématique par clé de dimensions"
+structure_get = "Consulter des métadonnées structurelles"
+
+[labels_en]
+series_get = "Get series by idBank"
+dataflow_series_list = "List the series of a thematic group"
+dataflow_series_get = "Get series of a thematic group by dimension key"
+structure_get = "Get structural metadata"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /data/SERIES_BDM/{idbanks}" = "series_get"
+"GET /data/{dataflow}/" = "dataflow_series_list"
+"GET /data/{dataflow}/{cle}" = "dataflow_series_get"
+"GET /{ressource}/FR1/{identifiant}" = "structure_get"

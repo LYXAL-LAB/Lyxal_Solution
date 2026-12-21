@@ -1,0 +1,269 @@
+{
+  "operations": [
+    {
+      "id": "formation_appointment_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien de prise de rendez-vous avec un centre de formation",
+        "en": "Create an appointment link with a training center"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "formation",
+          "v1",
+          "appointment",
+          "generate-link"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "formation_appointment_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les liens de prise de rendez-vous de ses formations",
+        "en": "List the appointment links of your training courses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "formation",
+          "v1",
+          "appointment",
+          "links"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "links"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "formation_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des formations en alternance",
+        "en": "Search apprenticeship training courses"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -90,
+                  "max_value": 90
+                }
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -180,
+                  "max_value": 180
+                }
+              }
+            ]
+          },
+          "radius": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "target_diploma_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "romes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rncp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RNCP\\d{3,5}$"
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "formation",
+          "v1",
+          "search"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page_index": "input.page_index",
+          "latitude": "input.latitude",
+          "longitude": "input.longitude",
+          "radius": "input.radius",
+          "target_diploma_level": "input.target_diploma_level",
+          "romes": "input.romes",
+          "rncp": "input.rncp",
+          "include_archived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page_index",
+        "size": "input.page_size",
+        "start": 0
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "formation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une formation en alternance",
+        "en": "Get an apprenticeship training course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "formation",
+          "v1",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

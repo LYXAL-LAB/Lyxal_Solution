@@ -1,0 +1,135 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "openid"
+  ],
+  "input": {
+    "fond": "LODA_DATE",
+    "recherche": {
+      "champs": [
+        {
+          "criteres": [
+            {
+              "criteres": [
+                {
+                  "typeRecherche": "UN_DES_MOTS",
+                  "valeur": "soins",
+                  "operateur": "ET"
+                },
+                {
+                  "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP",
+                  "valeur": "fonction publique",
+                  "proximite": "3",
+                  "operateur": "ET"
+                }
+              ],
+              "operateur": "ET",
+              "proximite": 2,
+              "typeRecherche": "UN_DES_MOTS",
+              "valeur": "dispositions"
+            }
+          ],
+          "operateur": "ET",
+          "typeChamp": "TITLE"
+        }
+      ],
+      "filtres": [
+        {
+          "facette": "NATURE",
+          "valeurs": [
+            "LOI",
+            "ORDONNANCE",
+            "ARRETE"
+          ]
+        },
+        {
+          "facette": "DATE_SIGNATURE",
+          "dates": {
+            "start": "2015-01-01",
+            "end": "2018-31-01"
+          }
+        }
+      ],
+      "operateur": "ET",
+      "pageNumber": 1,
+      "pageSize": 10,
+      "secondSort": "ID",
+      "sort": "SIGNATURE_DATE_DESC",
+      "typePagination": "DEFAUT"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/dila/legifrance/lf-engine-app/search",
+    "query": {},
+    "body_json": {
+      "fond": "LODA_DATE",
+      "recherche": {
+        "champs": [
+          {
+            "criteres": [
+              {
+                "criteres": [
+                  {
+                    "typeRecherche": "UN_DES_MOTS",
+                    "valeur": "soins",
+                    "operateur": "ET"
+                  },
+                  {
+                    "typeRecherche": "TOUS_LES_MOTS_DANS_UN_CHAMP",
+                    "valeur": "fonction publique",
+                    "proximite": "3",
+                    "operateur": "ET"
+                  }
+                ],
+                "operateur": "ET",
+                "proximite": 2,
+                "typeRecherche": "UN_DES_MOTS",
+                "valeur": "dispositions"
+              }
+            ],
+            "operateur": "ET",
+            "typeChamp": "TITLE"
+          }
+        ],
+        "filtres": [
+          {
+            "facette": "NATURE",
+            "valeurs": [
+              "LOI",
+              "ORDONNANCE",
+              "ARRETE"
+            ]
+          },
+          {
+            "facette": "DATE_SIGNATURE",
+            "dates": {
+              "start": "2015-01-01",
+              "end": "2018-31-01"
+            }
+          }
+        ],
+        "operateur": "ET",
+        "pageNumber": 1,
+        "pageSize": 10,
+        "secondSort": "ID",
+        "sort": "SIGNATURE_DATE_DESC",
+        "typePagination": "DEFAUT"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

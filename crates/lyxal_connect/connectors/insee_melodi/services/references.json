@@ -1,0 +1,168 @@
+{
+  "operations": [
+    {
+      "id": "frequency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fréquences",
+        "en": "List frequencies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "referentiel",
+          "frequences"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "geo_object_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'objets géographiques",
+        "en": "List geographic object types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "referentiel",
+          "geo_object"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "observation_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts d'observation",
+        "en": "List observation statuses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "referentiel",
+          "obs_status_fr"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "confidentiality_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts de confidentialité",
+        "en": "List confidentiality statuses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "referentiel",
+          "statut_diffusion"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter une liste de codes",
+        "en": "Get a code list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rmes",
+          "listeCode",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes de codes",
+        "en": "List code lists"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rmes",
+          "listesCodes"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
