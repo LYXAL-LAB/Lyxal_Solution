@@ -1,0 +1,414 @@
+{
+  "operations": [
+    {
+      "id": "establishment_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des établissements",
+        "en": "Recherche multicritère d'établissements"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facette_champ": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nombre": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "debut": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "curseur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "siret"
+        ],
+        "query": {
+          "q": "input.q",
+          "date": "input.date",
+          "champs": "input.champs",
+          "masquerValeursNulles": "input.masquer_valeurs_nulles",
+          "facette.champ": "input.facette_champ",
+          "tri": "input.tri",
+          "nombre": "input.nombre",
+          "debut": "input.debut",
+          "curseur": "input.curseur"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "establishment_search_post",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des établissements (requête longue)",
+        "en": "Recherche multicritère d'établissements"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nombre": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "debut": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "curseur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facette_champ": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "siret"
+        ],
+        "body": {
+          "form": {
+            "q": "input.q",
+            "date": "input.date",
+            "champs": "input.champs",
+            "nombre": "input.nombre",
+            "debut": "input.debut",
+            "masquerValeursNulles": "input.masquer_valeurs_nulles",
+            "tri": "input.tri",
+            "curseur": "input.curseur",
+            "facette.champ": "input.facette_champ"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "succession_link_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des liens de succession d'établissements",
+        "en": "Recherche multicritère sur les liens de succession"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tri": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "successeur"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "nombre": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "debut": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "curseur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "siret",
+          "liensSuccession"
+        ],
+        "query": {
+          "q": "input.q",
+          "tri": "input.tri",
+          "nombre": "input.nombre",
+          "debut": "input.debut",
+          "curseur": "input.curseur"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "establishment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un établissement par son SIRET",
+        "en": "Recherche d'un établissement par son numéro Siret"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "siret",
+          "input.siret"
+        ],
+        "query": {
+          "date": "input.date",
+          "champs": "input.champs",
+          "masquerValeursNulles": "input.masquer_valeurs_nulles"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

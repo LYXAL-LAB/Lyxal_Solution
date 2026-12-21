@@ -264,6 +264,9 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(spec_watch.download_name("https://h.lyxal.test/schema.graphql?x=1", None), "schema.graphql")
         self.assertEqual(spec_watch.download_name("https://h.lyxal.test/api/spec", "../a/spec.yaml"), "spec.yaml")
         self.assertEqual(spec_watch.download_name("https://h.lyxal.test/a%2F..%2Fb", None), "spec.json")
+        # Adresse sans suffixe d'une description YAML ([source] suffix, lot C1 : INSEE Sirene)
+        self.assertEqual(spec_watch.download_name("https://h.lyxal.test/pages/1/content", None, ".yaml"), "spec.yaml")
+        self.assertEqual(spec_watch.download_name("https://h.lyxal.test/pages/1/content", None, ".exe"), "spec.json")
 
     def test_fetched_specification_is_compared(self):
         with tempfile.TemporaryDirectory() as temporary:

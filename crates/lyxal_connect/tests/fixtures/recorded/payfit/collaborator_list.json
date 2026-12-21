@@ -1,0 +1,198 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/collaborators",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "nextPageToken": "jeton-exemple",
+        "count": 2
+      },
+      "collaborators": [
+        {
+          "id": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+          "matricule": "ALICE-001",
+          "firstName": "Alice",
+          "lastName": "EtDupond",
+          "secondLastName": "Dupond",
+          "birthName": "Leroy",
+          "birthDate": "1987-04-14",
+          "startDateInCompany": "2020-01-15",
+          "managerId": null,
+          "teamName": null,
+          "gender": "female",
+          "nationalIdentificationNumber": null,
+          "nationalIdentificationType": null,
+          "socialSecurityNumber": "100000000000000",
+          "temporaryTechnicalNumber": null,
+          "terminationDate": null,
+          "nationality": "FR",
+          "countryOfBirth": "FRANCE",
+          "emails": [],
+          "phoneNumbers": [],
+          "addresses": [],
+          "contracts": [
+            {
+              "id": "5b59e7b282ddef55f860d322",
+              "startDate": "2022-03-25",
+              "endDate": null,
+              "status": "ACTIVE"
+            }
+          ]
+        },
+        {
+          "id": "6fe3a703-89f5-414d-8190-88f0d80435a4",
+          "matricule": null,
+          "firstName": "Bob",
+          "lastName": "Martin",
+          "secondLastName": null,
+          "birthName": null,
+          "birthDate": "1990-01-01",
+          "startDateInCompany": "2021-06-01",
+          "annualGrossSalary": 36000,
+          "managerId": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+          "teamName": "Engineer",
+          "gender": "male",
+          "nationalIdentificationNumber": "X1234567L",
+          "nationalIdentificationType": "nie",
+          "socialSecurityNumber": null,
+          "temporaryTechnicalNumber": null,
+          "terminationDate": "2023-07-21",
+          "nationality": null,
+          "countryOfBirth": null,
+          "emails": [
+            {
+              "email": "bob.martin@exemple.test",
+              "type": "professional"
+            }
+          ],
+          "phoneNumbers": [
+            {
+              "phoneNumber": "0123456789",
+              "type": "personal"
+            }
+          ],
+          "addresses": [
+            {
+              "address": "21 passage denebe",
+              "city": "Paris",
+              "postcode": "75001",
+              "country": "France",
+              "type": "personal"
+            }
+          ],
+          "contracts": [
+            {
+              "id": "5b59e7b282ddef55f860d323",
+              "startDate": "2022-03-25",
+              "endDate": "2022-08-25",
+              "status": "ARCHIVED"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "collaborators": [
+      {
+        "id": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+        "matricule": "ALICE-001",
+        "firstName": "Alice",
+        "lastName": "EtDupond",
+        "secondLastName": "Dupond",
+        "birthName": "Leroy",
+        "birthDate": "1987-04-14",
+        "startDateInCompany": "2020-01-15",
+        "managerId": null,
+        "teamName": null,
+        "gender": "female",
+        "nationalIdentificationNumber": null,
+        "nationalIdentificationType": null,
+        "socialSecurityNumber": "100000000000000",
+        "temporaryTechnicalNumber": null,
+        "terminationDate": null,
+        "nationality": "FR",
+        "countryOfBirth": "FRANCE",
+        "emails": [],
+        "phoneNumbers": [],
+        "addresses": [],
+        "contracts": [
+          {
+            "id": "5b59e7b282ddef55f860d322",
+            "startDate": "2022-03-25",
+            "endDate": null,
+            "status": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "id": "6fe3a703-89f5-414d-8190-88f0d80435a4",
+        "matricule": null,
+        "firstName": "Bob",
+        "lastName": "Martin",
+        "secondLastName": null,
+        "birthName": null,
+        "birthDate": "1990-01-01",
+        "startDateInCompany": "2021-06-01",
+        "annualGrossSalary": 36000,
+        "managerId": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+        "teamName": "Engineer",
+        "gender": "male",
+        "nationalIdentificationNumber": "X1234567L",
+        "nationalIdentificationType": "nie",
+        "socialSecurityNumber": null,
+        "temporaryTechnicalNumber": null,
+        "terminationDate": "2023-07-21",
+        "nationality": null,
+        "countryOfBirth": null,
+        "emails": [
+          {
+            "email": "bob.martin@exemple.test",
+            "type": "professional"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "phoneNumber": "0123456789",
+            "type": "personal"
+          }
+        ],
+        "addresses": [
+          {
+            "address": "21 passage denebe",
+            "city": "Paris",
+            "postcode": "75001",
+            "country": "France",
+            "type": "personal"
+          }
+        ],
+        "contracts": [
+          {
+            "id": "5b59e7b282ddef55f860d323",
+            "startDate": "2022-03-25",
+            "endDate": "2022-08-25",
+            "status": "ARCHIVED"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "jeton-exemple"
+  }
+}

@@ -1,0 +1,3153 @@
+{
+  "operations": [
+    {
+      "id": "consumption_addon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la consommation détaillée des options",
+        "en": "Get detailed add-on consumption"
+      },
+      "input": {
+        "fields": {
+          "addons": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bank_account_connection_verification",
+                          "bank_account_lookup_verification",
+                          "bank_account_verification",
+                          "company_verification",
+                          "company_de_verification",
+                          "company_it_verification",
+                          "document_analysis_verification",
+                          "document_trust_advanced_verification",
+                          "document_trust_standard_verification",
+                          "identity_document_verification",
+                          "identity_video_face_recognition_verification",
+                          "certified_identity_pvid",
+                          "identity_video_verification",
+                          "proof_of_address_verification",
+                          "watchlist_verification",
+                          "watchlist_legal_person_verification",
+                          "ongoing_monitoring",
+                          "advanced_electronic_seal",
+                          "advanced_electronic_signature",
+                          "advanced_electronic_signature_pre_verified",
+                          "archiving",
+                          "electronic_seal",
+                          "electronic_signature",
+                          "otp_sms",
+                          "qualified_electronic_signature_identity_verification",
+                          "qualified_electronic_signature_saved_identity"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumptions",
+          "addons"
+        ],
+        "query": {
+          "addons": "input.addons"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "addons"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "consumption_detail_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la consommation détaillée",
+        "en": "Get detailed consumption data"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "breakdown_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "organization",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workspace_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumptions",
+          "detail"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "from": "input.from",
+          "to": "input.to",
+          "breakdown_type": "input.breakdown_type",
+          "workspace_ids": "input.workspace_ids"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "detail"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "consumption_record_electronic_seal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la consommation des cachets électroniques",
+        "en": "List electronic seal consumption records"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumptions",
+          "records",
+          "electronic_seals"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "electronic_seals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "consumption_record_identification_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la consommation des identifications",
+        "en": "List identification consumption records"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumptions",
+          "records",
+          "identifications"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "identifications"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "consumption_record_invited_signer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la consommation des signataires invités",
+        "en": "List invited signer consumption records"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumptions",
+          "records",
+          "invited_signers"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "invited_signers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expériences personnalisées",
+        "en": "List custom experiences"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_experiences"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "custom_experiences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une expérience personnalisée",
+        "en": "Create a custom experience"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "landing_page_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "side_panel_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "background_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "button_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "text_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "text_button_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "disabled_notifications": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approver.expiration_date_reminder",
+                          "approver.canceled",
+                          "approver.expiration_date_updated",
+                          "approver.notified",
+                          "approver.approved",
+                          "approver.rejected",
+                          "approver.declined",
+                          "follower.approved",
+                          "follower.canceled",
+                          "follower.completed",
+                          "follower.expired",
+                          "follower.rejected",
+                          "follower.activated",
+                          "follower.signed",
+                          "follower.declined",
+                          "sender.approved",
+                          "sender.canceled",
+                          "sender.completed",
+                          "sender.rejected",
+                          "sender.signed",
+                          "sender.declined",
+                          "signer.expiration_date_reminder",
+                          "signer.canceled",
+                          "signer.completed",
+                          "signer.signed",
+                          "signer.expiration_date_updated",
+                          "signer.signature_requested",
+                          "signer.declined"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email_logo_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_header_text_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_footer_signature_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_expiration_text_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "recipients_activity_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "download_documents_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "document_navigation_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "redirect_urls": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "success": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "error": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "decline": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "embedded_preparation_navigation_bar": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "done_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "back_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "logo_layout": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "round",
+                    "original"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_experiences"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "landing_page_disabled": "input.landing_page_disabled",
+            "side_panel_disabled": "input.side_panel_disabled",
+            "background_color": "input.background_color",
+            "button_color": "input.button_color",
+            "text_color": "input.text_color",
+            "text_button_color": "input.text_button_color",
+            "disabled_notifications": "input.disabled_notifications",
+            "email_logo_disabled": "input.email_logo_disabled",
+            "email_header_text_disabled": "input.email_header_text_disabled",
+            "email_footer_signature_disabled": "input.email_footer_signature_disabled",
+            "email_expiration_text_disabled": "input.email_expiration_text_disabled",
+            "recipients_activity_disabled": "input.recipients_activity_disabled",
+            "download_documents_disabled": "input.download_documents_disabled",
+            "document_navigation_disabled": "input.document_navigation_disabled",
+            "redirect_urls": "input.redirect_urls",
+            "embedded_preparation_navigation_bar": "input.embedded_preparation_navigation_bar",
+            "logo_layout": "input.logo_layout",
+            "workspace_id": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une expérience personnalisée",
+        "en": "Get a custom experience"
+      },
+      "input": {
+        "fields": {
+          "custom_experience_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_experiences",
+          "input.custom_experience_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une expérience personnalisée",
+        "en": "Update a custom experience"
+      },
+      "input": {
+        "fields": {
+          "custom_experience_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "landing_page_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "side_panel_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "background_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "button_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "text_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "text_button_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(#[a-f0-9]{3}$)|(#[a-f0-9]{6}$)"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "disabled_notifications": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "approver.expiration_date_reminder",
+                          "approver.canceled",
+                          "approver.expiration_date_updated",
+                          "approver.notified",
+                          "approver.approved",
+                          "approver.rejected",
+                          "approver.declined",
+                          "follower.approved",
+                          "follower.canceled",
+                          "follower.completed",
+                          "follower.expired",
+                          "follower.rejected",
+                          "follower.activated",
+                          "follower.signed",
+                          "follower.declined",
+                          "sender.approved",
+                          "sender.canceled",
+                          "sender.completed",
+                          "sender.rejected",
+                          "sender.signed",
+                          "sender.declined",
+                          "signer.expiration_date_reminder",
+                          "signer.canceled",
+                          "signer.completed",
+                          "signer.signed",
+                          "signer.expiration_date_updated",
+                          "signer.signature_requested",
+                          "signer.declined"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email_logo_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_header_text_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_footer_signature_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email_expiration_text_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "recipients_activity_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "download_documents_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "document_navigation_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "redirect_urls": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "success": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "error": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "decline": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "embedded_preparation_navigation_bar": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "done_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "back_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "logo_layout": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "round",
+                    "original"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "custom_experiences",
+          "input.custom_experience_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "landing_page_disabled": "input.landing_page_disabled",
+            "side_panel_disabled": "input.side_panel_disabled",
+            "background_color": "input.background_color",
+            "button_color": "input.button_color",
+            "text_color": "input.text_color",
+            "text_button_color": "input.text_button_color",
+            "disabled_notifications": "input.disabled_notifications",
+            "email_logo_disabled": "input.email_logo_disabled",
+            "email_header_text_disabled": "input.email_header_text_disabled",
+            "email_footer_signature_disabled": "input.email_footer_signature_disabled",
+            "email_expiration_text_disabled": "input.email_expiration_text_disabled",
+            "recipients_activity_disabled": "input.recipients_activity_disabled",
+            "download_documents_disabled": "input.download_documents_disabled",
+            "document_navigation_disabled": "input.document_navigation_disabled",
+            "redirect_urls": "input.redirect_urls",
+            "embedded_preparation_navigation_bar": "input.embedded_preparation_navigation_bar",
+            "logo_layout": "input.logo_layout",
+            "workspace_id": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une expérience personnalisée",
+        "en": "Delete a custom experience"
+      },
+      "input": {
+        "fields": {
+          "custom_experience_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "custom_experiences",
+          "input.custom_experience_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_experience_logo_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le logo d'une expérience personnalisée",
+        "en": "Delete the logo of a custom experience"
+      },
+      "input": {
+        "fields": {
+          "custom_experience_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "custom_experiences",
+          "input.custom_experience_id",
+          "logo"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propriétés personnalisées",
+        "en": "List custom properties"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "list"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_properties"
+        ],
+        "query": {
+          "workspace_id": "input.workspace_id",
+          "type": "input.type",
+          "limit": "input.limit",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "custom_properties"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_property_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une propriété personnalisée",
+        "en": "Create a custom property"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "list"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "multiple_answer_allowed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "is_default": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "position": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "workspaces": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_properties"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "multiple_answer_allowed": "input.multiple_answer_allowed",
+            "default_value": "input.default_value",
+            "options": "input.options",
+            "workspaces": "input.workspaces"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_property_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une propriété personnalisée",
+        "en": "Get a custom property"
+      },
+      "input": {
+        "fields": {
+          "custom_property_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_properties",
+          "input.custom_property_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_property_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une propriété personnalisée",
+        "en": "Update a custom property"
+      },
+      "input": {
+        "fields": {
+          "custom_property_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "list"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "multiple_answer_allowed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "is_default": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "position": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "workspaces": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "custom_properties",
+          "input.custom_property_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "multiple_answer_allowed": "input.multiple_answer_allowed",
+            "default_value": "input.default_value",
+            "options": "input.options",
+            "workspaces": "input.workspaces"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "custom_property_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une propriété personnalisée",
+        "en": "Delete a custom property"
+      },
+      "input": {
+        "fields": {
+          "custom_property_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "custom_properties",
+          "input.custom_property_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List labels"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "labels"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "labels"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "label_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create a label"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "labels"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "label_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Get a label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "labels",
+          "input.label_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "label_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update a label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "labels",
+          "input.label_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "label_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete a label"
+      },
+      "input": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "labels",
+          "input.label_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "signature_request_label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'une demande de signature",
+        "en": "List the labels of a signature request"
+      },
+      "input": {
+        "fields": {
+          "signature_request_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "signature_requests",
+          "input.signature_request_id",
+          "labels"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "labels"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "signature_request_label_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Associer une étiquette à une demande de signature",
+        "en": "Associate a label with a signature request"
+      },
+      "input": {
+        "fields": {
+          "signature_request_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "signature_requests",
+          "input.signature_request_id",
+          "labels",
+          "input.label_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "signature_request_label_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une étiquette d'une demande de signature",
+        "en": "Remove a label from a signature request"
+      },
+      "input": {
+        "fields": {
+          "signature_request_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "signature_requests",
+          "input.signature_request_id",
+          "labels",
+          "input.label_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un utilisateur",
+        "en": "Create a user"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin",
+                    "member"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "de",
+                    "it",
+                    "nl",
+                    "es",
+                    "pl",
+                    "pt",
+                    "ro"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspaces": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'()-](?:[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'() -]*[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'()-])?$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'()-](?:[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'() -]*[0-9A-Za-zĄÀÁÂÃÄÅÇĆÈÉÊËĘÌÍÎÏŁÑŃÒÓÔÕÖŚÙÚÛÜÝŹŻąàáâãäåæçćèéêëęìíîïłñńòóôõöśùúûüýÿźżßĀāĂăĈĉĊċČčĎďĐđĒēĔĕĖėĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŽžſøØÆȘșȚț`'()-])?$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "nullable": true
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "role": "input.role",
+            "locale": "input.locale",
+            "workspaces": "input.workspaces",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "phone_number": "input.phone_number",
+            "job_title": "input.job_title"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_invitation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les invitations d'utilisateurs",
+        "en": "List user invitations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "invitations"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "invitations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_invitation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une invitation",
+        "en": "Get an invitation"
+      },
+      "input": {
+        "fields": {
+          "invitation_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "invitations",
+          "input.invitation_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un utilisateur",
+        "en": "Update a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "admin",
+                    "member"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "users",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "role": "input.role",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un utilisateur",
+        "en": "Delete a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "user_invitation_of_user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'invitation d'un utilisateur",
+        "en": "Get the invitation of a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "invitation"
+        ]
+      },
+      "output": {
+        "pointer": "/workspaces",
+        "key": "invitation"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Delete a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "List workspaces"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create a workspace"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "external_name": "input.external_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_default_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'espace de travail par défaut",
+        "en": "Get the default workspace"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "default"
+        ]
+      },
+      "output": {
+        "pointer": "/users",
+        "key": "default"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_default_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir l'espace de travail par défaut",
+        "en": "Mark a workspace as default"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "default"
+        ],
+        "body": {
+          "json": {
+            "workspace_id": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un espace de travail",
+        "en": "Get a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un espace de travail",
+        "en": "Update a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "external_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "workspaces",
+          "input.workspace_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "external_name": "input.external_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workspaces",
+          "input.workspace_id"
+        ],
+        "body": {
+          "json": {
+            "workspace_id": "input.body_workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Associer un utilisateur à un espace de travail",
+        "en": "Associate a user with a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un utilisateur d'un espace de travail",
+        "en": "Remove a user from a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

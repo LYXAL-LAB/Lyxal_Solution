@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple",
+    "begin_date": "2021-01-25",
+    "end_date": "2021-01-26"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/absences",
+    "query": {
+      "beginDate": "2021-01-25",
+      "endDate": "2021-01-26"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "nextPageToken": "jeton-exemple",
+        "count": 2
+      },
+      "absences": [
+        {
+          "id": "5f9b03f75a18101bd958591c",
+          "startDate": {
+            "date": "2020-01-01",
+            "moment": "beginning-of-day"
+          },
+          "endDate": {
+            "date": "2020-01-02",
+            "moment": "end-of-day"
+          },
+          "contractId": "5b59e7b282ddef55f860d322",
+          "type": "fr_conges_payes",
+          "status": "approved"
+        },
+        {
+          "id": "987654321",
+          "startDate": {
+            "date": "2020-01-03",
+            "moment": "beginning-of-day"
+          },
+          "endDate": {
+            "date": "2020-01-04",
+            "moment": "end-of-day"
+          },
+          "contractId": "5b59e7b282ddef55f860d323",
+          "type": "fr_conges_payes",
+          "status": "pending_approval"
+        }
+      ]
+    }
+  },
+  "output": {
+    "absences": [
+      {
+        "id": "5f9b03f75a18101bd958591c",
+        "startDate": {
+          "date": "2020-01-01",
+          "moment": "beginning-of-day"
+        },
+        "endDate": {
+          "date": "2020-01-02",
+          "moment": "end-of-day"
+        },
+        "contractId": "5b59e7b282ddef55f860d322",
+        "type": "fr_conges_payes",
+        "status": "approved"
+      },
+      {
+        "id": "987654321",
+        "startDate": {
+          "date": "2020-01-03",
+          "moment": "beginning-of-day"
+        },
+        "endDate": {
+          "date": "2020-01-04",
+          "moment": "end-of-day"
+        },
+        "contractId": "5b59e7b282ddef55f860d323",
+        "type": "fr_conges_payes",
+        "status": "pending_approval"
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "jeton-exemple"
+  }
+}

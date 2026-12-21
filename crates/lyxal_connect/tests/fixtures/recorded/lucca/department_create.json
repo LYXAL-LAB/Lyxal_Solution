@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "departments.readwrite"
+  ],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "remote_id": "FIN",
+    "is_archived": false,
+    "name": "Finances",
+    "manager": {
+      "id": "416"
+    },
+    "sort_order": 2
+  },
+  "request": {
+    "method": "POST",
+    "path": "/lucca-api/departments",
+    "query": {},
+    "body_json": {
+      "remoteId": "FIN",
+      "isArchived": false,
+      "name": "Finances",
+      "manager": {
+        "id": "416"
+      },
+      "sortOrder": 2
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "32",
+      "type": "department",
+      "url": "https://example.ilucca.net/lucca-api/departments/32",
+      "name": "Finances",
+      "description": null,
+      "remoteId": "FIN",
+      "isArchived": false,
+      "parent": null,
+      "level": 1,
+      "manager": {
+        "id": "416",
+        "type": "employee",
+        "url": "https://example.ilucca.net/lucca-api/employees/416"
+      },
+      "sortOrder": 2,
+      "owningApplication": null,
+      "links": {
+        "activeEmployees": {
+          "href": "https://example.ilucca.net/lucca-api/employees?applicableJobPosition.department.id=32"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "id": "32",
+    "type": "department",
+    "url": "https://example.ilucca.net/lucca-api/departments/32",
+    "name": "Finances",
+    "description": null,
+    "remoteId": "FIN",
+    "isArchived": false,
+    "parent": null,
+    "level": 1,
+    "manager": {
+      "id": "416",
+      "type": "employee",
+      "url": "https://example.ilucca.net/lucca-api/employees/416"
+    },
+    "sortOrder": 2,
+    "owningApplication": null,
+    "links": {
+      "activeEmployees": {
+        "href": "https://example.ilucca.net/lucca-api/employees?applicableJobPosition.department.id=32"
+      }
+    },
+    "embedded": {}
+  }
+}

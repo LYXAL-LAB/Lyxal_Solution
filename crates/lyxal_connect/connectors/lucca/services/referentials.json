@@ -1,0 +1,1018 @@
+{
+  "operations": [
+    {
+      "id": "job_qualification_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les qualifications",
+        "en": "List job qualifications"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "rank": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "profession_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "id",
+                          "+id",
+                          "-id",
+                          "name",
+                          "+name",
+                          "-name",
+                          "rank",
+                          "+rank",
+                          "-rank",
+                          "profession",
+                          "+profession",
+                          "-profession"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "job-qualifications"
+        ],
+        "query": {
+          "include": "input.include",
+          "rank": "input.rank",
+          "profession.id": "input.profession_id",
+          "search": "input.search",
+          "sort": "input.sort",
+          "page": "input.page",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "job_qualifications"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_qualification_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une qualification",
+        "en": "Retrieve a job qualification"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "job-qualifications",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "occupation_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories socioprofessionnelles",
+        "en": "List occupation categories"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "business_establishments_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "occupation-categories"
+        ],
+        "query": {
+          "include": "input.include",
+          "businessEstablishments.id": "input.business_establishments_id",
+          "search": "input.search",
+          "page": "input.page",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "occupation_categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "occupation_category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie socioprofessionnelle",
+        "en": "Retrieve an occupation category"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "occupation-categories",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "profession_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les métiers",
+        "en": "List professions"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "professions"
+        ],
+        "query": {
+          "include": "input.include",
+          "page": "input.page",
+          "limit": "input.limit",
+          "isArchived": "input.is_archived"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "professions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "profession_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un métier",
+        "en": "Retrieve a profession"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "professions",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_time_arrangement_list",
+      "effect": "read",
+      "scopes": [
+        "working-time-arrangements.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les aménagements du temps de travail",
+        "en": "List working time arrangements"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "working-time-arrangements"
+        ],
+        "query": {
+          "include": "input.include",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next/href"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "working_time_arrangements"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_time_arrangement_get",
+      "effect": "read",
+      "scopes": [
+        "working-time-arrangements.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un aménagement du temps de travail",
+        "en": "Retrieve a working time arrangement"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "working-time-arrangements",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

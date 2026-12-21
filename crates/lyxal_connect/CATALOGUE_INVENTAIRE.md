@@ -347,21 +347,21 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 73 | google-play | Développement, hébergement, supervision | OAuth2 | [Discovery](https://www.googleapis.com/discovery/v1/apis) ✓ | — | 2 : NG PD |  | faible | V1 (google) |
 | 74 | Microsoft Graph Security | Autre | OAuth2 | [msgraph-metadata](https://github.com/microsoftgraph/msgraph-metadata) ✓ (18 094 op.) | — | 2 : N8 PD |  | faible | V1 (microsoft) |
 | 75 | Microsoft Intune | Développement, hébergement, supervision | — | [msgraph-metadata](https://github.com/microsoftgraph/msgraph-metadata) ✓ (18 094 op.) | — | 2 : MK NG |  | faible | V1 (microsoft) |
-| 76 | PayFit | Paie, RH, temps, recrutement | OAuth2 | à confirmer | webhooks | 2 : MK NG |  | très fort | C1 |
-| 77 | Plateformes agréées (norme AFNOR XP Z12-013) | Facturation, devis, facturation électronique | OAuth2 (selon la plateforme) | API normalisée par la norme XP Z12-013 (à confirmer) : un connecteur générique pour les plateformes qui la suivent | selon la plateforme | 0 : — |  | très fort | C1 |
-| 78 | Lucca | Paie, RH, temps, recrutement | — | à confirmer | webhooks | 1 : PD |  | très fort | C1 |
-| 79 | Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | Swagger par API sur PISTE (https://piste.gouv.fr/) | — | 0 : — |  | très fort | C1 |
-| 80 | Yousign | Signature électronique | — | OpenAPI téléchargeable (à confirmer) | X-Yousign-Signature-256 | 1 : MK |  | très fort | C1 |
-| 81 | Portail public de facturation (annuaire) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) | Swagger sur PISTE (à confirmer) | — | 0 : — |  | très fort | C1 |
-| 82 | Dropcontact | CRM, ventes, prospection | clé/jeton | à confirmer | — | 5 : MK N8 NG PD ZP | 2116 | très fort | C1 |
-| 83 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 |
-| 84 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 |
-| 85 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C1 |
-| 86 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C1 |
-| 87 | noCRM.io | CRM, ventes, prospection | clé/jeton | à confirmer | webhooks | 4 : MK NG PD ZP | 636 | très fort | C1 |
-| 88 | Sellsy | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials | OpenAPI v2 (Redoc, à confirmer) | — ; webhooks (NG) | 4 : MK NG PD ZP | 702 | très fort | C1 |
-| 89 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI publiée (à confirmer) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C1 |
-| 90 | INSEE Sirene | Administration, données publiques, entreprises | clé (portail API INSEE) | OpenAPI publiée (à confirmer) | — | 0 : — |  | très fort | C1 |
+| 76 | PayFit | Paie, RH, temps, recrutement | OAuth2 | [OpenAPI Partner](https://developers.payfit.io/openapi/partner-api.json) ✓ (30 op. dont 1 propre ; 3 exclues) | webhooks | 2 : MK NG |  | très fort | C1 (payfit) |
+| 77 | Plateformes agréées (norme AFNOR XP Z12-013) | Facturation, devis, facturation électronique | OAuth2 (selon la plateforme) | API normalisée par la norme XP Z12-013 (à confirmer) : un connecteur générique pour les plateformes qui la suivent | selon la plateforme | 0 : — |  | très fort | C1 reporté : norme AFNOR XP Z12-013 payante, texte de la norme nécessaire |
+| 78 | Lucca | Paie, RH, temps, recrutement | — | [OpenAPI 2024-11-01](https://developers.luccasoftware.com/openapi-specs/lucca-api@2024-11-01.json) ✓ (Apache 2.0 ; 76 op. dont 1 propre ; 3 exclues) | webhooks | 1 : PD |  | très fort | C1 (lucca) |
+| 79 | Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | Swagger par API sur PISTE (https://piste.gouv.fr/) | — | 0 : — |  | très fort | C1 reporté : Swagger sur PISTE seulement, compte PISTE et compte technique Chorus Pro de qualification nécessaires |
+| 80 | Yousign | Signature électronique | — | [OpenAPI v3](https://developers.youtrust.com/openapi/public-api-v3.json) ✓ (162 op. ; 16 exclues) | X-Yousign-Signature-256 | 1 : MK |  | très fort | C1 (yousign) |
+| 81 | Portail public de facturation (annuaire) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) | Swagger sur PISTE (à confirmer) | — | 0 : — |  | très fort | C1 reporté : Swagger sur PISTE seulement, compte PISTE nécessaire |
+| 82 | Dropcontact | CRM, ventes, prospection | clé/jeton | [OpenAPI](https://developer.dropcontact.com/openapi.json) ✓ (6 op.) | — | 5 : MK N8 NG PD ZP | 2116 | très fort | C1 (dropcontact) |
+| 83 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 reporté : portail développeur sur inscription, description non publique |
+| 84 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 reporté : portail API (Azure APIM) sur inscription, description non publique |
+| 85 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C1 reporté : pas de description OpenAPI (JSON-RPC et JSON-2, modèles propres à chaque base), connecteur écrit à la main dans un plan propre |
+| 86 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C1 reporté : portail développeur inaccessible (403), Sage 50 et Sage 100 sans API publique |
+| 87 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C1 reporté : aucune description lisible par machine |
+| 88 | Sellsy | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials | [OpenAPI v2](https://docs.sellsy.com/api/v2/dist/sellsy.v2.latest.yaml) ✓ (449 op. décrites) | — ; webhooks (NG) | 4 : MK NG PD ZP | 702 | très fort | C1 bis : reporté au lot suivant (taille du lot) |
+| 89 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI par groupe de ressources (684 groupes, ≈ 2 370 chemins) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C1 bis : reporté (plus de 3 000 opérations, PR propre avec périmètre [scope]) |
+| 90 | INSEE Sirene | Administration, données publiques, entreprises | clé (portail API INSEE) | [OpenAPI Sirene 3.11](https://api-apimanager.insee.fr/) ✓ (8 op.) | — | 0 : — |  | très fort | C1 (insee_sirene) |
 | 91 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | OpenAPI par API (à confirmer) | — | 0 : — |  | très fort | C2 |
 | 92 | Silae | Paie, RH, temps, recrutement | OAuth2 | à confirmer | — | 0 : — |  | très fort | C2 |
 | 93 | Ringover | Téléphonie, SMS, centre d'appels | clé/jeton | OpenAPI (à confirmer) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C2 |

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple",
+    "date": "202401"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/collaborators/meal-vouchers",
+    "query": {
+      "date": "202401"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "nextPageToken": "jeton-exemple",
+        "count": 2
+      },
+      "mealVouchers": [
+        {
+          "collaboratorId": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+          "vouchersCount": 10,
+          "voucherAmount": 8.5,
+          "dayOffEligibility": false,
+          "voucherCompanyPartAmount": 4.5,
+          "voucherEmployeePartAmount": 4
+        },
+        {
+          "collaboratorId": "6fe3a703-89f5-414d-8190-88f0d80435a4",
+          "vouchersCount": 15,
+          "voucherAmount": 9,
+          "dayOffEligibility": true,
+          "voucherCompanyPartAmount": 3,
+          "voucherEmployeePartAmount": 6
+        }
+      ]
+    }
+  },
+  "output": {
+    "meal_vouchers": [
+      {
+        "collaboratorId": "6fe3a703-89f5-414d-8190-88f0d80435a3",
+        "vouchersCount": 10,
+        "voucherAmount": 8.5,
+        "dayOffEligibility": false,
+        "voucherCompanyPartAmount": 4.5,
+        "voucherEmployeePartAmount": 4
+      },
+      {
+        "collaboratorId": "6fe3a703-89f5-414d-8190-88f0d80435a4",
+        "vouchersCount": 15,
+        "voucherAmount": 9,
+        "dayOffEligibility": true,
+        "voucherCompanyPartAmount": 3,
+        "voucherEmployeePartAmount": 6
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "jeton-exemple"
+  }
+}

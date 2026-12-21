@@ -1,0 +1,212 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur payfit (lot C1 ; plan §8.2).
+# API Partner de PayFit (partner-api.payfit.com), générée depuis la description OpenAPI publiée par
+# PayFit, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/payfit --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+# Opération écrite à la main, gardée par la régénération : essai et « qui suis-je » (entreprise
+# de config.company_id, réponse propre ; functions/payfit.surql)
+keep = ["company_whoami"]
+
+[connector]
+id = "payfit"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://developers.payfit.io/reference/get_company"
+
+[source]
+url = "https://developers.payfit.io/openapi/partner-api.json (téléchargée le 2026-12-21, non recopiée)"
+download = "https://developers.payfit.io/openapi/partner-api.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+Company = "company"
+Contract = "contracts"
+Collaborator = "collaborators"
+Absences = "absences"
+
+[services.labels.company]
+fr = "Entreprise"
+en = "Company"
+
+[services.labels.contracts]
+fr = "Contrats"
+en = "Contracts"
+
+[services.labels.collaborators]
+fr = "Collaborateurs"
+en = "Collaborators"
+
+[services.labels.absences]
+fr = "Absences"
+en = "Absences"
+
+# Clé d'API d'un client PayFit (Bearer), créée par un administrateur avec ses portées. L'OAuth 2.0
+# des partenaires n'est pas offert (programme partenaire ; compte extérieur lisible seulement par
+# l'introspection, qui demande le jeton dans le corps) : reporté
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+[exclude]
+"POST /companies/{companyId}/billing-declarations" = "réservée aux partenaires PayFit (OAuth 2.0 partenaire non offert)"
+"POST /companies/{companyId}/contracts-fr/{contractId}/regularization" = "réservée aux partenaires PayFit (OAuth 2.0 partenaire non offert)"
+
+# Listes paginées par jeton : nextPageToken (paramètre) et meta.nextPageToken (réponse ; la
+# description ne déclare meta que dans ses exemples)
+[pagination.default]
+style = "page_token"
+param = "nextPageToken"
+next = "/meta/nextPageToken"
+
+# Débit documenté (guide « Rate limits ») : 50 lectures et 20 écritures par seconde pour
+# l'application cliente (429 sinon) ; le plus bas des deux retenu
+[rate_limit]
+per_second = 20
+level = "connection"
+
+# Essai et « qui suis-je » écrits à la main (functions/payfit.surql) : entreprise de la connexion,
+# config.company_id saisi à la création (identifiant rendu par l'introspection de PayFit)
+
+# Bulletins de paie et documents (PDF), fichiers de paiement et écritures comptables
+# (application/octet-stream) : sortie binaire { size, content_type, content_base64 }
+[output]
+binary = true
+
+[test]
+operation = "company_whoami"
+
+[whoami]
+operation = "company_whoami"
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description : adresses électroniques et numéro de sécurité sociale remplacés par
+# des valeurs fictives (aucune donnée personnelle dans les cas)
+[cases.replace]
+"alice@corp.com" = "alice.dupond@exemple.test"
+"alice@dupond.com" = "alice.dupond@exemple.test"
+"bob@martin.com" = "bob.martin@exemple.test"
+"285057800608436" = "100000000000000"
+"1 RUE DE SAINT PETERSBOURG" = "1 RUE DE L'EXEMPLE"
+
+# Périodes de paie (AAAAMM) : la description n'en donne pas d'exemple
+[cases.input.accounting_get]
+date = "202401"
+
+[cases.input.accounting_v2_get]
+date = "202401"
+
+[cases.input.contract_time_list]
+date = "202401"
+
+[cases.input.meal_voucher_list]
+date = "202401"
+
+[cases.input.payment_file_get]
+date = "202401"
+
+[cases.input.payroll_status_get]
+date = "202401"
+
+# Libellés anglais relus : drapeaux de pays retirés des résumés (la portée géographique est dans
+# le nom de l'opération, suffixe _fr)
+[labels_en]
+absence_list = "List absences"
+absence_create = "Create a validated absence"
+absence_cancel = "Cancel an absence"
+collaborator_list = "List collaborators"
+collaborator_create = "Create a collaborator"
+meal_voucher_list = "List collaborators' meal vouchers (France)"
+collaborator_get = "Get a collaborator"
+payslip_get = "Get a collaborator's payslip"
+payslip_list = "List a collaborator's payslips"
+upcoming_net_pay_get = "Get a collaborator's upcoming net pay"
+company_fr_get = "Get the company (France)"
+company_get = "Get the company"
+accounting_get = "Get accounting data (France)"
+accounting_v2_get = "Get accounting data v2 (France)"
+auto_enrolment_document_list = "Get auto-enrolment documents (United Kingdom)"
+document_get = "Get a company document"
+health_insurance_contract_list = "List health insurance contracts (France)"
+income_tax_document_list = "Get income tax documents (United Kingdom)"
+payment_file_get = "Get the payment file"
+payroll_status_get = "Get the payroll status"
+provident_fund_contract_list = "List provident fund contracts (France)"
+contract_create = "Create a contract (France)"
+contract_list = "List contracts"
+contract_fr_list = "List contracts (France)"
+contract_fr_get = "Get a contract (France)"
+contract_health_insurance_update = "Update the health insurance of a contract (France)"
+contract_provident_fund_update = "Update the provident fund of a contract (France)"
+contract_time_list = "List worked time by contract (France)"
+contract_get = "Get a contract"
+
+[labels_fr]
+absence_list = "Lister les absences"
+absence_create = "Créer une absence validée"
+absence_cancel = "Annuler une absence"
+collaborator_list = "Lister les collaborateurs"
+collaborator_create = "Créer un collaborateur"
+meal_voucher_list = "Lister les titres-restaurant des collaborateurs (France)"
+collaborator_get = "Lire un collaborateur"
+payslip_get = "Lire un bulletin de paie d'un collaborateur"
+payslip_list = "Lister les bulletins de paie d'un collaborateur"
+upcoming_net_pay_get = "Lire le prochain salaire net d'un collaborateur"
+company_fr_get = "Lire l'entreprise (France)"
+company_get = "Lire l'entreprise"
+accounting_get = "Lire les données comptables (France)"
+accounting_v2_get = "Lire les données comptables v2 (France)"
+auto_enrolment_document_list = "Lire les documents d'adhésion automatique à la retraite (Royaume-Uni)"
+document_get = "Lire un document de l'entreprise"
+health_insurance_contract_list = "Lister les contrats de mutuelle (France)"
+income_tax_document_list = "Lire les documents d'impôt sur le revenu (Royaume-Uni)"
+payment_file_get = "Lire le fichier de paiement"
+payroll_status_get = "Lire l'état de la paie"
+provident_fund_contract_list = "Lister les contrats de prévoyance (France)"
+contract_create = "Créer un contrat (France)"
+contract_list = "Lister les contrats"
+contract_fr_list = "Lister les contrats (France)"
+contract_fr_get = "Lire un contrat (France)"
+contract_health_insurance_update = "Modifier la mutuelle d'un contrat (France)"
+contract_provident_fund_update = "Modifier la prévoyance d'un contrat (France)"
+contract_time_list = "Lister le temps travaillé par contrat (France)"
+contract_get = "Lire un contrat"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /companies/{companyId}/absences/{absenceId}" = "absence_cancel"
+"GET /companies-fr/{companyId}" = "company_fr_get"
+"GET /companies/{companyId}" = "company_get"
+"GET /companies/{companyId}/absences" = "absence_list"
+"GET /companies/{companyId}/accounting" = "accounting_get"
+"GET /companies/{companyId}/accounting-v2" = "accounting_v2_get"
+"GET /companies/{companyId}/auto-enrolment-documents" = "auto_enrolment_document_list"
+"GET /companies/{companyId}/collaborators" = "collaborator_list"
+"GET /companies/{companyId}/collaborators/meal-vouchers" = "meal_voucher_list"
+"GET /companies/{companyId}/collaborators/{collaboratorId}" = "collaborator_get"
+"GET /companies/{companyId}/collaborators/{collaboratorId}/contracts/{contractId}/payslips/{payslipId}" = "payslip_get"
+"GET /companies/{companyId}/collaborators/{collaboratorId}/payslips" = "payslip_list"
+"GET /companies/{companyId}/collaborators/{collaboratorId}/upcoming-net-pay" = "upcoming_net_pay_get"
+"GET /companies/{companyId}/contracts" = "contract_list"
+"GET /companies/{companyId}/contracts-fr" = "contract_fr_list"
+"GET /companies/{companyId}/contracts-fr/{contractId}" = "contract_fr_get"
+"GET /companies/{companyId}/contracts/time" = "contract_time_list"
+"GET /companies/{companyId}/contracts/{contractId}" = "contract_get"
+"GET /companies/{companyId}/documents/{documentId}" = "document_get"
+"GET /companies/{companyId}/health-insurance-contracts" = "health_insurance_contract_list"
+"GET /companies/{companyId}/income-taxes-documents" = "income_tax_document_list"
+"GET /companies/{companyId}/payment-files" = "payment_file_get"
+"GET /companies/{companyId}/payroll-status" = "payroll_status_get"
+"GET /companies/{companyId}/provident-fund-contracts" = "provident_fund_contract_list"
+"POST /companies/{companyId}/absences" = "absence_create"
+"POST /companies/{companyId}/collaborators" = "collaborator_create"
+"POST /companies/{companyId}/collaborators/{collaboratorId}/contracts" = "contract_create"
+"PUT /companies/{companyId}/contracts-fr/{contractId}/health-insurance" = "contract_health_insurance_update"
+"PUT /companies/{companyId}/contracts-fr/{contractId}/provident-fund" = "contract_provident_fund_update"

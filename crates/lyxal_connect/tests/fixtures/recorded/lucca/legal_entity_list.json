@@ -1,0 +1,119 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "country_code": [
+      "FRA",
+      "DEU",
+      "ESP"
+    ],
+    "is_archived": true,
+    "page": "!w.SDijk23",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/legal-entities",
+    "query": {
+      "countryCode": [
+        "FRA",
+        "DEU",
+        "ESP"
+      ],
+      "isArchived": "true",
+      "page": "!w.SDijk23",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "legal-entities",
+      "url": "https://example.ilucca.net/lucca-api/legal-entities?limit=25",
+      "totalCount": 121,
+      "items": [
+        {
+          "id": "123",
+          "type": "legal-entity",
+          "url": "https://example.ilucca.net/lucca-api/legal-entities/123",
+          "legalName": "Lucca S.A.S.",
+          "remoteId": "LE:83.2938",
+          "isArchived": false,
+          "countryCode": "FRA",
+          "currencyCode": "EUR",
+          "taxIdentificationNumber": {
+            "format": "franceSIREN",
+            "value": "44163769100128"
+          },
+          "industryCode": {
+            "format": "franceAPE",
+            "value": "7022Z"
+          },
+          "createdAt": "2024-01-01T08:34:23.0001Z",
+          "lastUpdatedAt": "2024-01-01T08:34:23.0001Z",
+          "lastArchivedAt": null,
+          "links": {
+            "businessEstablishments": {
+              "href": "https://example.ilucca.net/lucca-api/business-establishments?legalEntity.id=123"
+            }
+          }
+        }
+      ],
+      "embedded": {},
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/legal-entities?page=2qs1dqsd45&limit=25",
+          "cursor": "2qs1dqsd45"
+        }
+      }
+    }
+  },
+  "output": {
+    "legal_entities": [
+      {
+        "id": "123",
+        "type": "legal-entity",
+        "url": "https://example.ilucca.net/lucca-api/legal-entities/123",
+        "legalName": "Lucca S.A.S.",
+        "remoteId": "LE:83.2938",
+        "isArchived": false,
+        "countryCode": "FRA",
+        "currencyCode": "EUR",
+        "taxIdentificationNumber": {
+          "format": "franceSIREN",
+          "value": "44163769100128"
+        },
+        "industryCode": {
+          "format": "franceAPE",
+          "value": "7022Z"
+        },
+        "createdAt": "2024-01-01T08:34:23.0001Z",
+        "lastUpdatedAt": "2024-01-01T08:34:23.0001Z",
+        "lastArchivedAt": null,
+        "links": {
+          "businessEstablishments": {
+            "href": "https://example.ilucca.net/lucca-api/business-establishments?legalEntity.id=123"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": "2qs1dqsd45"
+  }
+}

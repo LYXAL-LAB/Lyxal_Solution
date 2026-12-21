@@ -141,7 +141,30 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 153 lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
 « Lot ») : C1 à C7 services français (facturation électronique et Chorus Pro, paie, compta,
 signature, banque, logistique, BTP, administration) ; C7 à C29 intérêt fort ; C30 à C122 moyen ;
-C123 à C153 faible ; puis la longue traîne à la demande.
+C123 à C153 faible ; puis la longue traîne à la demande. Lot C1 réalisé en partie (README,
+« Connecteurs du lot C1 ») ; reste du lot C1 :
+
+* **Sellsy** (OpenAPI v2, 449 opérations, sans licence : `[source] download`) : OAuth 2.0 avec
+  PKCE (`login.sellsy.com`) et `client_credentials` des clients personnels, « qui suis-je »
+  propre ; à faire au lot suivant.
+* **Procore** (description par groupe de ressources : 684 groupes, ≈ 2 370 chemins, plus de
+  3 000 opérations) : PR propre avec un périmètre `[scope]` et la réunion des descriptions.
+* **Chorus Pro** et **annuaire du portail public de facturation** : Swagger servis par PISTE
+  seulement ; il faut un compte PISTE et un compte technique Chorus Pro de qualification.
+* **Plateformes agréées** (norme AFNOR XP Z12-013) : texte de la norme (payant) nécessaire pour
+  un connecteur générique.
+* **Cegid**, **EBP** : portails développeurs sur inscription (description non publique) ;
+  **Sage** (France) : portail inaccessible (403), Sage 50 et Sage 100 sans API publique.
+* **Odoo** : JSON-RPC et API JSON-2 sans description OpenAPI (modèles propres à chaque base) :
+  connecteur écrit à la main, dans un plan propre.
+* **noCRM.io** : documentation HTML seulement, aucune description lisible par machine.
+* Compléments des connecteurs faits : PayFit (OAuth 2.0 des partenaires, webhooks Svix : schéma
+  de signature à ajouter à la vérification `hmac`, `id.horodatage.corps` et secret `whsec_`) ;
+  Lucca (environnements `ilucca-test.net` et `ilucca-demo.net` : contrôle de l'en-tête à étendre aux hôtes de deux étiquettes ; comptes `.ch` et bacs à sable, webhooks, interrogation des collaborateurs par
+  `lastUpdatedAt`, envoi de fichier `multipart/form-data`) ; Yousign (abonnement de webhook
+  tenu en Rust et réception `X-Yousign-Signature-256`, envois `multipart/form-data` de
+  documents, de cachets et d'archives) ; INSEE Sirene (API V4, officielle à la mi-2027 ;
+  pagination par curseur à fin égale).
 
 ## Étape finale — essais réels
 

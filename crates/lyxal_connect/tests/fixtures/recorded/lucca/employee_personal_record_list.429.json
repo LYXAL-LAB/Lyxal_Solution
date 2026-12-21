@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "page": "!w.SDijk23",
+    "limit": 25,
+    "employee_id": [
+      "123",
+      "456"
+    ],
+    "legal_gender": [
+      "male",
+      "female"
+    ],
+    "nationalities_country_codes": [
+      "FRA",
+      "DEU"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/employee-personal-records",
+    "query": {
+      "page": "!w.SDijk23",
+      "limit": "25",
+      "employee.id": [
+        "123",
+        "456"
+      ],
+      "legalGender": [
+        "male",
+        "female"
+      ],
+      "nationalitiesCountryCodes": [
+        "FRA",
+        "DEU"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

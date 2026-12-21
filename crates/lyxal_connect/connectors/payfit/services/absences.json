@@ -1,0 +1,415 @@
+{
+  "operations": [
+    {
+      "id": "absence_list",
+      "effect": "read",
+      "scopes": [
+        "time:read"
+      ],
+      "labels": {
+        "fr": "Lister les absences",
+        "en": "List absences"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "absences"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results",
+          "contractId": "input.contract_id",
+          "status": "input.status",
+          "beginDate": "input.begin_date",
+          "endDate": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/meta/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/absences",
+        "key": "absences"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_create",
+      "effect": "write",
+      "scopes": [
+        "time:write"
+      ],
+      "labels": {
+        "fr": "Créer une absence validée",
+        "en": "Create a validated absence"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr_conges_payes",
+                    "fr_rtt",
+                    "fr_repos",
+                    "fr_sans_solde",
+                    "fr_teletravail",
+                    "fr_ecole",
+                    "fr_maladie_ordinaire",
+                    "fr_mariage_salarie",
+                    "fr_pacs_salarie",
+                    "fr_mariage_enfant",
+                    "fr_mariage_frere_ou_soeur",
+                    "fr_mariage_beau_frere_ou_belle_soeur",
+                    "fr_mariage_ascendant",
+                    "fr_mariage_petit_enfant",
+                    "fr_deces_beau_pere_ou_belle_mere",
+                    "fr_deces_conjoint",
+                    "fr_deces_enfant",
+                    "fr_deces_frere_ou_soeur",
+                    "fr_deces_grand_parent",
+                    "fr_deces_pere_ou_mere",
+                    "fr_deces_beau_frere_ou_belle_soeur",
+                    "fr_deces_gendre_ou_belle_fille",
+                    "fr_deces_petit_enfant",
+                    "fr_demenagement",
+                    "fr_echographie_prenatale",
+                    "fr_conjoint_malade_ou_hospitalise",
+                    "fr_handicap_enfant",
+                    "fr_examen_professionnel_formation_continue",
+                    "fr_appel_preparation_defense",
+                    "fr_ceremonie_enfant_communion_solennelle",
+                    "fr_demarches_adoption",
+                    "es_huelga",
+                    "es_permiso_por_convenio_no_remunerado",
+                    "es_permiso_parental",
+                    "es_vacaciones",
+                    "es_teletrabajo",
+                    "es_descanso_horas_extras",
+                    "es_descanso_por_festivo_trabajado",
+                    "es_visita_medica",
+                    "es_permiso_por_matrimonio",
+                    "es_deber_inexcusable",
+                    "es_examenes_prenatales",
+                    "es_tecnicas_de_preparacion_al_parto",
+                    "es_adopcion",
+                    "es_mudanza",
+                    "es_permiso_por_examenes",
+                    "es_permiso_por_formacion",
+                    "es_asuntos_propios",
+                    "es_jornada_de_licencia",
+                    "es_lactancia_acumulada",
+                    "es_prematuros_hospitalizados",
+                    "es_permiso_especial_fuerza_mayor",
+                    "es_otro_asunto_personal",
+                    "es_fallecimiento_pariente_de_primer_grado_de_consanguinidad",
+                    "es_fallecimiento_pariente_de_segundo_grado_de_consanguinidad",
+                    "es_hospitalizacion_de_un_familiar",
+                    "es_intervencion_quirurgica_sin_hospitalizacion",
+                    "es_accidente_o_enfermedad_grave",
+                    "es_permiso_asistencia_a_matrimonio",
+                    "es_fallecimiento_pariente_de_tercer_grado_de_consanguinidad",
+                    "es_otro_asunto_familiar",
+                    "es_permiso_por_horas",
+                    "uk_annual_leave",
+                    "uk_remote",
+                    "uk_sick_leave",
+                    "uk_unpaid_leave",
+                    "uk_compassionate_leave",
+                    "uk_custom_leave_1",
+                    "uk_custom_leave_2",
+                    "uk_custom_leave_3",
+                    "uk_custom_leave_4",
+                    "uk_custom_leave_5"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "moment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "beginning-of-day",
+                                "middle-of-day",
+                                "end-of-day"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "moment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "beginning-of-day",
+                                "middle-of-day",
+                                "end-of-day"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.company_id",
+          "absences"
+        ],
+        "body": {
+          "json": {
+            "contractId": "input.contract_id",
+            "type": "input.type",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_cancel",
+      "effect": "write",
+      "scopes": [
+        "time:write"
+      ],
+      "labels": {
+        "fr": "Annuler une absence",
+        "en": "Cancel an absence"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "absence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "companies",
+          "input.company_id",
+          "absences",
+          "input.absence_id"
+        ],
+        "body": {
+          "json": {
+            "comment": "input.comment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

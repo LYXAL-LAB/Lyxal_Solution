@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "is_archived": true,
+    "page": "!w.SDijk23",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/departments",
+    "query": {
+      "isArchived": "true",
+      "page": "!w.SDijk23",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "departments",
+      "url": "https://example.ilucca.net/lucca-api/departments?limit=25",
+      "totalCount": 11,
+      "items": [
+        {
+          "id": "32",
+          "type": "department",
+          "url": "https://example.ilucca.net/lucca-api/departments/32",
+          "name": "Finances",
+          "description": null,
+          "remoteId": "FIN",
+          "isArchived": false,
+          "parent": null,
+          "level": 1,
+          "sortOrder": 2,
+          "manager": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "owningApplication": null,
+          "links": {}
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/departments?page=!sdk87Sdh&limit=25",
+          "cursor": "!sdk87Sdh"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "departments": [
+      {
+        "id": "32",
+        "type": "department",
+        "url": "https://example.ilucca.net/lucca-api/departments/32",
+        "name": "Finances",
+        "description": null,
+        "remoteId": "FIN",
+        "isArchived": false,
+        "parent": null,
+        "level": 1,
+        "sortOrder": 2,
+        "manager": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "owningApplication": null,
+        "links": {}
+      }
+    ]
+  },
+  "next": {
+    "page": "!sdk87Sdh"
+  }
+}

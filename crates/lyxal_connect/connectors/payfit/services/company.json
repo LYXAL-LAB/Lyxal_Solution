@@ -1,0 +1,549 @@
+{
+  "operations": [
+    {
+      "id": "company_fr_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise (France)",
+        "en": "Get the company (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies-fr",
+          "input.company_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise",
+        "en": "Get the company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "accounting_get",
+      "effect": "read",
+      "scopes": [
+        "accounting:read"
+      ],
+      "labels": {
+        "fr": "Lire les données comptables (France)",
+        "en": "Get accounting data (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^2\\d{3}(0[1-9]|1[0-2])$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "accounting"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "accounting_v2_get",
+      "effect": "read",
+      "scopes": [
+        "accounting:read"
+      ],
+      "labels": {
+        "fr": "Lire les données comptables v2 (France)",
+        "en": "Get accounting data v2 (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^2\\d{3}(0[1-9]|1[0-2])$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "accounting-v2"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "auto_enrolment_document_list",
+      "effect": "read",
+      "scopes": [
+        "pension:read"
+      ],
+      "labels": {
+        "fr": "Lire les documents d'adhésion automatique à la retraite (Royaume-Uni)",
+        "en": "Get auto-enrolment documents (United Kingdom)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "auto-enrolment-documents"
+        ]
+      },
+      "output": {
+        "pointer": "/documents",
+        "key": "auto_enrolment_documents"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document de l'entreprise",
+        "en": "Get a company document"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "documents",
+          "input.document_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "health_insurance_contract_list",
+      "effect": "read",
+      "scopes": [
+        "health-insurance:read"
+      ],
+      "labels": {
+        "fr": "Lister les contrats de mutuelle (France)",
+        "en": "List health insurance contracts (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "health-insurance-contracts"
+        ]
+      },
+      "output": {
+        "pointer": "/contracts",
+        "key": "health_insurance_contracts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "income_tax_document_list",
+      "effect": "read",
+      "scopes": [
+        "contracts:payslips:read"
+      ],
+      "labels": {
+        "fr": "Lire les documents d'impôt sur le revenu (Royaume-Uni)",
+        "en": "Get income tax documents (United Kingdom)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "income-taxes-documents"
+        ]
+      },
+      "output": {
+        "pointer": "/documents",
+        "key": "income_taxes_documents"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_file_get",
+      "effect": "read",
+      "scopes": [
+        "payment-files:read"
+      ],
+      "labels": {
+        "fr": "Lire le fichier de paiement",
+        "en": "Get the payment file"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^2\\d{3}(0[1-9]|1[0-2])$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "payment-files"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de la paie",
+        "en": "Get the payroll status"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^2\\d{3}(0[1-9]|1[0-2])$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "payroll-status"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "provident_fund_contract_list",
+      "effect": "read",
+      "scopes": [
+        "health-insurance:read"
+      ],
+      "labels": {
+        "fr": "Lister les contrats de prévoyance (France)",
+        "en": "List provident fund contracts (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "provident-fund-contracts"
+        ]
+      },
+      "output": {
+        "pointer": "/contracts",
+        "key": "provident_fund_contracts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_whoami",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire l'entreprise PayFit connectée (qui suis-je)",
+        "en": "Read the connected PayFit company (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

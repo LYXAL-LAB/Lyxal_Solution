@@ -1,0 +1,101 @@
+{
+  "id": "yousign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.yousign.name",
+    "description": "connect.yousign.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.yousign.com/reference/oas-specification",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "yousign.app"
+    ]
+  },
+  "base_url": "https://{environment}.yousign.app/v3",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "api",
+              "api-sandbox"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "workspace_list"
+  },
+  "services": [
+    {
+      "id": "signature_requests",
+      "labels": {
+        "fr": "Demandes de signature",
+        "en": "Signature requests"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles et parcours",
+        "en": "Templates and workflows"
+      }
+    },
+    {
+      "id": "electronic_seals",
+      "labels": {
+        "fr": "Cachets électroniques",
+        "en": "Electronic seals"
+      }
+    },
+    {
+      "id": "verifications",
+      "labels": {
+        "fr": "Vérifications",
+        "en": "Verifications"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Organisation et réglages",
+        "en": "Organization and settings"
+      }
+    },
+    {
+      "id": "archives",
+      "labels": {
+        "fr": "Archives",
+        "en": "Archives"
+      }
+    }
+  ]
+}

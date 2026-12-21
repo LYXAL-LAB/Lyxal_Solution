@@ -1,0 +1,136 @@
+{
+  "id": "lucca",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.lucca.name",
+    "description": "connect.lucca.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.luccasoftware.com/lucca-api/",
+  "hosts": {
+    "exact": [
+      "accounts.world.luccasoftware.com"
+    ],
+    "suffixes": [
+      "ilucca.net"
+    ]
+  },
+  "base_url": "https://{account}.ilucca.net",
+  "address_labels": {
+    "account": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://accounts.world.luccasoftware.com/connect/token",
+      "client_auth": "client_secret_post",
+      "offered_scopes": [
+        "business-establishments.readonly",
+        "business-establishments.readwrite",
+        "departments.readonly",
+        "employee-attribute-definitions.readonly",
+        "employee-attributes.readonly",
+        "employee-personal-records.readonly",
+        "employees.readonly",
+        "employment-templates.readonly",
+        "employment-templates.readwrite",
+        "employments.readonly",
+        "files.readonly",
+        "files.readwrite",
+        "job-positions.readonly",
+        "job-qualifications.readonly",
+        "job-qualifications.readwrite",
+        "legal-entities.readonly",
+        "legal-entities.readwrite",
+        "occupation-categories.readonly",
+        "occupation-categories.readwrite",
+        "probationary-periods.readonly",
+        "taxonomies.readonly",
+        "webhook-deliveries.readonly",
+        "webhook-endpoints.readonly"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Organisation",
+        "en": "Organization"
+      }
+    },
+    {
+      "id": "employees",
+      "labels": {
+        "fr": "Collaborateurs",
+        "en": "Employees"
+      }
+    },
+    {
+      "id": "employments",
+      "labels": {
+        "fr": "Contrats et postes",
+        "en": "Employments"
+      }
+    },
+    {
+      "id": "employee_attributes",
+      "labels": {
+        "fr": "Attributs des collaborateurs",
+        "en": "Employee attributes"
+      }
+    },
+    {
+      "id": "referentials",
+      "labels": {
+        "fr": "Référentiels",
+        "en": "Referentials"
+      }
+    },
+    {
+      "id": "taxonomies",
+      "labels": {
+        "fr": "Taxonomies",
+        "en": "Taxonomies"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks et événements",
+        "en": "Webhooks and events"
+      }
+    }
+  ]
+}

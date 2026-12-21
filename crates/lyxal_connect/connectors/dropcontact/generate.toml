@@ -1,0 +1,80 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur dropcontact (lot C1 ; plan
+# §8.2). API d'enrichissement de Dropcontact (api.dropcontact.com), générée depuis la description
+# OpenAPI publiée par Dropcontact, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/dropcontact --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+[connector]
+id = "dropcontact"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://developer.dropcontact.com/"
+
+[source]
+url = "https://developer.dropcontact.com/openapi.json (téléchargée le 2026-12-21, non recopiée)"
+download = "https://developer.dropcontact.com/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Services : enrichissement (lots de contacts et résultats), adresse de rappel par défaut, compte
+[services.map]
+Enrich = "enrich"
+Webhook = "enrich"
+account = "account"
+
+[services.labels.enrich]
+fr = "Enrichissement"
+en = "Enrichment"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+# Débit documenté (guide « Rate limits ») : 60 requêtes par seconde pour le compte (429 sinon) ;
+# 250 contacts par lot et 15 ko par contact
+[rate_limit]
+per_second = 60
+level = "connection"
+
+# Essai : solde de crédits (aucune entrée, aucun crédit consommé). Pas de « qui suis-je » : la clé
+# d'API est celle d'un compte et aucune route ne rend son identifiant (connexion par clé seulement)
+[test]
+operation = "account_credit_list"
+
+# Champs d'adresse d'établissement (siret_address, siret_city, siret_zip) : textes, non des SIRET ;
+# pays (country) : nom du pays en toutes lettres, non un code ISO ; téléphones (phone,
+# mobile_phone) : données à nettoyer, sous toute forme, non des numéros E.164
+[inputs]
+plain = ["siret_address", "siret_city", "siret_zip", "country", "phone", "mobile_phone"]
+
+[cases]
+auth = "api_key_header"
+
+# Exemples de la description : un dirigeant réel de Dropcontact (nom, adresse, profil). Remplacés
+# par des valeurs fictives dans les cas enregistrés ; les données de l'entreprise (raison sociale,
+# SIREN, adresse du siège) sont publiques et gardées
+[cases.replace]
+"Denis" = "Camille"
+"Cohen" = "Martin"
+"dc@dropcontact.io" = "camille.martin@exemple.test"
+"cohendenis" = "camille-martin-exemple"
+
+[labels_fr]
+account_credit_list = "Lire le solde de crédits"
+enrich_all_create = "Envoyer un lot de contacts à enrichir"
+enrich_all_get = "Lire les résultats d'un enrichissement"
+enrich_webhook_delete = "Supprimer l'adresse de rappel par défaut"
+enrich_webhook_get = "Lire l'adresse de rappel par défaut"
+enrich_webhook_update = "Définir l'adresse de rappel par défaut"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/enrich/webhook" = "enrich_webhook_delete"
+"GET /v1/account/credits" = "account_credit_list"
+"GET /v1/enrich/all/{request_id}" = "enrich_all_get"
+"GET /v1/enrich/webhook" = "enrich_webhook_get"
+"POST /v1/enrich/all" = "enrich_all_create"
+"PUT /v1/enrich/webhook" = "enrich_webhook_update"

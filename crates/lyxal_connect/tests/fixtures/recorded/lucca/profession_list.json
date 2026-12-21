@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "page": "!w.SDijk23",
+    "limit": 25,
+    "is_archived": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/professions",
+    "query": {
+      "page": "!w.SDijk23",
+      "limit": "25",
+      "isArchived": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "professions",
+      "url": "https://example.ilucca.net/lucca-api/professions?limit=25",
+      "totalCount": 29,
+      "items": [
+        {
+          "id": "89",
+          "type": "profession",
+          "url": "https://example.ilucca.net/lucca-api/professions/89",
+          "title": "Developer",
+          "isArchived": false,
+          "t9n": {
+            "title": {
+              "fr-FR": "Développeur"
+            }
+          },
+          "links": {}
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/professions?page=!43df&limit=25",
+          "cursor": "!43df"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "professions": [
+      {
+        "id": "89",
+        "type": "profession",
+        "url": "https://example.ilucca.net/lucca-api/professions/89",
+        "title": "Developer",
+        "isArchived": false,
+        "t9n": {
+          "title": {
+            "fr-FR": "Développeur"
+          }
+        },
+        "links": {}
+      }
+    ]
+  },
+  "next": {
+    "page": "!43df"
+  }
+}

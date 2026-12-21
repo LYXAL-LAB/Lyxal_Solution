@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple",
+    "date": "202401"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/contracts/time",
+    "query": {
+      "date": "202401"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "nextPageToken": "jeton-exemple",
+        "count": 2
+      },
+      "contracts": [
+        {
+          "contractId": "5b59e7b282ddef55f860d322",
+          "effectiveWorkedTime": 22,
+          "payedWorkedTime": 22,
+          "workTimeUnit": "days"
+        },
+        {
+          "contractId": "5b59e7b282ddef55f860d325",
+          "effectiveWorkedTime": 130,
+          "payedWorkedTime": 140,
+          "workTimeUnit": "hours"
+        }
+      ]
+    }
+  },
+  "output": {
+    "time": [
+      {
+        "contractId": "5b59e7b282ddef55f860d322",
+        "effectiveWorkedTime": 22,
+        "payedWorkedTime": 22,
+        "workTimeUnit": "days"
+      },
+      {
+        "contractId": "5b59e7b282ddef55f860d325",
+        "effectiveWorkedTime": 130,
+        "payedWorkedTime": 140,
+        "workTimeUnit": "hours"
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "jeton-exemple"
+  }
+}

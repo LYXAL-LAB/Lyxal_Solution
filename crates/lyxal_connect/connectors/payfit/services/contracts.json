@@ -1,0 +1,646 @@
+{
+  "operations": [
+    {
+      "id": "contract_create",
+      "effect": "write",
+      "scopes": [
+        "collaborators:contracts:write"
+      ],
+      "labels": {
+        "fr": "Créer un contrat (France)",
+        "en": "Create a contract (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "collaborator_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.company_id",
+          "collaborators",
+          "input.collaborator_id",
+          "contracts"
+        ],
+        "body": {
+          "json": {
+            "jobTitle": "input.job_title",
+            "startDate": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_list",
+      "effect": "read",
+      "scopes": [
+        "contracts:read"
+      ],
+      "labels": {
+        "fr": "Lister les contrats",
+        "en": "List contracts"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_in_progress_contracts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results",
+          "includeInProgressContracts": "input.include_in_progress_contracts"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/meta/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contracts",
+        "key": "contracts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_fr_list",
+      "effect": "read",
+      "scopes": [
+        "contracts:read"
+      ],
+      "labels": {
+        "fr": "Lister les contrats (France)",
+        "en": "List contracts (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "securite-sociale"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "include_in_progress_contracts": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts-fr"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results",
+          "fields": "input.fields",
+          "includeInProgressContracts": "input.include_in_progress_contracts"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/meta/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contracts",
+        "key": "contracts_fr"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_fr_get",
+      "effect": "read",
+      "scopes": [
+        "contracts:read"
+      ],
+      "labels": {
+        "fr": "Lire un contrat (France)",
+        "en": "Get a contract (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts-fr",
+          "input.contract_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_health_insurance_update",
+      "effect": "write",
+      "scopes": [
+        "health-insurance:write"
+      ],
+      "labels": {
+        "fr": "Modifier la mutuelle d'un contrat (France)",
+        "en": "Update the health insurance of a contract (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "health_insurance_contract_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_is_exempted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts-fr",
+          "input.contract_id",
+          "health-insurance"
+        ],
+        "body": {
+          "json": {
+            "healthInsuranceContractIds": "input.health_insurance_contract_ids",
+            "employeeIsExempted": "input.employee_is_exempted"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_provident_fund_update",
+      "effect": "write",
+      "scopes": [
+        "health-insurance:write"
+      ],
+      "labels": {
+        "fr": "Modifier la prévoyance d'un contrat (France)",
+        "en": "Update the provident fund of a contract (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "provident_fund_contract_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts-fr",
+          "input.contract_id",
+          "provident-fund"
+        ],
+        "body": {
+          "json": {
+            "providentFundContractIds": "input.provident_fund_contract_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_time_list",
+      "effect": "read",
+      "scopes": [
+        "time:read"
+      ],
+      "labels": {
+        "fr": "Lister le temps travaillé par contrat (France)",
+        "en": "List worked time by contract (France)"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^2\\d{3}(0[1-9]|1[0-2])$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts",
+          "time"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results",
+          "date": "input.date"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/meta/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contracts",
+        "key": "time"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_get",
+      "effect": "read",
+      "scopes": [
+        "contracts:read"
+      ],
+      "labels": {
+        "fr": "Lire un contrat",
+        "en": "Get a contract"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "contracts",
+          "input.contract_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

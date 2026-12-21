@@ -1,0 +1,165 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "events.readonly"
+  ],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/events",
+    "query": {
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "events",
+      "url": "https://example.ilucca.net/lucca-api/events?limit=25",
+      "totalCount": 483,
+      "items": [
+        {
+          "id": "123",
+          "type": "event",
+          "url": "https://example.ilucca.net/lucca-api/events/123",
+          "apiVersion": "2024-01-01",
+          "topic": "employee.updated",
+          "occurredAt": "2024-02-01T09:34:23.001Z",
+          "source": "https://example.ilucca.net",
+          "businessEstablishment": {
+            "id": "12",
+            "type": "business-establishment",
+            "url": "https://example.ilucca.net/lucca-api/business-establishments/12"
+          },
+          "data": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416",
+            "remoteId": "00002345",
+            "portrait": {
+              "id": "2face165-5345-4cf3-ab05-5421a6b19df2",
+              "type": "portrait",
+              "url": "https://example.ilucca.net/lucca-api/portraits/2face165-5345-4cf3-ab05-5421a6b19df2"
+            },
+            "givenName": "Edward",
+            "familyName": "Martin",
+            "employeeNumber": "E000124",
+            "status": "active",
+            "email": "edouard.martin@exemple.test",
+            "birthDay": {
+              "day": 22,
+              "month": 12
+            },
+            "phoneNumber": "+33100000000",
+            "applicableEmployment": {
+              "id": "154",
+              "type": "employment",
+              "url": "https://example.ilucca.net/lucca-api/employments/154"
+            },
+            "applicableJobPosition": {
+              "id": "74",
+              "type": "job-position",
+              "url": "https://example.ilucca.net/lucca-api/job-positions/74"
+            },
+            "createdAt": "2024-04-15T23:12:54.0001Z",
+            "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+            "previousAttributes": {
+              "givenName": "Ed"
+            }
+          },
+          "links": {
+            "retry": {
+              "href": "https://example.ilucca.net/lucca-api/webhook-deliveries"
+            }
+          }
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/events?page=!sdk87Sdh&limit=25",
+          "cursor": "!sdk87Sdh"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": "123",
+        "type": "event",
+        "url": "https://example.ilucca.net/lucca-api/events/123",
+        "apiVersion": "2024-01-01",
+        "topic": "employee.updated",
+        "occurredAt": "2024-02-01T09:34:23.001Z",
+        "source": "https://example.ilucca.net",
+        "businessEstablishment": {
+          "id": "12",
+          "type": "business-establishment",
+          "url": "https://example.ilucca.net/lucca-api/business-establishments/12"
+        },
+        "data": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416",
+          "remoteId": "00002345",
+          "portrait": {
+            "id": "2face165-5345-4cf3-ab05-5421a6b19df2",
+            "type": "portrait",
+            "url": "https://example.ilucca.net/lucca-api/portraits/2face165-5345-4cf3-ab05-5421a6b19df2"
+          },
+          "givenName": "Edward",
+          "familyName": "Martin",
+          "employeeNumber": "E000124",
+          "status": "active",
+          "email": "edouard.martin@exemple.test",
+          "birthDay": {
+            "day": 22,
+            "month": 12
+          },
+          "phoneNumber": "+33100000000",
+          "applicableEmployment": {
+            "id": "154",
+            "type": "employment",
+            "url": "https://example.ilucca.net/lucca-api/employments/154"
+          },
+          "applicableJobPosition": {
+            "id": "74",
+            "type": "job-position",
+            "url": "https://example.ilucca.net/lucca-api/job-positions/74"
+          },
+          "createdAt": "2024-04-15T23:12:54.0001Z",
+          "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+          "previousAttributes": {
+            "givenName": "Ed"
+          }
+        },
+        "links": {
+          "retry": {
+            "href": "https://example.ilucca.net/lucca-api/webhook-deliveries"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://example.ilucca.net/lucca-api/events?page=!sdk87Sdh&limit=25"
+  }
+}

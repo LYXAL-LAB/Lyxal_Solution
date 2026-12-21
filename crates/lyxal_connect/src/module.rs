@@ -95,6 +95,19 @@ pub const QONTO: EmbeddedPackage = embedded!("qonto");
 pub const PENNYLANE: EmbeddedPackage = embedded!("pennylane");
 /// Connecteur Shopify (API GraphQL d'administration, par boutique).
 pub const SHOPIFY: EmbeddedPackage = embedded!("shopify");
+/// Connecteur PayFit (paie et ressources humaines : entreprise, collaborateurs, contrats,
+/// absences, bulletins).
+pub const PAYFIT: EmbeddedPackage = embedded!("payfit");
+/// Connecteur Lucca (ressources humaines : organisation, collaborateurs, contrats, référentiels,
+/// webhooks), par compte Lucca.
+pub const LUCCA: EmbeddedPackage = embedded!("lucca");
+/// Connecteur Yousign (signature électronique, cachet électronique, vérifications), production ou
+/// bac à sable.
+pub const YOUSIGN: EmbeddedPackage = embedded!("yousign");
+/// Connecteur Dropcontact (enrichissement et nettoyage de contacts B2B).
+pub const DROPCONTACT: EmbeddedPackage = embedded!("dropcontact");
+/// Connecteur INSEE Sirene (répertoire des entreprises et des établissements, API Sirene 3.11).
+pub const INSEE_SIRENE: EmbeddedPackage = embedded!("insee_sirene");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -102,8 +115,26 @@ pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 /// [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
 /// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
-    HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE, GITHUB, NOTION, DROPBOX, BREVO, HUBSPOT,
-    WHATSAPP, QONTO, PENNYLANE, SHOPIFY,
+    HTTP,
+    WEBHOOK,
+    GOOGLE,
+    MICROSOFT,
+    SLACK,
+    STRIPE,
+    GITHUB,
+    NOTION,
+    DROPBOX,
+    BREVO,
+    HUBSPOT,
+    WHATSAPP,
+    QONTO,
+    PENNYLANE,
+    SHOPIFY,
+    PAYFIT,
+    LUCCA,
+    YOUSIGN,
+    DROPCONTACT,
+    INSEE_SIRENE,
 ];
 
 /// Module `lyxal_connect`.

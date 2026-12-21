@@ -217,8 +217,16 @@ def load_document(path: Path) -> dict:
         except ImportError as error:
             raise YamlUnavailable("description YAML : le module yaml (PyYAML) n'est pas installé ; convertir en JSON") from error
         # Lecteur en C quand il est compilé (même résultat, bien plus rapide sur une grande description)
-        loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-        document = yaml.load(text, Loader=loader)  # noqa: S506 (SafeLoader ou CSafeLoader)
+        base = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+        class Loader(base):  # type: ignore[misc, valid-type]
+            """Dates et horodatages gardés en texte, tels qu'écrits (exemples de l'Insee : JSON sans type date)."""
+
+        Loader.yaml_implicit_resolvers = {
+            first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+            for first, resolvers in base.yaml_implicit_resolvers.items()
+        }
+        document = yaml.load(text, Loader=Loader)  # noqa: S506 (SafeLoader ou CSafeLoader)
     else:
         document = json.loads(text)
     if not isinstance(document, dict):
@@ -1787,6 +1795,9 @@ class Spec:
         # ([inputs] never_required : « @odata.type » que Graph déclare exigé pour le polymorphisme)
         self.skip_marks: tuple[str, ...] = ()
         self.never_required: frozenset[str] = frozenset()
+        # Propriétés lues comme un texte ordinaire, sans règle d'identifiant déduite du nom
+        # ([inputs] plain : « siret_address », adresse d'un établissement et non un SIRET)
+        self.plain_names: frozenset[str] = frozenset()
 
     def skipped(self, node) -> bool:
         """Propriété non reprise en entrée : lecture seule, ou marquée par une extension de
@@ -1977,15 +1988,19 @@ class GraphPermissions:
         return names[0] if names else None
 
 
-def identifier_rule(name: str, schema: dict) -> dict | None:
-    """Identifiant propre déduit du nom (à relire)."""
+def identifier_rule(name: str, schema: dict, plain: frozenset[str] = frozenset()) -> dict | None:
+    """Identifiant propre déduit du nom (à relire) ; aucun pour un nom de `plain` ([inputs] plain)."""
+    if name in plain:
+        return None
     low = name.lower()
     if re.search(r"(^|_)iban($|_)", low):
         return {"rule": "iban"}
     if re.search(r"(^|_)(bic|swift)($|_)", low):
         return {"rule": "bic"}
     if re.search(r"(^|_)siret($|_)", low):
-        return {"rule": "siret"}
+        # Clé de Luhn sur 14 chiffres, contrôle de la règle siret du Core, qui rend le numéro
+        # décomposé en objet ({ siret, siren, nic }) : la valeur envoyée reste le texte
+        return {"rule": "luhn", "options": {"min_length": 14, "max_length": 14}}
     if re.search(r"(^|_)siren($|_)", low):
         return {"rule": "siren"}
     if re.search(r"(^|_)(tva|vat_number_fr|tva_intracom)", low):
@@ -2019,6 +2034,10 @@ class Context:
         # tel champ seulement
         self.empty_strings = False
         self.in_body = False
+        # Valeur sans type déclaré ([inputs] untyped_values, Lucca : valeur d'un attribut, texte,
+        # nombre ou objet selon sa définition) : tout type JSON admis, au lieu d'un objet ou d'une
+        # liste bornés par leur taille sérialisée
+        self.untyped_values = False
         # Profondeur des objets décrits champ par champ dans les entrées ([inputs] max_depth,
         # au plus MAX_DEPTH : bornée pour tenir la taille d'un paquet, Google)
         self.max_depth = MAX_DEPTH
@@ -2061,7 +2080,7 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
     elif fmt == "byte":
         steps = [{"rule": "base64", "options": {"url_safe": False, "require_padding": True}}]
     else:
-        found = identifier_rule(name, schema)
+        found = identifier_rule(name, schema, ctx.spec.plain_names if ctx.spec else frozenset())
         if found:
             steps = [found]
             ctx.note("inputs", f"{where} : règle {found['rule']} déduite du nom")
@@ -2072,6 +2091,10 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
             steps = [{"rule": "required_string", "options": options}]
     pattern = schema.get("pattern")
     if isinstance(pattern, str) and not any(s["rule"] == "regex" for s in steps):
+        trimmed = trimmed_pattern(pattern)
+        if trimmed:
+            ctx.note("inputs", f"{where} : motif sans espace en tête ni en fin réécrit sans anticipation (refusée par SurrealDB)")
+            pattern = trimmed
         steps.append({"rule": "regex", "options": {"pattern": pattern}})
         if re.search(r"\(\?[=!<]|\\[1-9]|\\k<", pattern):
             ctx.note("inputs", f"{where} : motif à relire (anticipation ou référence arrière, refusées par SurrealDB)")
@@ -2175,7 +2198,41 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         # Union de formes mêlées dont un scalaire : types admis seulement (taille bornée par le transport)
         allowed = sorted({name for kind in union for name in SURREAL_TYPES[kind]})
         return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
+    if ctx.untyped_values:
+        # Valeur sans type ([inputs] untyped_values) : tout type JSON admis (taille bornée par le
+        # transport)
+        ctx.note("inputs", f"{where} : valeur sans type déclaré, tout type JSON admis (réglages [inputs] untyped_values)")
+        allowed = sorted({name for names in SURREAL_TYPES.values() for name in names})
+        return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
     return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+
+
+TRIMMED_PATTERN = re.compile(r"\^\(\?!\\s\)(\[(?:\\.|[^\]\\])+\])\+\(\?<!\\s\)\$")
+
+
+def trimmed_pattern(pattern: str) -> str | None:
+    """Motif `^(?!\\s)[…]+(?<!\\s)$` (un caractère de la classe, sans espace en tête ni en fin,
+    Yousign) réécrit sans anticipation, refusée par les expressions de SurrealDB :
+    `^[…sans espace](?:[…]*[…sans espace])?$` (`^[…]+$` pour une classe sans espace). Rend None
+    pour toute autre forme, ou une classe dont les espaces ne sont pas seulement des caractères
+    espace littéraux hors d'un intervalle."""
+    found = TRIMMED_PATTERN.fullmatch(pattern)
+    if not found:
+        return None
+    klass = found.group(1)
+    if klass.startswith("[^"):
+        strict = klass[:-1] + "\\s]"
+    else:
+        inner = klass[1:-1]
+        if re.search(r"\\[sStnrfv]|[\t\n\r\f\v]| -[^\]]|- ", inner + "]"):
+            return None
+        if " " not in inner:
+            return f"^{klass}+$"
+        inner = inner.replace(" ", "")
+        if not inner or inner.startswith("^"):
+            return None
+        strict = f"[{inner}]"
+    return f"^{strict}(?:{klass}*{strict})?$"
 
 
 def opaque_pipeline(schema: dict) -> list[dict]:
@@ -2245,7 +2302,7 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
     kind = schema.get("type") or ("object" if "properties" in schema else None)
     if kind == "string":
         fmt = schema.get("format")
-        rule = identifier_rule(name, schema)
+        rule = identifier_rule(name, schema, spec.plain_names)
         by_rule = {"iban": "FR7630006000011234567890189", "bic": "BNPAFRPP", "siret": "73282932000074",
                    "siren": "732829320", "vat_number_fr": "FR44732829320", "phone": "+33612345678",
                    "currency_code": "EUR", "country_code_iso2": "FR"}
@@ -2255,6 +2312,8 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
                      "byte": "ZXhlbXBsZQ=="}
         if fmt in by_format:
             return by_format[fmt]
+        if rule and rule["rule"] == "luhn":
+            return by_rule["siret"]
         if rule and rule["rule"] in by_rule:
             return by_rule[rule["rule"]]
         low, high = int(schema.get("minLength") or 1), int(schema.get("maxLength") or MAX_STRING)
@@ -2325,6 +2384,25 @@ def media_body(content: dict) -> tuple[str | None, dict]:
     if content:
         return next(iter(content)), next(iter(content.values()))
     return None, {}
+
+
+def binary_media(operation: dict) -> str | None:
+    """« content » pour une opération dont la réponse de succès n'est décrite qu'en contenu binaire
+    (PDF, application/octet-stream, image, archive : bulletin de paie, export) : rendue
+    `{ size, content_type, content_base64 }` par Rust, cas enregistré servi en binaire
+    (`[output] binary = true`, lot C1)."""
+    responses = operation.get("responses") or {}
+    for code in ("200", "201", "202", "203", "2XX", "2xx"):
+        response = responses.get(code)
+        if not isinstance(response, dict) or "$ref" in response:
+            continue
+        kinds = [k.split(";")[0].strip().lower() for k in (response.get("content") or {})]
+        if not kinds:
+            return None
+        textual = [k for k in kinds if k.endswith(("json", "xml")) or k.startswith("text/")
+                   or k in ("application/x-www-form-urlencoded", "*/*")]
+        return None if textual else "content"
+    return None
 
 
 def success_response(spec: Spec, operation: dict) -> tuple[dict, dict]:
@@ -2486,6 +2564,16 @@ class Generator:
         if not isinstance(never, list) or not all(isinstance(n, str) and n for n in never):
             raise GenerateError("[inputs] never_required : liste de noms de propriétés attendue")
         self.spec.skip_marks, self.spec.never_required = tuple(marks), frozenset(never)
+        plain = inputs_settings.get("plain", [])
+        if not isinstance(plain, list) or not all(isinstance(n, str) and n for n in plain):
+            raise GenerateError("[inputs] plain : liste de noms de propriétés attendue")
+        self.spec.plain_names = frozenset(plain)
+        # Remplacements des textes d'exemple dans les cas enregistrés ([cases.replace] : texte de
+        # la spécification → texte fictif ; noms, adresses et numéros de vraies personnes)
+        self.case_replace: dict[str, str] = (settings.get("cases") or {}).get("replace", {})
+        if not isinstance(self.case_replace, dict) or not all(
+                isinstance(k, str) and k and isinstance(v, str) for k, v in self.case_replace.items()):
+            raise GenerateError("[cases.replace] : { \"<texte de l'exemple>\" = \"<texte fictif>\" } attendu")
         # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
         # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
         # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
@@ -2512,6 +2600,10 @@ class Generator:
         if not isinstance(depth, int) or isinstance(depth, bool) or not 1 <= depth <= MAX_DEPTH:
             raise GenerateError(f"[inputs] max_depth : entier de 1 à {MAX_DEPTH} attendu")
         self.ctx.max_depth = depth
+        untyped = (settings.get("inputs") or {}).get("untyped_values", False)
+        if not isinstance(untyped, bool):
+            raise GenerateError("[inputs] untyped_values : booléen attendu")
+        self.ctx.untyped_values = untyped
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
@@ -2679,6 +2771,11 @@ class Generator:
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
                 operation = Operation(key, method, real_path, item, self.spec, self.operation_base_path(raw, base_path), self.fixed_path_params())
+                if operation.media is None and (self.settings.get("output") or {}).get("binary"):
+                    # Réponse décrite en contenu binaire seulement ([output] binary) : sortie binaire
+                    operation.media = binary_media(raw)
+                    if operation.media:
+                        self.ctx.note("output", f"{key} : réponse binaire, rendue {{ size, content_type, content_base64 }}")
                 effect = (self.settings.get("effects") or {}).get(key)
                 if effect is not None:
                     # Effet imposé par les réglages ([effects]) : requête POST qui ne fait que lire
@@ -3500,6 +3597,21 @@ class Generator:
         result = {output["key"]: data} if output.get("key") else data
         return result, expected_next(model["pagination"], body, headers, data, values), data
 
+    def fictional(self, value):
+        """Valeur d'exemple dont les textes de `[cases.replace]` sont remplacés (les plus longs
+        d'abord) ; un remplacement jamais appliqué arrête la génération (réglage périmé)."""
+        if isinstance(value, str):
+            for old in sorted(self.case_replace, key=lambda k: (-len(k), k)):
+                if old in value:
+                    self.replace_used.add(old)
+                    value = value.replace(old, self.case_replace[old])
+            return value
+        if isinstance(value, list):
+            return [self.fictional(v) for v in value]
+        if isinstance(value, dict):
+            return {k: self.fictional(v) for k, v in value.items()}
+        return value
+
     def case_auth(self, auth_entries: list[dict]) -> dict:
         preferred = self.settings.get("cases", {}).get("auth")
         order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code"]
@@ -3512,6 +3624,7 @@ class Generator:
 
     def cases(self, names: dict, models: dict, operations: list[Operation], auth_entries: list[dict]) -> dict[str, dict]:
         auth = self.case_auth(auth_entries)
+        self.replace_used: set[str] = set()
         connection = "oauth" if auth["kind"].startswith("oauth2") else "static"
         out: dict[str, dict] = {}
         first_of_service: dict[str, str] = {}
@@ -3519,14 +3632,14 @@ class Generator:
             name = names[operation.key]
             model = models[name]
             # Entrée de premier niveau à null : liée comme absente par les opérations déclarées
-            values = {k: v for k, v in without_tokens(self.example_input(operation, model)).items() if v is not None}
+            values = {k: v for k, v in self.fictional(without_tokens(self.example_input(operation, model))).items() if v is not None}
             # Entrées du cas fixées par les réglages ([cases.input.<opération>]) : exemple de la
             # spécification contraire à son propre schéma (motif, énumération, type)
             given = (self.settings.get("cases", {}).get("input") or {}).get(name)
             if given is not None:
                 values.update(given)
                 self.ctx.note("cases", f"{name} : entrées du cas fixées par les réglages ({', '.join(sorted(given))})")
-            body = without_tokens(self.response_body(operation, model))
+            body = self.fictional(without_tokens(self.response_body(operation, model)))
             status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
             headers = {"content-type": "application/json"}
             if model.get("media") in ("download", "content"):
@@ -3538,12 +3651,13 @@ class Generator:
             case: dict = {"connection": connection}
             if connection == "static":
                 case["auth_mode"] = auth["kind"]
-                # Configuration de la connexion des cas ([cases] config : étiquettes d'adresse,
-                # boutique de l'adresse de base de Shopify)
-                if self.settings.get("cases", {}).get("config"):
-                    case["config"] = dict(self.settings["cases"]["config"])
             else:
                 case["scopes"] = model["scopes"]
+            # Configuration de la connexion des cas ([cases] config : étiquettes d'adresse,
+            # boutique de l'adresse de base de Shopify, compte et environnement de Lucca ; pour une
+            # connexion OAuth, valeurs des étiquettes d'adresse de la connexion)
+            if self.settings.get("cases", {}).get("config"):
+                case["config"] = dict(self.settings["cases"]["config"])
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
             case["response"] = {"status": status, "headers": headers, "body": body}
@@ -3561,6 +3675,11 @@ class Generator:
         unknown = sorted(set(self.settings.get("cases", {}).get("input") or {}) - {names[o.key] for o in operations})
         if unknown:
             raise GenerateError(f"[cases.input] opérations inconnues : {', '.join(unknown)}")
+        unused = sorted(set(self.case_replace) - self.replace_used)
+        if unused:
+            raise GenerateError(f"[cases.replace] textes absents des exemples : {', '.join(unused)}")
+        if self.case_replace:
+            self.ctx.note("cases", f"textes d'exemple remplacés par des textes fictifs ([cases.replace]) : {len(self.case_replace)}")
         for service, name in first_of_service.items():
             base = out[f"{name}.json"]
             style = models[name]["errors"]
@@ -3647,7 +3766,9 @@ class Generator:
             if key in ("maintainers",):
                 header[key] = value
         suffixes = list(connector.get("host_suffixes", []))
-        header["hosts"] = {"exact": sorted(h for h in hosts if h and not any(h == s or h.endswith("." + s) for s in suffixes)), "suffixes": suffixes}
+        # Hôte à étiquettes d'adresse ({account}.{environment}.net de Lucca) : jamais un hôte
+        # exact, couvert par les suffixes déclarés (host_suffixes, contrôlés à chaque appel)
+        header["hosts"] = {"exact": sorted(h for h in hosts if h and "{" not in h and not any(h == s or h.endswith("." + s) for s in suffixes)), "suffixes": suffixes}
         header["base_url"] = self.base
         for key in ("destination", "address_labels"):
             if key in previous.header:

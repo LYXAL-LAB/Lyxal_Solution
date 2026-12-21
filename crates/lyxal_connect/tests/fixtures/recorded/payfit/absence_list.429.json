@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple",
+    "begin_date": "2021-01-25",
+    "end_date": "2021-01-26"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/absences",
+    "query": {
+      "beginDate": "2021-01-25",
+      "endDate": "2021-01-26"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

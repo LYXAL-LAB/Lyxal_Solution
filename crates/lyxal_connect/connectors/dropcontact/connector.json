@@ -1,0 +1,50 @@
+{
+  "id": "dropcontact",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dropcontact.name",
+    "description": "connect.dropcontact.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.dropcontact.com/",
+  "hosts": {
+    "exact": [
+      "api.dropcontact.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.dropcontact.com",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-access-token"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 60,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_credit_list"
+  },
+  "services": [
+    {
+      "id": "enrich",
+      "labels": {
+        "fr": "Enrichissement",
+        "en": "Enrichment"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    }
+  ]
+}

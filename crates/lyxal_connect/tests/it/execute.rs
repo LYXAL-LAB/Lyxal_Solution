@@ -21,9 +21,10 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, GITHUB, GOOGLE,
-    HTTP, HUBSPOT, MICROSOFT, NOTION, PENNYLANE, QONTO, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, DROPCONTACT,
+    GITHUB, GOOGLE, HTTP, HUBSPOT, INSEE_SIRENE, LUCCA, MICROSOFT, NOTION, PAYFIT, PENNYLANE,
+    QONTO, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
+    TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -104,6 +105,12 @@ const HOSTS: &[&str] = &[
     "oauth.qonto.com",
     "app.pennylane.com",
     "boutique-essai.myshopify.com",
+    "partner-api.payfit.com",
+    "atelier-essai.ilucca.net",
+    "accounts.world.luccasoftware.com",
+    "api.dropcontact.com",
+    "api.insee.fr",
+    "api-sandbox.yousign.app",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -174,11 +181,25 @@ impl World {
         scopes: &[&str],
         token: &str,
     ) -> String {
+        self.oauth_connection_at(key, connector, scopes, token, &json!({}))
+            .await
+    }
+
+    /// Connexion OAuth active de Marie, valeurs des étiquettes d'adresse `address` (adresse de
+    /// base à étiquettes : compte Lucca, boutique Shopify).
+    pub async fn oauth_connection_at(
+        &self,
+        key: &str,
+        connector: &str,
+        scopes: &[&str],
+        token: &str,
+        address: &Value,
+    ) -> String {
         let path = format!("connect/connections/{key}/credentials");
         run(
             &self.bench.client,
             &format!(
-                "CREATE connect_connection:{key} CONTENT {{ tenant: {TENANT}, connector: '{connector}', major: 0, auth_mode: 'oauth2_code', owner: auth_identity:marie, visibility: 'organization', label: '{connector}', scopes: {scopes}, account_id: 'compte-{key}', account_label: 'marie@dupont.test', secret_path: '{path}', state: 'active', created_by: 'system' }};",
+                "CREATE connect_connection:{key} CONTENT {{ tenant: {TENANT}, connector: '{connector}', major: 0, auth_mode: 'oauth2_code', owner: auth_identity:marie, visibility: 'organization', label: '{connector}', scopes: {scopes}, address: {address}, account_id: 'compte-{key}', account_label: 'marie@dupont.test', secret_path: '{path}', state: 'active', created_by: 'system' }};",
                 scopes = serde_json::to_string(scopes).expect("portées"),
             ),
         )
@@ -1326,6 +1347,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["slack"],
     &["google"],
     &["microsoft"],
+    &["payfit", "lucca", "yousign", "dropcontact", "insee_sirene"],
     &[
         "http",
         "test_shop",
@@ -1352,6 +1374,11 @@ fn package(id: &str) -> EmbeddedPackage {
         "qonto" => QONTO,
         "pennylane" => PENNYLANE,
         "shopify" => SHOPIFY,
+        "payfit" => PAYFIT,
+        "lucca" => LUCCA,
+        "dropcontact" => DROPCONTACT,
+        "insee_sirene" => INSEE_SIRENE,
+        "yousign" => YOUSIGN,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1429,8 +1456,13 @@ async fn recorded_cases_microsoft() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c1() {
     replay_group(10).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(11).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1505,8 +1537,17 @@ async fn replay_group(index: usize) {
                             .iter()
                             .filter_map(Value::as_str)
                             .collect();
+                        // Adresse de base à étiquettes (Lucca) : valeurs du cas. Le jeton
+                        // client_credentials d'une connexion d'application est rejoué comme un
+                        // jeton OAuth rangé (demande au point de jeton : tests/it/addresses.rs)
                         world
-                            .oauth_connection(&key, &connector, &scopes, "jeton-essai")
+                            .oauth_connection_at(
+                                &key,
+                                &connector,
+                                &scopes,
+                                "jeton-essai",
+                                case.get("config").unwrap_or(&json!({})),
+                            )
                             .await
                     }
                     _ => {

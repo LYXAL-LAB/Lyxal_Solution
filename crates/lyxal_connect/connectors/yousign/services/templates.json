@@ -1,0 +1,422 @@
+{
+  "operations": [
+    {
+      "id": "template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles",
+        "en": "List templates"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "templates"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "after",
+        "next": "/meta/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle",
+        "en": "Get a template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions de parcours",
+        "en": "List workflow sessions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflow_sessions"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "workflow_sessions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_session_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une session de parcours",
+        "en": "Create a workflow session"
+      },
+      "input": {
+        "fields": {
+          "workflow_template_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "max_retries": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflow_sessions"
+        ],
+        "body": {
+          "json": {
+            "workflow_template_id": "input.workflow_template_id",
+            "workspace_id": "input.workspace_id",
+            "name": "input.name",
+            "max_retries": "input.max_retries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session de parcours",
+        "en": "Get a workflow session"
+      },
+      "input": {
+        "fields": {
+          "workflow_session_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflow_sessions",
+          "input.workflow_session_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_session_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Générer les liens d'une session de parcours",
+        "en": "Generate workflow session links"
+      },
+      "input": {
+        "fields": {
+          "workflow_session_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflow_sessions",
+          "input.workflow_session_id",
+          "links"
+        ]
+      },
+      "output": {
+        "pointer": "/applicants",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_session_resolve_action",
+      "effect": "write",
+      "labels": {
+        "fr": "Résoudre une action d'une session de parcours",
+        "en": "Resolve an action of a workflow session"
+      },
+      "input": {
+        "fields": {
+          "workflow_session_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "bank_account_verification",
+                                "bank_account_connection_verification",
+                                "bank_account_lookup_verification",
+                                "business_registration_certificate_document_analysis",
+                                "company_certificate_document_analysis",
+                                "company_verification",
+                                "driver_licence_document_analysis",
+                                "identity_document_verification",
+                                "identity_video_verification",
+                                "proof_of_address_verification",
+                                "rne_certificate_document_analysis",
+                                "social_security_document_analysis",
+                                "temporary_vehicle_registration_document_analysis",
+                                "vehicle_registration_document_analysis",
+                                "watchlist_verification",
+                                "auto_insurance_claims_history_document_analysis",
+                                "payslip_document_analysis",
+                                "invoice_document_analysis",
+                                "tax_notice_document_analysis",
+                                "proof_of_address_document_analysis",
+                                "id_document_document_analysis",
+                                "bank_account_document_analysis",
+                                "union_record_document_analysis",
+                                "proof_of_enrolment_document_analysis",
+                                "other_type_document_analysis"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflow_sessions",
+          "input.workflow_session_id",
+          "resolve_action"
+        ],
+        "body": {
+          "json": {
+            "resource": "input.resource",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workflow_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de parcours",
+        "en": "List workflow templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflow_templates"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "workflow_templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}
