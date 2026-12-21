@@ -1,7 +1,7 @@
 # Plan d'implémentation — lot 11 du programme courrier : anti-spam
 
-**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Aucune ligne de code n'est écrite
-avant sa validation. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
+**État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
+J1 à J16 au §15, toutes selon l'option recommandée. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
 restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
@@ -20,11 +20,11 @@ mots-clés), 9 (`lyxal_mail_proto::text`, clés de recherche par compte) et 10 (
 dans le [`README.md`](README.md) ; Stalwart 1.1.1 au commit figé
 `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` (copie triée par `scripts/sources/strip_sel.py`) ;
 Mox au commit figé `b32f0def9763b2644ad7bd1e8b3894786e80858b` ; jeu de règles
-`stalwartlabs/spam-filter` (nouvelle source, question Q2).
+`stalwartlabs/spam-filter` (nouvelle source, décision J2).
 
 ---
 
-## Recommandations en une page
+## Résumé en une page
 
 **Ce que le lot apporte**, en clair :
 
@@ -35,10 +35,10 @@ Mox au commit figé `b32f0def9763b2644ad7bd1e8b3894786e80858b` ; jeu de règles
 2. **Listes publiques de réputation (DNSBL)** : l'adresse IP de l'expéditeur et les domaines
    des liens peuvent être comparés aux listes de Spamhaus, SURBL, etc. Leur usage gratuit est
    **limité** (usage non commercial, volume, résolveur propre) : désactivées par défaut,
-   activées liste par liste par l'exploitant après lecture de leurs conditions (question Q4).
+   activées liste par liste par l'exploitant après lecture de leurs conditions (décision J4).
 3. **Apprentissage** : quand un utilisateur range un message dans « Indésirables » (ou l'en
    sort), le serveur apprend. Un modèle par **organisation**, qui tient aussi compte des
-   habitudes de chaque compte, sans jamais garder un mot en clair (question Q1).
+   habitudes de chaque compte, sans jamais garder un mot en clair (décision J1).
 4. **Réputation des correspondants** (modèle de Mox) : un expéditeur déjà accepté ou déjà
    refusé par le compte, ou une adresse à qui le compte a écrit, pèse sur le score.
 5. **Décision** : sous le seuil, boîte de réception ; au-dessus, dossier « Indésirables » ;
@@ -54,22 +54,22 @@ Mox au commit figé `b32f0def9763b2644ad7bd1e8b3894786e80858b` ; jeu de règles
 | **11c — Étape anti-spam de la remise** | `SpamStage` réel : analyse hors de la boucle asynchrone, questions DNS (existence, DNSBL) bornées, verdict par compte, dossier « Junk », en-têtes `X-Spam-*`, `spamtest`, refus SMTP, transferts d'alias, section `[spam]` de l'hôte, mesures | réception utilisable dès ce sous-lot, sans apprentissage | M |
 | **11d — Classifieur et apprentissage** | classifieur FTRL porté de Stalwart `nlp/classifier` et `spam-filter/modules/classifier`, modèle par organisation dans `lyxal_storage`, cache par nœud, worker d'apprentissage, réentraînement planifié, apprentissage par déplacement et mots-clés IMAP | le plus coûteux et le plus risqué, isolé | L |
 | **11e — Réputation et listes** | réputation par compte (modèle de Mox), réponse à un message envoyé, adresses à qui le compte a écrit, listes d'expéditeurs approuvés et bloqués, adresses pièges | dépend de 11b et 11c | M |
-| **11f — Quarantaine, conformité, documents** | quarantaine (fonctions, purge, libération), conformité, mesures de bout en bout, `README.md`, `ROADMAP.md`, `SOURCES.md` définitifs, suppression de ce plan | quarantaine retirable seule (Q7) | M |
+| **11f — Quarantaine, conformité, documents** | quarantaine (fonctions, purge, libération), conformité, mesures de bout en bout, `README.md`, `ROADMAP.md`, `SOURCES.md` définitifs, suppression de ce plan | quarantaine retirable seule (J7) | M |
 
 Ordre : 11a et 11b en parallèle ; 11c après les deux ; 11d et 11e après 11c (indépendants) ; 11f
 en dernier.
 
-**Décisions demandées au CTO** (détail et avis simple au §15) : **classifieur de Stalwart 1.1.1
+**Décisions du CTO, validées le 2026-12-21 (délégation)** (détail au §15) : **classifieur de Stalwart 1.1.1
 (régression logistique FTRL) à la place du « bayésien » du programme, un modèle par
-organisation** (Q1), **source nouvelle : jeu de règles `stalwartlabs/spam-filter` (MIT OU
-Apache-2.0)** et corpus d'essai de Stalwart 0.15.5 (Q2), fonctions réseau de Stalwart non
-reprises (Pyzor, suivi des liens, listes HTTP, listes d'adresses hachées) (Q3), **DNSBL
-désactivées par défaut** (Q4), seuils par défaut et refus SMTP désactivé au départ (Q5),
-apprentissage automatique limité (Q6), quarantaine hors des boîtes, désactivée jusqu'au lot 13
-(Q7), transferts d'alias d'un message indésirable (Q8), en-têtes ajoutés (Q9), modèle partagé
-par l'installation non retenu (Q10), envoi sortant et rapports de plaintes reportés (Q11),
-route locale entre organisations (Q12), listes d'expéditeurs par compte (Q13), droits (Q14),
-conservation (Q15), hachage des traits (Q16).
+organisation** (J1), **source nouvelle : jeu de règles `stalwartlabs/spam-filter` (MIT OU
+Apache-2.0)** et corpus d'essai de Stalwart 0.15.5 (J2), fonctions réseau de Stalwart non
+reprises (Pyzor, suivi des liens, listes HTTP, listes d'adresses hachées) (J3), **DNSBL
+désactivées par défaut** (J4), seuils par défaut et refus SMTP désactivé au départ (J5),
+apprentissage automatique limité (J6), quarantaine hors des boîtes, désactivée jusqu'au lot 13
+(J7), transferts d'alias d'un message indésirable (J8), en-têtes ajoutés (J9), modèle partagé
+par l'installation non retenu (J10), envoi sortant et rapports de plaintes reportés (J11),
+route locale entre organisations (J12), listes d'expéditeurs par compte (J13), droits (J14),
+conservation (J15), hachage des traits (J16).
 
 ---
 
@@ -77,10 +77,10 @@ conservation (Q15), hachage des traits (Q16).
 
 | N° | Écart | Raison |
 | :- | :--- | :--- |
-| X1 | **Pas de classement « bayésien »** : le programme (§3.2, §5) et la feuille de route parlent de classement bayésien ; Stalwart 1.1.1 n'en a plus. Son classifieur est une **régression logistique entraînée par FTRL-Proximal sur des traits hachés** (`nlp/src/classifier/{ftrl,model,feature,train,reservoir}.rs`, `spam-filter/src/modules/classifier.rs`), un modèle global avec des traits propres à chaque compte. Mox (`junk`, MIT) garde un bayésien à la Graham, par compte. | Question Q1 : porter le classifieur de Stalwart (source du programme, meilleure précision attendue, mémoire et calcul bornés) ; le bayésien de Mox reste le repli |
+| X1 | **Pas de classement « bayésien »** : le programme (§3.2, §5) et la feuille de route parlent de classement bayésien ; Stalwart 1.1.1 n'en a plus. Son classifieur est une **régression logistique entraînée par FTRL-Proximal sur des traits hachés** (`nlp/src/classifier/{ftrl,model,feature,train,reservoir}.rs`, `spam-filter/src/modules/classifier.rs`), un modèle global avec des traits propres à chaque compte. Mox (`junk`, MIT) garde un bayésien à la Graham, par compte. | Décision J1 : porter le classifieur de Stalwart (source du programme, meilleure précision attendue, mémoire et calcul bornés) ; le bayésien de Mox reste le repli |
 | X2 | **Réputation écrite d'après Mox**, pas portée de Stalwart | Stalwart 1.1.1 n'a plus de module de réputation (aucun fichier `reputation` dans `spam-filter`) ; Mox (`smtpserver/reputation.go`, 430 lignes, MIT) juge un message d'après l'historique des messages « indésirables » et « non indésirables » du même destinataire |
-| X3 | **Jeu de règles hors du serveur** | Les règles, scores et listes de Stalwart ne sont pas dans le serveur : ils viennent du dépôt `stalwartlabs/spam-filter` (licence **MIT OU Apache-2.0**, vérifiée), téléchargés au démarrage par défaut. Lyxal les embarque à une version figée (P14), jamais téléchargés (Q2) |
-| X4 | **Fonctions réseau de Stalwart non reprises** | Pyzor (empreinte du message envoyée à un serveur public, SHA-1), suivi des redirections des liens en HTTP, listes téléchargées (OpenPhish : usage commercial interdit ; PhishTank ; liste des messageries gratuites sans licence), listes d'adresses hachées (`ebl.msbl.org`, `hashbl.surbl.org` : SHA-1 et MD5 absents de `lyxal_crypto`, adresses des correspondants envoyées à un tiers) — Q3 |
+| X3 | **Jeu de règles hors du serveur** | Les règles, scores et listes de Stalwart ne sont pas dans le serveur : ils viennent du dépôt `stalwartlabs/spam-filter` (licence **MIT OU Apache-2.0**, vérifiée), téléchargés au démarrage par défaut. Lyxal les embarque à une version figée (P14), jamais téléchargés (J2) |
+| X4 | **Fonctions réseau de Stalwart non reprises** | Pyzor (empreinte du message envoyée à un serveur public, SHA-1), suivi des redirections des liens en HTTP, listes téléchargées (OpenPhish : usage commercial interdit ; PhishTank ; liste des messageries gratuites sans licence), listes d'adresses hachées (`ebl.msbl.org`, `hashbl.surbl.org` : SHA-1 et MD5 absents de `lyxal_crypto`, adresses des correspondants envoyées à un tiers) — J3 |
 | X5 | **Taille** : environ 24 000 lignes (essais compris, §10), **XL** comme prévu | Le programme l'avait classé XL ; la partie données (apprentissage, réputation, quarantaine) s'ajoute au portage |
 
 ---
@@ -92,20 +92,20 @@ conservation (Q15), hachage des traits (Q16).
 | Analyses du message (en-têtes, `From`, `Reply-To`, sujet, `Message-ID`, `Date`, `Received`, EHLO, IP, domaines, destinataires, MIME, HTML, liens, pièces jointes, DMARC et ARC) | oui | 11a, 11c |
 | Jeu de règles composées et table des scores (`stalwartlabs/spam-filter`) embarqués ; scores surchargés par organisation | oui | 11a, 11b |
 | Questions DNS d'existence (A, MX du domaine de l'enveloppe et d'EHLO, hôtes des liens) | oui | 11c |
-| Listes DNS (DNSBL, DNSWL, URIBL) choisies par l'exploitant | oui, désactivées par défaut (Q4) | 11c |
-| Classifieur appris, par organisation, avec traits par compte | oui (Q1) | 11d |
+| Listes DNS (DNSBL, DNSWL, URIBL) choisies par l'exploitant | oui, désactivées par défaut (J4) | 11c |
+| Classifieur appris, par organisation, avec traits par compte | oui (J1) | 11d |
 | Apprentissage : déplacement vers ou hors de « Junk », mots-clés `$Junk` / `$NotJunk` (et `Junk` / `NonJunk` de Thunderbird), fonction publique de retour | oui | 11d |
-| Apprentissage automatique : réponse à un message envoyé (sain), adresse piège (indésirable) | oui (Q6) | 11d, 11e |
+| Apprentissage automatique : réponse à un message envoyé (sain), adresse piège (indésirable) | oui (J6) | 11d, 11e |
 | Réputation par compte (expéditeur, domaine, correspondants, IP) | oui | 11e |
-| Listes d'expéditeurs approuvés et bloqués (organisation, compte) | oui (Q13) | 11e |
-| Dossier « Junk » ; refus SMTP au-delà d'un seuil ; quarantaine hors des boîtes | oui (Q5, Q7) | 11c, 11f |
+| Listes d'expéditeurs approuvés et bloqués (organisation, compte) | oui (J13) | 11e |
+| Dossier « Junk » ; refus SMTP au-delà d'un seuil ; quarantaine hors des boîtes | oui (J5, J7) | 11c, 11f |
 | `spamtest`, `spamtestplus` de Sieve (RFC 5235) | oui | 11c |
-| Transfert d'alias vers l'extérieur d'un message indésirable (point ouvert du lot 6) | oui (Q8) | 11c |
-| Greylisting | **non** (Q3) | — |
+| Transfert d'alias vers l'extérieur d'un message indésirable (point ouvert du lot 6) | oui (J8) | 11c |
+| Greylisting | **non** (J3) | — |
 | Partie IA de Stalwart (`analysis/ai`, `LicenseRef-SEL`) | **non** (F5, P13) | — |
-| Pyzor, suivi des liens, listes HTTP, EBL, HashBL | **non** (X4, Q3) | — |
-| Analyse du courrier **sortant** (comptes volés qui envoient du spam) | **non** (Q11) | lot 13 |
-| Rapports de plaintes ARF (RFC 5965) et boucles de retour des fournisseurs | **non** (Q11) | lot 13 |
+| Pyzor, suivi des liens, listes HTTP, EBL, HashBL | **non** (X4, J3) | — |
+| Analyse du courrier **sortant** (comptes volés qui envoient du spam) | **non** (J11) | lot 13 |
+| Rapports de plaintes ARF (RFC 5965) et boucles de retour des fournisseurs | **non** (J11) | lot 13 |
 | Écrans (quarantaine, réglages, listes) et routes HTTP | **non** | lot 13 ; fonctions publiques prêtes dès 11b |
 | JMAP (`Email/set` avec `$junk`, aucune méthode anti-spam normalisée) | **non** | lot 12, sur `fn::mail_spam_feedback` |
 | Règles locales écrites par l'administrateur (expressions) | **non** | lot 13 (administration) |
@@ -175,9 +175,9 @@ tri par `strip_sel.py` ; rien compilé ni exécuté. Tri revérifié au début d
 | Stalwart `crates/common/src/expr` | 13 | 5 128 | aucune (en-têtes `AGPL-3.0-only OR LicenseRef-SEL`, aucun extrait) | tokeniseur, analyseur, évaluation, `if_block` : sous-ensemble employé par les règles (environ 3 000 lignes) → `lyxal_mail_proto::spam::expr` |
 | Stalwart `common/src/config/mailstore/spamfilter.rs` | 1 | 853 | aucune | **modèle** des réglages (seuils, limites des DNSBL, paramètres FTRL) ; lecture réécrite (§5) |
 | Stalwart `smtp/src/inbound/spam.rs`, `data.rs` (appel du filtre) | — | — | `data.rs` : 1 extrait (6 lignes) | **modèle** de l'insertion dans la session ; écrit pour Lyxal |
-| `stalwartlabs/spam-filter` (jeu de règles) | 14 | 3 319 (règles 525, listes 2 794) | — | données embarquées (Q2) : `rules/*.toml` (84 règles : composées 31, DNSBL 18, `from` 8, en-têtes 12, destinataires 4, sujet 5, liens 6), `lists/scores.txt` (430 scores), `file_extensions.txt`, `trusted_domains.txt`, `url_redirectors.txt`, `url_rewriters.txt` |
-| Stalwart `v0.15.5` (`9aecfc1`, 14 février 2026) `tests/resources/smtp/antispam/` | 25 | — | — | corpus d'essai (une vérification par fichier `.test` : message, paramètres, étiquettes attendues), transposé dans les essais de `lyxal_mail_proto` (Q2) ; essais publics, absents du commit `3adead9` |
-| Mox `junk/` | 3 (+ essais) | 1 302 (`filter.go` 793, `parse.go` 338, `bloom.go` 171) | — (MIT) | repli de Q1 (bayésien par compte) ; essais transposés si retenu |
+| `stalwartlabs/spam-filter` (jeu de règles) | 14 | 3 319 (règles 525, listes 2 794) | — | données embarquées (J2) : `rules/*.toml` (84 règles : composées 31, DNSBL 18, `from` 8, en-têtes 12, destinataires 4, sujet 5, liens 6), `lists/scores.txt` (430 scores), `file_extensions.txt`, `trusted_domains.txt`, `url_redirectors.txt`, `url_rewriters.txt` |
+| Stalwart `v0.15.5` (`9aecfc1`, 14 février 2026) `tests/resources/smtp/antispam/` | 25 | — | — | corpus d'essai (une vérification par fichier `.test` : message, paramètres, étiquettes attendues), transposé dans les essais de `lyxal_mail_proto` (J2) ; essais publics, absents du commit `3adead9` |
+| Mox `junk/` | 3 (+ essais) | 1 302 (`filter.go` 793, `parse.go` 338, `bloom.go` 171) | — (MIT) | repli de J1 (bayésien par compte) ; essais transposés si retenu |
 | Mox `smtpserver/reputation.go`, `analyze.go` | 2 (+ essais 427) | 430 + 708 | — (MIT) | **modèle** de la réputation (§4.6) et de l'ordre des décisions ; essais de `reputation_test.go` transposés |
 
 ### 3.2. Ce qui n'est pas porté
@@ -185,12 +185,12 @@ tri par `strip_sel.py` ; rien compilé ni exécuté. Tri revérifié au début d
 | Partie | Raison |
 | :--- | :--- |
 | `analysis/ai/` et ses extraits (`LicenseRef-SEL`) | F5, P13 |
-| Pyzor (`analysis/pyzor.rs`, `modules/pyzor.rs`) | empreinte de chaque message envoyée à un serveur public (donnée de nos utilisateurs chez un tiers), SHA-1 absent de `lyxal_crypto` (Q3) |
-| Suivi des redirections des liens (`url.rs`, `http_get_header`) | requête HTTP vers un lien choisi par l'expéditeur : confirme la lecture au spammeur, porte de détournement (SSRF), délai à la remise (Q3) |
-| Listes HTTP (`http_lists.toml`) | OpenPhish : usage commercial interdit (conditions lues) ; PhishTank : inscription fermée (à confirmer) ; liste des messageries gratuites : extrait sans licence ; liste des domaines jetables (`disposable/disposable-email-domains`, MIT) : **embarquée** à une version figée au lieu d'être téléchargée (Q2) |
-| `ebl.msbl.org` (SHA-1 d'adresse), `hashbl.surbl.org` (MD5 d'hôte et chemin) | adresses de correspondants envoyées hachées à un tiers ; primitives absentes de `lyxal_crypto` (Q3) |
-| Greylisting (`grey_list_expiry`) | retarde le courrier légitime ; peu efficace contre les envois modernes ; une table de triplets en plus (Q3) |
-| Téléchargement des règles (`spam_filter_rules_url`) | code (expressions) chargé d'Internet sans signature : version figée, mise à jour par plan (P14, Q2) |
+| Pyzor (`analysis/pyzor.rs`, `modules/pyzor.rs`) | empreinte de chaque message envoyée à un serveur public (donnée de nos utilisateurs chez un tiers), SHA-1 absent de `lyxal_crypto` (J3) |
+| Suivi des redirections des liens (`url.rs`, `http_get_header`) | requête HTTP vers un lien choisi par l'expéditeur : confirme la lecture au spammeur, porte de détournement (SSRF), délai à la remise (J3) |
+| Listes HTTP (`http_lists.toml`) | OpenPhish : usage commercial interdit (conditions lues) ; PhishTank : inscription fermée (à confirmer) ; liste des messageries gratuites : extrait sans licence ; liste des domaines jetables (`disposable/disposable-email-domains`, MIT) : **embarquée** à une version figée au lieu d'être téléchargée (J2) |
+| `ebl.msbl.org` (SHA-1 d'adresse), `hashbl.surbl.org` (MD5 d'hôte et chemin) | adresses de correspondants envoyées hachées à un tiers ; primitives absentes de `lyxal_crypto` (J3) |
+| Greylisting (`grey_list_expiry`) | retarde le courrier légitime ; peu efficace contre les envois modernes ; une table de triplets en plus (J3) |
+| Téléchargement des règles (`spam_filter_rules_url`) | code (expressions) chargé d'Internet sans signature : version figée, mise à jour par plan (P14, J2) |
 | `nlp::classifier::{sgd, adam}`, variante `Ccfh` (deux tables, double hachage) | une seule variante (FTRL à un hachage, celle par défaut de Stalwart) ; `Ccfh` ajoutable plus tard si la mesure le justifie |
 | Réglages par le `registry` de Stalwart, stockage clé-valeur, `rkyv` des modèles | P4 : données en SurrealDB, modèle en fichier de `lyxal_storage` (§4.4) |
 | Fonctions d'expression qui font du réseau ou lisent un magasin de Stalwart (`key_exists` sur des listes HTTP, `hash(…, 'sha1' \| 'md5')`) | X4 ; les règles qui en dépendent sont écartées et listées au 11a |
@@ -211,11 +211,11 @@ tri par `strip_sel.py` ; rien compilé ni exécuté. Tri revérifié au début d
 
 | Donnée ou service | Licence ou conditions (lues le 21 décembre 2026, sauf mention) | Usage proposé |
 | :--- | :--- | :--- |
-| `stalwartlabs/spam-filter` v3.0.8 (`3a8ce00`, 20 décembre 2026) ou v3.0.4 (`8c2e18b`, 1er novembre 2026, dernière avant le commit figé de Stalwart) | MIT OU Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) ; mention « Copyright (C) 2024, Stalwart Labs » gardée | embarqué (Q2) ; les deux licences recopiées dans `crates/lyxal_mail_proto/LICENSES/` |
+| `stalwartlabs/spam-filter` v3.0.8 (`3a8ce00`, 20 décembre 2026) ou v3.0.4 (`8c2e18b`, 1er novembre 2026, dernière avant le commit figé de Stalwart) | MIT OU Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) ; mention « Copyright (C) 2024, Stalwart Labs » gardée | embarqué (J2) ; les deux licences recopiées dans `crates/lyxal_mail_proto/LICENSES/` |
 | Liste des domaines jetables (`disposable/disposable-email-domains`) | MIT (fichier `LICENSE` lu) | embarquée, version figée |
 | `trusted_domains.txt`, `url_redirectors.txt`, `file_extensions.txt` | dans le jeu de règles (MIT OU Apache-2.0) | embarqués |
 | Liste des suffixes publics | MPL-2.0 (données), déjà embarquée par `psl` (décision S4) | domaine d'organisation (déjà employé par DMARC) |
-| **Spamhaus** ZEN, DBL (miroirs publics) | gratuits pour un **usage non commercial** de petites et moyennes organisations ; volume « raisonnable » ; requêtes depuis un **résolveur récursif propre** (ou public avec ECS) ; requêtes d'hébergements mutualisés **refusées** ; usage par des fournisseurs d'accès ou des **services commerciaux de filtrage** : abonnement « Datafeed » ; clé gratuite « Data Query Service » proposée en contournement (conditions de la clé non lues) | désactivé par défaut ; activable avec une clé DQS rangée dans `lyxal_secrets` (Q4) |
+| **Spamhaus** ZEN, DBL (miroirs publics) | gratuits pour un **usage non commercial** de petites et moyennes organisations ; volume « raisonnable » ; requêtes depuis un **résolveur récursif propre** (ou public avec ECS) ; requêtes d'hébergements mutualisés **refusées** ; usage par des fournisseurs d'accès ou des **services commerciaux de filtrage** : abonnement « Datafeed » ; clé gratuite « Data Query Service » proposée en contournement (conditions de la clé non lues) | désactivé par défaut ; activable avec une clé DQS rangée dans `lyxal_secrets` (J4) |
 | **SURBL** (`multi.surbl.org`) | gratuit pour moins de 1 000 utilisateurs **ou** moins de 250 000 messages par jour ; **interdit** dans un produit ou service payant ; au-delà, flux payant | désactivé par défaut |
 | **URIBL** (`multi.uribl.com`) | miroirs publics pour les « faibles volumes » ; au-delà, flux payant (seuil non chiffré sur la page lue ; requêtes par résolveurs publics refusées : non vérifié) | désactivé par défaut |
 | **DNSWL** (`list.dnswl.org`, `dwl.dnswl.org`) | gratuit sans inscription sous 100 000 requêtes par jour ; abonnement au-delà et pour tout **vendeur commercial** | désactivé par défaut |
@@ -236,11 +236,11 @@ reçus (données de tiers), jamais une adresse de nos utilisateurs.
 | `decancer` 4 | MIT (à confirmer) | **nouvelle** | caractères trompeurs du nom affiché et du sujet |
 | `unicode-security` 0.1 | MIT OR Apache-2.0 (à confirmer) | **nouvelle** | scripts mêlés (homographes) des domaines |
 | `compact_str` | MIT (à confirmer) | non : remplacé par `String` | — |
-| `xxhash-rust` | — | non (Q16) | — |
+| `xxhash-rust` | — | non (J16) | — |
 
 `cargo deny check licenses` à chaque sous-lot. **Aucune crate cryptographique** : `sha1` (dépendance
 de `spam-filter`) n'est pas reprise (X4) ; les traits sont hachés par
-`lyxal_crypto::sign_hmac_sha256` (Q16).
+`lyxal_crypto::sign_hmac_sha256` (J16).
 
 ---
 
@@ -313,14 +313,14 @@ antivirus (message) → anti-spam : analyse (message) + verdict (compte) → fil
   (jamais d'abandon silencieux d'un message accepté). Analyse impossible (panne interne) →
   verdict `not_scanned`, remise normale, comptée (l'anti-spam ne bloque jamais le courrier).
 * **Rangé** : `mail_message.reception.spam` devient `{ verdict: "ham" | "junk" | "quarantine" |
-  "not_scanned", score, percent }` (READONLY), les étiquettes ne sont pas rangées (Q9).
+  "not_scanned", score, percent }` (READONLY), les étiquettes ne sont pas rangées (J9).
 
-Chemins concernés : réception du port 25 ; route locale entre organisations (Q12) ; messages
+Chemins concernés : réception du port 25 ; route locale entre organisations (J12) ; messages
 reçus sur une adresse de retour. **Non concernés** : dépôt du titulaire (`APPEND`), dépôt
-authentifié (587, 465 : Q11), avis composés par le serveur, rapports DMARC et TLS reçus (rangés
+authentifié (587, 465 : J11), avis composés par le serveur, rapports DMARC et TLS reçus (rangés
 sans dépôt, lot 7a), copies et déplacements IMAP.
 
-### 4.4. Classifieur (Q1, Q10, Q16)
+### 4.4. Classifieur (J1, J10, J16)
 
 * **Algorithme** : celui de Stalwart 1.1.1, porté — régression logistique, FTRL-Proximal
   (`alpha`, `beta`, `l1`, `l2`), traits hachés dans une table de 2^`bits` poids (20 par défaut,
@@ -328,11 +328,11 @@ sans dépôt, lot 7a), copies et déplacements IMAP.
   `lyxal_mail_proto::text`, racines), jetons typés (adresses, domaines, liens, nombres, types de
   pièces), préfixés par leur emplacement (sujet, corps, en-tête) ; étiquettes des analyses en
   traits (comme Stalwart).
-* **Un modèle par organisation**, jamais partagé entre organisations (Q10). Chaque jeton donne
+* **Un modèle par organisation**, jamais partagé entre organisations (J10). Chaque jeton donne
   **deux traits** : un trait de l'organisation et un trait du compte (jeton combiné à
   l'identifiant du compte), comme les traits « de base et du compte » de Stalwart : le modèle
   apprend ce qui est indésirable pour tous les membres **et** pour chacun.
-* **Hachage à clé** (Q16) : index d'un trait = 64 premiers bits de
+* **Hachage à clé** (J16) : index d'un trait = 64 premiers bits de
   `HMAC-SHA256(clé de l'organisation, emplacement ‖ jeton)` (par `lyxal_crypto::sign_hmac_sha256`),
   le trait du compte mêlant ce résultat à l'identifiant du compte par un mélange d'entiers. La
   clé (32 octets tirés par `OsRng`) est scellée par `FileKeys::seal_hmac_key` de `lyxal_secrets`
@@ -370,21 +370,21 @@ sans dépôt, lot 7a), copies et déplacements IMAP.
 | Mot-clé `$junk` ou `junk` posé | indésirable | `fn::mail_message_flags_set` réécrite |
 | Mot-clé `$notjunk` ou `nonjunk` posé | sain | idem |
 | `fn::mail_spam_feedback` (titulaire ; JMAP et écrans plus tard) | choisie | fonction publique |
-| Réponse reçue à un message envoyé par le compte (Q6) | sain | `fn::mail_delivery_commit` (verdict `ham`, réponse reconnue) |
-| Message reçu sur une adresse piège de l'organisation (Q6) | indésirable | remise : traits calculés à la remise, aucun contenu gardé |
-| Deux listes DNS ou plus (`learn_spam_from_rbl_hits` de Stalwart) | — | **non** par défaut (Q6) |
+| Réponse reçue à un message envoyé par le compte (J6) | sain | `fn::mail_delivery_commit` (verdict `ham`, réponse reconnue) |
+| Message reçu sur une adresse piège de l'organisation (J6) | indésirable | remise : traits calculés à la remise, aucun contenu gardé |
+| Deux listes DNS ou plus (`learn_spam_from_rbl_hits` de Stalwart) | — | **non** par défaut (J6) |
 
 * Un échantillon par `(compte, contenu)` : `mail_spam_sample:⟨<clé du compte>_<clé du contenu>⟩`,
   la dernière étiquette l'emporte (un message mis en « Junk » puis ressorti devient sain).
 * Le contenu est lié par `REFERENCE ON DELETE CASCADE` : **un message effacé par l'utilisateur
   efface son échantillon** (ce qui a déjà été appris reste dans les poids, sans être
   réversible ; le prochain réentraînement complet l'oublie).
-* Conservation : 180 jours (Stalwart), purge par `mail.maintenance` (Q15) ; organisation sans
+* Conservation : 180 jours (Stalwart), purge par `mail.maintenance` (J15) ; organisation sans
   apprentissage (`spam_learning = false`) : aucun échantillon écrit.
 * Mots-clés `$junk` / `$notjunk` posés **par le serveur** à la remise : ne déclenchent pas
   d'apprentissage (origine `delivery`).
 
-### 4.6. Réputation (d'après Mox, Q14)
+### 4.6. Réputation (d'après Mox, J14)
 
 Compteurs `ham` / `spam` et deux dernières étiquettes, **par compte**, pour des identités
 hachées (HMAC de la clé de l'organisation sur `compte ‖ sorte ‖ valeur`) :
@@ -404,26 +404,26 @@ Mise à jour : à l'écriture d'un échantillon (apprentissage) et à l'envoi (`
 validée jugés sains » (fort négatif), « jugés indésirables » (positif), « le compte a écrit à
 cette adresse » (négatif) ; ordre et conclusions de Mox (`reputation.go`, essais transposés).
 Réputation de l'**installation** (IP des expéditeurs, toutes organisations confondues) : non
-(Q10, isolement des organisations ; la liste de blocage du lot 5 reste l'outil de
+(J10, isolement des organisations ; la liste de blocage du lot 5 reste l'outil de
 l'exploitant).
 
-### 4.7. Listes d'expéditeurs (Q13)
+### 4.7. Listes d'expéditeurs (J13)
 
 `mail_spam_sender` : organisation, compte (absent : liste de l'organisation), `allow` ou
 `block`, adresse ou domaine (`@exemple.fr`), validés par `lyxal_core`. **Approuvé** ne vaut que
 pour un `From` authentifié (DMARC `pass`, ou DKIM aligné) — sinon un faussaire passerait (règle
 de Mox) — et donne une étiquette `USER_ALLOW` fortement négative ; **bloqué** donne
 `USER_BLOCK` (verdict `Junk` au moins, jamais un refus SMTP). 500 entrées par compte, 5 000 par
-organisation (Q13). Texte en clair, lisible par le titulaire (ses propres listes) et
+organisation (J13). Texte en clair, lisible par le titulaire (ses propres listes) et
 l'administrateur (liste de l'organisation) seulement.
 
-### 4.8. Quarantaine (Q7)
+### 4.8. Quarantaine (J7)
 
 * Seuil `spam_quarantine_score` de l'organisation (absent par défaut : **désactivée**).
 * Un message au-delà est **retenu hors des boîtes** : contenu écrit chiffré comme un message,
   fiche `mail_quarantine` (organisation, compte, contenu, score, verdict, raison
   `score` | `attachment` | `dmarc`, enveloppe minimale : date, expéditeur, sujet — lisibles du
-  seul titulaire, comme `mail_message.envelope`), échéance (30 jours, Q15).
+  seul titulaire, comme `mail_message.envelope`), échéance (30 jours, J15).
 * Le titulaire liste, libère (inscription dans la boîte de réception par
   `fn::mail_delivery_commit`, échantillon sain si l'apprentissage est actif) ou supprime ; il est
   prévenu par l'événement `mail.spam.quarantined` (sans donnée personnelle) qu'un module de
@@ -434,7 +434,7 @@ l'administrateur (liste de l'organisation) seulement.
 
 ### 4.9. Transferts d'alias, adresses de retour, rapports
 
-* **Alias vers l'extérieur** (point ouvert du lot 6, Q8) : un message jugé `Junk` (score ou
+* **Alias vers l'extérieur** (point ouvert du lot 6, J8) : un message jugé `Junk` (score ou
   quarantaine DMARC) **n'est pas transféré** ; si le message n'a **que** des transferts
   extérieurs comme destinataires, il est refusé `550 5.7.1` (l'expéditeur est prévenu par son
   serveur, aucune rétrodiffusion) ; sinon le transfert est sauté et compté, les copies locales
@@ -444,7 +444,7 @@ l'administrateur (liste de l'organisation) seulement.
   « Junk ».
 * **Adresses de rapport** (lot 7a) : pas d'analyse (rien n'est déposé en boîte).
 
-### 4.10. Listes DNS et résolveur (Q4)
+### 4.10. Listes DNS et résolveur (J4)
 
 * Zones du jeu de règles (`rules/dnsbl.toml`, 18 entrées) déclarées au catalogue embarqué ;
   l'exploitant active celles qu'il a le droit d'interroger (`mail_settings.spam_dnsbl`, portée
@@ -458,9 +458,9 @@ l'administrateur (liste de l'organisation) seulement.
   Spamhaus) ⇒ aucune étiquette, zone marquée en erreur, comptée et sonde « dégradé ».
 * **Résolveur** : celui du nœud (`[dns]`). Spamhaus refuse les résolveurs publics et mutualisés :
   la documentation d'exploitation demande un résolveur récursif local (Unbound, déjà conseillé
-  pour DANE au lot 7e). Aucune liste n'est interrogée pour la route locale (Q12).
+  pour DANE au lot 7e). Aucune liste n'est interrogée pour la route locale (J12).
 
-### 4.11. En-têtes ajoutés (Q9)
+### 4.11. En-têtes ajoutés (J9)
 
 `X-Spam-Status: Yes|No, score=<s>, required=<seuil>` et `X-Spam-Score: <s>` ajoutés à la copie de
 chaque compte (un contenu par compte, M14), après retrait de tout `X-Spam-*` reçu (comme les
@@ -501,7 +501,7 @@ dégradé, sans hypothèse sur le corps.
 
 **Organisation** (`mail_settings`, plafonnés par l'installation) : `spam_enabled` (`true`),
 `spam_junk_score` (5,0, Stalwart), `spam_quarantine_score` (absent), `spam_reject_score`
-(absent : Q5), `spam_scores` (surcharges `étiquette → score`, 256 au plus, ±100),
+(absent : J5), `spam_scores` (surcharges `étiquette → score`, 256 au plus, ±100),
 `spam_learning` (`true`), `spam_learn_replies` (`true`), `spam_traps` (adresses pièges : voir
 `mail_address.kind = "trap"`, §8).
 
@@ -509,7 +509,7 @@ dégradé, sans hypothèse sur le corps.
 
 ## 6. Confidentialité
 
-* **Pourquoi par organisation** (Q1) : l'organisation est déjà la frontière d'isolement de
+* **Pourquoi par organisation** (J1) : l'organisation est déjà la frontière d'isolement de
   toutes les données de Lyxal (`tenant`) ; un modèle par compte n'apprendrait presque rien
   (quelques gestes par mois), un modèle de l'installation mêlerait les gestes d'organisations
   étrangères (empoisonnement par une autre organisation, déduction de ce qu'une autre reçoit).
@@ -532,7 +532,7 @@ dégradé, sans hypothèse sur le corps.
 
 ## 7. Droits, événements, mesures
 
-### 7.1. Droits (Q14)
+### 7.1. Droits (J14)
 
 | Action | Qui |
 | :--- | :--- |
@@ -541,7 +541,7 @@ dégradé, sans hypothèse sur le corps.
 | Listes du compte, retour (`fn::mail_spam_feedback`), quarantaine du compte | titulaire (`mail.mailbox.access`) |
 | Préparation du verdict, échantillons, modèle, réputation | session système, compte de service `mail.worker` |
 
-Aucun droit nouveau (Q14).
+Aucun droit nouveau (J14).
 
 ### 7.2. Événements (`fn::event_publish`, sans donnée personnelle)
 
@@ -592,7 +592,7 @@ démarrage (c'est du code embarqué, jamais une donnée saisie).
 
 * `mail_message.reception.spam` : `{ verdict, score, percent }` au lieu de `"none"`.
 * `mail_address.kind` : sorte `trap` (adresse piège : acceptée, rien déposé, échantillon
-  indésirable), réservée à l'administrateur (Q6).
+  indésirable), réservée à l'administrateur (J6).
 * `mail_settings` : réglages du §5.
 * `mail_content` : la quarantaine compte parmi les lecteurs (`refs`), comme un message.
 
@@ -717,13 +717,13 @@ Codes réutilisés : `MAIL_INVALID_PARAMETERS`, `MAIL_PERMISSION_DENIED`, `MAIL_
   hachage des traits et des identités ; clés scellées par `FileKeys::seal_hmac_key` ;
   `OsRng` pour les clés. Les primitives que la source emploie et que `lyxal_crypto` n'offre pas
   (SHA-1 de Pyzor et de l'EBL, MD5 de HashBL) ne sont **pas** demandées : leurs fonctions ne sont
-  pas reprises (X4, Q3). Si le CTO voulait EBL ou HashBL, il faudrait une empreinte SHA-1 et MD5
+  pas reprises (X4, J3). Si le CTO voulait EBL ou HashBL, il faudrait une empreinte SHA-1 et MD5
   « non sécuritaire » dans `lyxal_crypto` (extension à valider).
 * **Core** : aucun besoin nouveau.
 * **Dépendances** : `decancer`, `unicode-security` (nouvelles, licences à confirmer) ; `infer`
   (déjà dans l'arbre).
 * **Sources nouvelles figées** (P14) : jeu de règles `stalwartlabs/spam-filter`, liste
-  `disposable-email-domains`, essais de Stalwart 0.15.5 (Q2).
+  `disposable-email-domains`, essais de Stalwart 0.15.5 (J2).
 
 ---
 
@@ -736,7 +736,7 @@ et `SOURCES.md`.
 | :- | :--- | :--- | -: | :-: |
 | **11a — Moteur d'analyse** | `lyxal_mail_proto::spam` : analyses (§3.1), moteur d'expressions (sous-ensemble, liste fermée de fonctions), jeu de règles et listes embarqués (règles qui ne compilent pas listées), scores et verdict, constructeur de jetons ; corpus de Stalwart 0.15.5 transposé ; cibles de fuzzing `spam_analyze`, `spam_expr` ; mesures (§12) | `lyxal_mail_proto` | 9 000 | L |
 | **11b — Socle SurrealQL** | tables, champs, gardes, événements, fonctions §9.2, réécritures §8.4 avec appelants Rust ; erreurs `error/antispam/` ; banc `tests/antispam.test.surql` ; mesures de `fn::mail_spam_prepare` et des déplacements avec apprentissage | `lyxal_mail` | 4 000 | M |
-| **11c — Étape anti-spam** | `SpamEngine` (sans classifieur), questions DNS et DNSBL, verdict par compte, cible par défaut, `$junk`, en-têtes, `spamtest`, refus SMTP, transferts d'alias (Q8), route locale (Q12), section `[spam]`, mesures, sonde | `lyxal_mail`, hôte | 3 500 | M |
+| **11c — Étape anti-spam** | `SpamEngine` (sans classifieur), questions DNS et DNSBL, verdict par compte, cible par défaut, `$junk`, en-têtes, `spamtest`, refus SMTP, transferts d'alias (J8), route locale (J12), section `[spam]`, mesures, sonde | `lyxal_mail`, hôte | 3 500 | M |
 | **11d — Classifieur et apprentissage** | FTRL et traits hachés à clé (`lyxal_mail_proto`), clé et modèle par organisation, fichier `lyxal_storage`, cache, worker `mail.spam_train`, tâche `mail.spam_retrain`, apprentissage IMAP, `fn::mail_spam_feedback`, réponses et pièges ; mesure de l'isolement entre comptes (§6) | `lyxal_mail_proto`, `lyxal_mail`, hôte | 4 500 | L |
 | **11e — Réputation et listes** | réputation par compte (essais de Mox transposés), `sent_to` au worker d'envoi, listes d'expéditeurs | `lyxal_mail` | 2 000 | M |
 | **11f — Quarantaine, conformité, documents** | quarantaine (§4.8), purge ; corpus réels de conformité (§11.3), mesures de bout en bout, documents définitifs, suppression de ce plan | tous | 1 500 | M |
@@ -775,7 +775,7 @@ organisation (modèle, clé, échantillons, réputation, listes, quarantaine).
 * `lyxal_mail` (`tests/it/antispam.rs`, base embarquée, faux résolveur, faux DNSBL) : verdicts
   `Ham`, `Junk`, quarantaine, refus (tous les comptes, un seul) ; `spamtest` vu par Sieve et
   `fileinto "INBOX"` qui l'emporte ; redirection et réponse d'absence sautées ; transfert d'alias
-  sauté ou refusé (Q8) ; avis sur adresse de retour jamais refusé ; zone DNSBL qui répond hors de
+  sauté ou refusé (J8) ; avis sur adresse de retour jamais refusé ; zone DNSBL qui répond hors de
   `127.0.0.0/8` ⇒ aucune étiquette ; délai DNS dépassé ⇒ remise sans attendre davantage ;
   classifieur absent du cache ⇒ remise sans lui ; apprentissage de bout en bout (100 + 100
   échantillons par `MOVE`, modèle actif, verdict qui change) ; deux nœuds (modèle entraîné sur
@@ -825,7 +825,7 @@ payante.
 | Compilation du jeu de règles au démarrage | ≤ 100 ms |
 | Questions DNS sans DNSBL (existence, résolveur en cache) | p95 ≤ 20 ms ; avec 4 zones DNSBL, résolveur local : p95 ≤ 150 ms ; jamais au-delà de `dns_deadline_ms` |
 | `fn::mail_spam_prepare` pour 1 compte ; pour 64 comptes | p95 ≤ 5 ms ; ≤ 40 ms |
-| Classifieur (jetons, hachage à clé de 5 000 jetons, prédiction) | p95 ≤ 4 ms par message et ≤ 0,5 ms par compte supplémentaire ; hachage HMAC mesuré seul (Q16) |
+| Classifieur (jetons, hachage à clé de 5 000 jetons, prédiction) | p95 ≤ 4 ms par message et ≤ 0,5 ms par compte supplémentaire ; hachage HMAC mesuré seul (J16) |
 | Surcoût total de l'anti-spam sur la remise (banc du lot 5, sans DNSBL) | ≤ 15 % de débit perdu ; latence `CRLF.CRLF` → `250` : +15 ms au p95 au plus |
 | `MOVE` d'un message vers « Junk » (apprentissage compris) | écart p95 ≤ 5 ms par rapport au lot 8 ; `MOVE` de 1 000 messages : ≤ 20 % de plus |
 | Entraînement en ligne d'un lot de 200 échantillons de 10 Kio | ≤ 2 s (lecture et déchiffrement compris) ; réentraînement complet de 10 000 échantillons : ≤ 60 s, hors de la boucle asynchrone |
@@ -866,26 +866,27 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 
 | Risque | Effet | Parade |
 | :--- | :--- | :--- |
-| **Faux positifs** (courrier légitime en « Junk » ou refusé) | perte de confiance, courrier manqué | refus SMTP désactivé au départ (Q5), « Junk » seulement ; listes approuvées ; réputation des correspondants ; Sieve qui l'emporte ; essais réels sur plusieurs semaines avant d'activer le refus |
-| Jeu de règles écrit pour Stalwart 1.x plus récent que le commit figé | règles qui ne compilent pas ou étiquettes jamais produites | compilation de chaque règle au 11a, liste des écartées ; version v3.0.4 en repli (Q2) |
+| **Faux positifs** (courrier légitime en « Junk » ou refusé) | perte de confiance, courrier manqué | refus SMTP désactivé au départ (J5), « Junk » seulement ; listes approuvées ; réputation des correspondants ; Sieve qui l'emporte ; essais réels sur plusieurs semaines avant d'activer le refus |
+| Jeu de règles écrit pour Stalwart 1.x plus récent que le commit figé | règles qui ne compilent pas ou étiquettes jamais produites | compilation de chaque règle au 11a, liste des écartées ; version v3.0.4 en repli (J2) |
 | DNSBL employées hors de leurs conditions | blocage par l'opérateur, litige | désactivées par défaut, conditions dans `SOURCES.md`, refus `127.255.255.x` reconnu et signalé |
 | Empoisonnement du modèle par un membre (marque tout comme sain) | spam qui passe pour l'organisation | traits du compte séparés ; remise à zéro par l'administrateur ; seuil d'activité ; mesure de l'influence d'un compte (§6) |
-| Classifieur sur petites organisations (jamais 100 + 100 échantillons) | anti-spam moins bon | règles, DNSBL et réputation seules ; modèle partagé non retenu (Q10), à rouvrir avec des mesures |
+| Classifieur sur petites organisations (jamais 100 + 100 échantillons) | anti-spam moins bon | règles, DNSBL et réputation seules ; modèle partagé non retenu (J10), à rouvrir avec des mesures |
 | Mémoire des modèles sur un nœud qui sert beaucoup d'organisations | pression mémoire | cache borné, remise sans classifieur plutôt qu'attente, `bits` réglable |
 | Coût sur la remise (objectif C5 déjà non tenu) | débit | analyse hors de la boucle, une préparation par message, DNS borné, objectifs §12 |
 | Portage de 15 000 lignes de Stalwart dont un moteur d'expressions | délai, bogues | sous-ensemble du moteur, corpus de 0.15.5, oracle différentiel, fuzzing |
-| Spammeur qui sonde nos verdicts | contournement | pas d'étiquettes dans les en-têtes (Q9), aucun texte de refus détaillé |
+| Spammeur qui sonde nos verdicts | contournement | pas d'étiquettes dans les en-têtes (J9), aucun texte de refus détaillé |
 | Apprentissage après coup impossible pour le niveau B du chiffrement | modèle moins bon pour ces comptes | tranché au plan du 12 bis (§4.12) |
 
-### 14.2. Références à corriger (signalées, non modifiées par ce plan)
+### 14.2. Références corrigées avec la validation (2026-12-21)
 
-* Programme (`implementation_plan.md` racine) §3.2, §5 et `crates/lyxal_mail/ROADMAP.md`, ligne
-  du lot 11 : « classement bayésien » → classifieur appris (X1), selon Q1 ; « réputation » :
-  source Mox seulement (X2). À corriger avec la validation de ce plan.
-* `crates/lyxal_mail/README.md` (« Lots du programme… », « Filtrage ») : même mot.
-* `crates/lyxal_mail/SOURCES.md` §2 : la destination de `nlp` (« `lyxal_mail` ») devient
-  `lyxal_mail_proto` (classifieur et jetons typés) ; `spam-filter` (« `lyxal_mail` ») devient
-  `lyxal_mail_proto` pour l'analyse.
+* Programme (`implementation_plan.md` racine) §3.1 et §5, `crates/lyxal_mail/ROADMAP.md` (ligne
+  du lot 11) : « classement bayésien » remplacé par le classifieur FTRL par organisation (X1,
+  J1) ; réputation d'après Mox (X2).
+* `crates/lyxal_mail/README.md` (« Filtrage », « Lots du programme ») : même correction.
+* `crates/lyxal_mail/SOURCES.md` §2 : `nlp` → `lyxal_mail_proto` (classifieur FTRL, jetons
+  typés) ; `spam-filter` → `lyxal_mail_proto` (analyses, règles, scores), `lyxal_mail` (modèle de
+  l'étape de remise et de l'entraînement).
+* `docs/14-roadmap/PLAN_ESSAIS_REELS.md` : essais réels du lot 11 ajoutés (vague 1, §11.4).
 
 ### 14.3. Ce qui n'a pas pu être vérifié
 
@@ -904,29 +905,31 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 
 ---
 
-## 15. Questions au CTO
+## 15. Décisions du CTO (J1 à J16)
 
-| # | Question (en clair) | Recommandation |
+Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recommandée par le plan.
+
+| # | Question (en clair) | Décision retenue |
 | :-: | :--- | :--- |
-| **Q1** | **Quel « cerveau » pour apprendre ?** Le programme parlait d'un classement bayésien ; Stalwart 1.1.1 l'a remplacé par une régression logistique (FTRL) sur des mots hachés. (A) porter celui de Stalwart, **un modèle par organisation** qui apprend aussi les habitudes de chaque compte ; (B) le bayésien de Mox, **un modèle par compte** (simple, mais un compte apprend peu et la base grossit d'une ligne par mot et par compte) ; (C) un modèle pour toute l'installation (ce que fait Stalwart, mais les organisations s'influencent). | **A**. Isolement par organisation comme partout dans Lyxal, personnalisation par compte sans stockage par compte, source du programme ; B en repli si la mesure du 11d déçoit. |
-| **Q2** | **Sources nouvelles à figer** : le jeu de règles de Stalwart (dépôt à part, MIT OU Apache-2.0), la liste des domaines jetables (MIT), les fichiers d'essai anti-spam publiés avec Stalwart 0.15.5 (AGPL, dans un crate AGPL). Règles **embarquées** à une version figée, jamais téléchargées au démarrage comme le fait Stalwart. | **Oui**, règles v3.0.8 (dernière, corrections comprises ; règles qui ne compilent pas avec notre version écartées et listées), v3.0.4 en repli ; mise à jour par plan (P14). |
-| **Q3** | **Fonctions de Stalwart qui parlent à des tiers** : Pyzor (empreinte de chaque message envoyée à un serveur public), visite des liens raccourcis, listes téléchargées (OpenPhish interdit l'usage commercial), listes d'adresses hachées (adresses des correspondants envoyées à un tiers), greylisting (retarde le courrier). | **Ne pas les reprendre.** Aucune primitive cryptographique nouvelle n'est alors nécessaire. |
-| **Q4** | **Listes publiques (Spamhaus, SURBL, DNSWL…)** : très utiles mais gratuites seulement en usage non commercial et à faible volume, et Spamhaus refuse les résolveurs des hébergeurs. | **Désactivées par défaut** ; l'exploitant active chaque liste après avoir lu ses conditions (clé Spamhaus DQS dans le coffre-fort) ; résolveur local exigé ; refus de l'opérateur détecté et signalé. |
-| **Q5** | **Seuils** : « Indésirables » à 5 points (Stalwart) ; refus pendant la session SMTP au-delà d'un seuil fort (par exemple 15) ? | 5 pour « Junk » ; **refus SMTP désactivé au départ**, activable par organisation après les essais réels ; jamais d'abandon silencieux. |
-| **Q6** | **Apprentissage automatique** : apprendre « sain » d'une réponse à un message que l'utilisateur a envoyé, « indésirable » d'une adresse piège ; apprendre « indésirable » dès que deux listes publiques signalent l'expéditeur ? | Réponses **oui**, pièges **oui** (créées par l'administrateur), listes **non** (le filtre se renforcerait de ses propres erreurs). |
-| **Q7** | **Quarantaine** : retenir les messages les plus suspects hors des boîtes, consultables et libérables par le titulaire (l'administrateur ne voit que des nombres). Sans écran avant le lot 13, et IMAP ne sait pas la montrer. | **La construire (11f) mais la laisser désactivée** jusqu'aux écrans du lot 13 ; d'ici là, « Junk ». Retirable du lot si le temps manque. |
-| **Q8** | **Alias qui transfère vers l'extérieur** et message indésirable (point ouvert du lot 6). | **Ne pas transférer** ; refus `550` si le transfert était le seul destinataire (l'expéditeur est prévenu, aucune rétrodiffusion). |
-| **Q9** | **En-têtes ajoutés** : `X-Spam-Status` et `X-Spam-Score` (lus par Thunderbird et les filtres) ; la liste des règles touchées ? | Les deux en-têtes **oui** ; la liste des règles **non** dans le message (elle aide les spammeurs), seulement au journal. |
-| **Q10** | **Modèle commun à toute l'installation** pour aider les petites organisations ? | **Non** dans ce lot (isolement) ; à rouvrir avec des mesures, éventuellement sur adhésion volontaire des organisations. |
-| **Q11** | **Analyse du courrier que nos utilisateurs envoient** (compte volé) et **rapports de plaintes** des grands fournisseurs (ARF, boucles de retour). | **Reporter au lot 13** (exploitation) ; les limites d'envoi du lot 6 restent la protection. |
-| **Q12** | **Courrier entre deux organisations de l'installation** (route locale) : l'analyser ? | **Oui**, sans les contrôles de réseau (IP, EHLO, listes) ; un compte volé d'une organisation ne doit pas inonder les autres. |
-| **Q13** | **Listes d'expéditeurs approuvés et bloqués** par compte (500) et par organisation (5 000) ; « approuvé » ne vaut que si l'expéditeur est authentifié. | **Oui**. |
-| **Q14** | **Droits** : aucun droit nouveau (titulaire pour ses listes, sa quarantaine et ses retours ; `mail.domain.manage` pour l'organisation ; exploitant pour les listes publiques). | **Oui**. |
-| **Q15** | **Conservation** : échantillons 180 jours (effacés avec le message), quarantaine 30 jours, réputation effacée après un an sans usage. | **Oui**. |
-| **Q16** | **Hachage des mots** : par HMAC-SHA256 de `lyxal_crypto` avec une clé par organisation (aucun mot retrouvable sans la clé maîtresse ; environ 2 ms par message, à mesurer), ou par le hachage rapide non cryptographique de Stalwart (`xxh3`, sans clé : un mot se retrouve par dictionnaire dans les échantillons rangés en base). | **HMAC à clé** ; repli sur un hachage rapide graine secrète seulement si la mesure du 11d dépasse l'objectif. |
+| **J1** | **Quel « cerveau » pour apprendre ?** Le programme parlait d'un classement bayésien ; Stalwart 1.1.1 l'a remplacé par une régression logistique (FTRL) sur des mots hachés. (A) porter celui de Stalwart, **un modèle par organisation** qui apprend aussi les habitudes de chaque compte ; (B) le bayésien de Mox, **un modèle par compte** (simple, mais un compte apprend peu et la base grossit d'une ligne par mot et par compte) ; (C) un modèle pour toute l'installation (ce que fait Stalwart, mais les organisations s'influencent). | Validée par le CTO le 2026-12-21 (délégation) : **A**. Isolement par organisation comme partout dans Lyxal, personnalisation par compte sans stockage par compte, source du programme ; B en repli si la mesure du 11d déçoit. |
+| **J2** | **Sources nouvelles à figer** : le jeu de règles de Stalwart (dépôt à part, MIT OU Apache-2.0), la liste des domaines jetables (MIT), les fichiers d'essai anti-spam publiés avec Stalwart 0.15.5 (AGPL, dans un crate AGPL). Règles **embarquées** à une version figée, jamais téléchargées au démarrage comme le fait Stalwart. | Validée par le CTO le 2026-12-21 (délégation) : **Oui**, règles v3.0.8 figées au commit `3a8ce00dcd988c281a6f4fb46204a351f5887105` (dernière, corrections comprises ; règles qui ne compilent pas avec notre version écartées et listées), v3.0.4 en repli ; mise à jour par plan (P14). |
+| **J3** | **Fonctions de Stalwart qui parlent à des tiers** : Pyzor (empreinte de chaque message envoyée à un serveur public), visite des liens raccourcis, listes téléchargées (OpenPhish interdit l'usage commercial), listes d'adresses hachées (adresses des correspondants envoyées à un tiers), greylisting (retarde le courrier). | Validée par le CTO le 2026-12-21 (délégation) : **Ne pas les reprendre.** Aucune primitive cryptographique nouvelle n'est alors nécessaire. |
+| **J4** | **Listes publiques (Spamhaus, SURBL, DNSWL…)** : très utiles mais gratuites seulement en usage non commercial et à faible volume, et Spamhaus refuse les résolveurs des hébergeurs. | Validée par le CTO le 2026-12-21 (délégation) : **Désactivées par défaut** ; l'exploitant active chaque liste après avoir lu ses conditions (clé Spamhaus DQS dans le coffre-fort) ; résolveur local exigé ; refus de l'opérateur détecté et signalé. |
+| **J5** | **Seuils** : « Indésirables » à 5 points (Stalwart) ; refus pendant la session SMTP au-delà d'un seuil fort (par exemple 15) ? | Validée par le CTO le 2026-12-21 (délégation) : 5 pour « Junk » ; **refus SMTP désactivé au départ**, activable par organisation après les essais réels ; jamais d'abandon silencieux. |
+| **J6** | **Apprentissage automatique** : apprendre « sain » d'une réponse à un message que l'utilisateur a envoyé, « indésirable » d'une adresse piège ; apprendre « indésirable » dès que deux listes publiques signalent l'expéditeur ? | Validée par le CTO le 2026-12-21 (délégation) : Réponses **oui**, pièges **oui** (créées par l'administrateur), listes **non** (le filtre se renforcerait de ses propres erreurs). |
+| **J7** | **Quarantaine** : retenir les messages les plus suspects hors des boîtes, consultables et libérables par le titulaire (l'administrateur ne voit que des nombres). Sans écran avant le lot 13, et IMAP ne sait pas la montrer. | Validée par le CTO le 2026-12-21 (délégation) : **La construire (11f) mais la laisser désactivée** jusqu'aux écrans du lot 13 ; d'ici là, « Junk ». Retirable du lot si le temps manque. |
+| **J8** | **Alias qui transfère vers l'extérieur** et message indésirable (point ouvert du lot 6). | Validée par le CTO le 2026-12-21 (délégation) : **Ne pas transférer** ; refus `550` si le transfert était le seul destinataire (l'expéditeur est prévenu, aucune rétrodiffusion). |
+| **J9** | **En-têtes ajoutés** : `X-Spam-Status` et `X-Spam-Score` (lus par Thunderbird et les filtres) ; la liste des règles touchées ? | Validée par le CTO le 2026-12-21 (délégation) : Les deux en-têtes **oui** ; la liste des règles **non** dans le message (elle aide les spammeurs), seulement au journal. |
+| **J10** | **Modèle commun à toute l'installation** pour aider les petites organisations ? | Validée par le CTO le 2026-12-21 (délégation) : **Non** dans ce lot (isolement) ; à rouvrir avec des mesures, éventuellement sur adhésion volontaire des organisations. |
+| **J11** | **Analyse du courrier que nos utilisateurs envoient** (compte volé) et **rapports de plaintes** des grands fournisseurs (ARF, boucles de retour). | Validée par le CTO le 2026-12-21 (délégation) : **Reporter au lot 13** (exploitation) ; les limites d'envoi du lot 6 restent la protection. |
+| **J12** | **Courrier entre deux organisations de l'installation** (route locale) : l'analyser ? | Validée par le CTO le 2026-12-21 (délégation) : **Oui**, sans les contrôles de réseau (IP, EHLO, listes) ; un compte volé d'une organisation ne doit pas inonder les autres. |
+| **J13** | **Listes d'expéditeurs approuvés et bloqués** par compte (500) et par organisation (5 000) ; « approuvé » ne vaut que si l'expéditeur est authentifié. | Validée par le CTO le 2026-12-21 (délégation) : **Oui**. |
+| **J14** | **Droits** : aucun droit nouveau (titulaire pour ses listes, sa quarantaine et ses retours ; `mail.domain.manage` pour l'organisation ; exploitant pour les listes publiques). | Validée par le CTO le 2026-12-21 (délégation) : **Oui**. |
+| **J15** | **Conservation** : échantillons 180 jours (effacés avec le message), quarantaine 30 jours, réputation effacée après un an sans usage. | Validée par le CTO le 2026-12-21 (délégation) : **Oui**. |
+| **J16** | **Hachage des mots** : par HMAC-SHA256 de `lyxal_crypto` avec une clé par organisation (aucun mot retrouvable sans la clé maîtresse ; environ 2 ms par message, à mesurer), ou par le hachage rapide non cryptographique de Stalwart (`xxh3`, sans clé : un mot se retrouve par dictionnaire dans les échantillons rangés en base). | Validée par le CTO le 2026-12-21 (délégation) : **HMAC à clé** ; repli sur un hachage rapide graine secrète seulement si la mesure du 11d dépasse l'objectif. |
 
-Décisions à numéroter après validation (J1 à J16, une par question retenue), puis les décisions
-prises en cours d'exécution.
+Les décisions prises en cours d'exécution s'ajoutent à la suite (J17 et suivantes), avec leur
+date.
 
 ---
 
@@ -959,4 +962,4 @@ prises en cours d'exécution.
 * [x] Provenance : portages inscrits dans `SOURCES.md` (`spam-filter`, `nlp`, `common/expr` ;
   modèles de Mox), aucune partie `LicenseRef-SEL` (`analysis/ai`, extraits de `mod.rs`,
   `score.rs`, `data.rs` non repris).
-* [ ] **Validation explicite du CTO** (plan entier, Q1 à Q16).
+* [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation).

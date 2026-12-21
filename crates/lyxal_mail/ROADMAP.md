@@ -14,7 +14,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) ; plan détaillé à valider : [`implementation_plan.md`](implementation_plan.md) (classifieur FTRL de Stalwart à la place du bayésien, écart X1, question Q1) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
+| 11 — Anti-spam | Règles, listes DNS (désactivées par défaut), classifieur FTRL par organisation et apprentissage, réputation par compte, quarantaine (sans la partie IA de Stalwart, propriétaire) ; plan validé le 2026-12-21 : [`implementation_plan.md`](implementation_plan.md) (décisions J1 à J16) | Stalwart `spam-filter`, `nlp` ; jeu de règles `stalwartlabs/spam-filter` v3.0.8 ; Mox `junk`, `reputation` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -336,7 +336,8 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   sur la machine de référence.
 * **Envoi : points ouverts du lot 6.**
   * Un message mis en quarantaine par DMARC (`p=quarantine`) reçu sur un alias est transféré
-    comme les autres (rangé dans « Junk » localement) : à revoir avec l'anti-spam (lot 11).
+    comme les autres (rangé dans « Junk » localement) : réglé au lot 11 (décision J8 : pas de
+    transfert d'un message indésirable, `550` si le transfert est le seul destinataire).
   * Réponses automatiques reçues sur l'adresse de retour d'un module : écartées ; un module qui
     voudrait les lire demanderait un événement (plan du fournisseur de `lyxal_notification`).
   * Contenu illisible deux fois de suite → échec définitif `5.3.0` : compté par nœud (mémoire),
@@ -476,7 +477,7 @@ Moyens à fournir par le CTO (décision P11), avant le lot 22 et dès le lot 6 p
 | 7 | Outils publics de contrôle MTA-STS et DANE | Contrôler nos domaines | Politique servie et lue ; aucun défaut signalé |
 | 8 | Thunderbird, Apple Mail, Outlook, client Android ; mot de passe d'application | Configurer le compte, lire, classer, supprimer, chercher, laisser en veille | Synchronisation juste entre logiciels ; pas de message en double ni perdu ; IDLE fonctionne |
 | 9, 10 | Idem | Recherche dans le texte et les pièces jointes ; filtre Sieve et réponse d'absence | Résultats justes ; filtre appliqué à la réception |
-| 11 | Flux réel sur le domaine d'essai | Laisser arriver du courrier pendant plusieurs semaines | Taux de faux positifs relevé ; apprentissage par déplacement vers « Indésirables » |
+| 11 | Flux réel sur le domaine d'essai ; résolveur Unbound local ; clé Spamhaus DQS (décision J4) | Laisser arriver du courrier légitime et du spam pendant plusieurs semaines ; marquer indésirable ou non dans Thunderbird, Apple Mail, Outlook ; activer Spamhaus, SpamCop, DNSWL ; GTUBE et adresses d'essai des listes ; alias transféré vers Gmail ; filtre `spamtest` | Taux de faux positifs et de spam reconnu relevés ; échantillons écrits par chaque logiciel, modèle actif après 100 + 100 ; zones servies, refus de l'opérateur détecté ; transfert d'un indésirable refusé (J8) ; détail : `implementation_plan.md` §11.4 |
 | 12 | Client JMAP | Lire, envoyer, recevoir une notification push | Conforme aux suites JMAP retenues |
 | 13 | DNS du domaine | Obtenir un certificat automatique ; configuration automatique dans Thunderbird, Apple Mail, Outlook | Certificat délivré et renouvelé ; compte configuré sans saisie des serveurs |
 | 22 | Tout ce qui précède | Rejouer l'ensemble avant la clôture | Liste vide |

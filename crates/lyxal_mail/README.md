@@ -3097,7 +3097,7 @@ identités et les organisations de Lyxal OS (décision F1).
 | Données et règles (SurrealQL) | Domaines, adresses, alias, listes, boîtes, messages (métadonnées, drapeaux, UID, numéros de modification, fils), quotas, file d'envoi et ses états, règles d'acceptation d'un destinataire, scripts Sieve, verdicts, journal des changements ; droits par organisation ; erreurs `MAIL_*` |
 | Protocoles (Rust) | Sessions SMTP (réception, dépôt authentifié), envoi vers les serveurs destinataires, IMAP, POP3, ManageSieve, JMAP courrier |
 | Authenticité et transport | SPF, DKIM, DMARC, ARC ; MTA-STS, DANE, TLS-RPT ; rapports DMARC reçus et émis — toute primitive cryptographique par `lyxal_crypto` |
-| Filtrage | Filtres Sieve, anti-spam intégré (règles, listes DNS, classement bayésien, réputation, quarantaine), antivirus par `lyxal_storage` |
+| Filtrage | Filtres Sieve, anti-spam intégré (règles, listes DNS, classifieur FTRL par organisation, réputation, quarantaine), antivirus par `lyxal_storage` |
 | Recherche | Texte des pièces jointes, index plein texte |
 | Administration | Domaines, clés DKIM et rotation, contrôle des enregistrements DNS, file, quarantaine, certificats automatiques, configuration automatique des logiciels |
 
@@ -3133,7 +3133,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 (réalisé) | Index plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3, conformité et mesures |
 | 10 — Sieve (réalisé) | Interprète Sieve (`lyxal_mail_proto`), filtres à la réception, réponse d'absence, ManageSieve, conformité Pigeonhole et clients ManageSieve, mesures |
-| 11 — Anti-spam | Règles, listes DNS, classement bayésien, réputation, quarantaine |
+| 11 — Anti-spam | Règles, listes DNS, classifieur FTRL par organisation, réputation, quarantaine |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, push, blobs, quotas |
 | 13 — Administration du courrier | Routes HTTP, certificats automatiques, configuration automatique |
 | 21, 22 — Durcissement, essais réels, clôture | Fuzzing, charge, conformité, essais sur domaine et appareils réels, audit |
