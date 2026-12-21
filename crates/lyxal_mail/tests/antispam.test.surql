@@ -106,7 +106,8 @@
         AND fn::mail_spam_model_key(auth_organization:alpha) == mail_spam_model:alpha
         AND fn::mail_spam_sample_key($jean, mail_content:c1) == type::record("mail_spam_sample", string::concat(<string> record::id($jean), "_c1"))
         AND fn::mail_spam_reputation_key($jean, "ab") == type::record("mail_spam_reputation", string::concat(<string> record::id($jean), "_ab"))
-        AND fn::mail_spam_model_active({ version: 1, ham_samples: 100, spam_samples: 100 }, 100)
+        AND fn::mail_spam_model_active({ version: 1, object: storage_object:m, ham_samples: 100, spam_samples: 100 }, 100)
+        AND !fn::mail_spam_model_active({ version: 2, object: NONE, ham_samples: 100, spam_samples: 100 }, 100)
         AND !fn::mail_spam_model_active({ version: 0, ham_samples: 100, spam_samples: 100 }, 100)
         AND !fn::mail_spam_model_active({ version: 3, ham_samples: 100, spam_samples: 99 }, 100)
         AND $settings.{ spam_enabled, spam_junk_score, spam_quarantine_score, spam_reject_score, spam_scores, spam_learning, spam_learn_replies, spam_dnsbl, spam_model_bits, spam_min_samples, spam_sample_retention_days, spam_quarantine_retention_days }
@@ -441,6 +442,7 @@ RETURN fn::mail_spam_model_status({}).error.code == "MAIL_SPAM_MODEL_NOT_FOUND"
         AND $row.state == "trained" AND $row.applied == $first.label AND $row.features == <bytes> "traits" AND $row.lease IS NONE AND $row.reputation == $identities
         AND $rep[0].kind == "from" AND (IF $first.label = "ham" { $rep[0].ham == 1 AND $rep[0].spam == 0 } ELSE { $rep[0].spam == 1 AND $rep[0].ham == 0 }) AND $rep[0].last == [$first.label]
         AND fn::mail_spam_sample_record({ node: "n1", generation: 1, items: [] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_spam_sample_record({ node: "n1", generation: 1, items: [{ sample: "mail_spam_sample:x" }, { sample: "mail_spam_sample:x" }] }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_spam_sample_record({ node: "n1", generation: 1, items: [{ sample: "mail_spam_sample:x", reputation: [{ hash: "zz", kind: "from" }] }] }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 

@@ -8,11 +8,10 @@
 use std::collections::BTreeMap;
 
 use lyxal_mail::models::{
-    SettingsGetParams, SettingsSetParams, SpamKeySetParams, SpamModelClaimParams,
-    SpamModelCommitParams, SpamModelRefParams, SpamPrepareAccount, SpamPrepareParams,
-    SpamSampleClaimParams, SpamSampleRecordItem, SpamSampleRecordParams, SpamSender,
-    SpamSenderAddParams, SpamSenderKind, SpamSenderListParams, SpamSenderRemoveParams,
-    SpamSentItem, SpamSentRecordParams,
+    SettingsGetParams, SettingsSetParams, SpamModelClaimParams, SpamModelCommitParams,
+    SpamModelRefParams, SpamPrepareAccount, SpamPrepareParams, SpamSampleClaimParams,
+    SpamSampleRecordItem, SpamSampleRecordParams, SpamSender, SpamSenderAddParams, SpamSenderKind,
+    SpamSenderListParams, SpamSenderRemoveParams, SpamSentItem, SpamSentRecordParams,
 };
 use lyxal_surreal::ToSql;
 
@@ -121,17 +120,11 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
         .expect("destinataires écrits");
     assert_eq!(sent.recorded, 1);
 
-    // Clé, bail et version du modèle
-    let key = bench
-        .system
-        .spam_key_set(SpamKeySetParams {
-            tenant: "auth_organization:alpha".to_string(),
-            sealed: "enc:v2:fichiers-alpha:AAAA".to_string(),
-            key_id: "fichiers-alpha".to_string(),
-        })
-        .await
-        .expect("clé");
-    assert_eq!(key.created, Some(true));
+    // Bail et version du modèle ; la clé scellée est posée en SurrealQL (son enveloppe reste
+    // interne au crate, §12.3)
+    bench
+        .run("RETURN fn::mail_spam_key_set({ tenant: 'auth_organization:alpha', sealed: 'enc:v2:fichiers-alpha:AAAA', key_id: 'fichiers-alpha' });")
+        .await;
     let lease = bench
         .system
         .spam_model_claim(SpamModelClaimParams {
@@ -142,7 +135,6 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
         .await
         .expect("bail");
     assert!(lease.acquired);
-    assert_eq!(lease.key.expect("clé du modèle").key_id, "fichiers-alpha");
     let generation = lease.generation.expect("génération");
     let committed = bench
         .system

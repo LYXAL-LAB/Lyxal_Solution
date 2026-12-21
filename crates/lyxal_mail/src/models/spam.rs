@@ -285,37 +285,17 @@ pub struct SpamPrepared {
     pub accounts: Vec<SpamPreparedAccount>,
 }
 
-/// Paramètres de `fn::mail_spam_key_set`.
+/// Clé de hachage scellée d'un modèle (structure de persistance interne, jamais publique : §12.3).
 #[derive(Clone, SurrealValue)]
-pub struct SpamKeySetParams {
-    /// Organisation.
-    pub tenant: String,
-    /// Enveloppe `enc:v2` de la clé HMAC du modèle.
-    pub sealed: String,
-    /// Clé « fichiers » nommée par l'enveloppe.
-    pub key_id: String,
-}
-
-impl std::fmt::Debug for SpamKeySetParams {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SpamKeySetParams")
-            .field("tenant", &self.tenant)
-            .field("key_id", &self.key_id)
-            .finish_non_exhaustive()
-    }
-}
-
-/// Clé de hachage scellée d'un modèle.
-#[derive(Clone, SurrealValue)]
-pub struct SpamModelKey {
+pub(crate) struct SpamModelKey {
     /// Enveloppe `enc:v2`.
-    pub sealed: String,
+    pub(crate) sealed: String,
     /// Clé « fichiers » qui la scelle.
-    pub key_id: String,
+    pub(crate) key_id: String,
     /// Création.
-    pub created_at: MailDatetime,
+    pub(crate) created_at: MailDatetime,
     /// Posée par cet appel (`fn::mail_spam_key_set` seulement).
-    pub created: Option<bool>,
+    pub(crate) created: Option<bool>,
 }
 
 impl std::fmt::Debug for SpamModelKey {
@@ -428,8 +408,8 @@ pub struct SpamModelLease {
     pub generation: Option<i64>,
     /// Fin du bail.
     pub until: Option<MailDatetime>,
-    /// Clé de hachage (absente : à poser par `fn::mail_spam_key_set`).
-    pub key: Option<SpamModelKey>,
+    /// Clé de hachage scellée (absente : à poser par `fn::mail_spam_key_set`) ; interne (§12.3).
+    pub(crate) key: Option<SpamModelKey>,
     /// Taille de la table des poids, en puissance de deux.
     pub bits: Option<i64>,
     /// Version courante.

@@ -92,7 +92,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare($params: object) {
     LET $found = (SELECT VALUE id FROM $ids WHERE tenant = $p.tenant);
     IF array::len($found) != array::len($ids) { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { accounts: array::map(array::complement($ids, $found), |$a| <string> $a) }); };
     LET $settings = fn::mail_settings_effective({ tenant: $p.tenant });
-    LET $model = (SELECT version, bits, ham_samples, spam_samples FROM ONLY fn::mail_spam_model_key($p.tenant));
+    LET $model = (SELECT version, bits, object, ham_samples, spam_samples FROM ONLY fn::mail_spam_model_key($p.tenant));
     -- Listes d'expéditeurs : adresse, domaine, domaine d'organisation (index (tenant, value))
     LET $candidates = array::filter([
         IF $p.sender.address IS NONE { NONE } ELSE { fn::sanitize_lowercase($p.sender.address) },
@@ -214,6 +214,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_record($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
+    -- Un échantillon une seule fois par lot : chaque élément lit la même photographie des fiches,
+    -- un doublon compterait deux fois sa réputation
+    LET $unique = fn::validation_array_unique($p.items.sample);
+    IF !$unique.valid { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { items: [$unique.code] } }); };
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
     LET $rows = (SELECT id, tenant, account, label, features, reputation, applied, lease FROM $p.items.sample);
@@ -236,7 +240,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_record($params: object) {
     });
     LET $pick = |$state| array::filter(array::map(<array> (0..array::len($p.items)), |$i| IF $results[$i] = $state { $p.items[$i].sample } ELSE { NONE }), |$s| $s IS NOT NONE);
     RETURN fn::result_ok({ recorded: array::len($pick("recorded")), lost: $pick("lost"), missing: $pick("missing") });
-} COMMENT "Range les traits et les identités de réputation d'échantillons réservés ({ node, generation (bail de fn::mail_spam_sample_claim), items : 1 à 2 000 × { sample, features (octets, 256 Kio au plus ; absent : traits déjà rangés gardés), reputation : [{ hash, kind (from, from_domain, from_org, dkim, spf, ip) }] (8 au plus ; absent : identités gardées) } }) : échantillon appris (trained, bail levé), réputation du compte comptée une fois sous son étiquette (une étiquette ou des identités changées retirent l'ancien compte) ; { recorded, lost : échantillons dont le bail n'est plus le sien (réétiquetés, échus, repris), missing : échantillons effacés } ; rien n'est écrit pour une fiche perdue. Droit : session système, compte de service";
+} COMMENT "Range les traits et les identités de réputation d'échantillons réservés ({ node, generation (bail de fn::mail_spam_sample_claim), items : 1 à 2 000 échantillons distincts (doublon refusé en MAIL_INVALID_PARAMETERS) × { sample, features (octets, 256 Kio au plus ; absent : traits déjà rangés gardés), reputation : [{ hash, kind (from, from_domain, from_org, dkim, spf, ip) }] (8 au plus ; absent : identités gardées) } }) : échantillon appris (trained, bail levé), réputation du compte comptée une fois sous son étiquette (une étiquette ou des identités changées retirent l'ancien compte) ; { recorded, lost : échantillons dont le bail n'est plus le sien (réétiquetés, échus, repris), missing : échantillons effacés } ; rien n'est écrit pour une fiche perdue. Droit : session système, compte de service";
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_item_check($item: any) -> object {
     LET $absent = IF type::is_object($item) { array::filter(["features", "reputation"], |$f| $item[$f] IS NONE) } ELSE { [] };

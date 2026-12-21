@@ -217,15 +217,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_model_status($params: object) {
     LET $p = $report.value;
     LET $tenant = fn::mail_spam_tenant($p.tenant);
     IF $tenant IS NONE OR !fn::mail_can({ action: "manage", tenant: $tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $model = (SELECT version, ham_samples, spam_samples, trained_at, retrained_at, reset_at FROM ONLY fn::mail_spam_model_key($tenant));
+    LET $model = (SELECT version, object, ham_samples, spam_samples, trained_at, retrained_at, reset_at FROM ONLY fn::mail_spam_model_key($tenant));
     IF $model == NONE { RETURN fn::error_result("MAIL_SPAM_MODEL_NOT_FOUND", $p.language, {}); };
     LET $min = fn::mail_settings_effective({ tenant: $tenant }).spam_min_samples;
-    RETURN fn::result_ok(object::extend($model, { active: fn::mail_spam_model_active($model, $min) }));
+    RETURN fn::result_ok(object::extend(object::remove($model, "object"), { active: fn::mail_spam_model_active($model, $min) }));
 } COMMENT "État du modèle anti-spam d'une organisation ({ tenant (absent : organisation de la session) }) : { active, version, ham_samples, spam_samples, trained_at, retrained_at, reset_at } (jamais la clé, le fichier ni le bail) ; MAIL_SPAM_MODEL_NOT_FOUND tant qu'aucun échantillon ni clé n'a été écrit. Droit : mail.domain.manage";
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_model_active($model: object, $min_samples: int) -> bool {
-    RETURN $model.version > 0 AND $model.ham_samples >= $min_samples AND $model.spam_samples >= $min_samples;
-} COMMENT "Interne : vrai si le classifieur d'une organisation est employé : modèle entraîné (version positive) et au moins spam_min_samples échantillons sains et autant d'indésirables";
+    RETURN $model.version > 0 AND $model.object IS NOT NONE AND $model.ham_samples >= $min_samples AND $model.spam_samples >= $min_samples;
+} COMMENT "Interne : vrai si le classifieur d'une organisation est employé : modèle entraîné depuis la dernière remise à zéro (version positive et fichier courant présent ; une remise à zéro retire le fichier et garde la version) et au moins spam_min_samples échantillons sains et autant d'indésirables";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_model_reset

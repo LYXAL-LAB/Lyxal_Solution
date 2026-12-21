@@ -62,12 +62,12 @@ use crate::models::{
     SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
 };
 use crate::models::{
-    SpamFeedbackParams, SpamFeedbackResult, SpamKeySetParams, SpamModelClaimParams,
-    SpamModelCommitParams, SpamModelCommitted, SpamModelKey, SpamModelLease, SpamModelRefParams,
-    SpamModelReset, SpamModelStatus, SpamPrepareParams, SpamPrepared, SpamSampleBatch,
-    SpamSampleClaimParams, SpamSampleRecordParams, SpamSampleRecorded, SpamSenderAddParams,
-    SpamSenderEntry, SpamSenderListParams, SpamSenderPage, SpamSenderRemoveParams,
-    SpamSenderRemoved, SpamSentRecordParams, SpamSentRecorded,
+    SpamFeedbackParams, SpamFeedbackResult, SpamModelClaimParams, SpamModelCommitParams,
+    SpamModelCommitted, SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus,
+    SpamPrepareParams, SpamPrepared, SpamSampleBatch, SpamSampleClaimParams,
+    SpamSampleRecordParams, SpamSampleRecorded, SpamSenderAddParams, SpamSenderEntry,
+    SpamSenderListParams, SpamSenderPage, SpamSenderRemoveParams, SpamSenderRemoved,
+    SpamSentRecordParams, SpamSentRecorded,
 };
 use crate::models::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
@@ -749,11 +749,6 @@ impl MailStore {
     /// `fn::mail_spam_prepare` : données du verdict d'un message pour ses comptes destinataires.
     pub async fn spam_prepare(&self, params: SpamPrepareParams) -> Call<SpamPrepared> {
         self.call_fn("mail_spam_prepare", params).await
-    }
-
-    /// `fn::mail_spam_key_set` : pose la clé de hachage scellée d'un modèle (la première gagne).
-    pub async fn spam_key_set(&self, params: SpamKeySetParams) -> Call<SpamModelKey> {
-        self.call_fn("mail_spam_key_set", params).await
     }
 
     /// `fn::mail_spam_sample_claim` : réserve des échantillons à apprendre.
