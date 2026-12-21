@@ -459,7 +459,7 @@ mod tests {
                 dmarc: "none".to_string(),
                 iprev: "pass".to_string(),
                 antivirus: "not_scanned".to_string(),
-                spam: "none".to_string(),
+                spam: crate::models::SpamResult::not_scanned(),
                 tls: false,
             },
         )

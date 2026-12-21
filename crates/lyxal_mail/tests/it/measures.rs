@@ -68,7 +68,7 @@ fn reception() -> Reception {
         dmarc: "pass".to_string(),
         iprev: "pass".to_string(),
         antivirus: "not_scanned".to_string(),
-        spam: "none".to_string(),
+        spam: lyxal_mail::models::SpamResult::not_scanned(),
         tls: true,
     }
 }
@@ -421,6 +421,7 @@ async fn measures_steps_and_file_keys() {
             structure: lyxal_surreal::Value::Object(Default::default()),
             has_attachment: false,
             reception: reception(),
+            learn: None,
         };
         let step = Instant::now();
         let done = bench

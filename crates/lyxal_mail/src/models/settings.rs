@@ -2,6 +2,8 @@
 
 //! Réglages (`fn::mail_settings_*`).
 
+use std::collections::BTreeMap;
+
 use lyxal_surreal::SurrealValue;
 
 use super::types::{MailDatetime, MailRecordId};
@@ -80,6 +82,32 @@ pub struct StoredSettings {
     pub report_messages_per_day: Option<i64>,
     /// Installation seulement : scelleurs ARC de confiance (sous-lot 7d, 0 à 50 domaines).
     pub arc_trusted_sealers: Option<Vec<String>>,
+    /// Installation seulement : zones DNS de réputation (lot 11, 0 à 32).
+    pub spam_dnsbl: Option<Vec<String>>,
+    /// Installation seulement : chemin de la clé DQS dans `lyxal_secrets`.
+    pub spam_dnsbl_key: Option<String>,
+    /// Installation seulement : taille de la table des poids d'un modèle (16 à 22).
+    pub spam_model_bits: Option<i64>,
+    /// Installation seulement : échantillons de chaque étiquette exigés (1 à 100 000).
+    pub spam_min_samples: Option<i64>,
+    /// Installation seulement : conservation d'un échantillon, en jours (30 à 400).
+    pub spam_sample_retention_days: Option<i64>,
+    /// Installation seulement : conservation de la quarantaine, en jours (1 à 90).
+    pub spam_quarantine_retention_days: Option<i64>,
+    /// Analyse anti-spam.
+    pub spam_enabled: Option<bool>,
+    /// Score du dossier Junk (0 à 100).
+    pub spam_junk_score: Option<f64>,
+    /// Score de la quarantaine (0 à 100).
+    pub spam_quarantine_score: Option<f64>,
+    /// Score du refus SMTP (0 à 100).
+    pub spam_reject_score: Option<f64>,
+    /// Surcharges des scores des règles.
+    pub spam_scores: Option<BTreeMap<String, f64>>,
+    /// Apprentissage des gestes.
+    pub spam_learning: Option<bool>,
+    /// Apprentissage des réponses.
+    pub spam_learn_replies: Option<bool>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -87,7 +115,7 @@ pub struct StoredSettings {
 }
 
 /// Réglages effectifs d'une portée (organisation, sinon installation, sinon valeurs par défaut).
-#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct EffectiveSettings {
     /// Taille maximale d'un message, en octets.
     pub max_message_bytes: i64,
@@ -147,6 +175,33 @@ pub struct EffectiveSettings {
     pub report_messages_per_day: i64,
     /// Scelleurs ARC de confiance (installation, aucun par défaut : aucune dérogation DMARC).
     pub arc_trusted_sealers: Vec<String>,
+    /// Anti-spam : zones DNS de réputation (installation, aucune par défaut).
+    pub spam_dnsbl: Vec<String>,
+    /// Anti-spam : chemin de la clé DQS dans `lyxal_secrets` (installation).
+    pub spam_dnsbl_key: Option<String>,
+    /// Anti-spam : taille de la table des poids, en puissance de deux (installation, 20).
+    pub spam_model_bits: i64,
+    /// Anti-spam : échantillons de chaque étiquette exigés pour consulter le classifieur
+    /// (installation, 100).
+    pub spam_min_samples: i64,
+    /// Anti-spam : conservation d'un échantillon, en jours (installation, 180).
+    pub spam_sample_retention_days: i64,
+    /// Anti-spam : conservation de la quarantaine, en jours (installation, 30).
+    pub spam_quarantine_retention_days: i64,
+    /// Anti-spam : analyse active (vraie par défaut).
+    pub spam_enabled: bool,
+    /// Anti-spam : score du dossier Junk (5,0 par défaut).
+    pub spam_junk_score: f64,
+    /// Anti-spam : score de la quarantaine (absent : désactivée).
+    pub spam_quarantine_score: Option<f64>,
+    /// Anti-spam : score du refus pendant la session SMTP (absent : désactivé).
+    pub spam_reject_score: Option<f64>,
+    /// Anti-spam : surcharges des scores (celles de l'organisation sur celles de l'installation).
+    pub spam_scores: BTreeMap<String, f64>,
+    /// Anti-spam : apprentissage des gestes (vrai par défaut).
+    pub spam_learning: bool,
+    /// Anti-spam : apprentissage des réponses (vrai par défaut).
+    pub spam_learn_replies: bool,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -223,6 +278,33 @@ pub struct SettingsSetParams {
     pub report_messages_per_day: Option<i64>,
     /// Installation seulement : scelleurs ARC de confiance (0 à 50 domaines).
     pub arc_trusted_sealers: Option<Vec<String>>,
+    /// Installation seulement : zones DNS de réputation (0 à 32), activées après lecture de
+    /// leurs conditions.
+    pub spam_dnsbl: Option<Vec<String>>,
+    /// Installation seulement : chemin de la clé DQS dans `lyxal_secrets`.
+    pub spam_dnsbl_key: Option<String>,
+    /// Installation seulement : taille de la table des poids d'un modèle (16 à 22).
+    pub spam_model_bits: Option<i64>,
+    /// Installation seulement : échantillons de chaque étiquette exigés (1 à 100 000).
+    pub spam_min_samples: Option<i64>,
+    /// Installation seulement : conservation d'un échantillon, en jours (30 à 400).
+    pub spam_sample_retention_days: Option<i64>,
+    /// Installation seulement : conservation de la quarantaine, en jours (1 à 90).
+    pub spam_quarantine_retention_days: Option<i64>,
+    /// Analyse anti-spam.
+    pub spam_enabled: Option<bool>,
+    /// Score du dossier Junk (0 à 100).
+    pub spam_junk_score: Option<f64>,
+    /// Score de la quarantaine (0 à 100).
+    pub spam_quarantine_score: Option<f64>,
+    /// Score du refus SMTP (0 à 100).
+    pub spam_reject_score: Option<f64>,
+    /// Surcharges des scores des règles (256 au plus, de −100 à 100).
+    pub spam_scores: Option<BTreeMap<String, f64>>,
+    /// Apprentissage des gestes.
+    pub spam_learning: Option<bool>,
+    /// Apprentissage des réponses.
+    pub spam_learn_replies: Option<bool>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

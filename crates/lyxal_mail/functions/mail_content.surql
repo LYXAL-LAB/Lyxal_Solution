@@ -242,6 +242,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
         DELETE $messages;
         RETURN fn::result_ok({ accounts: 0, messages: array::len($messages), done: false });
     };
+    -- Anti-spam (lot 11) : quarantaine, échantillons, réputation et listes du compte, par lots
+    IF fn::mail_spam_account_purge($account.id, $p.limit) > 0 { RETURN fn::result_ok({ accounts: 0, messages: 0, done: false }); };
     LET $contents = (SELECT id, tenant, key, object FROM mail_content WHERE account = $account.id LIMIT $p.limit);
     IF array::len($contents) > 0 {
         FOR $content IN $contents { fn::mail_content_remove($content); };
@@ -258,4 +260,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     LET $deleted = (DELETE ONLY $account.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_account" }); };
     RETURN fn::result_ok({ accounts: 1, messages: 0, done: array::len(SELECT VALUE id FROM mail_account WHERE state = "deleting" LIMIT 1) = 0 });
-} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses contenus avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses données anti-spam par lots (quarantaine, échantillons, réputation, listes d'expéditeurs), puis ses contenus avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";

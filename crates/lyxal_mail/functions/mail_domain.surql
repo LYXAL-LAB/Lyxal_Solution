@@ -64,28 +64,53 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
             reports_per_domain_per_day: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 100000 } }] },
             report_messages_per_day: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000000 } }] },
             arc_trusted_sealers: { pipeline: [{ rule: "array_length", options: { min_length: 0, max_length: 50 } }, { rule: "each", options: { pipeline: [{ rule: "domain", options: { allow_subdomains: true } }] } }] },
-            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds", "report_retention_days", "reports_per_domain_per_day", "report_messages_per_day", "arc_trusted_sealers"], case_sensitive: true } }] } }], default: [] },
+            spam_dnsbl: { pipeline: [{ rule: "array_length", options: { min_length: 0, max_length: 32 } }, { rule: "each", options: { pipeline: [{ rule: "dns_name", options: { allow_underscore: false, allow_wildcard: false } }] } }] },
+            spam_dnsbl_key: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }, { rule: "regex", options: { pattern: "^[A-Za-z0-9][A-Za-z0-9._/-]*$" } }] },
+            spam_model_bits: { pipeline: [{ rule: "integer", options: { min_value: 16, max_value: 22 } }] },
+            spam_min_samples: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 100000 } }] },
+            spam_sample_retention_days: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 400 } }] },
+            spam_quarantine_retention_days: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 90 } }] },
+            spam_enabled: { pipeline: [{ rule: "boolean" }] },
+            spam_junk_score: { pipeline: [{ rule: "number", options: { min_value: 0, max_value: 100 } }] },
+            spam_quarantine_score: { pipeline: [{ rule: "number", options: { min_value: 0, max_value: 100 } }] },
+            spam_reject_score: { pipeline: [{ rule: "number", options: { min_value: 0, max_value: 100 } }] },
+            spam_scores: { pipeline: [] },
+            spam_learning: { pipeline: [{ rule: "boolean" }] },
+            spam_learn_replies: { pipeline: [{ rule: "boolean" }] },
+            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds", "report_retention_days", "reports_per_domain_per_day", "report_messages_per_day", "arc_trusted_sealers", "spam_dnsbl", "spam_dnsbl_key", "spam_model_bits", "spam_min_samples", "spam_sample_retention_days", "spam_quarantine_retention_days", "spam_enabled", "spam_junk_score", "spam_quarantine_score", "spam_reject_score", "spam_scores", "spam_learning", "spam_learn_replies"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
     }, 40);
     -- Le destinataire postmaster sans domaine et les réglages de la file sont de l'installation seulement
-    LET $installation_only = ["postmaster", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "report_retention_days", "report_messages_per_day", "arc_trusted_sealers"];
+    LET $installation_only = ["postmaster", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "report_retention_days", "report_messages_per_day", "arc_trusted_sealers",
+        "spam_dnsbl", "spam_dnsbl_key", "spam_model_bits", "spam_min_samples", "spam_sample_retention_days", "spam_quarantine_retention_days"];
     LET $misplaced = IF $report.valid AND $report.value.tenant IS NOT NONE { array::filter($installation_only, |$f| $report.value[$f] IS NOT NONE) } ELSE { [] };
-    IF !$report.valid OR array::len($misplaced) > 0 {
-        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF $report.valid { object::from_entries(array::map($misplaced, |$f| [$f, ["installation_only"]])) } ELSE { $report.by_field } });
+    -- Surcharges des scores (lot 11) : noms de règles et scores contrôlés par les primitives du Core
+    LET $scores = IF $report.valid AND $report.value.spam_scores IS NOT NONE { fn::mail_spam_scores_check($report.value.spam_scores) } ELSE { { valid: true } };
+    IF !$report.valid OR array::len($misplaced) > 0 OR !$scores.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF !$report.valid { $report.by_field } ELSE IF !$scores.valid { { spam_scores: [$scores.code] } } ELSE { object::from_entries(array::map($misplaced, |$f| [$f, ["installation_only"]])) } });
     };
-    LET $p = fn::sanitize_object_execute($report.value, { fields: { postmaster: { pipeline: [{ rule: "trim" }, { rule: "lowercase" }] }, arc_trusted_sealers: { pipeline: [{ rule: "each", options: { pipeline: [{ rule: "domain" }] } }, { rule: "array_unique" }] } }, unknown_keys: "keep" }, 20);
+    LET $p = fn::sanitize_object_execute($report.value, { fields: { postmaster: { pipeline: [{ rule: "trim" }, { rule: "lowercase" }] }, arc_trusted_sealers: { pipeline: [{ rule: "each", options: { pipeline: [{ rule: "domain" }] } }, { rule: "array_unique" }] }, spam_dnsbl: { pipeline: [{ rule: "each", options: { pipeline: [{ rule: "domain" }] } }, { rule: "array_unique" }] } }, unknown_keys: "keep" }, 20);
     IF !fn::mail_can({ action: "manage", tenant: $p.tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $scope = IF $p.tenant IS NONE { "installation" } ELSE { <string> record::id($p.tenant) };
     LET $fields = ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster",
         "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day",
         "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours",
         "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds",
-        "report_retention_days", "reports_per_domain_per_day", "report_messages_per_day", "arc_trusted_sealers"];
+        "report_retention_days", "reports_per_domain_per_day", "report_messages_per_day", "arc_trusted_sealers",
+        "spam_dnsbl", "spam_dnsbl_key", "spam_model_bits", "spam_min_samples", "spam_sample_retention_days", "spam_quarantine_retention_days",
+        "spam_enabled", "spam_junk_score", "spam_quarantine_score", "spam_reject_score", "spam_scores", "spam_learning", "spam_learn_replies"];
+    -- Scores rangés en nombres flottants (seuils et surcharges)
+    LET $typed = object::extend($p, object::from_entries(array::filter([
+        ["spam_junk_score", IF $p.spam_junk_score IS NONE { NONE } ELSE { <float> $p.spam_junk_score }],
+        ["spam_quarantine_score", IF $p.spam_quarantine_score IS NONE { NONE } ELSE { <float> $p.spam_quarantine_score }],
+        ["spam_reject_score", IF $p.spam_reject_score IS NONE { NONE } ELSE { <float> $p.spam_reject_score }],
+        ["spam_scores", IF $p.spam_scores IS NONE { NONE } ELSE { object::from_entries(array::map(object::entries($p.spam_scores), |$e| [$e[0], <float> $e[1]])) }]
+    ], |$e| $e[1] IS NOT NONE)));
     -- Champ fourni : remplacé ; champ dans clear : effacé ; sinon conservé
     LET $changes = object::from_entries(array::filter(
-        array::map($fields, |$f| [$f, IF $f IN $p.clear { NONE } ELSE { $p[$f] }]),
+        array::map($fields, |$f| [$f, IF $f IN $p.clear { NONE } ELSE { $typed[$f] }]),
         |$e| $e[1] IS NOT NONE OR $e[0] IN $p.clear
     ));
     LET $existing = (SELECT VALUE id FROM ONLY mail_settings WHERE scope_key = $scope LIMIT 1);
@@ -96,7 +121,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     };
     IF $saved == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_settings" }); };
     RETURN fn::result_ok($saved);
-} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), filtres Sieve (lot 10 : sieve_max_scripts, sieve_max_script_bytes, sieve_max_total_bytes, sieve_max_redirects, sieve_duplicate_max_seconds plafonnés par l'installation ; sieve_redirect_external, redirection vers l'extérieur, fermée par défaut ; sieve_vacation_min_seconds, plancher de l'installation), rapports reçus (sous-lot 7a : report_retention_days, installation seulement, 30 à 400 jours ; reports_per_domain_per_day, plafonné par l'installation), rapports émis (sous-lot 7c : report_messages_per_day, installation seulement, 1 à 1 000 000 messages par jour UTC), scelleurs ARC de confiance (sous-lot 7d : arc_trusted_sealers, installation seulement, 0 à 50 domaines rangés en minuscules sans doublon ; vide par défaut : aucune dérogation DMARC), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
+} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), filtres Sieve (lot 10 : sieve_max_scripts, sieve_max_script_bytes, sieve_max_total_bytes, sieve_max_redirects, sieve_duplicate_max_seconds plafonnés par l'installation ; sieve_redirect_external, redirection vers l'extérieur, fermée par défaut ; sieve_vacation_min_seconds, plancher de l'installation), rapports reçus (sous-lot 7a : report_retention_days, installation seulement, 30 à 400 jours ; reports_per_domain_per_day, plafonné par l'installation), rapports émis (sous-lot 7c : report_messages_per_day, installation seulement, 1 à 1 000 000 messages par jour UTC), scelleurs ARC de confiance (sous-lot 7d : arc_trusted_sealers, installation seulement, 0 à 50 domaines rangés en minuscules sans doublon ; vide par défaut : aucune dérogation DMARC), anti-spam (lot 11 : spam_dnsbl, zones DNS activées par l'exploitant, 0 à 32 noms DNS en minuscules sans doublon ; spam_dnsbl_key, chemin lyxal_secrets de la clé DQS ; spam_model_bits 16 à 22 ; spam_min_samples ; spam_sample_retention_days 30 à 400 ; spam_quarantine_retention_days 1 à 90 : installation seulement ; spam_enabled, spam_junk_score, spam_quarantine_score, spam_reject_score (0 à 100, rangés en flottants), spam_scores (surcharges des scores : 256 noms de règles ^[A-Z0-9_]{1,64}$ au plus, scores de −100 à 100), spam_learning, spam_learn_replies), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_create

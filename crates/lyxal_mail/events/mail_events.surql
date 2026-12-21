@@ -2,7 +2,7 @@
 -- ============================================================================
 -- EVENTS : lyxal_mail — publications
 -- MODULE : lyxal_mail
--- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*, mail.sieve.*, mail.report.received
+-- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*, mail.sieve.*, mail.report.received, mail.spam.*
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation (.agents/AGENTS.md §5.6.1) ;
 -- une publication refusée annule la mutation. Charges utiles sans donnée personnelle :
@@ -122,7 +122,8 @@ THEN {
             received_at: <string> $after.received_at,
             has_attachment: $after.has_attachment,
             protection: $after.protection,
-            reception: $after.reception
+            reception: $after.reception,
+            spam: $after.reception.spam.verdict
         },
         metadata: {}
     });
@@ -268,6 +269,43 @@ THEN {
             tenant: <string> $after.tenant, domain: <string> $after.domain, report: <string> $after.id, kind: $after.kind,
             messages: $after.messages, failures: $after.failures, authenticated: $after.authenticated, at: <string> $after.closed_at
         },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+-- Anti-spam (lot 11) : nouvelle version du modèle d'une organisation, remise à zéro ; ni
+-- adresse, ni mot, ni compte (plan du lot 11, §7.2)
+DEFINE EVENT OVERWRITE mail_spam_model_trained_event ON TABLE mail_spam_model
+WHEN $event = "UPDATE" AND $after.version > $before.version
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.spam.model_trained",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: {
+            tenant: <string> $after.tenant,
+            version: $after.version,
+            ham_samples: $after.ham_samples,
+            spam_samples: $after.spam_samples,
+            kind: $after.trained_kind,
+            at: <string> $after.trained_at
+        },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE mail_spam_model_reset_event ON TABLE mail_spam_model
+WHEN $event = "UPDATE" AND $after.reset_at IS NOT NONE AND $after.reset_at != $before.reset_at
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.spam.model_reset",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: { tenant: <string> $after.tenant, at: <string> $after.reset_at },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

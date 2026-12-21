@@ -15,6 +15,8 @@
 # Sous-lot 7c : rapports DMARC et TLS émis (comptes DMARC de la réception, travaux d'envoi, origine
 # d'envoi report, limite report_messages_per_day). Sous-lot 7d : ARC (scelleurs de confiance
 # arc_trusted_sealers, raison de dérogation des comptes DMARC, transferts préparés par le worker).
+# Sous-lot 11b : socle SurrealQL de l'anti-spam (modèle par organisation, échantillons appris par les
+# gestes et les réponses, réputation, listes d'expéditeurs, quarantaine, réglages, verdict rangé).
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -80,11 +82,17 @@ schemas = [
     "schema/25_mail_sts_policy.surql",
     "schema/26_mail_report_tally.surql",
     "schema/27_mail_report_batch.surql",
-    "schema/28_mail_report_job.surql"
+    "schema/28_mail_report_job.surql",
+    "schema/29_mail_spam_model.surql",
+    "schema/30_mail_spam_sample.surql",
+    "schema/31_mail_spam_reputation.surql",
+    "schema/32_mail_spam_sender.surql",
+    "schema/33_mail_quarantine.surql"
 ]
 functions = [
     "functions/mail_access.surql",
     "functions/mail_guard.surql",
+    "functions/mail_spam_guard.surql",
     "functions/mail_domain.surql",
     "functions/mail_account.surql",
     "functions/mail_mailbox.surql",
@@ -103,7 +111,9 @@ functions = [
     "functions/mail_dkim.surql",
     "functions/mail_report.surql",
     "functions/mail_report_send.surql",
-    "functions/mail_sts.surql"
+    "functions/mail_sts.surql",
+    "functions/mail_spam.surql",
+    "functions/mail_spam_worker.surql"
 ]
 error_definitions = [
     "error/parametres/error_parametres.surql",
@@ -122,7 +132,8 @@ error_definitions = [
     "error/dkim/error_dkim.surql",
     "error/dns/error_dns.surql",
     "error/filtres/error_filtres.surql",
-    "error/rapports/error_rapports.surql"
+    "error/rapports/error_rapports.surql",
+    "error/antispam/error_antispam.surql"
 ]
 events = ["events/mail_guards.surql", "events/mail_events.surql"]
 seeds = ["seeds/mail_auth.surql"]

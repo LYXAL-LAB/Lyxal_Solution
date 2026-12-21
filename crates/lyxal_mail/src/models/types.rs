@@ -8,3 +8,5 @@ pub type MailRecordId = lyxal_surreal::RecordId;
 pub type MailDatetime = lyxal_surreal::Datetime;
 /// Valeur SurrealDB libre (structure MIME, rangée telle quelle).
 pub type MailValue = lyxal_surreal::Value;
+/// Octets SurrealDB (traits d'un échantillon anti-spam).
+pub type MailBytes = surrealdb::types::Bytes;

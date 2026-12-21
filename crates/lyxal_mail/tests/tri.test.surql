@@ -78,7 +78,7 @@
             content: <string> $reserved.content, object: fn::essai_fichier($account, $reserved.storage_key, 100), received_at: time::now(), delivery_key: fn::essai_cle($n),
             envelope: { subject: "Re: Devis", date: d"2026-11-03T09:00:00Z", from: [{ name: "Anne", address: "Anne@ailleurs.test" }] }, structure: { type: "text/plain", size: 100 },
             message_id: string::concat("m", <string> $n, "@ailleurs.test"),
-            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
         }, $extra);
     };
 };

@@ -18,6 +18,7 @@ mod report;
 mod search;
 mod settings;
 mod sieve;
+mod spam;
 mod sts;
 mod submission;
 mod subscription;
@@ -73,9 +74,10 @@ pub use queue::{
 };
 pub use reception::{
     ActiveSieve, DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams, DeliveryCommitResult,
-    DeliveryItem, DeliveryItemError, DeliveryItemMessage, DeliveryItemResult, DeliveryReservation,
-    DeliverySieve, DeliveryTarget, Reception, RecipientAccount, RecipientKind,
-    RecipientResolveParams, ReportKind, ResolvedRecipient, SieveSeen, SpecialUse,
+    DeliveryItem, DeliveryItemError, DeliveryItemMessage, DeliveryItemResult, DeliveryLearn,
+    DeliveryLearnSource, DeliveryReservation, DeliverySieve, DeliveryTarget, Reception,
+    RecipientAccount, RecipientKind, RecipientResolveParams, ReportKind, ResolvedRecipient,
+    SieveSeen, SpamResult, SpamVerdictKind, SpecialUse,
 };
 pub use report::{
     DmarcDkimAuth, DmarcPublished, DmarcReportRow, DmarcRowAuth, DmarcRowsParams, DmarcSpfAuth,
@@ -105,6 +107,17 @@ pub use sieve::{
     SieveScriptRefParams, SieveScriptWritten, SieveSeenClaim, SieveSeenClaimParams, SieveSpace,
     SieveSpaceParams, SieveSummary,
 };
+pub use spam::{
+    SpamClaimedSample, SpamFeedbackParams, SpamFeedbackResult, SpamIdentity, SpamIdentityKind,
+    SpamKeySetParams, SpamLabel, SpamModelClaimParams, SpamModelCommitParams, SpamModelCommitted,
+    SpamModelKey, SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus,
+    SpamPrepareAccount, SpamPrepareParams, SpamPrepared, SpamPreparedAccount, SpamPreparedModel,
+    SpamPreparedSettings, SpamReputation, SpamSampleBatch, SpamSampleClaimParams,
+    SpamSampleRecordItem, SpamSampleRecordParams, SpamSampleRecorded, SpamSender,
+    SpamSenderAddParams, SpamSenderEntry, SpamSenderKind, SpamSenderListParams, SpamSenderPage,
+    SpamSenderRemoveParams, SpamSenderRemoved, SpamSentItem, SpamSentRecordParams,
+    SpamSentRecorded, SpamTrainKind,
+};
 pub use sts::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
     StsPolicyStoreResult, StsServeParams, StsServed, StsStoredPolicy,
@@ -120,4 +133,4 @@ pub use subscription::{
     Subscription, SubscriptionListParams, SubscriptionPage, SubscriptionSetParams,
     SubscriptionState,
 };
-pub use types::{MailDatetime, MailRecordId, MailValue};
+pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};

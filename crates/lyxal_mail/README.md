@@ -69,7 +69,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
-| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
+| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam` (objet `{ verdict, score, percent }`, sous-lot 11b), `tls`, sans domaine ni adresse |
 | `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté ou refusé), raison du refus d'un filtre Sieve (`rejected`), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
@@ -81,6 +81,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_report`, `mail_report_row` | Rapports DMARC et TLS reçus (sous-lot 7a) : voir « État actuel : rapports reçus » |
 | `mail_sts_policy`, `mail_report_tally`, `mail_report_batch` | MTA-STS et comptes des rapports TLS à émettre (sous-lot 7b) : voir « État actuel : MTA-STS et collecte TLS » |
 | `mail_report_job` | Travaux d'envoi des rapports DMARC et TLS émis (sous-lot 7c) : voir « État actuel : rapports émis » |
+| `mail_spam_model`, `mail_spam_sample`, `mail_spam_reputation`, `mail_spam_sender`, `mail_quarantine` | Anti-spam (sous-lot 11b) : voir « État actuel : anti-spam, socle SurrealQL » |
 
 ### Droits (`fn::mail_can`, seed `seeds/mail_auth.surql`)
 
@@ -153,6 +154,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
+| Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_sent_record` (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
 
@@ -199,9 +201,9 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-81 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+92 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
-`MAIL_SEND_LIMIT_EXCEEDED` et `MAIL_SIEVE_VERSION_CONFLICT` à réessayer), dont 10 pour les filtres
+`MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SIEVE_VERSION_CONFLICT` et `MAIL_SPAM_LEASE_LOST` à réessayer), dont 10 pour l'anti-spam (thème `antispam`, § « État actuel : anti-spam, socle SurrealQL »), 10 pour les filtres
 Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`), 4 pour les rapports reçus et 2 pour MTA-STS (thème
 `rapports`, § « État actuel : rapports reçus » et « État actuel : MTA-STS et collecte TLS ») et 8
 pour la réception :
@@ -221,8 +223,9 @@ quota ou le dernier changement de quota), et `mail.message.received` (décision 
 compte destinataire, dans la transaction de l'inscription d'un message d'origine `delivery`
 (jamais pour une copie, un déplacement ou un dépôt du titulaire) ; charge utile : `tenant`,
 `account`, `mailbox`, `message`, `email_id`, `size`, `received_at`, `has_attachment`,
-`protection`, `reception` ; ni adresse, ni domaine, ni sujet, ni `Message-ID` ;
-`mail.report.received` à la clôture d'un rapport reçu (sous-lot 7a).
+`protection`, `reception`, `spam` (verdict seul, sous-lot 11b) ; ni adresse, ni domaine, ni sujet, ni `Message-ID` ;
+`mail.report.received` à la clôture d'un rapport reçu (sous-lot 7a) ; `mail.spam.model_trained`
+et `mail.spam.model_reset` (sous-lot 11b).
 
 ### Banc SurrealQL
 
@@ -245,7 +248,8 @@ filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index 
 marqué jamais effacé), `filtres` (lot 10b : scripts Sieve, remise vers plusieurs dossiers,
 redirection et réponse d'absence, § « État actuel : filtres Sieve »), `rapports` (sous-lot 7a,
 § « État actuel : rapports reçus »), `sts` et `comptes_rapports` (sous-lots 7b et 7c, § « État actuel :
-MTA-STS et collecte TLS » et « État actuel : rapports émis ») —
+MTA-STS et collecte TLS » et « État actuel : rapports émis »), `antispam` (sous-lot 11b, § « État actuel :
+anti-spam, socle SurrealQL ») —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -672,6 +676,64 @@ qui reçoit la vérification `Dane` : DANE-EE remis, refus sans repli, zone non 
 `Bogus` des TLSA ou des MX, TLSA inutilisables, priorité sur MTA-STS `enforce`, résolveur qui ne
 valide pas). Vérification réelle des certificats par les TLSA : essais de `lyxal_crypto` et de
 l'hôte.
+
+## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
+
+Lot 11 en cours ; plan et décisions (J1 à J24) : [`implementation_plan.md`](implementation_plan.md).
+Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse (11a), l'étape
+de la remise (11c), le classifieur (11d), la réputation et les listes à la réception (11e) et la
+quarantaine (11f) viennent ensuite. Jusqu'au 11c, la remise range le verdict `not_scanned`.
+
+**Tables.** `mail_spam_model` (`schema/29`, `mail_spam_model:<clé de l'organisation>`) : clé de
+hachage scellée (`enc:v2`, lisible du seul compte de service), taille de la table des poids
+(`bits`, 16 à 22), version, fichier courant et fichiers à supprimer (`object`, `retired`),
+compteurs d'échantillons sains et indésirables (tenus par la garde), dates d'entraînement, bail de
+l'entraîneur (`lease`, génération incrémentée par la base), date de remise à zéro.
+`mail_spam_sample` (`schema/30`, `⟨<compte>_<contenu>⟩`) : étiquette (`ham`, `spam`), source
+(`move`, `copy`, `keyword`, `feedback`, `reply`, `release`), état (`pending`, `trained`), traits
+(octets, 256 Kio au plus), identités de réputation (8 au plus), étiquette déjà comptée (`applied`),
+bail, échéance. `mail_spam_reputation` (`schema/31`, `⟨<compte>_<empreinte>⟩`) : sorte d'identité,
+comptes sains et indésirables, deux dernières étiquettes. `mail_spam_sender` (`schema/32`) :
+expéditeur approuvé ou bloqué d'un compte ou de l'organisation (`scope_key` calculé, unique par
+valeur ; 500 par compte, 5 000 par organisation). `mail_quarantine` (`schema/33`) : message
+retenu, lecteur de son contenu (fonctions au 11f).
+
+**Droits** (décisions J14, J19, M11). Le titulaire lit et écrit ses listes, ses échantillons
+(réétiquetage seulement : état `pending`, sans bail, traits et identités inchangés) et sa
+quarantaine ; `mail.domain.manage` règle son organisation, gère la liste de l'organisation, lit
+l'état du modèle et le remet à zéro, sans lire échantillons, quarantaine ni listes des comptes ;
+le compte de service (`mail.worker`) prépare les verdicts, apprend et écrit le modèle. Les gardes
+(`fn::mail_spam_refusal`, `fn::mail_spam_counters_apply`) refusent toute écriture incohérente
+(`MAIL_WRITE_FORBIDDEN`) et tiennent les compteurs et les lecteurs des contenus.
+
+**Réglages** (`mail_settings`, valeurs par défaut) : de l'installation, `spam_dnsbl` (aucune
+zone), `spam_dnsbl_key`, `spam_model_bits` (20), `spam_min_samples` (100), conservation des
+échantillons (180 jours) et de la quarantaine (30 jours) ; de l'organisation, sinon de
+l'installation, `spam_enabled` (vrai), `spam_junk_score` (5,0), `spam_quarantine_score` et
+`spam_reject_score` (absents : désactivés), `spam_scores` (surcharges, celles de l'organisation
+l'emportent), `spam_learning` et `spam_learn_replies` (vrais).
+
+**Apprentissage.** Un déplacement vers un dossier de rôle `junk` (ou une copie) écrit un
+échantillon indésirable ; un déplacement hors de « Junk » vers un dossier qui n'est ni `junk` ni
+`trash`, un échantillon sain ; les mots-clés `$junk` / `junk` et `$notjunk` / `nonjunk` ajoutés
+font de même (`fn::mail_message_move`, `_copy`, `_flags_set`, dans la même transaction) ;
+`fn::mail_spam_feedback` est le retour explicite du titulaire. À la remise,
+`fn::mail_delivery_commit` range `reception.spam`, pose `$junk` dans le dossier « Junk » d'un
+verdict `junk` et écrit l'échantillon sain d'une réponse reconnue (`learn`). Le worker réserve
+les échantillons (`fn::mail_spam_sample_claim`), range leurs traits et compte leur réputation une
+fois par étiquette (`fn::mail_spam_sample_record`), tient le bail du modèle
+(`fn::mail_spam_model_claim`) et en écrit les versions (`fn::mail_spam_model_commit`).
+`fn::mail_spam_prepare` rend, pour les comptes destinataires d'un message, les réglages, la
+version du modèle, les listes, la réputation connue et la réponse reconnue ;
+`fn::mail_spam_sent_record` compte saines les adresses à qui un compte écrit.
+
+**Purges.** `fn::mail_delivery_purge` retire aussi les échantillons échus et la réputation sans
+écriture depuis 365 jours ; `fn::mail_account_purge_step` efface les données anti-spam d'un compte
+avant ses contenus ; la suppression d'une organisation emporte modèle, échantillons, réputation,
+listes et quarantaine.
+
+**Rust.** Types `Spam*` de `lyxal_mail::models` (`models/spam.rs`), `SpamResult` et
+`DeliveryLearn` de la remise, enveloppes d'une ligne `MailStore::spam_*`.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1716,7 +1778,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `AccountQueue`, `QueueStats`, `MAX_BATCH` | Ordre des inscriptions par compte dans le nœud (S11) : 1 024 compartiments, un tour d'écriture chacun ; les inscriptions d'un compte qui attendent déjà sont inscrites ensemble, 32 au plus par appel, sans délai ajouté ; lot refusé en entier (hors conflit rejoué) : repris élément par élément ; relevé des lots, conflits rejoués et lots repris |
 | `MailContent`, `OpenedContent` | Lecture d'un message, entière ou par plage d'octets du message brut (une partie MIME par ses positions) : `fn::mail_content_open` contrôle les droits de l'appelant, `lyxal_storage` ne déchiffre que les segments de la plage ; un segment altéré met fin au flux par une erreur, jamais par une fin normale |
 | `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) |
-| `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide (`none`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
+| `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide jusqu'au sous-lot 11c (`not_scanned`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |

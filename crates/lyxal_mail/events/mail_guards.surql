@@ -124,3 +124,44 @@ THEN {
     LET $refusal = fn::mail_sieve_seen_refusal($before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
 };
+
+-- Anti-spam (lot 11) : modèle (clé posée une fois, version et génération jamais en recul,
+-- remise à zéro), échantillons (compteurs du modèle de l'organisation), réputation, listes
+-- d'expéditeurs (limites : une écriture directe ne les contourne pas), quarantaine (lectrice du
+-- contenu, libérée une fois)
+DEFINE EVENT OVERWRITE mail_spam_model_guard ON TABLE mail_spam_model
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_spam_refusal("mail_spam_model", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE mail_spam_sample_guard ON TABLE mail_spam_sample
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+THEN {
+    LET $refusal = fn::mail_spam_refusal("mail_spam_sample", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+    fn::mail_spam_counters_apply("mail_spam_sample", $before, $after);
+};
+
+DEFINE EVENT OVERWRITE mail_spam_reputation_guard ON TABLE mail_spam_reputation
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_spam_refusal("mail_spam_reputation", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE mail_spam_sender_guard ON TABLE mail_spam_sender
+WHEN $event = "CREATE"
+THEN {
+    LET $refusal = fn::mail_spam_refusal("mail_spam_sender", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE mail_quarantine_guard ON TABLE mail_quarantine
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+THEN {
+    LET $refusal = fn::mail_spam_refusal("mail_quarantine", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+    fn::mail_spam_counters_apply("mail_quarantine", $before, $after);
+};

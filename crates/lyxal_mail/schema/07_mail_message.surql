@@ -20,7 +20,7 @@
 -- l'écriture ; une écriture qui ne fait pas avancer le numéro de modification est refusée.
 -- L'origine (origin) dit comment la fiche a été inscrite : delivery (remise SMTP, par le service
 -- de remise seulement : garde), append, copy, move, import ; un message reçu porte en plus les
--- résultats de ses contrôles (reception : mots de résultat de la RFC 8601, antivirus, TLS), sans
+-- résultats de ses contrôles (reception : mots de résultat de la RFC 8601, antivirus, anti-spam, TLS), sans
 -- domaine ni adresse. Seule une inscription d'origine delivery publie mail.message.received.
 
 -- Lecture contrôlée fiche par fiche par une règle allégée (décision P1), même texte sur
@@ -99,11 +99,11 @@ DEFINE FIELD OVERWRITE reception ON TABLE mail_message
         dmarc: "none" | "pass" | "fail" | "temperror" | "permerror",
         iprev: "none" | "pass" | "fail" | "temperror" | "permerror",
         antivirus: "clean" | "not_scanned",
-        spam: "none",
+        spam: { verdict: "ham" | "junk" | "quarantine" | "not_scanned", score: option<float>, percent: option<int> },
         tls: bool
     }>
     READONLY
-    COMMENT "Message reçu (origin delivery) seulement : résultats des contrôles à la réception, sans domaine ni adresse : spf (RFC 7208), dkim (RFC 6376, résultat retenu parmi les signatures), dmarc (RFC 7489), iprev (RFC 8601 §3 ; none : remise sans connexion réseau, route locale ou avis de non-remise), antivirus (clean, ou not_scanned sans antivirus), spam (réservé au lot 11 : none), tls";
+    COMMENT "Message reçu (origin delivery) seulement : résultats des contrôles à la réception, sans domaine ni adresse : spf (RFC 7208), dkim (RFC 6376, résultat retenu parmi les signatures), dmarc (RFC 7489), iprev (RFC 8601 §3 ; none : remise sans connexion réseau, route locale ou avis de non-remise), antivirus (clean, ou not_scanned sans antivirus), spam (lot 11 : verdict ham, junk, quarantine — message libéré d'une quarantaine — ou not_scanned, score et pourcentage de 0 à 100 quand le message a été analysé ; les étiquettes ne sont jamais rangées, décision J9), tls";
 
 DEFINE FIELD OVERWRITE uid ON TABLE mail_message
     TYPE int

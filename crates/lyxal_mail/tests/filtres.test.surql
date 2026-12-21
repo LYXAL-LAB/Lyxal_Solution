@@ -76,7 +76,7 @@
             content: <string> $reserved.content, object: fn::essai_fichier($account, $reserved.storage_key, $size), received_at: time::now(), delivery_key: fn::essai_cle($n),
             envelope: { subject: "Facture", from: [{ name: "Expéditeur", address: "exp@ailleurs.test" }] }, structure: { type: "text/plain", size: $size },
             message_id: string::concat("m", <string> $n, "@ailleurs.test"),
-            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
+            reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: { verdict: "not_scanned" }, tls: true }
         }, object::remove($extra, "size"));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_coherent($account: string) -> bool {
