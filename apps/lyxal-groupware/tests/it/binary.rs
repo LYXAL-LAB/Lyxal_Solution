@@ -56,9 +56,10 @@ async fn binary_serves_health_and_mail_ports_then_stops_on_sigterm() {
     let dns = crate::support::fake_dns().await;
     let text = toml("binary", &format!("[limits]\ndrain_seconds = 2\n{dns}"))
         .replace("127.0.0.1:0\"\ngraceful", &format!("127.0.0.1:{http_port}\"\ngraceful"))
-        + &format!(
+        + format!(
             "\n[[listeners]]\nid = \"smtp\"\nprotocol = \"smtp\"\nbind = [\"127.0.0.1:{smtp_port}\"]\ntls = \"none\"\n"
-        );
+        )
+        .as_str();
     fs::write(config.join("default.toml"), text).unwrap();
 
     let mut process = Process(
