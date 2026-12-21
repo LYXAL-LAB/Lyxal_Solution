@@ -1,0 +1,94 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur insee_sirene (lot C1 ; plan
+# §8.2). API Sirene 3.11 de l'Insee (api.insee.fr/api-sirene/3.11), générée depuis la description
+# OpenAPI publiée sur le portail des API de l'Insee (portail-api.insee.fr), puis relue (plan §6.3).
+#
+# La description ne porte aucune licence (la Licence Ouverte 2.0 des conditions d'utilisation vise
+# les données de la base Sirene, non la description) : elle n'est pas recopiée dans le dépôt.
+# Régénérer : télécharger [source] download (description YAML servie sans suffixe) puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/insee_sirene --spec <fichier>.yaml
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+[connector]
+id = "insee_sirene"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://portail-api.insee.fr/catalog/api/2ba0e549-5587-3ef1-9082-99cd865de66f/doc"
+
+[source]
+url = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/2ba0e549-5587-3ef1-9082-99cd865de66f/pages/6548510e-c3e1-3099-be96-6edf02870699/content (téléchargée le 2026-12-21, non recopiée)"
+download = "https://api-apimanager.insee.fr/portal/environments/DEFAULT/apis/2ba0e549-5587-3ef1-9082-99cd865de66f/pages/6548510e-c3e1-3099-be96-6edf02870699/content"
+suffix = ".yaml"
+license = "aucune licence déclarée par la description (Licence Ouverte 2.0 pour les données Sirene, conditions générales d'utilisation de l'API) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+UniteLegale = "legal_units"
+Etablissement = "establishments"
+Informations = "service"
+
+[services.labels.legal_units]
+fr = "Unités légales"
+en = "Legal units"
+
+[services.labels.establishments]
+fr = "Établissements"
+en = "Establishments"
+
+[services.labels.service]
+fr = "Service"
+en = "Service"
+
+# Recherches multicritères par POST (formulaire, requête trop longue pour l'adresse) : lectures
+[effects]
+"POST /siren" = "read"
+"POST /siret" = "read"
+
+# Nombre et rang déclarés en texte pour les établissements et les liens de succession : entiers
+[inputs]
+integers = ["nombre", "debut"]
+
+# Recherches : corps entier rendu (en-tête header avec total, nombre, debut et curseurSuivant,
+# facettes) ; la page suivante se demande par debut ou par curseur (pagination profonde : curseur
+# « * » puis curseurSuivant, fin quand il est égal au curseur envoyé), aucune page enchaînée
+# automatiquement (curseur répété en fin de liste : aucun style déclaré ne l'arrête)
+[output.operations]
+legal_unit_search = {}
+legal_unit_search_post = {}
+establishment_search = {}
+establishment_search_post = {}
+succession_link_search = {}
+
+# Débit documenté (conditions générales d'utilisation) : 30 interrogations par minute et 2 000 par
+# heure ; 1 par seconde au plus (entier), le reste repris par 429 et Retry-After
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Essai : état du service (aucune entrée). Pas de « qui suis-je » : la clé d'intégration désigne
+# une application du portail, aucune route ne la rend
+[test]
+operation = "service_information_get"
+
+[cases]
+auth = "api_key_header"
+
+[labels_fr]
+legal_unit_search = "Rechercher des unités légales"
+legal_unit_search_post = "Rechercher des unités légales (requête longue)"
+legal_unit_get = "Lire une unité légale par son SIREN"
+establishment_search = "Rechercher des établissements"
+establishment_search_post = "Rechercher des établissements (requête longue)"
+establishment_get = "Lire un établissement par son SIRET"
+succession_link_search = "Rechercher des liens de succession d'établissements"
+service_information_get = "Lire l'état du service et les dates de mise à jour"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /informations" = "service_information_get"
+"GET /siren" = "legal_unit_search"
+"GET /siren/{siren}" = "legal_unit_get"
+"GET /siret" = "establishment_search"
+"GET /siret/liensSuccession" = "succession_link_search"
+"GET /siret/{siret}" = "establishment_get"
+"POST /siren" = "legal_unit_search_post"
+"POST /siret" = "establishment_search_post"

@@ -1,0 +1,196 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "page": "!w.SDijk23",
+    "limit": 25,
+    "employee_id": [
+      "123",
+      "456"
+    ],
+    "legal_gender": [
+      "male",
+      "female"
+    ],
+    "nationalities_country_codes": [
+      "FRA",
+      "DEU"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/employee-personal-records",
+    "query": {
+      "page": "!w.SDijk23",
+      "limit": "25",
+      "employee.id": [
+        "123",
+        "456"
+      ],
+      "legalGender": [
+        "male",
+        "female"
+      ],
+      "nationalitiesCountryCodes": [
+        "FRA",
+        "DEU"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "employee-personal-records",
+      "url": "https://example.ilucca.net/lucca-api/employee-personal-records?page=qsdkuh&limit=25",
+      "items": [
+        {
+          "id": "897",
+          "type": "employee-personal-record",
+          "url": "https://example.ilucca.net/lucca-api/employee-personal-records/897",
+          "employee": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "title": "mister",
+          "legalGender": "male",
+          "maritalStatus": "single",
+          "birthDate": "1989-12-21",
+          "insuranceNumber": {
+            "format": "frenchSSN",
+            "value": "1000000000000 00"
+          },
+          "nationalitiesCountryCodes": [
+            "FRA"
+          ],
+          "bankAccount": {
+            "format": "iban",
+            "bankName": "BNP Paribas",
+            "accountIdentifier": "FR7630006000011234567890189",
+            "bankIdentifier": null
+          },
+          "phoneNumber": "+33100000001",
+          "email": "jeanne.dupont@exemple.test",
+          "links": {}
+        }
+      ],
+      "totalCount": 203,
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/employee-personal-records?page=!sdk87Sdh&limit=25",
+          "cursor": "!sdk87Sdh"
+        }
+      },
+      "embedded": {
+        "employee": {
+          "416": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416",
+            "remoteId": "00002345",
+            "portrait": {
+              "id": "2face165-5345-4cf3-ab05-5421a6b19df2",
+              "type": "portrait",
+              "url": "https://example.ilucca.net/lucca-api/portraits/2face165-5345-4cf3-ab05-5421a6b19df2"
+            },
+            "givenName": "Edward",
+            "familyName": "Martin",
+            "employeeNumber": "E000124",
+            "status": "active",
+            "email": "edouard.martin@exemple.test",
+            "birthDay": {
+              "day": 22,
+              "month": 12
+            },
+            "phoneNumber": "+33100000000",
+            "applicableEmployment": {
+              "id": "154",
+              "type": "employment",
+              "url": "https://example.ilucca.net/lucca-api/employments/154"
+            },
+            "applicableJobPosition": {
+              "id": "74",
+              "type": "job-position",
+              "url": "https://example.ilucca.net/lucca-api/job-positions/74"
+            },
+            "createdAt": "2024-04-15T23:12:54.0001Z",
+            "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+            "links": {
+              "portrait": {
+                "href": "https://example.ilucca.net/lucca-api/files/2face165-5345-4cf3-ab05-5421a6b19df2?token=eyXXXXXXXX"
+              },
+              "employments": {
+                "href": "https://example.ilucca.net/lucca-api/employments?employee.id=416"
+              },
+              "jobPositions": {
+                "href": "https://example.ilucca.net/lucca-api/job-positions?employment.employee.id=416"
+              },
+              "personalRecord": {
+                "href": "https://example.ilucca.net/lucca-api/employee-personal-records?employee.id=416"
+              },
+              "files": {
+                "2face165-5345-4cf3-ab05-5421a6b19df2": {
+                  "href": "https://example.ilucca.net/lucca-api/files/2face165-5345-4cf3-ab05-5421a6b19df2?token=eyXXXXXXXX&disposition=attachment",
+                  "expiresAt": "2026-10-21T15:01:38.7634288Z",
+                  "token": "eyXXXXXXXX"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "employee_personal_records": [
+      {
+        "id": "897",
+        "type": "employee-personal-record",
+        "url": "https://example.ilucca.net/lucca-api/employee-personal-records/897",
+        "employee": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "title": "mister",
+        "legalGender": "male",
+        "maritalStatus": "single",
+        "birthDate": "1989-12-21",
+        "insuranceNumber": {
+          "format": "frenchSSN",
+          "value": "1000000000000 00"
+        },
+        "nationalitiesCountryCodes": [
+          "FRA"
+        ],
+        "bankAccount": {
+          "format": "iban",
+          "bankName": "BNP Paribas",
+          "accountIdentifier": "FR7630006000011234567890189",
+          "bankIdentifier": null
+        },
+        "phoneNumber": "+33100000001",
+        "email": "jeanne.dupont@exemple.test",
+        "links": {}
+      }
+    ]
+  },
+  "next": {
+    "page": "!sdk87Sdh"
+  }
+}

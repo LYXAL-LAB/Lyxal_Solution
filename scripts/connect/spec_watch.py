@@ -135,14 +135,17 @@ def fetch(url: str, timeout: float = DEFAULT_TIMEOUT, max_bytes: int = DEFAULT_M
         raise WatchError(f"téléchargement impossible ({type(reason).__name__})") from error
 
 
-def download_name(url: str, local: str | None) -> str:
+def download_name(url: str, local: str | None, suffix: str | None = None) -> str:
     """Nom du fichier téléchargé : celui de l'adresse si son suffixe est lu par le générateur,
-    sinon celui de `[source] path`, sinon `spec.json`."""
+    sinon celui de `[source] path`, sinon celui de `[source] suffix` (adresse sans suffixe qui
+    sert une description YAML : `.yaml`), sinon `spec.json`."""
     name = Path(unquote(urlparse(url).path)).name
     if Path(name).suffix.lower() in SUFFIXES and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", name):
         return name
     if local and Path(local).suffix.lower() in SUFFIXES:
         return "spec" + Path(local).suffix.lower()
+    if suffix and suffix.lower() in SUFFIXES:
+        return "spec" + suffix.lower()
     return "spec.json"
 
 
@@ -224,7 +227,7 @@ def watch_one(directory: Path, fetch_remote: bool, keep: Path | None, timeout: f
             if local and (directory / local).is_dir():
                 raise WatchError("répertoire Stone : téléchargement non pris en charge (lire [source] path)")
             content = fetch(url, timeout, max_bytes, opener)
-            name = download_name(url, local)
+            name = download_name(url, local, source.get("suffix"))
             if keep is not None:
                 target = keep / directory.name / name
                 target.parent.mkdir(parents=True, exist_ok=True)

@@ -559,7 +559,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
   pages n'allant qu'en avant) ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
-  `""` efface la valeur) ; `integers` :
+  `""` efface la valeur) ; `untyped_values` (`true`) : valeur sans type déclaré admise sous
+  tout type JSON (`allowed_types`), au lieu d'un objet ou d'une liste bornés par leur taille
+  sérialisée (Lucca : valeur d'un attribut, texte, nombre ou objet), noté dans le rapport ; `integers` :
   paramètres de requête déclarés en texte lus comme entiers ; `max_depth` : niveaux d'objets
   décrits champ par champ, 4 par défaut et au plus, un objet plus profond n'étant contrôlé que
   par sa taille sérialisée ; `deep_object` : paramètre de
@@ -583,10 +585,27 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   à chaque opération : version de l'API, type accepté ; jamais un en-tête réservé ni une
   liaison), `[effects]` (`"MÉTHODE /chemin" = "read"` ou `"write"` : effet imposé, ex. lecture
   par `POST`), `[cases] auth` et `config` (configuration de la connexion des cas : étiquettes
-  d'adresse), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
+  d'adresse, écrites aussi pour une connexion OAuth et données à sa connexion de rejeu),
+  `[cases.replace]` (`"texte de l'exemple" = "texte fictif"` : remplacement dans les entrées et
+  les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
+  n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
+  rapport), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
+  libre à nettoyer, adresse d'établissement, pays en toutes lettres), `[output] binary`
+  (`true` : réponse de succès dont tous les types sont non textuels, PDF, image,
+  `application/octet-stream`, rendue `{ size, content_type, content_base64 }`, notée dans le
+  rapport), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
   de la spécification contredit son propre schéma ; noté dans le rapport ; un exemple de
   paramètre contraire à son schéma, type ou énumération, est écarté du cas et noté), et en dernier la table
   `[names]`, tenue par le générateur.
+* **Adresse à étiquettes** : un hôte de `base_url` à étiquettes (`https://{account}.ilucca.net`
+  de Lucca) n'est jamais rangé dans `hosts.exact` : il est couvert par `host_suffixes`, contrôlés
+  à chaque appel ; les règles des étiquettes (`address_labels`) s'écrivent dans `connector.json`
+  et sont gardées par la régénération.
+* **Motifs sans espace en tête ni en fin** : `^(?!\s)[…]+(?<!\s)$` (Yousign) réécrit
+  `^[…sans espace](?:[…]*[…sans espace])?$`, l'anticipation étant refusée par SurrealDB ; noté
+  dans le rapport ; toute autre anticipation ou référence arrière reste un motif à relire.
+* **YAML** : dates et horodatages d'une description YAML gardés en texte tels qu'écrits (aucune
+  conversion en date par le lecteur).
 * **Plusieurs fichiers** : une API décrite par plusieurs descriptions OpenAPI 3 (HubSpot : une
   par API) se lit dans un répertoire (`--spec <répertoire>` ou `[source] path`) : descriptions
   réunies (composants préfixés par le nom du fichier, portées des moyens OAuth réunies, opération
@@ -601,7 +620,7 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   formats `email`, `uri`, `date`, `date-time`, `ipv4`/`ipv6`, `byte`, bornes, `enum`, tableaux,
   objets imbriqués jusqu'à 4 niveaux (`[inputs] max_depth`) puis `max_serialized_length` (aussi pour un objet dont toutes les propriétés sont en lecture seule), `allOf`/`oneOf`/`anyOf` (une
   seule forme : retenue ; formes d'objets : la plus large, `max_serialized_length` ; formes
-  mêlées dont un scalaire : `allowed_types`, types admis seulement ; signalé), identifiants propres (`iban`, `siret`, `phone`…) déduits du nom et
+  mêlées dont un scalaire : `allowed_types`, types admis seulement ; signalé), identifiants propres (`iban`, `siret` par la clé de Luhn sur 14 chiffres, `phone`…) déduits du nom et
   signalés ; un format `uuid`, `date` ou `date-time` contredit par l'exemple de la spécification est écarté et noté. Un `oneOf` de `const` est lu comme une énumération. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
   texte passe par `regex`, la règle `uuid` n'acceptant qu'un UUID natif).
 * **Effet** : `read` pour `GET`, `write` sinon (une lecture par `POST` : recherche, lecture
@@ -684,7 +703,9 @@ production** (machine d'outillage), jamais par la CI. Pour chaque connecteur gé
 * l'**empreinte** de la spécification (SHA-256 du fichier, fins de ligne `CRLF` ramenées à `LF` ;
   répertoire Stone : SHA-256 des lignes triées `<fichier>:<SHA-256>` de ses fichiers `.stone`)
   et sa **version** sont comparées à celles que `generate.py` a notées dans `coverage.md` ;
-* source lue : `[source] path` par défaut ; avec `--fetch`, `[source] download`, téléchargée par la
+* source lue : `[source] path` par défaut ; avec `--fetch`, `[source] download` (extension du
+  fichier téléchargé donnée par `[source] suffix`, `.yaml` par exemple, quand l'adresse n'en a
+  pas : description de l'Insee), téléchargée par la
   bibliothèque standard de Python : HTTPS seulement, sans identifiants dans l'adresse, délai
   (`--timeout`, 30 s), taille bornée (`--max-bytes`, 32 Mio), redirections suivies vers le même
   hôte en HTTPS seulement (3 au plus), réponse `200` exigée ; fichier gardé dans
@@ -757,6 +778,11 @@ téléchargement).
 | [`qonto`](connectors/qonto/) | 36 services (généré depuis les blocs OpenAPI de la référence ; spécification non recopiée, aucune licence) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, `offline_access`), clé d'API `identifiant:clé secrète` (`composite_key`) | 188 : générées, plus `organization_whoami` (essai, « qui suis-je » : organisation), `transaction_changes` (interrogation) (propres) | Adresse de base à la racine de l'hôte (version dans le chemin) ; erreurs propres (`errors[0].code`) ; sessions d'authentification forte et du bac à sable exclues ; virements, cartes et suppressions sous des portées distinctes |
 | [`pennylane`](connectors/pennylane/) | 30 services (généré ; spécification non recopiée, aucune licence) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, révocation), jeton d'entreprise (Bearer) | 182 : générées, plus `me_whoami` (essai, « qui suis-je » : entreprise), `changelog_changes` (interrogation) (propres) | Portées `x:readonly` ou `x:all` en alternatives ; erreurs au pointeur `/code` ; `multipart/form-data` exclus |
 | [`shopify`](connectors/shopify/) | 42 services (généré depuis le schéma GraphQL d'administration `2026-10` ; non recopié, aucune licence) | Jeton d'application personnalisée, OAuth 2.0 par boutique (étiquette d'adresse `shop`, portées à virgules, sans PKCE) ; jeton dans `X-Shopify-Access-Token` | 757 : générées (requêtes et mutations GraphQL), plus `shop_whoami` (essai, « qui suis-je » : boutique) (propre) | Adresse `https://{shop}.myshopify.com/admin/api/2026-10/graphql.json` ; erreurs `graphql_errors` (`ACCESS_DENIED` en portée manquante) ; connexions imbriquées non sélectionnées ; champs dépréciés et mutations qui rendent un secret exclus |
+| [`payfit`](connectors/payfit/) | 4 services de l'API Partner (généré ; spécification non recopiée, aucune licence) | Clé d'API (Bearer) | 30 : générées, plus `company_whoami` (essai, « qui suis-je » : entreprise de `config.company_id`) (propre) ; 3 exclues | Pages par `nextPageToken` ; bulletins, documents et fichiers en sortie binaire ; OAuth 2.0 des partenaires et webhooks Svix non faits |
+| [`lucca`](connectors/lucca/) | 8 services de Lucca API `2024-11-01` (généré, licence Apache 2.0 recopiée dans `specs/lucca/`) | Connexion d'application `client_credentials` (point de jeton commun de Lucca) | 76 : générées, plus `account_whoami` (essai, « qui suis-je » : hôte du compte) (propre) | Adresse `https://{account}.ilucca.net` (étiquette) ; en-tête `Api-Version` fixé ; pages par `page` (`links.next.cursor`) ou par l'adresse `links.next.href` ; comptes `.ch` et bacs à sable non faits |
+| [`yousign`](connectors/yousign/) | 7 services de l'API v3 (généré ; spécification non recopiée, licence propriétaire) | Clé d'API (Bearer) | 162 : générées ; 16 exclues (dépréciées, `multipart/form-data`, abonnements de webhook qui rendent leur secret) | Adresse `https://{environment}.yousign.app/v3` (`api` ou `api-sandbox`) ; pages par `after` ; erreurs au pointeur `/type` ; documents signés et pistes d'audit en sortie binaire ; essai : `workspace_list` |
+| [`dropcontact`](connectors/dropcontact/) | 2 services (généré ; spécification non recopiée, aucune licence) | Clé d'API (en-tête `X-Access-Token`) | 6 : générées | Essai : solde de crédits ; contacts à enrichir en texte libre (`[inputs] plain`) |
+| [`insee_sirene`](connectors/insee_sirene/) | 3 services de l'API Sirene 3.11 (généré depuis la description YAML ; non recopiée) | Clé d'API (en-tête `X-INSEE-Api-Key-Integration`) | 8 : générées | Recherches `POST` en lecture ; pages par `debut` ou `curseur` laissées à l'appelant ; 1 appel par seconde |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

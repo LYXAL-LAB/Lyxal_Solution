@@ -1,0 +1,385 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur lucca (lot C1 ; plan §8.2).
+# Lucca API (version 2024-11-01 : organisation, collaborateurs, contrats, référentiels, webhooks),
+# générée depuis la description OpenAPI publiée par Lucca, puis relue (plan §6.3).
+#
+# Licence Apache 2.0 (déclarée par la description) : description recopiée dans
+# crates/lyxal_connect/specs/lucca/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/lucca
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+#
+# Périmètre : comptes hébergés en Europe (.net), environnements de production, de test et de
+# démonstration ; comptes suisses (.ch) et bacs à sable (*.sandbox.<serveur>.luccasoftware.com)
+# reportés (ROADMAP).
+
+# Opération écrite à la main, gardée par la régénération : essai et « qui suis-je » (compte Lucca
+# lu dans l'adresse de la réponse ; functions/lucca.surql)
+keep = ["account_whoami"]
+
+[connector]
+id = "lucca"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://developers.luccasoftware.com/lucca-api/"
+base_url = "https://{account}.ilucca.net"
+host_suffixes = ["ilucca.net"]
+
+[source]
+path = "../../specs/lucca/lucca-api@2024-11-01.json"
+url = "https://developers.luccasoftware.com/openapi-specs/lucca-api@2024-11-01.json (version 2024-11-01, lue le 2026-12-21, exemple de secret de signature remplacé)"
+download = "https://developers.luccasoftware.com/openapi-specs/lucca-api@2024-11-01.json"
+license = "Apache 2.0 (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/lucca/LICENSE ; modifiée : exemple de secret de signature d'un point d'arrivée remplacé par jeton-exemple"
+
+# Version de l'API exigée à chaque requête (en-tête Api-Version, valeur unique de la description)
+[headers]
+api-version = "2024-11-01"
+
+[services.map]
+organization = "organization"
+employees = "employees"
+employments = "employments"
+employee-attributes = "employee_attributes"
+employee-job-qualifications = "referentials"
+employee-occupation-categories = "referentials"
+working-time-arrangements = "referentials"
+taxonomies = "taxonomies"
+files = "files"
+webhooks = "webhooks"
+events = "webhooks"
+
+[services.labels.organization]
+fr = "Organisation"
+en = "Organization"
+
+[services.labels.employees]
+fr = "Collaborateurs"
+en = "Employees"
+
+[services.labels.employments]
+fr = "Contrats et postes"
+en = "Employments"
+
+[services.labels.employee_attributes]
+fr = "Attributs des collaborateurs"
+en = "Employee attributes"
+
+[services.labels.referentials]
+fr = "Référentiels"
+en = "Referentials"
+
+[services.labels.taxonomies]
+fr = "Taxonomies"
+en = "Taxonomies"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.webhooks]
+fr = "Webhooks et événements"
+en = "Webhooks and events"
+
+# Client d'API Lucca (client_credentials) au point de jeton commun de Lucca ; portées données au
+# client par l'administrateur du compte Lucca (aucune portée demandée, aucune contrôlée à l'appel)
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://accounts.world.luccasoftware.com/connect/token", client_auth = "client_secret_post" },
+]
+
+# Listes paginées par curseur opaque : paramètre page, curseur links.next.cursor
+[exclude]
+"POST /lucca-api/webhook-endpoints" = "rend le secret de signature du point d'arrivée (secret) : jamais par la sortie d'une opération ; abonnement tenu en Rust à venir (ROADMAP)"
+
+[pagination.default]
+style = "page_token"
+param = "page"
+next = "/links/next/cursor"
+
+# Listes des webhooks, des événements et des aménagements du temps de travail : sans paramètre
+# page déclaré, page suivante à l'adresse complète links.next.href
+[pagination.operations.event_list]
+style = "next_url"
+next = "/links/next/href"
+
+[pagination.operations.webhook_endpoint_list]
+style = "next_url"
+next = "/links/next/href"
+
+[pagination.operations.webhook_delivery_list]
+style = "next_url"
+next = "/links/next/href"
+
+[pagination.operations.webhook_delivery_attempt_list]
+style = "next_url"
+next = "/links/next/href"
+
+[pagination.operations.working_time_arrangement_list]
+style = "next_url"
+next = "/links/next/href"
+
+# Débit : non documenté par nombre ; 429 avec Retry-After (guide « Rate limiting ») ; débit du
+# connecteur gardé bas
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "oauth2_client_credentials"
+config = { account = "atelier-essai" }
+
+# Exemples de la description : adresses électroniques, nom de famille, numéro de sécurité sociale
+# et téléphones remplacés par des valeurs fictives (aucune donnée personnelle dans les cas)
+[cases.replace]
+"eatkinson@acme.corp" = "edouard.martin@exemple.test"
+"jdoe13@gmail.com" = "jeanne.dupont@exemple.test"
+"Atkinson" = "Martin"
+"1760774865895 37" = "1000000000000 00"
+"+33145784512" = "+33100000000"
+"+33456789634" = "+33100000001"
+
+[cases.input.employee_attribute_definition_create]
+id = "e_anciennete"
+
+# Libellés anglais relus : noms de ressources sans tirets
+[labels_en]
+business_establishment_get = "Retrieve a business establishment"
+business_establishment_list = "List business establishments"
+department_create = "Create a department"
+department_get = "Retrieve a department"
+department_list = "List departments"
+department_update = "Update a department"
+employee_attribute_create = "Create an employee attribute"
+employee_attribute_definition_create = "Create an employee attribute definition"
+employee_attribute_definition_delete = "Delete an employee attribute definition"
+employee_attribute_definition_get = "Retrieve an employee attribute definition"
+employee_attribute_definition_list = "List employee attribute definitions"
+employee_attribute_definition_replace = "Replace an employee attribute definition"
+employee_attribute_definition_update = "Update an employee attribute definition"
+employee_attribute_delete = "Delete an employee attribute"
+employee_attribute_get = "Retrieve an employee attribute"
+employee_attribute_list = "List employee attributes"
+employee_attribute_update = "Update an employee attribute"
+employee_create = "Create an employee"
+employee_get = "Retrieve an employee"
+employee_list = "List employees"
+employee_personal_record_get = "Retrieve an employee personal record"
+employee_personal_record_list = "List employee personal records"
+employee_personal_record_update = "Update an employee personal record"
+employee_update = "Update an employee"
+employment_create = "Create an employment"
+employment_delete = "Delete an employment"
+employment_get = "Retrieve an employment"
+employment_list = "List employments"
+employment_template_get = "Retrieve an employment template"
+employment_template_list = "List employment templates"
+employment_update = "Update an employment"
+event_get = "Retrieve an event"
+event_list = "List events"
+file_get = "Retrieve a file"
+job_position_create = "Create a job position"
+job_position_delete = "Delete a job position"
+job_position_get = "Retrieve a job position"
+job_position_list = "List job positions"
+job_position_update = "Update a job position"
+job_qualification_get = "Retrieve a job qualification"
+job_qualification_list = "List job qualifications"
+legal_entity_get = "Retrieve a legal entity"
+legal_entity_list = "List legal entities"
+occupation_category_get = "Retrieve an occupation category"
+occupation_category_list = "List occupation categories"
+probationary_period_create = "Create a probationary period"
+probationary_period_delete = "Delete a probationary period"
+probationary_period_get = "Retrieve a probationary period"
+probationary_period_list = "List probationary periods"
+probationary_period_update = "Update a probationary period"
+profession_get = "Retrieve a profession"
+profession_list = "List professions"
+taxonomy_create = "Create a taxonomy"
+taxonomy_delete = "Delete a taxonomy"
+taxonomy_get = "Retrieve a taxonomy"
+taxonomy_label_create = "Create a taxonomy label"
+taxonomy_label_delete = "Delete a taxonomy label"
+taxonomy_label_get = "Retrieve a taxonomy label"
+taxonomy_label_list = "List taxonomy labels"
+taxonomy_label_replace = "Replace a taxonomy label"
+taxonomy_label_update = "Update a taxonomy label"
+taxonomy_list = "List taxonomies"
+taxonomy_replace = "Replace a taxonomy"
+taxonomy_update = "Update a taxonomy"
+webhook_delivery_attempt_get = "Retrieve a webhook delivery attempt"
+webhook_delivery_attempt_list = "List webhook delivery attempts"
+webhook_delivery_create = "Trigger a test webhook delivery"
+webhook_delivery_get = "Retrieve a webhook delivery"
+webhook_delivery_list = "List webhook deliveries"
+webhook_endpoint_delete = "Delete a webhook endpoint"
+webhook_endpoint_get = "Retrieve a webhook endpoint"
+webhook_endpoint_list = "List webhook endpoints"
+webhook_endpoint_update = "Update a webhook endpoint"
+working_time_arrangement_get = "Retrieve a working time arrangement"
+working_time_arrangement_list = "List working time arrangements"
+
+[labels_fr]
+business_establishment_get = "Lire un établissement"
+business_establishment_list = "Lister les établissements"
+department_create = "Créer un service"
+department_get = "Lire un service"
+department_list = "Lister les services"
+department_update = "Modifier un service"
+employee_attribute_create = "Créer un attribut de collaborateur"
+employee_attribute_definition_create = "Créer une définition d'attribut de collaborateur"
+employee_attribute_definition_delete = "Supprimer une définition d'attribut de collaborateur"
+employee_attribute_definition_get = "Lire une définition d'attribut de collaborateur"
+employee_attribute_definition_list = "Lister les définitions d'attributs de collaborateur"
+employee_attribute_definition_replace = "Remplacer une définition d'attribut de collaborateur"
+employee_attribute_definition_update = "Modifier une définition d'attribut de collaborateur"
+employee_attribute_delete = "Supprimer un attribut de collaborateur"
+employee_attribute_get = "Lire un attribut de collaborateur"
+employee_attribute_list = "Lister les attributs de collaborateur"
+employee_attribute_update = "Modifier un attribut de collaborateur"
+employee_create = "Créer un collaborateur"
+employee_get = "Lire un collaborateur"
+employee_list = "Lister les collaborateurs"
+employee_personal_record_get = "Lire une fiche personnelle de collaborateur"
+employee_personal_record_list = "Lister les fiches personnelles des collaborateurs"
+employee_personal_record_update = "Modifier une fiche personnelle de collaborateur"
+employee_update = "Modifier un collaborateur"
+employment_create = "Créer un contrat"
+employment_delete = "Supprimer un contrat"
+employment_get = "Lire un contrat"
+employment_list = "Lister les contrats"
+employment_template_get = "Lire un modèle de contrat"
+employment_template_list = "Lister les modèles de contrat"
+employment_update = "Modifier un contrat"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+file_get = "Lire un fichier"
+job_position_create = "Créer un poste"
+job_position_delete = "Supprimer un poste"
+job_position_get = "Lire un poste"
+job_position_list = "Lister les postes"
+job_position_update = "Modifier un poste"
+job_qualification_get = "Lire une qualification"
+job_qualification_list = "Lister les qualifications"
+legal_entity_get = "Lire une entité juridique"
+legal_entity_list = "Lister les entités juridiques"
+occupation_category_get = "Lire une catégorie socioprofessionnelle"
+occupation_category_list = "Lister les catégories socioprofessionnelles"
+probationary_period_create = "Créer une période d'essai"
+probationary_period_delete = "Supprimer une période d'essai"
+probationary_period_get = "Lire une période d'essai"
+probationary_period_list = "Lister les périodes d'essai"
+probationary_period_update = "Modifier une période d'essai"
+profession_get = "Lire un métier"
+profession_list = "Lister les métiers"
+taxonomy_create = "Créer une taxonomie"
+taxonomy_delete = "Supprimer une taxonomie"
+taxonomy_get = "Lire une taxonomie"
+taxonomy_label_create = "Créer une valeur de taxonomie"
+taxonomy_label_delete = "Supprimer une valeur de taxonomie"
+taxonomy_label_get = "Lire une valeur de taxonomie"
+taxonomy_label_list = "Lister les valeurs de taxonomie"
+taxonomy_label_replace = "Remplacer une valeur de taxonomie"
+taxonomy_label_update = "Modifier une valeur de taxonomie"
+taxonomy_list = "Lister les taxonomies"
+taxonomy_replace = "Remplacer une taxonomie"
+taxonomy_update = "Modifier une taxonomie"
+webhook_delivery_attempt_get = "Lire un essai de livraison de webhook"
+webhook_delivery_attempt_list = "Lister les essais de livraison de webhook"
+webhook_delivery_create = "Déclencher une livraison d'essai d'un webhook"
+webhook_delivery_get = "Lire une livraison de webhook"
+webhook_delivery_list = "Lister les livraisons de webhook"
+webhook_endpoint_delete = "Supprimer un point d'arrivée de webhook"
+webhook_endpoint_get = "Lire un point d'arrivée de webhook"
+webhook_endpoint_list = "Lister les points d'arrivée de webhook"
+webhook_endpoint_update = "Modifier un point d'arrivée de webhook"
+working_time_arrangement_get = "Lire un aménagement du temps de travail"
+working_time_arrangement_list = "Lister les aménagements du temps de travail"
+
+# En-tête Accept-Encoding : choisi par le transport (lyxal_outbound), jamais une entrée
+[inputs]
+headers_omitted = ["Accept-Encoding"]
+untyped_values = true
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /lucca-api/employee-attribute-definitions/{id}" = "employee_attribute_definition_delete"
+"DELETE /lucca-api/employee-attributes/{id}" = "employee_attribute_delete"
+"DELETE /lucca-api/employments/{id}" = "employment_delete"
+"DELETE /lucca-api/job-positions/{id}" = "job_position_delete"
+"DELETE /lucca-api/probationary-periods/{id}" = "probationary_period_delete"
+"DELETE /lucca-api/taxonomies/{id}" = "taxonomy_delete"
+"DELETE /lucca-api/taxonomy-labels/{id}" = "taxonomy_label_delete"
+"DELETE /lucca-api/webhook-endpoints/{id}" = "webhook_endpoint_delete"
+"GET /lucca-api/business-establishments" = "business_establishment_list"
+"GET /lucca-api/business-establishments/{id}" = "business_establishment_get"
+"GET /lucca-api/departments" = "department_list"
+"GET /lucca-api/departments/{id}" = "department_get"
+"GET /lucca-api/employee-attribute-definitions" = "employee_attribute_definition_list"
+"GET /lucca-api/employee-attribute-definitions/{id}" = "employee_attribute_definition_get"
+"GET /lucca-api/employee-attributes" = "employee_attribute_list"
+"GET /lucca-api/employee-attributes/{id}" = "employee_attribute_get"
+"GET /lucca-api/employee-personal-records" = "employee_personal_record_list"
+"GET /lucca-api/employee-personal-records/{id}" = "employee_personal_record_get"
+"GET /lucca-api/employees" = "employee_list"
+"GET /lucca-api/employees/{id}" = "employee_get"
+"GET /lucca-api/employment-templates" = "employment_template_list"
+"GET /lucca-api/employment-templates/{id}" = "employment_template_get"
+"GET /lucca-api/employments" = "employment_list"
+"GET /lucca-api/employments/{id}" = "employment_get"
+"GET /lucca-api/events" = "event_list"
+"GET /lucca-api/events/{id}" = "event_get"
+"GET /lucca-api/files/{id}" = "file_get"
+"GET /lucca-api/job-positions" = "job_position_list"
+"GET /lucca-api/job-positions/{id}" = "job_position_get"
+"GET /lucca-api/job-qualifications" = "job_qualification_list"
+"GET /lucca-api/job-qualifications/{id}" = "job_qualification_get"
+"GET /lucca-api/legal-entities" = "legal_entity_list"
+"GET /lucca-api/legal-entities/{id}" = "legal_entity_get"
+"GET /lucca-api/occupation-categories" = "occupation_category_list"
+"GET /lucca-api/occupation-categories/{id}" = "occupation_category_get"
+"GET /lucca-api/probationary-periods" = "probationary_period_list"
+"GET /lucca-api/probationary-periods/{id}" = "probationary_period_get"
+"GET /lucca-api/professions" = "profession_list"
+"GET /lucca-api/professions/{id}" = "profession_get"
+"GET /lucca-api/taxonomies" = "taxonomy_list"
+"GET /lucca-api/taxonomies/{id}" = "taxonomy_get"
+"GET /lucca-api/taxonomy-labels" = "taxonomy_label_list"
+"GET /lucca-api/taxonomy-labels/{id}" = "taxonomy_label_get"
+"GET /lucca-api/webhook-deliveries" = "webhook_delivery_list"
+"GET /lucca-api/webhook-deliveries/{id}" = "webhook_delivery_get"
+"GET /lucca-api/webhook-delivery-attempts" = "webhook_delivery_attempt_list"
+"GET /lucca-api/webhook-delivery-attempts/{id}" = "webhook_delivery_attempt_get"
+"GET /lucca-api/webhook-endpoints" = "webhook_endpoint_list"
+"GET /lucca-api/webhook-endpoints/{id}" = "webhook_endpoint_get"
+"GET /lucca-api/working-time-arrangements" = "working_time_arrangement_list"
+"GET /lucca-api/working-time-arrangements/{id}" = "working_time_arrangement_get"
+"PATCH /lucca-api/departments/{id}" = "department_update"
+"PATCH /lucca-api/employee-attribute-definitions/{id}" = "employee_attribute_definition_update"
+"PATCH /lucca-api/employee-attributes/{id}" = "employee_attribute_update"
+"PATCH /lucca-api/employee-personal-records/{id}" = "employee_personal_record_update"
+"PATCH /lucca-api/employees/{id}" = "employee_update"
+"PATCH /lucca-api/employments/{id}" = "employment_update"
+"PATCH /lucca-api/job-positions/{id}" = "job_position_update"
+"PATCH /lucca-api/probationary-periods/{id}" = "probationary_period_update"
+"PATCH /lucca-api/taxonomies/{id}" = "taxonomy_update"
+"PATCH /lucca-api/taxonomy-labels/{id}" = "taxonomy_label_update"
+"PATCH /lucca-api/webhook-endpoints/{id}" = "webhook_endpoint_update"
+"POST /lucca-api/departments" = "department_create"
+"POST /lucca-api/employee-attribute-definitions" = "employee_attribute_definition_create"
+"POST /lucca-api/employee-attributes" = "employee_attribute_create"
+"POST /lucca-api/employees" = "employee_create"
+"POST /lucca-api/employments" = "employment_create"
+"POST /lucca-api/job-positions" = "job_position_create"
+"POST /lucca-api/probationary-periods" = "probationary_period_create"
+"POST /lucca-api/taxonomies" = "taxonomy_create"
+"POST /lucca-api/taxonomy-labels" = "taxonomy_label_create"
+"POST /lucca-api/webhook-deliveries" = "webhook_delivery_create"
+"PUT /lucca-api/employee-attribute-definitions/{id}" = "employee_attribute_definition_replace"
+"PUT /lucca-api/taxonomies/{id}" = "taxonomy_replace"
+"PUT /lucca-api/taxonomy-labels/{id}" = "taxonomy_label_replace"

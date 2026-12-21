@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "status": [
+      "active"
+    ],
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/webhook-endpoints",
+    "query": {
+      "status": [
+        "active"
+      ],
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "webhook-endpoints",
+      "url": "https://example.ilucca.net/lucca-api/webhook-endpoints?limit=25",
+      "totalCount": 12,
+      "items": [
+        {
+          "id": "456789412",
+          "type": "webhook-endpoint",
+          "url": "https://example.ilucca.net/lucca-api/webhook-endpoints/93847DF7FDSF6D87SF",
+          "name": "Test",
+          "apiVersion": "2024-11-01",
+          "webhookUrl": "https://i-am-aweso.me/lucca-webhooks/123",
+          "topics": [
+            "employee.created",
+            "employee.updated"
+          ],
+          "status": "active",
+          "createdAt": "2023-04-23T09:23:54.001Z",
+          "lastUpdatedAt": "2023-04-23T09:23:54.001Z",
+          "links": {}
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/webhook-endpoints?page=!98438df&limit=25",
+          "cursor": "!98438df"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "webhook_endpoints": [
+      {
+        "id": "456789412",
+        "type": "webhook-endpoint",
+        "url": "https://example.ilucca.net/lucca-api/webhook-endpoints/93847DF7FDSF6D87SF",
+        "name": "Test",
+        "apiVersion": "2024-11-01",
+        "webhookUrl": "https://i-am-aweso.me/lucca-webhooks/123",
+        "topics": [
+          "employee.created",
+          "employee.updated"
+        ],
+        "status": "active",
+        "createdAt": "2023-04-23T09:23:54.001Z",
+        "lastUpdatedAt": "2023-04-23T09:23:54.001Z",
+        "links": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "https://example.ilucca.net/lucca-api/webhook-endpoints?page=!98438df&limit=25"
+  }
+}

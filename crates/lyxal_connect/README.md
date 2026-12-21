@@ -1271,6 +1271,58 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C1 : PayFit, Lucca, Yousign, Dropcontact, INSEE Sirene
+
+Cinq connecteurs **générés** par `scripts/connect/generate.py` (réglages
+`connectors/<id>/generate.toml`, rapports `coverage.md` hors du paquet) depuis la description
+publiée par chaque service, relus (points de `coverage.md` cochés), en version `0.1.0`. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c1`, groupe propre) ; données, opérations déclarées et fonctions propres
+jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits un à un (`[labels_fr]`),
+libellés anglais relus quand la description les rend mal (`[labels_en]` : drapeaux, tirets).
+
+| Connecteur | Description et licence | Opérations | Authentification | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `payfit` | OpenAPI de l'API Partner (`developers.payfit.io`), sans licence : non recopiée, `[source] download` et empreinte | 30 dans 4 services (`company`, `contracts`, `collaborators`, `absences`) : 29 générées, plus `company_whoami` (propre) ; 3 exclues (2 réservées aux partenaires, 1 `multipart/form-data`) | Clé d'API (Bearer) | Essai et « qui suis-je » : entreprise de `config.company_id` (saisie à la création, contrôlée par `fn::validation_regex`) ; pages par `nextPageToken` (`meta.nextPageToken`) ; bulletins, documents, fichiers de paiement et écritures comptables en sortie binaire (`[output] binary`) ; 20 appels par seconde |
+| `lucca` | OpenAPI `2024-11-01` (`developers.luccasoftware.com`), licence Apache 2.0 : recopiée avec le texte de la licence dans `specs/lucca/` | 76 dans 8 services (organisation, collaborateurs, contrats et postes, attributs, référentiels, taxonomies, fichiers, webhooks et événements) : 75 générées, plus `account_whoami` (propre) ; 3 exclues (portrait déprécié, envoi `multipart/form-data`, création d'un point d'arrivée de webhook qui rend son secret de signature) | Connexion d'application `client_credentials` au point de jeton commun de Lucca (`accounts.world.luccasoftware.com`, client en `client_secret_post`, aucune portée demandée) | Adresse à étiquette `https://{account}.ilucca.net` (compte : étiquette DNS ; environnements `ilucca-test.net` et `ilucca-demo.net` reportés) ; en-tête `Api-Version` fixé ; pages par `page` (`links.next.cursor`), et par l'adresse complète `links.next.href` pour 5 listes ; `PUT` en `_replace`, `PATCH` en `_update` ; « qui suis-je » : hôte de l'adresse rendue par Lucca, contrôlé contre les domaines déclarés |
+| `yousign` | OpenAPI de l'API v3 (`developers.youtrust.com`, ancienne adresse `developers.yousign.com` redirigée), licence propriétaire : non recopiée, `[source] download` et empreinte | 162 dans 7 services (demandes de signature, modèles et parcours, cachets électroniques, vérifications, contacts, organisation et réglages, archives) ; 16 exclues (7 dépréciées, 6 `multipart/form-data`, 4 abonnements de webhook dont la réponse porte le secret de signature) | Clé d'API (Bearer) | Adresse à étiquette `https://{environment}.yousign.app/v3` (`api` ou `api-sandbox`) ; pages par `after` (`meta.next_cursor`) ; erreurs au pointeur `/type` ; documents signés, pistes d'audit et archives en sortie binaire ; essai : `workspace_list` ; 3 appels par seconde |
+| `dropcontact` | OpenAPI (`developer.dropcontact.com`), sans licence : non recopiée | 6 dans 2 services (`enrich`, `account`) | Clé d'API (en-tête `X-Access-Token`) | Essai : solde de crédits ; champs d'adresse, pays et téléphones des contacts à enrichir en texte libre (`[inputs] plain`) |
+| `insee_sirene` | OpenAPI de l'API Sirene 3.11 (YAML, portail des API de l'Insee) ; la Licence Ouverte 2.0 couvre les données, pas la description : non recopiée | 8 dans 3 services (unités légales, établissements, service) | Clé d'API (en-tête `X-INSEE-Api-Key-Integration`) | Recherches `POST /siren` et `POST /siret` en lecture (`[effects]`) ; pages par `debut` ou `curseur` laissées à l'appelant (le curseur suivant égale le curseur courant en fin de liste) ; 1 appel par seconde (30 par minute documentés) |
+
+Générateur (CONNECTORS.md §11) : `[inputs] plain` (noms sans règle d'identifiant déduite du nom),
+`[cases.replace]` (textes d'exemple remplacés par des textes fictifs, texte absent refusé),
+`[output] binary` (réponse non textuelle rendue `{ size, content_type, content_base64 }`),
+`[source] suffix` de `spec_watch.py` (adresse sans extension), dates YAML gardées en texte, hôte à
+étiquettes jamais rangé dans `hosts.exact`, configuration des cas d'une connexion OAuth
+(étiquettes d'adresse). Rejeu (`tests/it/execute.rs`) : une connexion OAuth reçoit les valeurs
+d'étiquettes du cas (`address`).
+
+Services du lot C1 **reportés** (inventaire, colonne « Lot » ; ROADMAP) : plateformes agréées
+(norme AFNOR XP Z12-013 payante), Chorus Pro et annuaire du portail public de facturation
+(descriptions sur PISTE seulement, comptes nécessaires), Cegid et EBP (portails sur inscription),
+Sage (portail inaccessible, Sage 50 et 100 sans API publique), Odoo (aucune description OpenAPI),
+noCRM.io (documentation HTML seulement), Sellsy (449 opérations, OAuth 2.0 PKCE : lot suivant) et
+Procore (plus de 3 000 opérations : PR propre).
+
+## Décisions prises au lot C1, absentes du plan (validées par le CTO le 2026-12-21, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Taille du lot | 5 connecteurs sur 15 : les 8 services sans description publique lisible par machine ou derrière un compte sont reportés avec leur raison ; Sellsy et Procore, décrits mais volumineux, sont reportés au lot suivant pour garder la PR relisible |
+| PayFit | OAuth 2.0 des partenaires non offert (programme partenaire ; compte lisible seulement par l'introspection, jeton dans le corps) : clé d'API seule ; entreprise saisie à la création (`config.company_id`) ; webhooks Svix (sur demande à PayFit) non faits : schéma de signature Svix absent de la vérification `hmac` (corps signé `id.horodatage.corps`, secret `whsec_` en base64) |
+| Lucca | Environnements de test et de démonstration (`ilucca-test.net`, `ilucca-demo.net`) reportés : un hôte fait de deux étiquettes (`{account}.{environment}.net`) est refusé par le contrôle de l'en-tête (`CONNECT_HOST_NOT_DECLARED`, gabarit rempli de `x`), le domaine de production `ilucca.net` est seul déclaré ; comptes `.ch` et bacs à sable (`*.sandbox.<serveur>.luccasoftware.com`) reportés ; aucune portée demandée au jeton (celles du client d'API) ; « qui suis-je » par l'hôte de l'adresse que Lucca rend (aucune route ne nomme le compte) ; création d'un point d'arrivée de webhook exclue (la réponse rend le secret de signature, comme Yousign) ; webhooks (points d'arrivée tenus en Rust et réception) et interrogation des collaborateurs par `lastUpdatedAt` reportés |
+| Yousign | Abonnements de webhook exclus (secret de signature `secret_key` dans la réponse) ; abonnement tenu en Rust reporté, avec la réception (`X-Yousign-Signature-256` : `hmac` à préfixe `sha256=`, déjà offert) ; envoi de document `multipart/form-data` (remplacement, cachet, archive, logo) reporté (encodeur `multipart_form_data` en fonction propre) ; environnement par étiquette d'adresse plutôt que deux connecteurs |
+| Dropcontact | Pas de « qui suis-je » (aucune route ne rend le compte) ; webhook de résultat sans signature documentée : non reçu |
+| INSEE Sirene | API 3.11 seulement ; V4 en essai (officielle à la mi-2027) reportée ; pagination non déclarée (fin de liste par curseur égal) ; aucune interrogation |
+| Rejeu des connexions d'application | Les cas d'une connexion `client_credentials` (Lucca) sont rejoués comme une connexion OAuth à jeton rangé : la demande de jeton au point déclaré est couverte par `tests/it/addresses.rs` |
+| Données personnelles des exemples | Noms, adresses électroniques, numéros de sécurité sociale, lignes de lecture automatique de pièces d'identité et téléphones des descriptions remplacés par des valeurs fictives (`[cases.replace]`) ; adresses et numéros d'entreprises (sièges des éditeurs) gardés |
+| Valeurs sans type | Réglage général `[inputs] untyped_values` du générateur (Lucca : valeur d'un attribut de collaborateur, texte, nombre ou objet) : tout type JSON admis par `allowed_types` du Core au lieu d'un objet ou d'une liste bornés ; sans effet sur les connecteurs qui ne le demandent pas |
+| Cas aux entrées contraintes | Exemples absents remplacés par `[cases.input]` quand le motif de l'entrée refuse la valeur d'exemple (`date` des périodes de paie de PayFit, `id` des définitions d'attributs de Lucca) |
+| SIRET des entrées | Règle `siret` du Core remplacée par le générateur par la clé de Luhn sur 14 chiffres (`luhn`, même contrôle) : la règle `siret` rend le numéro décomposé en objet, envoyé tel quel au fournisseur (INSEE Sirene, Dropcontact, connecteur d'essai `test_openapi`) ; même défaut latent de `vat_number_fr`, utilisée par aucun connecteur, signalé |
+| Motifs à anticipation | Motif « sans espace en tête ni en fin » `^(?!\s)[…]+(?<!\s)$` (Yousign), refusé par les expressions de SurrealDB, réécrit par le générateur sans anticipation, à l'identique ; toute autre anticipation reste un point à relire |
+| Catégories | Nouvelles catégories `hr` (ressources humaines et paie), `public_data` (données publiques) et `signature` (signature électronique), libellées dans `seeds/connect_i18n.surql` |
+| Primitives | Aucune ajoutée au Core ni à `lyxal_crypto` ; besoin signalé : vérification des webhooks Svix (PayFit) |
+
 ## Connecteurs du lot B, PR B3 : Qonto, Pennylane, Shopify
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points

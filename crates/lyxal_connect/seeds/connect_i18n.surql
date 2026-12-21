@@ -6,8 +6,9 @@
 -- Rejouable et non destructif (CREATE protégé par record::exists). Espace de noms connect,
 -- langue source fr, traduction anglaise fournie : catégories du catalogue, libellés du
 -- connecteur d'essai test_echo, des connecteurs de la V1 (http, slack, stripe, google,
--- microsoft) et du lot B (github, notion, dropbox, brevo, hubspot, whatsapp, qonto, pennylane,
--- shopify) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- microsoft), du lot B (github, notion, dropbox, brevo, hubspot, whatsapp, qonto, pennylane,
+-- shopify) et du lot C1 (payfit, lucca, yousign, dropcontact, insee_sirene) : nom, description,
+-- déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -818,4 +819,134 @@ IF !record::exists(i18n_translation:["connect.shopify.events", "fr", "installati
 ) END;
 IF !record::exists(i18n_translation:["connect.shopify.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.shopify.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shopify.events⟩, locale: i18n_locale:⟨en⟩, text: "Shopify shop event, by topic (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une boutique Shopify, par sujet (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Connecteurs du lot C1 (payfit, lucca, yousign, dropcontact, insee_sirene) : catégories, nom, description
+IF !record::exists(i18n_key:⟨connect.category.hr⟩) THEN (
+    CREATE i18n_key:⟨connect.category.hr⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.hr", full_key: "connect.category.hr", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hr", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hr", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.hr⟩, locale: i18n_locale:⟨fr⟩, text: "Ressources humaines et paie", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ressources humaines et paie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hr", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hr", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.hr⟩, locale: i18n_locale:⟨en⟩, text: "Human resources and payroll", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ressources humaines et paie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨connect.category.public_data⟩) THEN (
+    CREATE i18n_key:⟨connect.category.public_data⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.public_data", full_key: "connect.category.public_data", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.public_data", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.public_data", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.public_data⟩, locale: i18n_locale:⟨fr⟩, text: "Données publiques", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Données publiques"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.public_data", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.public_data", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.public_data⟩, locale: i18n_locale:⟨en⟩, text: "Public data", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Données publiques"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.payfit.name⟩) THEN (
+    CREATE i18n_key:⟨connect.payfit.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "payfit.name", full_key: "connect.payfit.name", description: "Nom du connecteur payfit", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.name⟩, locale: i18n_locale:⟨fr⟩, text: "PayFit", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayFit"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.name⟩, locale: i18n_locale:⟨en⟩, text: "PayFit", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayFit"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.payfit.description⟩) THEN (
+    CREATE i18n_key:⟨connect.payfit.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "payfit.description", full_key: "connect.payfit.description", description: "Description du connecteur payfit", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.description⟩, locale: i18n_locale:⟨fr⟩, text: "PayFit (API Partner) : entreprise, collaborateurs, contrats, absences, bulletins de paie, comptabilité, mutuelle et prévoyance", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayFit (API Partner) : entreprise, collaborateurs, contrats, absences, bulletins de paie, comptabilité, mutuelle et prévoyance"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.description⟩, locale: i18n_locale:⟨en⟩, text: "PayFit (Partner API): company, collaborators, contracts, absences, payslips, accounting, health insurance and provident fund", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayFit (API Partner) : entreprise, collaborateurs, contrats, absences, bulletins de paie, comptabilité, mutuelle et prévoyance"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lucca.name⟩) THEN (
+    CREATE i18n_key:⟨connect.lucca.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lucca.name", full_key: "connect.lucca.name", description: "Nom du connecteur lucca", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lucca.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lucca.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lucca.name⟩, locale: i18n_locale:⟨fr⟩, text: "Lucca", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lucca"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lucca.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lucca.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lucca.name⟩, locale: i18n_locale:⟨en⟩, text: "Lucca", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lucca"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lucca.description⟩) THEN (
+    CREATE i18n_key:⟨connect.lucca.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "lucca.description", full_key: "connect.lucca.description", description: "Description du connecteur lucca", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lucca.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lucca.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lucca.description⟩, locale: i18n_locale:⟨fr⟩, text: "Lucca (Lucca API) : entités juridiques, établissements, services, collaborateurs, contrats, postes, référentiels, taxonomies, webhooks", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lucca (Lucca API) : entités juridiques, établissements, services, collaborateurs, contrats, postes, référentiels, taxonomies, webhooks"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lucca.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lucca.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lucca.description⟩, locale: i18n_locale:⟨en⟩, text: "Lucca (Lucca API): legal entities, establishments, departments, employees, employments, job positions, referentials, taxonomies, webhooks", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lucca (Lucca API) : entités juridiques, établissements, services, collaborateurs, contrats, postes, référentiels, taxonomies, webhooks"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropcontact.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dropcontact.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropcontact.name", full_key: "connect.dropcontact.name", description: "Nom du connecteur dropcontact", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropcontact.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropcontact.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropcontact.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dropcontact", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropcontact"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropcontact.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropcontact.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropcontact.name⟩, locale: i18n_locale:⟨en⟩, text: "Dropcontact", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropcontact"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropcontact.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dropcontact.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropcontact.description", full_key: "connect.dropcontact.description", description: "Description du connecteur dropcontact", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropcontact.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropcontact.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropcontact.description⟩, locale: i18n_locale:⟨fr⟩, text: "Dropcontact : enrichissement et nettoyage de contacts professionnels (adresse électronique, entreprise, SIREN), crédits", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropcontact : enrichissement et nettoyage de contacts professionnels (adresse électronique, entreprise, SIREN), crédits"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropcontact.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropcontact.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropcontact.description⟩, locale: i18n_locale:⟨en⟩, text: "Dropcontact: B2B contact enrichment and cleaning (email address, company, SIREN), credits", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropcontact : enrichissement et nettoyage de contacts professionnels (adresse électronique, entreprise, SIREN), crédits"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_sirene.name⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_sirene.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_sirene.name", full_key: "connect.insee_sirene.name", description: "Nom du connecteur insee_sirene", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_sirene.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_sirene.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_sirene.name⟩, locale: i18n_locale:⟨fr⟩, text: "INSEE Sirene", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INSEE Sirene"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_sirene.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_sirene.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_sirene.name⟩, locale: i18n_locale:⟨en⟩, text: "INSEE Sirene", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INSEE Sirene"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.insee_sirene.description⟩) THEN (
+    CREATE i18n_key:⟨connect.insee_sirene.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "insee_sirene.description", full_key: "connect.insee_sirene.description", description: "Description du connecteur insee_sirene", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_sirene.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_sirene.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.insee_sirene.description⟩, locale: i18n_locale:⟨fr⟩, text: "INSEE Sirene (API Sirene 3.11) : unités légales, établissements et liens de succession du répertoire Sirene", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INSEE Sirene (API Sirene 3.11) : unités légales, établissements et liens de succession du répertoire Sirene"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.insee_sirene.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.insee_sirene.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.insee_sirene.description⟩, locale: i18n_locale:⟨en⟩, text: "INSEE Sirene (Sirene API 3.11): legal units, establishments and succession links of the Sirene register", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INSEE Sirene (API Sirene 3.11) : unités légales, établissements et liens de succession du répertoire Sirene"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.category.signature⟩) THEN (
+    CREATE i18n_key:⟨connect.category.signature⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.signature", full_key: "connect.category.signature", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.signature", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.signature", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.signature⟩, locale: i18n_locale:⟨fr⟩, text: "Signature électronique", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Signature électronique"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.signature", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.signature", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.signature⟩, locale: i18n_locale:⟨en⟩, text: "Electronic signature", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Signature électronique"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.yousign.name⟩) THEN (
+    CREATE i18n_key:⟨connect.yousign.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "yousign.name", full_key: "connect.yousign.name", description: "Nom du connecteur yousign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yousign.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yousign.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.yousign.name⟩, locale: i18n_locale:⟨fr⟩, text: "Yousign", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yousign"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yousign.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yousign.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.yousign.name⟩, locale: i18n_locale:⟨en⟩, text: "Yousign", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yousign"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.yousign.description⟩) THEN (
+    CREATE i18n_key:⟨connect.yousign.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "yousign.description", full_key: "connect.yousign.description", description: "Description du connecteur yousign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yousign.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yousign.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.yousign.description⟩, locale: i18n_locale:⟨fr⟩, text: "Yousign (API v3) : demandes de signature, signataires, documents, cachets électroniques, vérifications d'identité et d'entreprise, contacts, espaces de travail", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yousign (API v3) : demandes de signature, signataires, documents, cachets électroniques, vérifications d'identité et d'entreprise, contacts, espaces de travail"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yousign.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yousign.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.yousign.description⟩, locale: i18n_locale:⟨en⟩, text: "Yousign (API v3): signature requests, signers, documents, electronic seals, identity and company verifications, contacts, workspaces", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yousign (API v3) : demandes de signature, signataires, documents, cachets électroniques, vérifications d'identité et d'entreprise, contacts, espaces de travail"), created_at: time::now(), updated_at: time::now() }
 ) END;

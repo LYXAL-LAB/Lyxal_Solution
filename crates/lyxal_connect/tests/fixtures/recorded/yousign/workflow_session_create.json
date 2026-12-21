@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api-sandbox"
+  },
+  "input": {
+    "workflow_template_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+    "workspace_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+    "name": "Customer onboarding of John Doe.",
+    "max_retries": 3
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/workflow_sessions",
+    "query": {},
+    "body_json": {
+      "workflow_template_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+      "workspace_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+      "name": "Customer onboarding of John Doe.",
+      "max_retries": 3
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+      "created_at": "2024-01-18T22:59:00Z",
+      "updated_at": "2024-01-18T22:59:00Z",
+      "name": "Customer onboarding of John Doe",
+      "workflow_template_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+      "workspace_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+      "status": "ongoing",
+      "max_retries": 3,
+      "action_groups": [
+        {
+          "type": "identity_verification",
+          "status": "ongoing",
+          "actions": [
+            {
+              "resource": {
+                "id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+                "created_at": "2025-02-12T23:59:59+00:00",
+                "type": "identity_video_verification",
+                "status": "verified",
+                "previous_attempt_id": null
+              },
+              "resolution": {
+                "reason": "Manual verification.",
+                "resolved_at": "2024-01-18T22:59:00Z"
+              },
+              "previous_attempts": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+    "created_at": "2024-01-18T22:59:00Z",
+    "updated_at": "2024-01-18T22:59:00Z",
+    "name": "Customer onboarding of John Doe",
+    "workflow_template_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+    "workspace_id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+    "status": "ongoing",
+    "max_retries": 3,
+    "action_groups": [
+      {
+        "type": "identity_verification",
+        "status": "ongoing",
+        "actions": [
+          {
+            "resource": {
+              "id": "0ef334d2-7f36-4643-8a2a-4283b4a3e4a4",
+              "created_at": "2025-02-12T23:59:59+00:00",
+              "type": "identity_video_verification",
+              "status": "verified",
+              "previous_attempt_id": null
+            },
+            "resolution": {
+              "reason": "Manual verification.",
+              "resolved_at": "2024-01-18T22:59:00Z"
+            },
+            "previous_attempts": []
+          }
+        ]
+      }
+    ]
+  }
+}

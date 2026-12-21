@@ -1,0 +1,1514 @@
+{
+  "operations": [
+    {
+      "id": "business_establishment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les établissements",
+        "en": "List business establishments"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "legal_entity_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "business-establishments"
+        ],
+        "query": {
+          "include": "input.include",
+          "legalEntity.id": "input.legal_entity_id",
+          "search": "input.search",
+          "isArchived": "input.is_archived",
+          "page": "input.page",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "business_establishments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_establishment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un établissement",
+        "en": "Retrieve a business establishment"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "business-establishments",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services",
+        "en": "List departments"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "+id",
+                    "-id",
+                    "name",
+                    "+name",
+                    "-name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "departments"
+        ],
+        "query": {
+          "include": "input.include",
+          "search": "input.search",
+          "sort": "input.sort",
+          "isArchived": "input.is_archived",
+          "page": "input.page",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "departments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_create",
+      "effect": "write",
+      "scopes": [
+        "departments.readwrite"
+      ],
+      "labels": {
+        "fr": "Créer un service",
+        "en": "Create a department"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "manager": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "owning_application": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lucca-api",
+          "departments"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        },
+        "body": {
+          "json": {
+            "remoteId": "input.remote_id",
+            "isArchived": "input.is_archived",
+            "name": "input.name",
+            "description": "input.description",
+            "parent": "input.parent",
+            "manager": "input.manager",
+            "sortOrder": "input.sort_order",
+            "owningApplication": "input.owning_application"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service",
+        "en": "Retrieve a department"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "departments",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "department_update",
+      "effect": "write",
+      "scopes": [
+        "departments.readwrite"
+      ],
+      "labels": {
+        "fr": "Modifier un service",
+        "en": "Update a department"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "manager": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "owning_application": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lucca-api",
+          "departments",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        },
+        "body": {
+          "json": {
+            "remoteId": "input.remote_id",
+            "isArchived": "input.is_archived",
+            "name": "input.name",
+            "description": "input.description",
+            "parent": "input.parent",
+            "manager": "input.manager",
+            "sortOrder": "input.sort_order",
+            "owningApplication": "input.owning_application"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legal_entity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entités juridiques",
+        "en": "List legal entities"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "FRA",
+                          "ESP",
+                          "DEU",
+                          "CHE",
+                          "ITA",
+                          "GBR",
+                          "USA",
+                          "BEL",
+                          "CAN",
+                          "AFG",
+                          "ALA",
+                          "ALB",
+                          "DZA",
+                          "ASM",
+                          "AND",
+                          "AGO",
+                          "AIA",
+                          "ATA",
+                          "ATG",
+                          "ARG",
+                          "ARM",
+                          "ABW",
+                          "AUS",
+                          "AUT",
+                          "AZE",
+                          "BHS",
+                          "BHR",
+                          "BGD",
+                          "BRB",
+                          "BLR",
+                          "BLZ",
+                          "BEN",
+                          "BMU",
+                          "BTN",
+                          "BOL",
+                          "BIH",
+                          "BWA",
+                          "BVT",
+                          "BRA",
+                          "VGB",
+                          "IOT",
+                          "BRN",
+                          "BGR",
+                          "BFA",
+                          "BDI",
+                          "KHM",
+                          "CMR",
+                          "CPV",
+                          "CYM",
+                          "CAF",
+                          "TCD",
+                          "CHL",
+                          "CHN",
+                          "HKG",
+                          "MAC",
+                          "CXR",
+                          "CCK",
+                          "COL",
+                          "COM",
+                          "COG",
+                          "COD",
+                          "COK",
+                          "CRI",
+                          "CIV",
+                          "HRV",
+                          "CUB",
+                          "CYP",
+                          "CZE",
+                          "DNK",
+                          "DJI",
+                          "DMA",
+                          "DOM",
+                          "ECU",
+                          "EGY",
+                          "SLV",
+                          "GNQ",
+                          "ERI",
+                          "EST",
+                          "ETH",
+                          "FLK",
+                          "FRO",
+                          "FJI",
+                          "FIN",
+                          "GUF",
+                          "PYF",
+                          "ATF",
+                          "GAB",
+                          "GMB",
+                          "GEO",
+                          "GHA",
+                          "GIB",
+                          "GRC",
+                          "GRL",
+                          "GRD",
+                          "GLP",
+                          "GUM",
+                          "GTM",
+                          "GGY",
+                          "GIN",
+                          "GNB",
+                          "GUY",
+                          "HTI",
+                          "HMD",
+                          "VAT",
+                          "HND",
+                          "HUN",
+                          "ISL",
+                          "IND",
+                          "IDN",
+                          "IRN",
+                          "IRQ",
+                          "IRL",
+                          "IMN",
+                          "ISR",
+                          "JAM",
+                          "JPN",
+                          "JEY",
+                          "JOR",
+                          "KAZ",
+                          "KEN",
+                          "KIR",
+                          "PRK",
+                          "KOR",
+                          "KWT",
+                          "KGZ",
+                          "LAO",
+                          "LVA",
+                          "LBN",
+                          "LSO",
+                          "LBR",
+                          "LBY",
+                          "LIE",
+                          "LTU",
+                          "LUX",
+                          "MKD",
+                          "MDG",
+                          "MWI",
+                          "MYS",
+                          "MDV",
+                          "MLI",
+                          "MLT",
+                          "MHL",
+                          "MTQ",
+                          "MRT",
+                          "MUS",
+                          "MYT",
+                          "MEX",
+                          "FSM",
+                          "MDA",
+                          "MCO",
+                          "MNG",
+                          "MNE",
+                          "MSR",
+                          "MAR",
+                          "MOZ",
+                          "MMR",
+                          "NAM",
+                          "NRU",
+                          "NPL",
+                          "NLD",
+                          "NCL",
+                          "NZL",
+                          "NIC",
+                          "NER",
+                          "NGA",
+                          "NIU",
+                          "NFK",
+                          "MNP",
+                          "NOR",
+                          "OMN",
+                          "PAK",
+                          "PLW",
+                          "PSE",
+                          "PAN",
+                          "PNG",
+                          "PRY",
+                          "PER",
+                          "PHL",
+                          "PCN",
+                          "POL",
+                          "PRT",
+                          "PRI",
+                          "QAT",
+                          "REU",
+                          "ROU",
+                          "RUS",
+                          "RWA",
+                          "BLM",
+                          "SHN",
+                          "KNA",
+                          "LCA",
+                          "MAF",
+                          "SXM",
+                          "SPM",
+                          "VCT",
+                          "WSM",
+                          "SMR",
+                          "STP",
+                          "SAU",
+                          "SEN",
+                          "SRB",
+                          "SYC",
+                          "SLE",
+                          "SGP",
+                          "SVK",
+                          "SVN",
+                          "SLB",
+                          "SOM",
+                          "ZAF",
+                          "SGS",
+                          "SSD",
+                          "LKA",
+                          "SDN",
+                          "SUR",
+                          "SJM",
+                          "SWZ",
+                          "SWE",
+                          "SYR",
+                          "TWN",
+                          "TJK",
+                          "TZA",
+                          "THA",
+                          "TLS",
+                          "TGO",
+                          "TKL",
+                          "TON",
+                          "TTO",
+                          "TUN",
+                          "TUR",
+                          "TKM",
+                          "TCA",
+                          "TUV",
+                          "UGA",
+                          "UKR",
+                          "ARE",
+                          "UMI",
+                          "URY",
+                          "UZB",
+                          "VUT",
+                          "VEN",
+                          "VNM",
+                          "VIR",
+                          "WLF",
+                          "ESH",
+                          "YEM",
+                          "ZMB",
+                          "ZWE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "legal-entities"
+        ],
+        "query": {
+          "include": "input.include",
+          "countryCode": "input.country_code",
+          "isArchived": "input.is_archived",
+          "page": "input.page",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "legal_entities"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legal_entity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entité juridique",
+        "en": "Retrieve a legal entity"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "legal-entities",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire le compte Lucca connecté (qui suis-je)",
+        "en": "Read the connected Lucca account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

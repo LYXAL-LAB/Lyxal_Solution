@@ -47,7 +47,7 @@ Première génération (version `0.1.0`, spécification `2026.12.1`).
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /v1/legacy/clients, HEAD /v1/clients, POST /v1/documents
 - [x] `i18n` : clés lyxal_i18n connect.test_openapi.name, connect.test_openapi.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : client_create.address.country : règle country_code_iso2 déduite du nom ; client_create.phone : règle phone déduite du nom ; client_create.siret : règle siret déduite du nom ; client_update.address.country : règle country_code_iso2 déduite du nom ; client_update.phone : règle phone déduite du nom ; client_update.siret : règle siret déduite du nom
+- [x] `inputs` : client_create.address.country : règle country_code_iso2 déduite du nom ; client_create.phone : règle phone déduite du nom ; client_create.siret : règle luhn déduite du nom ; client_update.address.country : règle country_code_iso2 déduite du nom ; client_update.phone : règle phone déduite du nom ; client_update.siret : règle luhn déduite du nom
 - [x] `license` : licence de la spécification : écrite pour Lyxal (essais), MIT OR Apache-2.0
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : client_list (created[gte]); invoice_list (updated_since)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 10} (documentation du service) et limites des réponses (4 Mio)

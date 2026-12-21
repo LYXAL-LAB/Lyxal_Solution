@@ -1718,6 +1718,29 @@ Slack » et « Décisions prises en PR V1-2 ». Écarts au tableau du §8.1 :
   organisation des écritures sensibles.
 * **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR V1-4, absentes du plan ».
 
+### 8.1 sexies. Exécution du lot C1 (fait en partie)
+
+* **Connecteurs** générés puis relus, version `0.1.0` : `payfit` (30 opérations, clé d'API
+  Bearer, description non recopiée), `lucca` (76, connexion d'application `client_credentials`,
+  adresse à étiquette `{account}.ilucca.net`, licence Apache 2.0 : description recopiée dans `specs/lucca/`),
+  `yousign` (162, clé d'API Bearer, environnement par étiquette d'adresse, description non
+  recopiée), `dropcontact` (6, clé d'API en en-tête), `insee_sirene` (8, clé d'API en en-tête,
+  description YAML non recopiée). Un cas enregistré par opération, plus un `404` et un `429` par
+  service, rejoués (`recorded_cases_lot_c1`) ; `tests/connectors/<id>.test.surql`.
+* **Socle** : aucune table, fonction publique, code d'erreur ni droit nouveaux ; fonctions
+  propres `fn::connect_op_payfit_v0_*` et `fn::connect_op_lucca_v0_*` (« qui suis-je ») ;
+  catégories `hr`, `public_data`, `signature` et libellés dans `seeds/connect_i18n.surql`. La
+  table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Générateur** : `[inputs] plain`, `[cases.replace]`, `[output] binary`, `[source] suffix`
+  (`spec_watch.py`), dates YAML en texte, hôte à étiquettes hors de `hosts.exact`, configuration
+  des cas OAuth ; essais dans `scripts/connect/tests/test_generate.py` (classe `LotC1`) et
+  `test_spec_watch.py` ; sortie des autres connecteurs inchangée.
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto` ; besoin signalé : vérification des
+  webhooks Svix (PayFit).
+* **Reportés** (inventaire et ROADMAP, avec leur raison) : plateformes agréées, Chorus Pro,
+  annuaire du portail public de facturation, Cegid, EBP, Odoo, Sage, noCRM.io, Sellsy, Procore.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises au lot C1, absentes du plan ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

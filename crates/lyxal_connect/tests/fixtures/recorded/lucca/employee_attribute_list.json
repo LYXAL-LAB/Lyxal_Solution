@@ -1,0 +1,295 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "id": [
+      "123",
+      "456"
+    ],
+    "definition_id": [
+      "jobPosition.manager",
+      "e_certifications",
+      "employee.familyName"
+    ],
+    "employee_id": [
+      "123",
+      "456"
+    ],
+    "last_updated_at": "2026-01-01T00:00:00Z--2027-01-01T00:00:00Z",
+    "page": "!w.SDijk23",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/employee-attributes",
+    "query": {
+      "id": [
+        "123",
+        "456"
+      ],
+      "definition.id": [
+        "jobPosition.manager",
+        "e_certifications",
+        "employee.familyName"
+      ],
+      "employee.id": [
+        "123",
+        "456"
+      ],
+      "lastUpdatedAt": "2026-01-01T00:00:00Z--2027-01-01T00:00:00Z",
+      "page": "!w.SDijk23",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "employee-attributes",
+      "url": "https://example.ilucca.net/lucca-api/employee-attributes?limit=10",
+      "totalCount": 3489,
+      "items": [
+        {
+          "id": "34879",
+          "type": "employee-attribute",
+          "url": "https://example.ilucca.net/lucca-api/employee-attribute/34879",
+          "definition": {
+            "id": "givenName",
+            "type": "employee-attribute-definition",
+            "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/givenName"
+          },
+          "employee": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "applicability": null,
+          "value": "John",
+          "createdAt": "2014-04-12T09:43:52.432Z",
+          "lastUpdatedAt": "2014-04-12T09:43:52.432Z",
+          "links": {}
+        },
+        {
+          "id": "34880",
+          "type": "employee-attribute",
+          "url": "https://example.ilucca.net/lucca-api/employee-attribute/34880",
+          "definition": {
+            "id": "jobPosition.manager",
+            "type": "employee-attribute-definition",
+            "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/jobPosition.manager"
+          },
+          "employee": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "employment": {
+            "id": "441",
+            "type": "employment",
+            "url": "https://example.ilucca.net/lucca-api/employments/441"
+          },
+          "jobPosition": {
+            "id": "600",
+            "type": "job-position",
+            "url": "https://example.ilucca.net/lucca-api/job-positions/600"
+          },
+          "applicability": {
+            "start": "2026-01-01",
+            "end": null,
+            "strictStart": "2027-03-01",
+            "strictEnd": null
+          },
+          "value": {
+            "id": "15",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/15"
+          },
+          "createdAt": "2027-03-01T09:43:52.432Z",
+          "lastUpdatedAt": "2027-03-01T09:43:52.432Z",
+          "links": {}
+        },
+        {
+          "id": "34881",
+          "type": "employee-attribute",
+          "url": "https://example.ilucca.net/lucca-api/employee-attributes/34881",
+          "definition": {
+            "id": "e_idDocument",
+            "type": "employee-attribute-definition",
+            "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/e_idDocument"
+          },
+          "employee": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "applicability": null,
+          "value": {
+            "id": "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3",
+            "type": "file",
+            "url": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3"
+          },
+          "createdAt": "2027-03-01T09:43:52.432Z",
+          "lastUpdatedAt": "2027-03-01T09:43:52.432Z",
+          "links": {
+            "files": {
+              "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3": {
+                "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=attachment",
+                "expiresAt": "2027-03-01T10:43:52.432Z",
+                "token": "eyXXXXXXXX"
+              }
+            }
+          }
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/employee-attributes?limit=10&page=!4sKv",
+          "cursor": "!4sKv"
+        }
+      },
+      "embedded": {
+        "employee-attribute-definition": {
+          "givenName": {
+            "id": "employee.givenName",
+            "type": "employee-attribute-definition",
+            "url": "https://lucca.ilucca.net/lucca-api/employee-attribute-definitions/employee.givenName",
+            "name": "First Name",
+            "multipleValueHandling": null,
+            "taxonomy": null,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "employee.given-name",
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string",
+              "description": "Name given at birth. In the U.S.A., the first name of a person. In French: \"prénom\". Leading and trailing spaces are automatically removed."
+            },
+            "propertyDescriptions": {},
+            "t9n": {
+              "name": {
+                "fr-FR": "Prénom"
+              }
+            },
+            "createdAt": "2000-01-01T00:00:00+00:00",
+            "lastUpdatedAt": "2000-01-01T00:00:00+00:00",
+            "isArchived": false,
+            "lastArchivedAt": null
+          }
+        },
+        "taxonomy-label": {}
+      }
+    }
+  },
+  "output": {
+    "employee_attributes": [
+      {
+        "id": "34879",
+        "type": "employee-attribute",
+        "url": "https://example.ilucca.net/lucca-api/employee-attribute/34879",
+        "definition": {
+          "id": "givenName",
+          "type": "employee-attribute-definition",
+          "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/givenName"
+        },
+        "employee": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "applicability": null,
+        "value": "John",
+        "createdAt": "2014-04-12T09:43:52.432Z",
+        "lastUpdatedAt": "2014-04-12T09:43:52.432Z",
+        "links": {}
+      },
+      {
+        "id": "34880",
+        "type": "employee-attribute",
+        "url": "https://example.ilucca.net/lucca-api/employee-attribute/34880",
+        "definition": {
+          "id": "jobPosition.manager",
+          "type": "employee-attribute-definition",
+          "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/jobPosition.manager"
+        },
+        "employee": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "employment": {
+          "id": "441",
+          "type": "employment",
+          "url": "https://example.ilucca.net/lucca-api/employments/441"
+        },
+        "jobPosition": {
+          "id": "600",
+          "type": "job-position",
+          "url": "https://example.ilucca.net/lucca-api/job-positions/600"
+        },
+        "applicability": {
+          "start": "2026-01-01",
+          "end": null,
+          "strictStart": "2027-03-01",
+          "strictEnd": null
+        },
+        "value": {
+          "id": "15",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/15"
+        },
+        "createdAt": "2027-03-01T09:43:52.432Z",
+        "lastUpdatedAt": "2027-03-01T09:43:52.432Z",
+        "links": {}
+      },
+      {
+        "id": "34881",
+        "type": "employee-attribute",
+        "url": "https://example.ilucca.net/lucca-api/employee-attributes/34881",
+        "definition": {
+          "id": "e_idDocument",
+          "type": "employee-attribute-definition",
+          "url": "https://example.ilucca.net/lucca-api/employee-attribute-definitions/e_idDocument"
+        },
+        "employee": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "applicability": null,
+        "value": {
+          "id": "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3",
+          "type": "file",
+          "url": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3"
+        },
+        "createdAt": "2027-03-01T09:43:52.432Z",
+        "lastUpdatedAt": "2027-03-01T09:43:52.432Z",
+        "links": {
+          "files": {
+            "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3": {
+              "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=attachment",
+              "expiresAt": "2027-03-01T10:43:52.432Z",
+              "token": "eyXXXXXXXX"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": "!4sKv"
+  }
+}

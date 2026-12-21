@@ -1,0 +1,2757 @@
+{
+  "operations": [
+    {
+      "id": "employee_personal_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches personnelles des collaborateurs",
+        "en": "List employee personal records"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "legal_gender": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "unknown",
+                          "male",
+                          "female",
+                          "diverse"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "nationalities_country_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "FRA",
+                          "ESP",
+                          "DEU",
+                          "CHE",
+                          "ITA",
+                          "GBR",
+                          "USA",
+                          "BEL",
+                          "CAN",
+                          "AFG",
+                          "ALA",
+                          "ALB",
+                          "DZA",
+                          "ASM",
+                          "AND",
+                          "AGO",
+                          "AIA",
+                          "ATA",
+                          "ATG",
+                          "ARG",
+                          "ARM",
+                          "ABW",
+                          "AUS",
+                          "AUT",
+                          "AZE",
+                          "BHS",
+                          "BHR",
+                          "BGD",
+                          "BRB",
+                          "BLR",
+                          "BLZ",
+                          "BEN",
+                          "BMU",
+                          "BTN",
+                          "BOL",
+                          "BIH",
+                          "BWA",
+                          "BVT",
+                          "BRA",
+                          "VGB",
+                          "IOT",
+                          "BRN",
+                          "BGR",
+                          "BFA",
+                          "BDI",
+                          "KHM",
+                          "CMR",
+                          "CPV",
+                          "CYM",
+                          "CAF",
+                          "TCD",
+                          "CHL",
+                          "CHN",
+                          "HKG",
+                          "MAC",
+                          "CXR",
+                          "CCK",
+                          "COL",
+                          "COM",
+                          "COG",
+                          "COD",
+                          "COK",
+                          "CRI",
+                          "CIV",
+                          "HRV",
+                          "CUB",
+                          "CYP",
+                          "CZE",
+                          "DNK",
+                          "DJI",
+                          "DMA",
+                          "DOM",
+                          "ECU",
+                          "EGY",
+                          "SLV",
+                          "GNQ",
+                          "ERI",
+                          "EST",
+                          "ETH",
+                          "FLK",
+                          "FRO",
+                          "FJI",
+                          "FIN",
+                          "GUF",
+                          "PYF",
+                          "ATF",
+                          "GAB",
+                          "GMB",
+                          "GEO",
+                          "GHA",
+                          "GIB",
+                          "GRC",
+                          "GRL",
+                          "GRD",
+                          "GLP",
+                          "GUM",
+                          "GTM",
+                          "GGY",
+                          "GIN",
+                          "GNB",
+                          "GUY",
+                          "HTI",
+                          "HMD",
+                          "VAT",
+                          "HND",
+                          "HUN",
+                          "ISL",
+                          "IND",
+                          "IDN",
+                          "IRN",
+                          "IRQ",
+                          "IRL",
+                          "IMN",
+                          "ISR",
+                          "JAM",
+                          "JPN",
+                          "JEY",
+                          "JOR",
+                          "KAZ",
+                          "KEN",
+                          "KIR",
+                          "PRK",
+                          "KOR",
+                          "KWT",
+                          "KGZ",
+                          "LAO",
+                          "LVA",
+                          "LBN",
+                          "LSO",
+                          "LBR",
+                          "LBY",
+                          "LIE",
+                          "LTU",
+                          "LUX",
+                          "MKD",
+                          "MDG",
+                          "MWI",
+                          "MYS",
+                          "MDV",
+                          "MLI",
+                          "MLT",
+                          "MHL",
+                          "MTQ",
+                          "MRT",
+                          "MUS",
+                          "MYT",
+                          "MEX",
+                          "FSM",
+                          "MDA",
+                          "MCO",
+                          "MNG",
+                          "MNE",
+                          "MSR",
+                          "MAR",
+                          "MOZ",
+                          "MMR",
+                          "NAM",
+                          "NRU",
+                          "NPL",
+                          "NLD",
+                          "NCL",
+                          "NZL",
+                          "NIC",
+                          "NER",
+                          "NGA",
+                          "NIU",
+                          "NFK",
+                          "MNP",
+                          "NOR",
+                          "OMN",
+                          "PAK",
+                          "PLW",
+                          "PSE",
+                          "PAN",
+                          "PNG",
+                          "PRY",
+                          "PER",
+                          "PHL",
+                          "PCN",
+                          "POL",
+                          "PRT",
+                          "PRI",
+                          "QAT",
+                          "REU",
+                          "ROU",
+                          "RUS",
+                          "RWA",
+                          "BLM",
+                          "SHN",
+                          "KNA",
+                          "LCA",
+                          "MAF",
+                          "SXM",
+                          "SPM",
+                          "VCT",
+                          "WSM",
+                          "SMR",
+                          "STP",
+                          "SAU",
+                          "SEN",
+                          "SRB",
+                          "SYC",
+                          "SLE",
+                          "SGP",
+                          "SVK",
+                          "SVN",
+                          "SLB",
+                          "SOM",
+                          "ZAF",
+                          "SGS",
+                          "SSD",
+                          "LKA",
+                          "SDN",
+                          "SUR",
+                          "SJM",
+                          "SWZ",
+                          "SWE",
+                          "SYR",
+                          "TWN",
+                          "TJK",
+                          "TZA",
+                          "THA",
+                          "TLS",
+                          "TGO",
+                          "TKL",
+                          "TON",
+                          "TTO",
+                          "TUN",
+                          "TUR",
+                          "TKM",
+                          "TCA",
+                          "TUV",
+                          "UGA",
+                          "UKR",
+                          "ARE",
+                          "UMI",
+                          "URY",
+                          "UZB",
+                          "VUT",
+                          "VEN",
+                          "VNM",
+                          "VIR",
+                          "WLF",
+                          "ESH",
+                          "YEM",
+                          "ZMB",
+                          "ZWE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "employee-personal-records"
+        ],
+        "query": {
+          "include": "input.include",
+          "page": "input.page",
+          "limit": "input.limit",
+          "employee.id": "input.employee_id",
+          "legalGender": "input.legal_gender",
+          "nationalitiesCountryCodes": "input.nationalities_country_codes"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "employee_personal_records"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_personal_record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fiche personnelle de collaborateur",
+        "en": "Retrieve an employee personal record"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "employee-personal-records",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_personal_record_update",
+      "effect": "write",
+      "scopes": [
+        "employee-personal-records.readwrite"
+      ],
+      "labels": {
+        "fr": "Modifier une fiche personnelle de collaborateur",
+        "en": "Update an employee personal record"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "mister",
+                    "miss"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "legal_gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "male",
+                    "female",
+                    "diverse"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "marital_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "single",
+                    "civilPartner",
+                    "married",
+                    "divorced",
+                    "widowed",
+                    "cohabitant"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "insurance_number": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "frenchSSN",
+                                "swissSSN",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "nationalities_country_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "FRA",
+                          "ESP",
+                          "DEU",
+                          "CHE",
+                          "ITA",
+                          "GBR",
+                          "USA",
+                          "BEL",
+                          "CAN",
+                          "AFG",
+                          "ALA",
+                          "ALB",
+                          "DZA",
+                          "ASM",
+                          "AND",
+                          "AGO",
+                          "AIA",
+                          "ATA",
+                          "ATG",
+                          "ARG",
+                          "ARM",
+                          "ABW",
+                          "AUS",
+                          "AUT",
+                          "AZE",
+                          "BHS",
+                          "BHR",
+                          "BGD",
+                          "BRB",
+                          "BLR",
+                          "BLZ",
+                          "BEN",
+                          "BMU",
+                          "BTN",
+                          "BOL",
+                          "BIH",
+                          "BWA",
+                          "BVT",
+                          "BRA",
+                          "VGB",
+                          "IOT",
+                          "BRN",
+                          "BGR",
+                          "BFA",
+                          "BDI",
+                          "KHM",
+                          "CMR",
+                          "CPV",
+                          "CYM",
+                          "CAF",
+                          "TCD",
+                          "CHL",
+                          "CHN",
+                          "HKG",
+                          "MAC",
+                          "CXR",
+                          "CCK",
+                          "COL",
+                          "COM",
+                          "COG",
+                          "COD",
+                          "COK",
+                          "CRI",
+                          "CIV",
+                          "HRV",
+                          "CUB",
+                          "CYP",
+                          "CZE",
+                          "DNK",
+                          "DJI",
+                          "DMA",
+                          "DOM",
+                          "ECU",
+                          "EGY",
+                          "SLV",
+                          "GNQ",
+                          "ERI",
+                          "EST",
+                          "ETH",
+                          "FLK",
+                          "FRO",
+                          "FJI",
+                          "FIN",
+                          "GUF",
+                          "PYF",
+                          "ATF",
+                          "GAB",
+                          "GMB",
+                          "GEO",
+                          "GHA",
+                          "GIB",
+                          "GRC",
+                          "GRL",
+                          "GRD",
+                          "GLP",
+                          "GUM",
+                          "GTM",
+                          "GGY",
+                          "GIN",
+                          "GNB",
+                          "GUY",
+                          "HTI",
+                          "HMD",
+                          "VAT",
+                          "HND",
+                          "HUN",
+                          "ISL",
+                          "IND",
+                          "IDN",
+                          "IRN",
+                          "IRQ",
+                          "IRL",
+                          "IMN",
+                          "ISR",
+                          "JAM",
+                          "JPN",
+                          "JEY",
+                          "JOR",
+                          "KAZ",
+                          "KEN",
+                          "KIR",
+                          "PRK",
+                          "KOR",
+                          "KWT",
+                          "KGZ",
+                          "LAO",
+                          "LVA",
+                          "LBN",
+                          "LSO",
+                          "LBR",
+                          "LBY",
+                          "LIE",
+                          "LTU",
+                          "LUX",
+                          "MKD",
+                          "MDG",
+                          "MWI",
+                          "MYS",
+                          "MDV",
+                          "MLI",
+                          "MLT",
+                          "MHL",
+                          "MTQ",
+                          "MRT",
+                          "MUS",
+                          "MYT",
+                          "MEX",
+                          "FSM",
+                          "MDA",
+                          "MCO",
+                          "MNG",
+                          "MNE",
+                          "MSR",
+                          "MAR",
+                          "MOZ",
+                          "MMR",
+                          "NAM",
+                          "NRU",
+                          "NPL",
+                          "NLD",
+                          "NCL",
+                          "NZL",
+                          "NIC",
+                          "NER",
+                          "NGA",
+                          "NIU",
+                          "NFK",
+                          "MNP",
+                          "NOR",
+                          "OMN",
+                          "PAK",
+                          "PLW",
+                          "PSE",
+                          "PAN",
+                          "PNG",
+                          "PRY",
+                          "PER",
+                          "PHL",
+                          "PCN",
+                          "POL",
+                          "PRT",
+                          "PRI",
+                          "QAT",
+                          "REU",
+                          "ROU",
+                          "RUS",
+                          "RWA",
+                          "BLM",
+                          "SHN",
+                          "KNA",
+                          "LCA",
+                          "MAF",
+                          "SXM",
+                          "SPM",
+                          "VCT",
+                          "WSM",
+                          "SMR",
+                          "STP",
+                          "SAU",
+                          "SEN",
+                          "SRB",
+                          "SYC",
+                          "SLE",
+                          "SGP",
+                          "SVK",
+                          "SVN",
+                          "SLB",
+                          "SOM",
+                          "ZAF",
+                          "SGS",
+                          "SSD",
+                          "LKA",
+                          "SDN",
+                          "SUR",
+                          "SJM",
+                          "SWZ",
+                          "SWE",
+                          "SYR",
+                          "TWN",
+                          "TJK",
+                          "TZA",
+                          "THA",
+                          "TLS",
+                          "TGO",
+                          "TKL",
+                          "TON",
+                          "TTO",
+                          "TUN",
+                          "TUR",
+                          "TKM",
+                          "TCA",
+                          "TUV",
+                          "UGA",
+                          "UKR",
+                          "ARE",
+                          "UMI",
+                          "URY",
+                          "UZB",
+                          "VUT",
+                          "VEN",
+                          "VNM",
+                          "VIR",
+                          "WLF",
+                          "ESH",
+                          "YEM",
+                          "ZMB",
+                          "ZWE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bank_account": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "other",
+                                "iban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "bankName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountIdentifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "bankIdentifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\s0-9+()-]{6,50}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lucca-api",
+          "employee-personal-records",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        },
+        "body": {
+          "json": {
+            "title": "input.title",
+            "legalGender": "input.legal_gender",
+            "maritalStatus": "input.marital_status",
+            "birthDate": "input.birth_date",
+            "insuranceNumber": "input.insurance_number",
+            "nationalitiesCountryCodes": "input.nationalities_country_codes",
+            "bankAccount": "input.bank_account",
+            "phoneNumber": "input.phone_number",
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collaborateurs",
+        "en": "List employees"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 3,
+                        "max_length": 255
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "active",
+                          "upcoming",
+                          "deactivated"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "applicable_employment_legal_entity_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_employment_remote_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_employment_starts_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "applicable_employment_starts_on_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])|\\.\\.)--(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])|\\.\\.)$"
+                }
+              }
+            ]
+          },
+          "applicable_employment_ends_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "applicable_employment_ends_on_between": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])|\\.\\.)--(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])|\\.\\.)$"
+                }
+              }
+            ]
+          },
+          "applicable_employment_template_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_employment_template_term": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "permanent",
+                          "fixed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "applicable_job_position_remote_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_job_position_business_establishment_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_job_position_department_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_job_position_manager_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_job_position_job_qualification_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "applicable_job_position_occupation_category_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "id",
+                          "-id",
+                          "familyName",
+                          "-familyName",
+                          "createdAt",
+                          "-createdAt"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "last_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)|\\.\\.)--(?:\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)|\\.\\.)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "employees"
+        ],
+        "query": {
+          "include": "input.include",
+          "page": "input.page",
+          "limit": "input.limit",
+          "search": "input.search",
+          "id": "input.id",
+          "email": "input.email",
+          "status": "input.status",
+          "applicableEmployment.legalEntity.id": "input.applicable_employment_legal_entity_id",
+          "applicableEmployment.remoteId": "input.applicable_employment_remote_id",
+          "applicableEmployment.startsOn": "input.applicable_employment_starts_on",
+          "applicableEmployment.startsOn.between": "input.applicable_employment_starts_on_between",
+          "applicableEmployment.endsOn": "input.applicable_employment_ends_on",
+          "applicableEmployment.endsOn.between": "input.applicable_employment_ends_on_between",
+          "applicableEmployment.template.id": "input.applicable_employment_template_id",
+          "applicableEmployment.template.term": "input.applicable_employment_template_term",
+          "applicableJobPosition.remoteId": "input.applicable_job_position_remote_id",
+          "applicableJobPosition.businessEstablishment.id": "input.applicable_job_position_business_establishment_id",
+          "applicableJobPosition.department.id": "input.applicable_job_position_department_id",
+          "applicableJobPosition.manager.id": "input.applicable_job_position_manager_id",
+          "applicableJobPosition.jobQualification.id": "input.applicable_job_position_job_qualification_id",
+          "applicableJobPosition.occupationCategory.id": "input.applicable_job_position_occupation_category_id",
+          "sort": "input.sort",
+          "lastUpdatedAt": "input.last_updated_at"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page",
+        "next": "/links/next/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "employees"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_create",
+      "effect": "write",
+      "scopes": [
+        "employees.readwrite",
+        "employments.readwrite",
+        "job-positions.readwrite"
+      ],
+      "labels": {
+        "fr": "Créer un collaborateur",
+        "en": "Create an employee"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "portrait": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "given_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "family_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\s0-9+()-]{6,50}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first_employment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "remoteId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "legalEntity": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "date": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "date": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "document": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "template": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "firstJobPosition": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "remoteId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1024
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "businessEstablishment": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "jobTitle": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1024
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "jobQualification": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "manager": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "occupationCategory": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "workingTimeArrangement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "department": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "document": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "t9n": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "jobTitle": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "de-DE": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "en-US": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "en-GB": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "es-ES": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "fr-FR": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "fr-CH": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "it-IT": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "nl-BE": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "nl-NL": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "pt-PT": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lucca-api",
+          "employees"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        },
+        "body": {
+          "json": {
+            "remoteId": "input.remote_id",
+            "portrait": "input.portrait",
+            "givenName": "input.given_name",
+            "familyName": "input.family_name",
+            "employeeNumber": "input.employee_number",
+            "email": "input.email",
+            "phoneNumber": "input.phone_number",
+            "firstEmployment": "input.first_employment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un collaborateur",
+        "en": "Retrieve an employee"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lucca-api",
+          "employees",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update",
+      "effect": "write",
+      "scopes": [
+        "employees.readwrite"
+      ],
+      "labels": {
+        "fr": "Modifier un collaborateur",
+        "en": "Update an employee"
+      },
+      "input": {
+        "fields": {
+          "if_none_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "embedded",
+                          "links",
+                          "totalCount"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "portrait": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "given_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "family_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "employee_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\s0-9+()-]{6,50}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lucca-api",
+          "employees",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "api-version": "2024-11-01",
+          "if-match": "input.if_match",
+          "if-none-match": "input.if_none_match"
+        },
+        "body": {
+          "json": {
+            "remoteId": "input.remote_id",
+            "portrait": "input.portrait",
+            "givenName": "input.given_name",
+            "familyName": "input.family_name",
+            "employeeNumber": "input.employee_number",
+            "email": "input.email",
+            "phoneNumber": "input.phone_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

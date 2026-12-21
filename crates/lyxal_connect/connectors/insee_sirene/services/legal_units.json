@@ -1,0 +1,319 @@
+{
+  "operations": [
+    {
+      "id": "legal_unit_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des unités légales",
+        "en": "Recherche multicritère d'unités légales"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "facette_champ": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nombre": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 200000
+                }
+              }
+            ]
+          },
+          "debut": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "curseur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "siren"
+        ],
+        "query": {
+          "q": "input.q",
+          "date": "input.date",
+          "champs": "input.champs",
+          "masquerValeursNulles": "input.masquer_valeurs_nulles",
+          "facette.champ": "input.facette_champ",
+          "tri": "input.tri",
+          "nombre": "input.nombre",
+          "debut": "input.debut",
+          "curseur": "input.curseur"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legal_unit_search_post",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des unités légales (requête longue)",
+        "en": "Recherche multicritère d'unités légales"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nombre": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "debut": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "curseur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facette_champ": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "siren"
+        ],
+        "body": {
+          "form": {
+            "q": "input.q",
+            "date": "input.date",
+            "champs": "input.champs",
+            "nombre": "input.nombre",
+            "debut": "input.debut",
+            "masquerValeursNulles": "input.masquer_valeurs_nulles",
+            "tri": "input.tri",
+            "curseur": "input.curseur",
+            "facette.champ": "input.facette_champ"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legal_unit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une unité légale par son SIREN",
+        "en": "Recherche d'une unité légale par son numéro Siren"
+      },
+      "input": {
+        "fields": {
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "siren"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "champs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "masquer_valeurs_nulles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "siren",
+          "input.siren"
+        ],
+        "query": {
+          "date": "input.date",
+          "champs": "input.champs",
+          "masquerValeursNulles": "input.masquer_valeurs_nulles"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

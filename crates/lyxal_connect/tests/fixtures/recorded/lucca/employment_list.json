@@ -1,0 +1,262 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "id": [
+      "123",
+      "456"
+    ],
+    "remote_id": [
+      "E500944",
+      "E500945"
+    ],
+    "employee_id": [
+      "123",
+      "456"
+    ],
+    "legal_entity_id": [
+      "1",
+      "3"
+    ],
+    "template_id": [
+      "4",
+      "6"
+    ],
+    "status": "active",
+    "start_date_between": "2024-01-01--2024-12-31",
+    "end_date_between": "2024-01-01--2024-12-31",
+    "last_updated_at": "2026-01-01T00:00:00Z--2027-01-01T00:00:00Z",
+    "page": "!w.SDijk23",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/employments",
+    "query": {
+      "id": [
+        "123",
+        "456"
+      ],
+      "remoteId": [
+        "E500944",
+        "E500945"
+      ],
+      "employee.id": [
+        "123",
+        "456"
+      ],
+      "legalEntity.id": [
+        "1",
+        "3"
+      ],
+      "template.id": [
+        "4",
+        "6"
+      ],
+      "status": "active",
+      "start.date.between": "2024-01-01--2024-12-31",
+      "end.date.between": "2024-01-01--2024-12-31",
+      "lastUpdatedAt": "2026-01-01T00:00:00Z--2027-01-01T00:00:00Z",
+      "page": "!w.SDijk23",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "employments",
+      "url": "https://example.ilucca.net/lucca-api/employments?limit=25",
+      "totalCount": 483,
+      "items": [
+        {
+          "id": "4561",
+          "type": "employment",
+          "url": "https://example.ilucca.net/lucca-api/employments/4561",
+          "remoteId": "JOB#4512-ac",
+          "employee": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416"
+          },
+          "legalEntity": {
+            "id": "123",
+            "type": "legal-entity",
+            "url": "https://example.ilucca.net/lucca-api/legal-entities/123"
+          },
+          "status": "active",
+          "start": {
+            "date": "2024-01-01"
+          },
+          "end": null,
+          "document": {
+            "id": "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3",
+            "type": "file",
+            "url": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3"
+          },
+          "template": {
+            "id": "4",
+            "type": "employment-template",
+            "url": "https://example.ilucca.net/lucca-api/employment-templates/4"
+          },
+          "createdAt": "2024-04-15T23:12:54.0001Z",
+          "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+          "links": {
+            "document": {
+              "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=json"
+            },
+            "jobPositions": {
+              "href": "https://example.ilucca.net/lucca-api/job-positions?employment.id=4561"
+            },
+            "probationaryPeriods": {
+              "href": "https://example.ilucca.net/lucca-api/probationary-periods?employment.id=4561"
+            },
+            "files": {
+              "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3": {
+                "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=attachment",
+                "expiresAt": "2026-10-21T15:01:38.7634288Z",
+                "token": "eyXXXXXXXX"
+              }
+            }
+          }
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/employments?page=!sdk87Sdh&limit=25",
+          "cursor": "!sdk87Sdh"
+        }
+      },
+      "embedded": {
+        "employee": {
+          "416": {
+            "id": "416",
+            "type": "employee",
+            "url": "https://example.ilucca.net/lucca-api/employees/416",
+            "remoteId": "00002345",
+            "portrait": {
+              "id": "2face165-5345-4cf3-ab05-5421a6b19df2",
+              "type": "portrait",
+              "url": "https://example.ilucca.net/lucca-api/portraits/2face165-5345-4cf3-ab05-5421a6b19df2"
+            },
+            "givenName": "Edward",
+            "familyName": "Martin",
+            "employeeNumber": "E000124",
+            "status": "active",
+            "email": "edouard.martin@exemple.test",
+            "birthDay": {
+              "day": 22,
+              "month": 12
+            },
+            "phoneNumber": "+33100000000",
+            "applicableEmployment": {
+              "id": "154",
+              "type": "employment",
+              "url": "https://example.ilucca.net/lucca-api/employments/154"
+            },
+            "applicableJobPosition": {
+              "id": "74",
+              "type": "job-position",
+              "url": "https://example.ilucca.net/lucca-api/job-positions/74"
+            },
+            "createdAt": "2024-04-15T23:12:54.0001Z",
+            "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+            "links": {
+              "portrait": {
+                "href": "https://example.ilucca.net/lucca-api/files/2face165-5345-4cf3-ab05-5421a6b19df2?token=eyXXXXXXXX"
+              },
+              "employments": {
+                "href": "https://example.ilucca.net/lucca-api/employments?employee.id=416"
+              },
+              "jobPositions": {
+                "href": "https://example.ilucca.net/lucca-api/job-positions?employment.employee.id=416"
+              },
+              "personalRecord": {
+                "href": "https://example.ilucca.net/lucca-api/employee-personal-records?employee.id="
+              },
+              "files": {
+                "2face165-5345-4cf3-ab05-5421a6b19df2": {
+                  "href": "https://example.ilucca.net/lucca-api/files/2face165-5345-4cf3-ab05-5421a6b19df2?token=eyXXXXXXXX&disposition=attachment",
+                  "expiresAt": "2026-10-21T15:01:38.7634288Z",
+                  "token": "eyXXXXXXXX"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "employments": [
+      {
+        "id": "4561",
+        "type": "employment",
+        "url": "https://example.ilucca.net/lucca-api/employments/4561",
+        "remoteId": "JOB#4512-ac",
+        "employee": {
+          "id": "416",
+          "type": "employee",
+          "url": "https://example.ilucca.net/lucca-api/employees/416"
+        },
+        "legalEntity": {
+          "id": "123",
+          "type": "legal-entity",
+          "url": "https://example.ilucca.net/lucca-api/legal-entities/123"
+        },
+        "status": "active",
+        "start": {
+          "date": "2024-01-01"
+        },
+        "end": null,
+        "document": {
+          "id": "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3",
+          "type": "file",
+          "url": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3"
+        },
+        "template": {
+          "id": "4",
+          "type": "employment-template",
+          "url": "https://example.ilucca.net/lucca-api/employment-templates/4"
+        },
+        "createdAt": "2024-04-15T23:12:54.0001Z",
+        "lastUpdatedAt": "2024-04-15T23:12:54.0001Z",
+        "links": {
+          "document": {
+            "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=json"
+          },
+          "jobPositions": {
+            "href": "https://example.ilucca.net/lucca-api/job-positions?employment.id=4561"
+          },
+          "probationaryPeriods": {
+            "href": "https://example.ilucca.net/lucca-api/probationary-periods?employment.id=4561"
+          },
+          "files": {
+            "9154c6a2-6105-4d5d-bfb6-5fd2d54037b3": {
+              "href": "https://example.ilucca.net/lucca-api/files/9154c6a2-6105-4d5d-bfb6-5fd2d54037b3?token=eyXXXXXXXX&disposition=attachment",
+              "expiresAt": "2026-10-21T15:01:38.7634288Z",
+              "token": "eyXXXXXXXX"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": "!sdk87Sdh"
+  }
+}

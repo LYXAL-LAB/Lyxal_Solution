@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "company_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies/exemple/health-insurance-contracts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contracts": [
+        {
+          "idContrat": "09977c3c-0ec0-417f-a871-f0e4fe02ed7d",
+          "refContrat": "PCC123456789",
+          "codePopulation": "15",
+          "codeOption": "20",
+          "affiliatedContractIds": [
+            "646ce15522ce2fd46c8ff724",
+            "646ce15522ce2fd46c8ff725"
+          ],
+          "modeCalculCotisation": "1",
+          "baseDeCotisation": "3",
+          "tauxCotisationPatronale": 0.001,
+          "tauxCotisationSalariale": 0.001
+        },
+        {
+          "idContrat": "ea958903-63c9-46a1-9934-4912f6147da3",
+          "refContrat": "XXX123456789",
+          "codePopulation": "6",
+          "codeOption": "14",
+          "affiliatedContractIds": [
+            "646ce15522ce2fd46c8ff724",
+            "646ce15522ce2fd46c8ff725"
+          ],
+          "modeCalculCotisation": "2",
+          "baseDeCotisation": "1",
+          "tauxCotisationPatronale": 0.003,
+          "tauxCotisationSalariale": 0.002
+        }
+      ]
+    }
+  },
+  "output": {
+    "health_insurance_contracts": [
+      {
+        "idContrat": "09977c3c-0ec0-417f-a871-f0e4fe02ed7d",
+        "refContrat": "PCC123456789",
+        "codePopulation": "15",
+        "codeOption": "20",
+        "affiliatedContractIds": [
+          "646ce15522ce2fd46c8ff724",
+          "646ce15522ce2fd46c8ff725"
+        ],
+        "modeCalculCotisation": "1",
+        "baseDeCotisation": "3",
+        "tauxCotisationPatronale": 0.001,
+        "tauxCotisationSalariale": 0.001
+      },
+      {
+        "idContrat": "ea958903-63c9-46a1-9934-4912f6147da3",
+        "refContrat": "XXX123456789",
+        "codePopulation": "6",
+        "codeOption": "14",
+        "affiliatedContractIds": [
+          "646ce15522ce2fd46c8ff724",
+          "646ce15522ce2fd46c8ff725"
+        ],
+        "modeCalculCotisation": "2",
+        "baseDeCotisation": "1",
+        "tauxCotisationPatronale": 0.003,
+        "tauxCotisationSalariale": 0.002
+      }
+    ]
+  }
+}

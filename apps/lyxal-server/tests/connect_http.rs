@@ -723,19 +723,24 @@ async fn connectors_are_hosted_and_served_through_http() {
         vec![
             "brevo",
             "dropbox",
+            "dropcontact",
             "github",
             "google",
             "http",
             "hubspot",
+            "insee_sirene",
+            "lucca",
             "microsoft",
             "notion",
+            "payfit",
             "pennylane",
             "qonto",
             "shopify",
             "slack",
             "stripe",
             "webhook",
-            "whatsapp"
+            "whatsapp",
+            "yousign"
         ]
     );
     let mut response = client

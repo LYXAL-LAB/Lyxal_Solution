@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "account": "atelier-essai"
+  },
+  "input": {
+    "if_none_match": "W/q5sd4w2x1c1gfdg",
+    "if_match": "W/q5sd4w2x1c1gfdg",
+    "page": "!w.SDijk23",
+    "limit": 25,
+    "employment_employee_id": [
+      "416"
+    ],
+    "employment_id": [
+      "4561"
+    ],
+    "starts_on_between": "2024-01-01--2024-12-31",
+    "ends_on_between": "2024-01-01--2024-12-31",
+    "initial_ends_on_between": "2024-01-01--2024-12-31",
+    "extended_ends_on_between": "2024-01-01--2024-12-31",
+    "is_extended": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/lucca-api/probationary-periods",
+    "query": {
+      "page": "!w.SDijk23",
+      "limit": "25",
+      "employment.employee.id": [
+        "416"
+      ],
+      "employment.id": [
+        "4561"
+      ],
+      "startsOn.between": "2024-01-01--2024-12-31",
+      "endsOn.between": "2024-01-01--2024-12-31",
+      "initialEndsOn.between": "2024-01-01--2024-12-31",
+      "extendedEndsOn.between": "2024-01-01--2024-12-31",
+      "isExtended": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-none-match": "W/q5sd4w2x1c1gfdg",
+      "if-match": "W/q5sd4w2x1c1gfdg",
+      "api-version": "2024-11-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "probationary-periods",
+      "url": "https://example.ilucca.net/lucca-api/probationary-periods?limit=25",
+      "totalCount": 29,
+      "items": [
+        {
+          "id": "8721",
+          "type": "probationary-period",
+          "url": "https://example.ilucca.net/lucca-api/probationary-periods/8721",
+          "employment": {
+            "id": "4561",
+            "type": "employment",
+            "url": "https://example.ilucca.net/lucca-api/employments/4561"
+          },
+          "startsOn": "2024-02-01",
+          "endsOn": "2024-07-31",
+          "initialEndsOn": "2024-04-30",
+          "extendedEndsOn": "2024-07-31",
+          "createdAt": "2024-03-24T08:21:35.001Z",
+          "lastUpdatedAt": "2024-03-24T08:21:35.001Z",
+          "links": {}
+        }
+      ],
+      "links": {
+        "prev": null,
+        "next": {
+          "href": "https://example.ilucca.net/lucca-api/probationary-periods?page=!43df&limit=25",
+          "cursor": "!43df"
+        }
+      },
+      "embedded": {}
+    }
+  },
+  "output": {
+    "probationary_periods": [
+      {
+        "id": "8721",
+        "type": "probationary-period",
+        "url": "https://example.ilucca.net/lucca-api/probationary-periods/8721",
+        "employment": {
+          "id": "4561",
+          "type": "employment",
+          "url": "https://example.ilucca.net/lucca-api/employments/4561"
+        },
+        "startsOn": "2024-02-01",
+        "endsOn": "2024-07-31",
+        "initialEndsOn": "2024-04-30",
+        "extendedEndsOn": "2024-07-31",
+        "createdAt": "2024-03-24T08:21:35.001Z",
+        "lastUpdatedAt": "2024-03-24T08:21:35.001Z",
+        "links": {}
+      }
+    ]
+  },
+  "next": {
+    "page": "!43df"
+  }
+}

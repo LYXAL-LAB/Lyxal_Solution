@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api-sandbox"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/electronic_seal_images",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "next_cursor": "exemple"
+      },
+      "data": [
+        {
+          "id": "1365283d-0ba5-4a08-9a58-9818ef428320",
+          "name": "My seal image",
+          "created_at": "2024-01-18T22:59:00Z",
+          "workspace_id": "ea11f308-4531-42f9-8218-96b37b7ebb19"
+        }
+      ]
+    }
+  },
+  "output": {
+    "electronic_seal_images": [
+      {
+        "id": "1365283d-0ba5-4a08-9a58-9818ef428320",
+        "name": "My seal image",
+        "created_at": "2024-01-18T22:59:00Z",
+        "workspace_id": "ea11f308-4531-42f9-8218-96b37b7ebb19"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

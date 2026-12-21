@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api-sandbox"
+  },
+  "input": {
+    "from": "2022-12-10",
+    "to": "2022-12-10"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/consumptions/detail",
+    "query": {
+      "from": "2022-12-10",
+      "to": "2022-12-10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "next_cursor": "exemple",
+        "updated_at": "2024-01-18T22:59:00Z"
+      },
+      "data": [
+        {
+          "source": "app",
+          "type": "invited_signers",
+          "level": "simple",
+          "verification_type": "bank_account_connection_verification",
+          "identification_mode": "identity_verification",
+          "workspace_id": "8b6ed2f3-244f-487a-baa1-bbe4f51c8744",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "detail": [
+      {
+        "source": "app",
+        "type": "invited_signers",
+        "level": "simple",
+        "verification_type": "bank_account_connection_verification",
+        "identification_mode": "identity_verification",
+        "workspace_id": "8b6ed2f3-244f-487a-baa1-bbe4f51c8744",
+        "value": 1
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

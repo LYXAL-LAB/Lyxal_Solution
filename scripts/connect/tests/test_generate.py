@@ -7,6 +7,7 @@ Lancement : python3 -I scripts/connect/tests/test_generate.py
 import copy
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import types
@@ -163,7 +164,7 @@ class Rules(unittest.TestCase):
         self.assertTrue(any("uuid" in item for item in self.ctx.missing_core))
 
     def test_identifier_from_name_is_noted(self):
-        self.assertEqual(self.steps({"type": "string"}, "siret")[0], [{"rule": "siret"}])
+        self.assertEqual(self.steps({"type": "string"}, "siret")[0], [{"rule": "luhn", "options": {"min_length": 14, "max_length": 14}}])
         self.assertIn("inputs", self.ctx.notes)
 
     def test_numbers_enum_nullable(self):
@@ -944,6 +945,133 @@ class LargeApi(unittest.TestCase):
             self.assertEqual(workspace.run("--check"), 0)
         finally:
             workspace.close()
+
+
+class LotC1(unittest.TestCase):
+    """Réglages ajoutés au lot C1 : [inputs] plain, [cases.replace], [output] binary, hôte à
+    étiquettes d'adresse, configuration des cas OAuth, dates YAML gardées en texte."""
+
+    def test_plain_names_have_no_identifier_rule(self):
+        self.assertEqual(generate.identifier_rule("siret_city", {"type": "string"}), {"rule": "luhn", "options": {"min_length": 14, "max_length": 14}})
+        self.assertIsNone(generate.identifier_rule("siret_city", {"type": "string"}, frozenset({"siret_city"})))
+        self.assertEqual(generate.identifier_rule("country", {"type": "string"})["rule"], "country_code_iso2")
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["country"] = {"type": "string"}
+        settings = SETTINGS.replace("[test]", '[inputs]\nplain = ["country"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertEqual(fields["country"]["pipeline"][0]["rule"], "required_string")
+        finally:
+            workspace.close()
+
+    def test_case_texts_are_replaced_and_unused_texts_refused(self):
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]
+        body["example"] = {"name": "Alice Durand", "email": "alice@corp.com"}
+        settings = SETTINGS.replace("[test]", '[cases.replace]\n"alice@corp.com" = "alice@exemple.test"\n"Durand" = "Martin"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"], {"name": "Alice Martin", "email": "alice@exemple.test"})
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 2", coverage)
+        finally:
+            workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[cases.replace]\n"absent" = "x"\n\n[test]'))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_untyped_values_accept_any_type_when_asked(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["value"] = {"description": "valeur libre"}
+        expected = {False: [{"rule": "max_serialized_length", "options": {"max_length": generate.MAX_SERIALIZED}}],
+                    True: [{"rule": "allowed_types", "options": {"allowed_types": ["array", "bool", "decimal", "float", "int", "object", "string"]}}]}
+        for untyped in (False, True):
+            settings = SETTINGS.replace("[test]", "[inputs]\nuntyped_values = true\n\n[test]") if untyped else SETTINGS
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                fields = workspace.operations()["widget_create"]["input"]["fields"]
+                self.assertEqual(fields["value"]["pipeline"], expected[untyped])
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nuntyped_values = "oui"\n\n[test]'))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_trimmed_patterns_are_rewritten_without_lookaround(self):
+        self.assertEqual(generate.trimmed_pattern(r"^(?!\s)[a-z' -]+(?<!\s)$"), r"^[a-z'-](?:[a-z' -]*[a-z'-])?$")
+        self.assertEqual(generate.trimmed_pattern(r"^(?!\s)[^/]+(?<!\s)$"), r"^[^/\s](?:[^/]*[^/\s])?$")
+        self.assertEqual(generate.trimmed_pattern(r"^(?!\s)[a-z]+(?<!\s)$"), "^[a-z]+$")
+        # Espace dans un intervalle, espace écrit \s, autre forme : gardés tels quels
+        self.assertIsNone(generate.trimmed_pattern(r"^(?!\s)[a -z]+(?<!\s)$"))
+        self.assertIsNone(generate.trimmed_pattern(r"^(?!\s)[a\s]+(?<!\s)$"))
+        self.assertIsNone(generate.trimmed_pattern(r"^(?=a)[a-z]+$"))
+        rewritten = generate.trimmed_pattern(r"^(?!\s)[a-z' -]+(?<!\s)$")
+        for text, valid in (("jean d'arc", True), ("a", True), (" jean", False), ("jean ", False), ("j3an", False)):
+            self.assertEqual(bool(re.fullmatch(rewritten, text)), valid, text)
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["label"] = {"type": "string", "pattern": r"^(?!\s)[a-z ]+(?<!\s)$"}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            steps = workspace.operations()["widget_create"]["input"]["fields"]["label"]["pipeline"]
+            self.assertEqual(steps[-1], {"rule": "regex", "options": {"pattern": "^[a-z](?:[a-z ]*[a-z])?$"}})
+            self.assertIn("réécrit sans anticipation", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
+    def test_binary_output_only_when_asked(self):
+        self.assertEqual(generate.binary_media({"responses": {"200": {"content": {"application/pdf": {}}}}}), "content")
+        self.assertIsNone(generate.binary_media({"responses": {"200": {"content": {"application/json": {}}}}}))
+        self.assertIsNone(generate.binary_media({"responses": {"200": {"content": {"text/csv": {}}}}}))
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"]["200"] = {"description": "ok", "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}
+        for settings, binary in ((SETTINGS, False), (SETTINGS.replace("[test]", "[output]\nbinary = true\n\n[test]"), True)):
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+                self.assertEqual(case["response"]["headers"]["content-type"] == "application/octet-stream", binary)
+                coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+                self.assertEqual("réponse binaire, rendue { size, content_type, content_base64 }" in coverage, binary)
+            finally:
+                workspace.close()
+
+    def test_labelled_host_and_oauth_case_config(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["servers"] = [{"url": "https://{host}"}]
+        spec["components"]["securitySchemes"] = {"oauth": {"type": "oauth2", "flows": {"clientCredentials": {
+            "tokenUrl": "https://jetons.essai.lyxal.test/token", "scopes": {}}}}}
+        spec["security"] = [{"oauth": []}]
+        settings = SETTINGS.replace('categories = ["test"]', 'categories = ["test"]\nbase_url = "https://{account}.essai.lyxal.test/v1"\nhost_suffixes = ["essai.lyxal.test"]')
+        settings = settings.replace("[test]", '[cases]\nauth = "oauth2_client_credentials"\nconfig = { account = "atelier" }\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.header()["hosts"]["exact"], [])
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual((case["connection"], case["config"]), ("oauth", {"account": "atelier"}))
+        finally:
+            workspace.close()
+
+    def test_yaml_dates_stay_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "spec.yaml"
+            path.write_text("openapi: 3.0.3\ninfo:\n  title: Essai\n  version: '1'\npaths: {}\nx-exemple:\n  date: 2024-05-12\n  heure: 2024-05-12T10:00:00Z\n", encoding="utf-8")
+            try:
+                document = generate.load_document(path)
+            except generate.YamlUnavailable:
+                self.skipTest("PyYAML absent")
+            self.assertEqual(document["x-exemple"], {"date": "2024-05-12", "heure": "2024-05-12T10:00:00Z"})
+            json.dumps(document)
 
 
 class Repository(unittest.TestCase):

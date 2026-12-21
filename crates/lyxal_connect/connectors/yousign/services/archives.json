@@ -1,0 +1,40 @@
+{
+  "operations": [
+    {
+      "id": "archive_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un fichier archivé",
+        "en": "Download an archived file"
+      },
+      "input": {
+        "fields": {
+          "archived_file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "archives",
+          "input.archived_file_id",
+          "download"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}
