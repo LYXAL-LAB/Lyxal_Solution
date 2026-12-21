@@ -1,0 +1,30 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "input": {
+    "timezone": "UTC",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/explore/v2.1/catalog/datasets",
+    "query": {
+      "limit": "1",
+      "timezone": "UTC",
+      "apikey": "cle-essai"
+    },
+    "headers": {}
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

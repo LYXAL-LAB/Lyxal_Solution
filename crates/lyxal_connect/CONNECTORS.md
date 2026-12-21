@@ -571,7 +571,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   décrits champ par champ, 4 par défaut et au plus, un objet plus profond n'étant contrôlé que
   par sa taille sérialisée ; `deep_object` : paramètre de
   requête `style: deepObject` déplié, membres simples d'un objet en `nom[membre]`, liste en
-  `nom[]`), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
+  `nom[]` ; `form_objects` (lot C3, Melodi) : paramètre de requête objet de style `form` éclaté,
+  une entrée et un paramètre de requête par membre simple déclaré, au nom du membre, un membre
+  non déclaré n'étant jamais une entrée ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
+  au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération ; `list_keys` : seules clés de liste projetées
   par une lecture, `["value"]` des collections de Graph, une ressource unique dont une propriété
@@ -595,7 +598,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
   n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
   rapport), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
-  libre à nettoyer, adresse d'établissement, pays en toutes lettres), `[output] binary`
+  libre à nettoyer, adresse d'établissement, pays en toutes lettres ; format de date écarté aussi
+  pour ces noms, lot C3 : filtres « opérateur.valeur » des tables PostgREST de la BDNB), `[output] binary`
   (`true` : réponse de succès dont tous les types sont non textuels, PDF, image,
   `application/octet-stream`, rendue `{ size, content_type, content_base64 }`, notée dans le
   rapport), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
@@ -818,6 +822,14 @@ téléchargement).
 | [`data_ademe`](connectors/data_ademe/), [`data_laposte`](connectors/data_laposte/) | `catalog`, `datasets`, `lines` d'une instance Data Fair (généré ; non recopiée, aucune licence) | aucune | 17 chacun : générées (périmètre `[scope]` : lectures publiques) | Un connecteur par instance ; jeu de données en entrée `id` (RGE `liste-des-entreprises-rge-2`, DPE, codes postaux `laposte-hexasmal`) ; pages des lignes par l'adresse complète `next` ; fichiers entiers et écritures exclus |
 | [`mon_entreprise`](connectors/mon_entreprise/) | `api` (généré ; non recopiée, aucune licence) | aucune | 6 : générées | Évaluations publicodes par `POST` en lecture (`[effects]`) ; modèles `as` (assimilé salarié) et `ti` (travailleur indépendant) |
 | [`rnb`](connectors/rnb/) | `buildings`, `ogc` (généré ; non recopiée, aucune licence) | aucune | 18 : générées ; 11 exclues (écritures et double facteur d'un compte RNB, connexion par mot de passe) | Barre oblique finale des chemins (`[paths] trailing_slash`) ; listes par l'adresse complète `next` ; emprise `bbox` en texte `a,b,c,d` contrôlé ; essai : page d'accueil OGC |
+| [`la_bonne_alternance`](connectors/la_bonne_alternance/) | 6 services (généré ; Licence Ouverte 2.0, recopiée) | Clé d'API en `Bearer` | 18 : générées | Recherche des formations et liste des organismes par pages comptées depuis 0 ; écritures d'offres et de candidatures ; essai : état du service |
+| [`judilibre`](connectors/judilibre/) | `decisions` (généré ; non recopiée, aucune licence) | Clé d'API PISTE (en-tête `KeyId`) | 7 : générées ; 1 exclue (export déprécié) | Environnement PISTE (`api` ou `sandbox-api`) en étiquette d'adresse `environment` ; recherche par pages comptées depuis 0 ; essai : état du service |
+| [`legifrance`](connectors/legifrance/) | 6 services (généré ; Licence Ouverte 2.0, recopiée) | Application PISTE OAuth 2.0 `client_credentials` | 61 : générées | Lectures en `POST` à corps JSON (`[effects]`) ; adresse de production à confirmer aux essais réels (la description ne déclare que le bac à sable) ; essai : `consult_ping_get` |
+| [`insee_melodi`](connectors/insee_melodi/) | `data`, `catalog`, `references` (généré ; Licence Ouverte 2.0, recopiée) | aucune | 13 : générées ; 2 exclues (CSV sans pagination, fichiers entiers) | Filtres `GEO` et `maxResult` (`[inputs] form_objects`) ; page suivante par l'adresse `paging.next` ; essai : liste des fréquences |
+| [`insee_series`](connectors/insee_series/) | `series`, `dataflows`, `structures` (généré ; non recopiée, aucune licence) | aucune | 4 : générées | Réponses SDMX-ML (XML) rendues en texte ; barre oblique finale de `/data/{dataflow}/` ; essai : liste de codes des périodicités (valeurs par défaut) |
+| [`insee_metadonnees`](connectors/insee_metadonnees/) | 4 services (généré ; non recopiée, aucune licence) | aucune | 99 : générées ; 6 exclues (réponses décrites par des schémas extérieurs non publiés) | Code officiel géographique et ses filiations à une date ; JSON demandé (`accept`) ; essai : liste des régions |
+| [`webstat`](connectors/webstat/) | `catalog`, `datasets` (généré ; non recopiée, « Copyright Opendatasoft ») | Clé d'API (paramètre `apikey`) | 7 : générées ; 9 exclues (exports) | Portail Opendatasoft de la Banque de France : mêmes réglages que `bodacc` ; essai : liste des jeux de données |
+| [`bdnb`](connectors/bdnb/) | `tables`, `buildings`, `metadata`, `autocomplete` (généré ; non recopiée, aucune licence) | aucune | 53 : générées ; 22 exclues (tuiles, géocodage à clé, tables dépréciées, tables de plus de 64 colonnes) | Tables PostgREST : filtres « opérateur.valeur » en texte (`[inputs] plain`), pages par `limit` et `offset` ; essai : table des fournisseurs |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

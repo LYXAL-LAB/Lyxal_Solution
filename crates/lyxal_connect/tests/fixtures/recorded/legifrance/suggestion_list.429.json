@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "openid"
+  ],
+  "input": {
+    "search_text": "mariage",
+    "supplies": [
+      "JORF",
+      "JURI"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/dila/legifrance/lf-engine-app/suggest",
+    "query": {},
+    "body_json": {
+      "searchText": "mariage",
+      "supplies": [
+        "JORF",
+        "JURI"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

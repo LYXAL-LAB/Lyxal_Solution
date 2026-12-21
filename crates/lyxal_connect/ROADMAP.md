@@ -140,7 +140,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
 « Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
-« Connecteurs du lot C2 ») ; C3 à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+« Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C3 bis
+à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -170,6 +171,38 @@ Compléments du lot C2 :
 * API Carto : pagination `_start` / `_limit` déclarée quand la taille par défaut des pages sera
   documentée.
 
+Compléments du lot C3 :
+
+* Météo-France (reporté) : les descriptions du portail (`portail-api.meteofrance.fr`, 22 API)
+  déclarent des adresses sans hôte (`http:///public/DPObs/v2`), ne décrivent pas les réponses de
+  succès (CSV, JSON, GeoJSON, PNG ou PDF selon `format`) et ne portent pas de licence ; le nom de
+  l'en-tête de la clé d'API n'est pas documenté sans compte (le portail montre un jeton OAuth 2.0
+  d'une heure, `client_credentials` en Basic sur `portail-api.meteofrance.fr/token`). À reprendre
+  à l'ouverture du compte : hôte, en-tête de la clé, formats de réponse.
+* France Travail (reporté) : les descriptions OpenAPI de francetravail.io ne sont servies qu'à
+  une session du portail (`/api-peio/v2/api/<id>/openapi` refusé sans elle) ; aucune copie
+  officielle lisible par machine ailleurs. À reprendre avec un compte.
+* La Poste, Okapi et Colissimo (reporté) : le portail `developer.laposte.fr` ne sert les
+  descriptions qu'à un environnement de projet d'un compte (le catalogue public ne donne que les
+  noms des API). À reprendre avec un compte.
+* Légifrance : adresse de production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`) et point
+  de jeton (`oauth.piste.gouv.fr/api/oauth/token`, `client_credentials`) à confirmer aux essais
+  réels : la description officielle ne déclare que le bac à sable ; bac à sable
+  (`sandbox-api.piste.gouv.fr/dila/legifrance-beta/…`, autre chemin et autre point de jeton).
+* Judilibre : OAuth 2.0 `client_credentials` de PISTE (un point de jeton par environnement :
+  l'adresse de jeton ne suit pas encore l'étiquette `environment`) ; export par lots
+  (`GET /export`, déprécié par la Cour de cassation).
+* INSEE Melodi : filtres par dimension propre à un jeu de données (noms de paramètres libres :
+  fonction propre à écrire), fichiers entiers et CSV (vers `lyxal_storage`).
+* INSEE Métadonnées : six opérations (définition d'un concept, séries et opérations
+  statistiques, indicateur, rapport qualité) dont les réponses renvoient à des schémas extérieurs
+  que le portail ne publie pas ; version 1 de l'API.
+* INSEE Séries chronologiques : lecture du SDMX-ML (XML rendu en texte) en données structurées.
+* BDNB : plans à clé (Open Plus, Expert) et leurs tables ; géocodage (clé) ; tuiles vectorielles ;
+  neuf tables et jointures de plus de 64 colonnes filtrables (`batiment_groupe_complet…`, DPE et
+  audits complets), au-delà du nombre de paramètres de requête d'une opération déclarée.
+* Webstat : exports de fichiers entiers (comme les autres portails Opendatasoft).
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -178,15 +211,13 @@ besoins marqués **CTO** demandent une décision avant la PR du lot ; « à dema
 l'entreprise qui utilise Lyxal obtient elle-même, une fois, avant les essais réels (délais
 d'instruction non publiés sauf mention contraire).
 
-1. **C3 — comptes gratuits** : Légifrance et Judilibre (PISTE, OAuth 2.0 `client_credentials`),
-   INSEE (Melodi, séries, métadonnées ; Sirene du lot C1), Météo-France, France Travail
-   (francetravail.io), La bonne alternance, BDNB, Webstat, La Poste (Okapi, clé `X-Okapi-Key` ;
-   Colissimo), INPI RNE. Génération : rien de neuf, sauf **INPI** (jeton de session obtenu par
-   identifiant et mot de passe, `POST /api/sso/login` : nouveau moyen « session », **CTO**) ;
-   Météo-France : mode exact de la clé à confirmer à l'ouverture du compte. À demander : comptes
-   PISTE, INSEE, Météo-France, France Travail, La bonne alternance, La Poste et INPI (libre
-   service, immédiat), habilitation de l'API Offres d'emploi de France Travail (usage instruit),
-   accès API du RNE à l'INPI.
+1. **C3 bis — INPI RNE** (Registre national des entreprises) : jeton de session obtenu par
+   identifiant et mot de passe (`POST /api/sso/login`) : nouveau moyen « session », plan propre,
+   **CTO**. À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
+   réalisé en partie (README, « Connecteurs du lot C3 ») ; ses reports et compléments sont
+   listés ci-dessus (« Compléments du lot C3 »). À demander pour les essais réels du lot C3 :
+   comptes PISTE (applications Légifrance et Judilibre), La bonne alternance et Webstat (libre
+   service, immédiat).
 2. **C4 — facturation électronique** (réception obligatoire au 2026-09-01, émission des PME au
    2027-09-01) : connecteur générique des plateformes agréées selon XP Z12-013 (document
    téléchargeable gratuitement chez l'AFNOR d'après impots.gouv.fr ; forme des fichiers associés

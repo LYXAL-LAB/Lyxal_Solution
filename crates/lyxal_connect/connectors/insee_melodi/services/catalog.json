@@ -1,0 +1,117 @@
+{
+  "operations": [
+    {
+      "id": "dataset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jeux de données du catalogue",
+        "en": "List the datasets of the catalogue"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalog",
+          "all"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "catalog_dcat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter le catalogue au format DCAT",
+        "en": "Get the catalogue in DCAT format"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalog",
+          "dcat"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dataset_id_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les identifiants des jeux de données",
+        "en": "List dataset identifiers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalog",
+          "ids"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dataset_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter les métadonnées d'un jeu de données",
+        "en": "Get the metadata of a dataset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalog",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

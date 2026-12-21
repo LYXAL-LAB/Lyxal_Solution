@@ -1,0 +1,198 @@
+{
+  "operations": [
+    {
+      "id": "chrono_ping_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Vérifier l'accès au service des versions",
+        "en": "Check access to the version service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "chrono",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "text_version_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un texte (chronologie) sur une période",
+        "en": "List the versions of a text (chronology) over a period"
+      },
+      "input": {
+        "fields": {
+          "date_consult": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "chrono",
+          "textCid"
+        ],
+        "body": {
+          "json": {
+            "dateConsult": "input.date_consult",
+            "endYear": "input.end_year",
+            "startYear": "input.start_year",
+            "textCid": "input.text_cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "text_has_versions_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Vérifier qu'un texte a des versions",
+        "en": "Check whether a text has versions"
+      },
+      "input": {
+        "fields": {
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "chrono",
+          "textCid",
+          "input.text_cid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "text_element_version_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un extrait d'un texte (section ou article)",
+        "en": "List the versions of an excerpt of a text (section or article)"
+      },
+      "input": {
+        "fields": {
+          "element_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "chrono",
+          "textCidAndElementCid"
+        ],
+        "body": {
+          "json": {
+            "elementCid": "input.element_cid",
+            "textCid": "input.text_cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

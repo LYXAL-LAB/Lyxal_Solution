@@ -22,11 +22,13 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ANNUAIRE_ADMINISTRATION,
-    API_CARTO, API_GEO, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX,
-    DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT, INFO_FINANCIERE, INSEE_SIRENE,
-    JOURNAL_OFFICIEL, JOURS_FERIES, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT,
-    PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
+    API_CARTO, API_GEO, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE,
+    DROPBOX, DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT, INFO_FINANCIERE,
+    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
+    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION,
+    OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SHOPIFY, SLACK, STRIPE,
+    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WEBSTAT,
+    WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -129,6 +131,12 @@ const HOSTS: &[&str] = &[
     "data.laposte.fr",
     "mon-entreprise.urssaf.fr",
     "rnb-api.beta.gouv.fr",
+    "api.apprentissage.beta.gouv.fr",
+    "sandbox-api.piste.gouv.fr",
+    "api.piste.gouv.fr",
+    "oauth.piste.gouv.fr",
+    "webstat.banque-france.fr",
+    "api.bdnb.io",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1415,6 +1423,16 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "rnb",
     ],
     &[
+        "la_bonne_alternance",
+        "judilibre",
+        "legifrance",
+        "insee_melodi",
+        "insee_series",
+        "insee_metadonnees",
+        "webstat",
+        "bdnb",
+    ],
+    &[
         "http",
         "test_shop",
         "test_openapi",
@@ -1461,6 +1479,14 @@ fn package(id: &str) -> EmbeddedPackage {
         "data_laposte" => DATA_LAPOSTE,
         "mon_entreprise" => MON_ENTREPRISE,
         "rnb" => RNB,
+        "la_bonne_alternance" => LA_BONNE_ALTERNANCE,
+        "judilibre" => JUDILIBRE,
+        "legifrance" => LEGIFRANCE,
+        "insee_melodi" => INSEE_MELODI,
+        "insee_series" => INSEE_SERIES,
+        "insee_metadonnees" => INSEE_METADONNEES,
+        "webstat" => WEBSTAT,
+        "bdnb" => BDNB,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1548,8 +1574,13 @@ async fn recorded_cases_lot_c2() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c3() {
     replay_group(12).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(13).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

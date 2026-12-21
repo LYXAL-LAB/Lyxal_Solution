@@ -145,6 +145,30 @@ pub const MON_ENTREPRISE: EmbeddedPackage = embedded!("mon_entreprise");
 /// Connecteur du Référentiel national des bâtiments (bâtiments par identifiant RNB, adresse,
 /// parcelle, point ou forme, OGC API Features ; lectures sans compte).
 pub const RNB: EmbeddedPackage = embedded!("rnb");
+/// Connecteur de l'API Apprentissage (La bonne alternance : offres et formations en alternance,
+/// certifications, organismes ; clé d'API en Bearer).
+pub const LA_BONNE_ALTERNANCE: EmbeddedPackage = embedded!("la_bonne_alternance");
+/// Connecteur Judilibre de la Cour de cassation (décisions de justice en accès ouvert ; PISTE,
+/// clé d'API dans l'en-tête KeyId, environnement en étiquette d'adresse).
+pub const JUDILIBRE: EmbeddedPackage = embedded!("judilibre");
+/// Connecteur Légifrance de la DILA (codes, lois, Journal officiel, conventions collectives,
+/// jurisprudence ; PISTE, connexion d'application OAuth 2.0).
+pub const LEGIFRANCE: EmbeddedPackage = embedded!("legifrance");
+/// Connecteur Melodi de l'Insee (catalogue et données des jeux de données, séries par idBank ;
+/// sans compte).
+pub const INSEE_MELODI: EmbeddedPackage = embedded!("insee_melodi");
+/// Connecteur des séries chronologiques de l'Insee (BDM : indices et séries par idBank ou par
+/// regroupement, réponses SDMX-ML en texte ; sans compte).
+pub const INSEE_SERIES: EmbeddedPackage = embedded!("insee_series");
+/// Connecteur des métadonnées de l'Insee (code officiel géographique, nomenclatures, concepts,
+/// structures ; sans compte).
+pub const INSEE_METADONNEES: EmbeddedPackage = embedded!("insee_metadonnees");
+/// Connecteur Webstat de la Banque de France (séries statistiques, portail Opendatasoft ; clé
+/// d'API dans le paramètre apikey).
+pub const WEBSTAT: EmbeddedPackage = embedded!("webstat");
+/// Connecteur de la Base de données nationale des bâtiments du CSTB (API BDNB Open : tables par
+/// groupe de bâtiments, référentiels, métadonnées ; sans compte).
+pub const BDNB: EmbeddedPackage = embedded!("bdnb");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -188,6 +212,14 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     DATA_LAPOSTE,
     MON_ENTREPRISE,
     RNB,
+    LA_BONNE_ALTERNANCE,
+    JUDILIBRE,
+    LEGIFRANCE,
+    INSEE_MELODI,
+    INSEE_SERIES,
+    INSEE_METADONNEES,
+    WEBSTAT,
+    BDNB,
 ];
 
 /// Module `lyxal_connect`.

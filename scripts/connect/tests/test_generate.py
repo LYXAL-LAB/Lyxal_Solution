@@ -491,6 +491,21 @@ class SeveralFiles(unittest.TestCase):
             with self.assertRaises(generate.GenerateError):
                 generate.read_spec(folder)
 
+    def test_operation_server_matching_address_labels_is_not_an_own_base(self):
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base = "https://{environment}.essai.lyxal.test/v1"
+        self.assertIsNone(generator.operation_base({"servers": [{"url": "https://bac-a-sable.essai.lyxal.test/v1"}]}))
+        self.assertEqual(
+            generator.operation_base({"servers": [{"url": "https://ailleurs.lyxal.test/v1"}]}),
+            "https://ailleurs.lyxal.test/v1",
+        )
+        generator.base = "https://api.essai.lyxal.test/v1"
+        self.assertIsNone(generator.operation_base({"servers": [{"url": "https://api.essai.lyxal.test/v2"}]}))
+        self.assertEqual(
+            generator.operation_base({"servers": [{"url": "https://apixessai.lyxal.test"}]}),
+            "https://apixessai.lyxal.test",
+        )
+
     def test_dated_version_segments_are_not_names(self):
         self.assertEqual(generate.derived_name("get", [("lit", "crm"), ("lit", "widgets"), ("lit", "2026-09")]), "crm_widget_list")
         self.assertEqual(generate.derived_name("get", [("lit", "widgets"), ("lit", "2027-03-beta"), ("param", "id")]), "widget_get")
@@ -818,6 +833,49 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
         self.assertEqual(generate.bracket_pairs({"a": {"b": [1, None, True]}, "c": None}), {"a[b][0]": "1", "a[b][2]": "true"})
+
+    def test_form_objects_become_one_query_parameter_per_declared_member(self):
+        # Objet de style form éclaté (lot C3, filtres de Melodi) : sans le réglage, non repris
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "filter", "in": "query", "schema": {"type": "object", "properties": {
+                "GEO": {"type": "string", "maxLength": 40}, "maxResult": {"type": "integer", "minimum": 1},
+                "extra": {"type": "object"}}}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertNotIn("GEO", workspace.operations()["widget_list"]["http"]["query"])
+        finally:
+            workspace.close()
+        # Colonne de date filtrée « opérateur.valeur » ([inputs] plain, BDNB) : format écarté
+        dated = copy.deepcopy(MINIMAL)
+        # « type: date » (Insee) : texte au format date
+        dated["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "date_mutation", "in": "query", "schema": {"type": "string", "format": "date"}},
+            {"name": "dateProjection", "in": "query", "schema": {"type": "date", "example": "1950-01-01"}}]
+        for plain, rule in (("", "date_string"), ('[inputs]\nplain = ["date_mutation"]\n\n', "required_string")):
+            workspace = Workspace(dated, SETTINGS.replace("[test]", plain + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                steps = workspace.operations()["widget_list"]["input"]["fields"]["date_mutation"]["pipeline"]
+                self.assertEqual(steps[0]["rule"], rule)
+                projected = workspace.operations()["widget_list"]["input"]["fields"]["date_projection"]["pipeline"]
+                self.assertEqual(projected, [{"rule": "date_string"}])
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", "[inputs]\nform_objects = true\n\n[test]"))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            listed = workspace.operations()["widget_list"]
+            self.assertEqual(listed["http"]["query"]["GEO"], "input.geo")
+            self.assertEqual(listed["http"]["query"]["maxResult"], "input.max_result")
+            self.assertNotIn("extra", listed["http"]["query"])
+            self.assertNotIn("filter", listed["http"]["query"])
+            self.assertIn("geo", listed["input"]["fields"])
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
 
 
 class LargeApi(unittest.TestCase):

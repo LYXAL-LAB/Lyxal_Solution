@@ -1,0 +1,157 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "openid"
+  ],
+  "input": {
+    "legal_status": [
+      "VIGUEUR",
+      "ABROGE",
+      "VIGUEUR_DIFF"
+    ],
+    "natures": [
+      "LOI",
+      "ORDONNANCE",
+      "DECRET"
+    ],
+    "page_number": 1,
+    "page_size": 10,
+    "second_sort": "PUBLICATION_DATE_ASC",
+    "sort": "PUBLICATION_DATE_ASC"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/dila/legifrance/lf-engine-app/list/loda",
+    "query": {},
+    "body_json": {
+      "legalStatus": [
+        "VIGUEUR",
+        "ABROGE",
+        "VIGUEUR_DIFF"
+      ],
+      "natures": [
+        "LOI",
+        "ORDONNANCE",
+        "DECRET"
+      ],
+      "pageNumber": 1,
+      "pageSize": 10,
+      "secondSort": "PUBLICATION_DATE_ASC",
+      "sort": "PUBLICATION_DATE_ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "executionTime": 1,
+      "legalStatus": {
+        "childs": {
+          "TRIBUNAL_ADMINISTATIF": {
+            "values": {
+              "Bordeaux": 2,
+              "Lille": 8
+            }
+          }
+        },
+        "facetElem": "JURIDICTION_NATURE",
+        "field": "natureJuridiction",
+        "values": {
+          "COURS_COMPTES": 3295,
+          "COURS_APPEL": 35,
+          "TRIBUNAL_ADMINISTATIF": 10
+        }
+      },
+      "natures": {
+        "childs": {
+          "TRIBUNAL_ADMINISTATIF": {
+            "values": {
+              "Bordeaux": 2,
+              "Lille": 8
+            }
+          }
+        },
+        "facetElem": "JURIDICTION_NATURE",
+        "field": "natureJuridiction",
+        "values": {
+          "COURS_COMPTES": 3295,
+          "COURS_APPEL": 35,
+          "TRIBUNAL_ADMINISTATIF": 10
+        }
+      },
+      "results": [
+        {
+          "cid": "JORFTEXT000033279563",
+          "dateDebut": "2021-04-15T16:49:47.707+0000",
+          "dateFin": "2021-04-15T16:49:47.707+0000",
+          "dossiersLegislatifs": [
+            {}
+          ],
+          "etat": "VIGUEUR",
+          "id": "LEGITEXT000033280430",
+          "lastUpdate": "2021-04-15T16:49:47.707+0000",
+          "titre": "Ordonnance n° 2016-1406 du 20 octobre 2016 portant adaptation et simplification de la législation relative à l'Etablissement français du sang et aux activités liées à la transfusion sanguine"
+        }
+      ],
+      "totalResultNumber": 12
+    }
+  },
+  "output": {
+    "executionTime": 1,
+    "legalStatus": {
+      "childs": {
+        "TRIBUNAL_ADMINISTATIF": {
+          "values": {
+            "Bordeaux": 2,
+            "Lille": 8
+          }
+        }
+      },
+      "facetElem": "JURIDICTION_NATURE",
+      "field": "natureJuridiction",
+      "values": {
+        "COURS_COMPTES": 3295,
+        "COURS_APPEL": 35,
+        "TRIBUNAL_ADMINISTATIF": 10
+      }
+    },
+    "natures": {
+      "childs": {
+        "TRIBUNAL_ADMINISTATIF": {
+          "values": {
+            "Bordeaux": 2,
+            "Lille": 8
+          }
+        }
+      },
+      "facetElem": "JURIDICTION_NATURE",
+      "field": "natureJuridiction",
+      "values": {
+        "COURS_COMPTES": 3295,
+        "COURS_APPEL": 35,
+        "TRIBUNAL_ADMINISTATIF": 10
+      }
+    },
+    "results": [
+      {
+        "cid": "JORFTEXT000033279563",
+        "dateDebut": "2021-04-15T16:49:47.707+0000",
+        "dateFin": "2021-04-15T16:49:47.707+0000",
+        "dossiersLegislatifs": [
+          {}
+        ],
+        "etat": "VIGUEUR",
+        "id": "LEGITEXT000033280430",
+        "lastUpdate": "2021-04-15T16:49:47.707+0000",
+        "titre": "Ordonnance n° 2016-1406 du 20 octobre 2016 portant adaptation et simplification de la législation relative à l'Etablissement français du sang et aux activités liées à la transfusion sanguine"
+      }
+    ],
+    "totalResultNumber": 12
+  }
+}

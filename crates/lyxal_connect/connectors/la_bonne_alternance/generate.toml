@@ -1,0 +1,157 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur la_bonne_alternance (lot C3 ;
+# plan §8.1 octies). API Apprentissage (api.apprentissage.beta.gouv.fr : La bonne alternance,
+# offres d'emploi et formations en alternance, certifications, organismes de formation,
+# géographie), générée depuis la description OpenAPI 3.1 publiée par le service, puis relue
+# (plan §6.3).
+#
+# Licence Ouverte 2.0 (Etalab-2.0, déclarée par la description) : description recopiée dans
+# crates/lyxal_connect/specs/la_bonne_alternance/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/la_bonne_alternance
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+
+[connector]
+id = "la_bonne_alternance"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://api.apprentissage.beta.gouv.fr/fr/explorer"
+
+[source]
+path = "../../specs/la_bonne_alternance/openapi.json"
+url = "https://api.apprentissage.beta.gouv.fr/api/swagger.json (version 2f70245, lue le 2026-12-21)"
+download = "https://api.apprentissage.beta.gouv.fr/api/swagger.json"
+license = "Licence Ouverte 2.0 (Etalab-2.0, déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/la_bonne_alternance/LICENSE"
+
+# Clé d'API du compte (api.apprentissage.beta.gouv.fr/compte/profil), envoyée en
+# « Authorization: Bearer <clé> » ; l'environnement (production ou bac à sable) tient au type de
+# la clé, pas à l'adresse. Les habilitations de la description (jobs:write, applications:write,
+# appointments:write) sont accordées à l'organisme du compte, non à la clé : aucune portée
+# contrôlée par la connexion, un refus revient en 403
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+# Téléphone de contact d'une offre : la description l'illustre au format national (« 0199000000 »),
+# que la règle phone du Core (E.164) refuserait : texte, sans règle déduite du nom
+[inputs]
+plain = ["phone"]
+
+[services.map]
+Job = "jobs"
+Training = "trainings"
+Certifications = "certifications"
+Organisms = "organisms"
+Geography = "geography"
+System = "service"
+
+[services.labels.jobs]
+fr = "Offres d'emploi en alternance"
+en = "Apprenticeship job offers"
+
+[services.labels.trainings]
+fr = "Formations en alternance"
+en = "Apprenticeship training courses"
+
+[services.labels.certifications]
+fr = "Certifications professionnelles"
+en = "Professional certifications"
+
+[services.labels.organisms]
+fr = "Organismes de formation"
+en = "Training organizations"
+
+[services.labels.geography]
+fr = "Géographie"
+en = "Geography"
+
+[services.labels.service]
+fr = "Service"
+en = "Service"
+
+# Pages comptées depuis 0 (page_index), taille page_size (100 par défaut, 1 000 au plus)
+[pagination.operations]
+formation_search = { style = "page_number", param = "page_index", size = "input.page_size", start = 0 }
+organisme_list = { style = "page_number", param = "page_index", size = "input.page_size", start = 0 }
+
+# Débit documenté par opération (description) : recherche d'offres 60 appels par minute, export
+# des offres 2 par minute ; 1 par seconde au plus (entier), le reste repris par 429 et
+# Retry-After
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Essai : état du service (aucune entrée). Pas de « qui suis-je » : aucune route ne rend le
+# compte de la clé
+[test]
+operation = "healthcheck_get"
+
+[cases]
+auth = "bearer"
+
+# Nom de la pièce jointe d'une candidature : motif de la description (.docx ou .pdf)
+[cases.input.job_application_create]
+applicant_attachment_name = "cv.pdf"
+
+# Adresse de courriel d'un exemple de la description, remplacée par une adresse fictive
+[cases.replace]
+"jean.dupuis@beta.gouv.fr" = "contact@exemple.test"
+
+[labels_fr]
+job_search = "Rechercher des offres d'emploi en alternance"
+job_offer_create = "Déposer une offre d'emploi en alternance"
+job_offer_update = "Modifier une offre d'emploi en alternance publiée"
+job_offer_get = "Lire une offre d'emploi en alternance"
+job_offer_publishing_get = "Lire l'état de la dernière publication d'une offre"
+job_application_create = "Envoyer une candidature à une offre en alternance"
+job_export_get = "Lire l'adresse de l'export des offres d'emploi"
+certification_list = "Lister les certifications professionnelles (codes CFD et RNCP)"
+commune_search = "Rechercher des communes par code INSEE ou postal"
+departement_list = "Lister les départements"
+mission_locale_list = "Lister les missions locales"
+organisme_search = "Rechercher des organismes de formation par UAI ou SIRET"
+organisme_list = "Lister les organismes de formation en apprentissage"
+formation_search = "Rechercher des formations en alternance"
+formation_appointment_link_list = "Lister les liens de prise de rendez-vous de ses formations"
+formation_get = "Lire une formation en alternance"
+formation_appointment_link_create = "Créer un lien de prise de rendez-vous avec un centre de formation"
+healthcheck_get = "Lire l'état du service"
+
+[labels_en]
+job_search = "Search apprenticeship job offers"
+job_offer_create = "Submit an apprenticeship job offer"
+job_offer_update = "Update a published apprenticeship job offer"
+job_offer_get = "Get an apprenticeship job offer"
+job_offer_publishing_get = "Get the state of the last publishing of an offer"
+job_application_create = "Send an application to an apprenticeship job offer"
+job_export_get = "Get the address of the job offers export"
+certification_list = "List professional certifications (CFD and RNCP codes)"
+commune_search = "Search municipalities by INSEE or postal code"
+departement_list = "List departments"
+mission_locale_list = "List Missions Locales"
+organisme_search = "Search training organizations by UAI or SIRET"
+organisme_list = "List apprenticeship training organizations"
+formation_search = "Search apprenticeship training courses"
+formation_appointment_link_list = "List the appointment links of your training courses"
+formation_get = "Get an apprenticeship training course"
+formation_appointment_link_create = "Create an appointment link with a training center"
+healthcheck_get = "Get the service status"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /certification/v1" = "certification_list"
+"GET /formation/v1/appointment/links" = "formation_appointment_link_list"
+"GET /formation/v1/search" = "formation_search"
+"GET /formation/v1/{id}" = "formation_get"
+"GET /geographie/v1/commune/search" = "commune_search"
+"GET /geographie/v1/departement" = "departement_list"
+"GET /geographie/v1/mission-locale" = "mission_locale_list"
+"GET /healthcheck" = "healthcheck_get"
+"GET /job/v1/export" = "job_export_get"
+"GET /job/v1/offer/{id}" = "job_offer_get"
+"GET /job/v1/offer/{id}/publishing-informations" = "job_offer_publishing_get"
+"GET /job/v1/search" = "job_search"
+"GET /organisme/v1/export" = "organisme_list"
+"GET /organisme/v1/recherche" = "organisme_search"
+"POST /formation/v1/appointment/generate-link" = "formation_appointment_link_create"
+"POST /job/v1/apply" = "job_application_create"
+"POST /job/v1/offer" = "job_offer_create"
+"PUT /job/v1/offer/{id}" = "job_offer_update"

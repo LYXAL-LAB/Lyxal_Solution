@@ -1,0 +1,79 @@
+{
+  "id": "legifrance",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.legifrance.name",
+    "description": "connect.legifrance.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.data.gouv.fr/dataservices/legifrance/",
+  "hosts": {
+    "exact": [
+      "api.piste.gouv.fr",
+      "oauth.piste.gouv.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.piste.gouv.fr/dila/legifrance/lf-engine-app",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://oauth.piste.gouv.fr/api/oauth/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "openid"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "consult_ping_get"
+  },
+  "services": [
+    {
+      "id": "consult",
+      "labels": {
+        "fr": "Consultation des textes",
+        "en": "Text consultation"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes",
+        "en": "Lists"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "suggest",
+      "labels": {
+        "fr": "Suggestions",
+        "en": "Suggestions"
+      }
+    },
+    {
+      "id": "chrono",
+      "labels": {
+        "fr": "Versions des textes",
+        "en": "Text versions"
+      }
+    },
+    {
+      "id": "misc",
+      "labels": {
+        "fr": "Divers",
+        "en": "Miscellaneous"
+      }
+    }
+  ]
+}

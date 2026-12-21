@@ -1,0 +1,358 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur legifrance (lot C3 ; plan
+# §8.1 octies). API Légifrance de la DILA (codes, lois et décrets, Journal officiel, conventions
+# collectives, accords d'entreprise, jurisprudence, CNIL, circulaires, dossiers législatifs :
+# consultation, listes, recherche, suggestions, versions), servie par le portail PISTE, générée
+# depuis la description Swagger 2.0 publiée par api.gouv.fr (dépôt betagouv/api_gouv_swaggers,
+# citée par la fiche data.gouv.fr du service), puis relue (plan §6.3).
+#
+# Licence Ouverte 2.0 (déclarée par la description) : description recopiée dans
+# crates/lyxal_connect/specs/legifrance/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/legifrance
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+#
+# Adresse : la description ne déclare que le bac à sable de PISTE
+# (sandbox-api.piste.gouv.fr/dila/legifrance-beta/lf-engine-app, jeton sandbox-oauth.piste.gouv.fr).
+# Le connecteur vise la production (api.piste.gouv.fr/dila/legifrance/lf-engine-app, jeton
+# oauth.piste.gouv.fr) : hôtes de production de PISTE donnés par la Cour de cassation pour
+# Judilibre (api.piste.gouv.fr), chemin et point de jeton de production à confirmer aux essais
+# réels (portail PISTE injoignable le 2026-12-21 ; README, « Décisions prises au lot C3 »). Le bac
+# à sable (autre hôte, autre chemin, autre point de jeton) est reporté (ROADMAP).
+
+[connector]
+id = "legifrance"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://www.data.gouv.fr/dataservices/legifrance/"
+base_url = "https://api.piste.gouv.fr/dila/legifrance/lf-engine-app"
+
+[source]
+path = "../../specs/legifrance/api-legifrance-v2.json"
+url = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json (version 1.6.2.5, lue le 2026-12-21)"
+download = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json"
+license = "Licence Ouverte 2.0 (déclarée par la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/legifrance/LICENSE"
+
+# Application PISTE (client_credentials) au point de jeton de PISTE, portée openid ; la
+# description déclare les flux implicite et par code du bac à sable, que PISTE ne sert pas aux
+# applications : identifiants de l'application (client_id, client_secret) dans le corps
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://oauth.piste.gouv.fr/api/oauth/token", client_auth = "client_secret_post", default_scopes = ["openid"] },
+]
+
+[services.map]
+"Consult Controller" = "consult"
+"List Controller" = "lists"
+"Search Controller" = "search"
+"Suggest Controller" = "suggest"
+"Chrono Controller" = "chrono"
+"Misc Controller" = "misc"
+
+[services.labels.consult]
+fr = "Consultation des textes"
+en = "Text consultation"
+
+[services.labels.lists]
+fr = "Listes"
+en = "Lists"
+
+[services.labels.search]
+fr = "Recherche"
+en = "Search"
+
+[services.labels.suggest]
+fr = "Suggestions"
+en = "Suggestions"
+
+[services.labels.chrono]
+fr = "Versions des textes"
+en = "Text versions"
+
+[services.labels.misc]
+fr = "Divers"
+en = "Miscellaneous"
+
+# Toutes les consultations, listes, recherches et suggestions se font par POST (critères dans le
+# corps JSON) : lectures
+[effects]
+"POST /chrono/textCid" = "read"
+"POST /chrono/textCidAndElementCid" = "read"
+"POST /consult/acco" = "read"
+"POST /consult/circulaire" = "read"
+"POST /consult/cnil" = "read"
+"POST /consult/code" = "read"
+"POST /consult/code/tableMatieres" = "read"
+"POST /consult/concordanceLinksArticle" = "read"
+"POST /consult/debat" = "read"
+"POST /consult/dossierLegislatif" = "read"
+"POST /consult/eliAndAliasRedirectionTexte" = "read"
+"POST /consult/getArticle" = "read"
+"POST /consult/getArticleByCid" = "read"
+"POST /consult/getArticleWithIdAndNum" = "read"
+"POST /consult/getArticleWithIdEliOrAlias" = "read"
+"POST /consult/getBoccTextPdfMetadata" = "read"
+"POST /consult/getCnilWithAncienId" = "read"
+"POST /consult/getCodeWithAncienId" = "read"
+"POST /consult/getJoWithNor" = "read"
+"POST /consult/getJuriWithAncienId" = "read"
+"POST /consult/getSectionByCid" = "read"
+"POST /consult/getTables" = "read"
+"POST /consult/jorf" = "read"
+"POST /consult/jorfCont" = "read"
+"POST /consult/jorfPart" = "read"
+"POST /consult/juri" = "read"
+"POST /consult/kaliArticle" = "read"
+"POST /consult/kaliCont" = "read"
+"POST /consult/kaliContIdcc" = "read"
+"POST /consult/kaliSection" = "read"
+"POST /consult/kaliText" = "read"
+"POST /consult/lastNJo" = "read"
+"POST /consult/lawDecree" = "read"
+"POST /consult/legiPart" = "read"
+"POST /consult/relatedLinksArticle" = "read"
+"POST /consult/sameNumArticle" = "read"
+"POST /list/bocc" = "read"
+"POST /list/boccTexts" = "read"
+"POST /list/code" = "read"
+"POST /list/conventions" = "read"
+"POST /list/debatsParlementaires" = "read"
+"POST /list/docsAdmins" = "read"
+"POST /list/dossiersLegislatifs" = "read"
+"POST /list/legislatures" = "read"
+"POST /list/loda" = "read"
+"POST /list/questionsEcritesParlementaires" = "read"
+"POST /search" = "read"
+"POST /search/canonicalArticleVersion" = "read"
+"POST /search/canonicalVersion" = "read"
+"POST /search/nearestVersion" = "read"
+"POST /suggest" = "read"
+"POST /suggest/acco" = "read"
+
+# Listes et recherche : corps entier rendu (nombre total de résultats, temps d'exécution, facettes
+# de la recherche). Les listes paginées se parcourent par pageNumber et pageSize, donnés dans le
+# corps de la requête : aucun style de pagination déclaré ne porte le numéro de page dans un
+# corps JSON, la page suivante se demande par l'entrée page_number
+[output.operations]
+text_version_list = {}
+text_element_version_list = {}
+article_version_list = {}
+section_version_list = {}
+annual_table_list = {}
+jorf_summary_list = {}
+jorf_latest_list = {}
+bocc_list = {}
+bocc_text_list = {}
+code_list = {}
+collective_agreement_list = {}
+parliamentary_debate_list = {}
+administrative_document_list = {}
+legislative_file_list = {}
+legislature_list = {}
+law_decree_list = {}
+parliamentary_written_question_list = {}
+dates_without_jo_list = {}
+years_without_table_list = {}
+document_search = {}
+canonical_article_version_list = {}
+
+# Essai : ping du service de consultation (aucune entrée, réponse « pong » en texte). Pas de
+# « qui suis-je » : aucune route ne rend l'application PISTE du jeton
+[test]
+operation = "consult_ping_get"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Années d'un filtre : liste de textes selon le schéma, illustrée par des nombres
+[cases.input.administrative_document_list]
+years = ["2016", "2017"]
+
+[labels_fr]
+company_agreement_get = "Lire un accord d'entreprise"
+circular_get = "Lire une circulaire"
+cnil_text_get = "Lire un texte du fonds CNIL"
+cnil_text_by_former_id_get = "Lire un texte CNIL par son ancien identifiant"
+code_get = "Lire le contenu d'un code à une date"
+code_table_of_contents_get = "Lire la table des matières d'un code"
+code_by_former_id_get = "Lire un code par son ancien identifiant"
+legi_text_get = "Lire un texte du fonds LEGI à une date de vigueur"
+law_decree_get = "Lire une loi, une ordonnance, un décret ou un arrêté (LODA)"
+article_get = "Lire un article par son identifiant"
+article_version_list = "Lister les versions d'un article par son identifiant commun"
+article_by_text_and_number_get = "Lire un article par l'identifiant de son texte et son numéro"
+article_by_eli_get = "Lire un article par son identifiant ELI ou son alias"
+article_same_number_list = "Lister les articles ayant porté le même numéro"
+article_concordance_link_list = "Lister les liens de concordance d'un article"
+article_related_link_list = "Lister les liens relatifs d'un article"
+section_version_list = "Lister les versions d'une section par son identifiant commun"
+annual_table_list = "Lister les tables annuelles du Journal officiel d'une période"
+jorf_text_get = "Lire un texte du Journal officiel"
+jorf_text_by_part_get = "Lire un texte du Journal officiel depuis l'une de ses sections ou l'un de ses articles"
+jorf_summary_list = "Lister les sommaires du Journal officiel"
+jorf_text_by_nor_get = "Lire un texte du Journal officiel par son numéro NOR"
+jorf_latest_list = "Lister les derniers Journaux officiels"
+jorf_text_by_eli_get = "Lire un texte du Journal officiel par son identifiant ELI ou son alias"
+case_law_get = "Lire une décision de jurisprudence (fonds JURI)"
+case_law_by_former_id_get = "Lire une décision de jurisprudence par son ancien identifiant"
+collective_agreement_text_get = "Lire un texte de convention collective"
+collective_agreement_by_article_get = "Lire une convention collective depuis l'un de ses articles"
+collective_agreement_by_section_get = "Lire une convention collective depuis l'une de ses sections"
+collective_agreement_container_get = "Lire le conteneur d'une convention collective par son identifiant"
+collective_agreement_container_by_idcc_get = "Lire le conteneur d'une convention collective par son numéro IDCC"
+bocc_text_pdf_metadata_get = "Lire les métadonnées du PDF d'un texte du bulletin officiel des conventions collectives"
+legislative_file_get = "Lire un dossier législatif"
+parliamentary_debate_get = "Lire un débat parlementaire"
+consult_ping_get = "Vérifier l'accès au service de consultation"
+code_list = "Lister les codes"
+law_decree_list = "Lister les lois, ordonnances, décrets et arrêtés (LODA)"
+collective_agreement_list = "Lister les conventions collectives"
+bocc_list = "Lister les bulletins officiels des conventions collectives"
+bocc_text_list = "Lister les textes des bulletins officiels des conventions collectives"
+administrative_document_list = "Lister les documents administratifs"
+legislative_file_list = "Lister les dossiers législatifs d'une législature"
+legislature_list = "Lister les législatures"
+parliamentary_debate_list = "Lister les débats parlementaires"
+parliamentary_written_question_list = "Lister les questions écrites parlementaires"
+list_ping_get = "Vérifier l'accès au service de listes"
+document_search = "Rechercher des documents dans un fonds (codes, lois, Journal officiel, conventions, jurisprudence…)"
+canonical_version_get = "Lire la version canonique d'un texte à une date"
+canonical_article_version_list = "Lister les versions canoniques d'un article"
+nearest_version_get = "Lire la version d'un texte la plus proche d'une date"
+search_ping_get = "Vérifier l'accès au service de recherche"
+suggestion_list = "Lister les suggestions de résultats d'une recherche"
+company_agreement_suggestion_list = "Lister les suggestions de SIRET et de raisons sociales pour les accords d'entreprise"
+suggest_ping_get = "Vérifier l'accès au service de suggestions"
+text_version_list = "Lister les versions d'un texte (chronologie) sur une période"
+text_element_version_list = "Lister les versions d'un extrait d'un texte (section ou article)"
+text_has_versions_get = "Vérifier qu'un texte a des versions"
+chrono_ping_get = "Vérifier l'accès au service des versions"
+deployment_information_get = "Lire les informations de déploiement et de version du service"
+dates_without_jo_list = "Lister les dates sans Journal officiel"
+years_without_table_list = "Lister les années sans table annuelle"
+
+[labels_en]
+company_agreement_get = "Get a company agreement"
+circular_get = "Get a circular"
+cnil_text_get = "Get a text of the CNIL collection"
+cnil_text_by_former_id_get = "Get a CNIL text by its former identifier"
+code_get = "Get the content of a code at a date"
+code_table_of_contents_get = "Get the table of contents of a code"
+code_by_former_id_get = "Get a code by its former identifier"
+legi_text_get = "Get a text of the LEGI collection at an effective date"
+law_decree_get = "Get a law, ordinance, decree or order (LODA)"
+article_get = "Get an article by its identifier"
+article_version_list = "List the versions of an article by its common identifier"
+article_by_text_and_number_get = "Get an article by its text identifier and its number"
+article_by_eli_get = "Get an article by its ELI identifier or alias"
+article_same_number_list = "List the articles that had the same number"
+article_concordance_link_list = "List the concordance links of an article"
+article_related_link_list = "List the related links of an article"
+section_version_list = "List the versions of a section by its common identifier"
+annual_table_list = "List the annual tables of the Journal officiel for a period"
+jorf_text_get = "Get a text of the Journal officiel"
+jorf_text_by_part_get = "Get a text of the Journal officiel from one of its sections or articles"
+jorf_summary_list = "List the summaries of the Journal officiel"
+jorf_text_by_nor_get = "Get a text of the Journal officiel by its NOR number"
+jorf_latest_list = "List the latest issues of the Journal officiel"
+jorf_text_by_eli_get = "Get a text of the Journal officiel by its ELI identifier or alias"
+case_law_get = "Get a case law decision (JURI collection)"
+case_law_by_former_id_get = "Get a case law decision by its former identifier"
+collective_agreement_text_get = "Get a collective agreement text"
+collective_agreement_by_article_get = "Get a collective agreement from one of its articles"
+collective_agreement_by_section_get = "Get a collective agreement from one of its sections"
+collective_agreement_container_get = "Get a collective agreement container by its identifier"
+collective_agreement_container_by_idcc_get = "Get a collective agreement container by its IDCC number"
+bocc_text_pdf_metadata_get = "Get the PDF metadata of a text of the official bulletin of collective agreements"
+legislative_file_get = "Get a legislative file"
+parliamentary_debate_get = "Get a parliamentary debate"
+consult_ping_get = "Check access to the consultation service"
+code_list = "List codes"
+law_decree_list = "List laws, ordinances, decrees and orders (LODA)"
+collective_agreement_list = "List collective agreements"
+bocc_list = "List the official bulletins of collective agreements"
+bocc_text_list = "List the texts of the official bulletins of collective agreements"
+administrative_document_list = "List administrative documents"
+legislative_file_list = "List the legislative files of a legislature"
+legislature_list = "List legislatures"
+parliamentary_debate_list = "List parliamentary debates"
+parliamentary_written_question_list = "List parliamentary written questions"
+list_ping_get = "Check access to the list service"
+document_search = "Search documents in a collection (codes, laws, Journal officiel, agreements, case law…)"
+canonical_version_get = "Get the canonical version of a text at a date"
+canonical_article_version_list = "List the canonical versions of an article"
+nearest_version_get = "Get the version of a text nearest to a date"
+search_ping_get = "Check access to the search service"
+suggestion_list = "List the result suggestions for a search"
+company_agreement_suggestion_list = "List SIRET and company name suggestions for company agreements"
+suggest_ping_get = "Check access to the suggestion service"
+text_version_list = "List the versions of a text (chronology) over a period"
+text_element_version_list = "List the versions of an excerpt of a text (section or article)"
+text_has_versions_get = "Check whether a text has versions"
+chrono_ping_get = "Check access to the version service"
+deployment_information_get = "Get the deployment and version information of the service"
+dates_without_jo_list = "List the dates without a Journal officiel"
+years_without_table_list = "List the years without an annual table"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /chrono/ping" = "chrono_ping_get"
+"GET /chrono/textCid/{textCid}" = "text_has_versions_get"
+"GET /consult/ping" = "consult_ping_get"
+"GET /list/ping" = "list_ping_get"
+"GET /misc/commitId" = "deployment_information_get"
+"GET /misc/datesWithoutJo" = "dates_without_jo_list"
+"GET /misc/yearsWithoutTable" = "years_without_table_list"
+"GET /search/ping" = "search_ping_get"
+"GET /suggest/ping" = "suggest_ping_get"
+"POST /chrono/textCid" = "text_version_list"
+"POST /chrono/textCidAndElementCid" = "text_element_version_list"
+"POST /consult/acco" = "company_agreement_get"
+"POST /consult/circulaire" = "circular_get"
+"POST /consult/cnil" = "cnil_text_get"
+"POST /consult/code" = "code_get"
+"POST /consult/code/tableMatieres" = "code_table_of_contents_get"
+"POST /consult/concordanceLinksArticle" = "article_concordance_link_list"
+"POST /consult/debat" = "parliamentary_debate_get"
+"POST /consult/dossierLegislatif" = "legislative_file_get"
+"POST /consult/eliAndAliasRedirectionTexte" = "jorf_text_by_eli_get"
+"POST /consult/getArticle" = "article_get"
+"POST /consult/getArticleByCid" = "article_version_list"
+"POST /consult/getArticleWithIdAndNum" = "article_by_text_and_number_get"
+"POST /consult/getArticleWithIdEliOrAlias" = "article_by_eli_get"
+"POST /consult/getBoccTextPdfMetadata" = "bocc_text_pdf_metadata_get"
+"POST /consult/getCnilWithAncienId" = "cnil_text_by_former_id_get"
+"POST /consult/getCodeWithAncienId" = "code_by_former_id_get"
+"POST /consult/getJoWithNor" = "jorf_text_by_nor_get"
+"POST /consult/getJuriWithAncienId" = "case_law_by_former_id_get"
+"POST /consult/getSectionByCid" = "section_version_list"
+"POST /consult/getTables" = "annual_table_list"
+"POST /consult/jorf" = "jorf_text_get"
+"POST /consult/jorfCont" = "jorf_summary_list"
+"POST /consult/jorfPart" = "jorf_text_by_part_get"
+"POST /consult/juri" = "case_law_get"
+"POST /consult/kaliArticle" = "collective_agreement_by_article_get"
+"POST /consult/kaliCont" = "collective_agreement_container_get"
+"POST /consult/kaliContIdcc" = "collective_agreement_container_by_idcc_get"
+"POST /consult/kaliSection" = "collective_agreement_by_section_get"
+"POST /consult/kaliText" = "collective_agreement_text_get"
+"POST /consult/lastNJo" = "jorf_latest_list"
+"POST /consult/lawDecree" = "law_decree_get"
+"POST /consult/legiPart" = "legi_text_get"
+"POST /consult/relatedLinksArticle" = "article_related_link_list"
+"POST /consult/sameNumArticle" = "article_same_number_list"
+"POST /list/bocc" = "bocc_list"
+"POST /list/boccTexts" = "bocc_text_list"
+"POST /list/code" = "code_list"
+"POST /list/conventions" = "collective_agreement_list"
+"POST /list/debatsParlementaires" = "parliamentary_debate_list"
+"POST /list/docsAdmins" = "administrative_document_list"
+"POST /list/dossiersLegislatifs" = "legislative_file_list"
+"POST /list/legislatures" = "legislature_list"
+"POST /list/loda" = "law_decree_list"
+"POST /list/questionsEcritesParlementaires" = "parliamentary_written_question_list"
+"POST /search" = "document_search"
+"POST /search/canonicalArticleVersion" = "canonical_article_version_list"
+"POST /search/canonicalVersion" = "canonical_version_get"
+"POST /search/nearestVersion" = "nearest_version_get"
+"POST /suggest" = "suggestion_list"
+"POST /suggest/acco" = "company_agreement_suggestion_list"

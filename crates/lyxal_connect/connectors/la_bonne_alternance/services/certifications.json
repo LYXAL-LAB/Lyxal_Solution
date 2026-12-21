@@ -1,0 +1,65 @@
+{
+  "operations": [
+    {
+      "id": "certification_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les certifications professionnelles (codes CFD et RNCP)",
+        "en": "List professional certifications (CFD and RNCP codes)"
+      },
+      "input": {
+        "fields": {
+          "identifiant_cfd": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Z0-9]{3}\\d{3}[A-Z0-9]{2}|null)?$"
+                }
+              }
+            ]
+          },
+          "identifiant_rncp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(RNCP\\d{3,5}|null)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "certification",
+          "v1"
+        ],
+        "query": {
+          "identifiant.cfd": "input.identifiant_cfd",
+          "identifiant.rncp": "input.identifiant_rncp"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

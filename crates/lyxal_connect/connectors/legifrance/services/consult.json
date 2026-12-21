@@ -1,0 +1,1923 @@
+{
+  "operations": [
+    {
+      "id": "company_agreement_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un accord d'entreprise",
+        "en": "Get a company agreement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "acco"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "searchedString": "input.searched_string"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "circular_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une circulaire",
+        "en": "Get a circular"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "circulaire"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "searchedString": "input.searched_string"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cnil_text_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du fonds CNIL",
+        "en": "Get a text of the CNIL collection"
+      },
+      "input": {
+        "fields": {
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "cnil"
+        ],
+        "body": {
+          "json": {
+            "searchedString": "input.searched_string",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire le contenu d'un code à une date",
+        "en": "Get the content of a code at a date"
+      },
+      "input": {
+        "fields": {
+          "abrogated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_suggest": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sct_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "code"
+        ],
+        "body": {
+          "json": {
+            "abrogated": "input.abrogated",
+            "date": "input.date",
+            "fromSuggest": "input.from_suggest",
+            "sctCid": "input.sct_cid",
+            "searchedString": "input.searched_string",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_table_of_contents_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire la table des matières d'un code",
+        "en": "Get the table of contents of a code"
+      },
+      "input": {
+        "fields": {
+          "abrogated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sct_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "code",
+          "tableMatieres"
+        ],
+        "body": {
+          "json": {
+            "abrogated": "input.abrogated",
+            "date": "input.date",
+            "sctCid": "input.sct_cid",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_concordance_link_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les liens de concordance d'un article",
+        "en": "List the concordance links of an article"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "concordanceLinksArticle"
+        ],
+        "body": {
+          "json": {
+            "articleId": "input.article_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "parliamentary_debate_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un débat parlementaire",
+        "en": "Get a parliamentary debate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "debat"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legislative_file_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un dossier législatif",
+        "en": "Get a legislative file"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "dossierLegislatif"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_text_by_eli_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du Journal officiel par son identifiant ELI ou son alias",
+        "en": "Get a text of the Journal officiel by its ELI identifier or alias"
+      },
+      "input": {
+        "fields": {
+          "id_eli_or_alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "eliAndAliasRedirectionTexte"
+        ],
+        "body": {
+          "json": {
+            "idEliOrAlias": "input.id_eli_or_alias"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un article par son identifiant",
+        "en": "Get an article by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getArticle"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_version_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un article par son identifiant commun",
+        "en": "List the versions of an article by its common identifier"
+      },
+      "input": {
+        "fields": {
+          "cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getArticleByCid"
+        ],
+        "body": {
+          "json": {
+            "cid": "input.cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_by_text_and_number_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un article par l'identifiant de son texte et son numéro",
+        "en": "Get an article by its text identifier and its number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "num": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getArticleWithIdAndNum"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "num": "input.num"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_by_eli_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un article par son identifiant ELI ou son alias",
+        "en": "Get an article by its ELI identifier or alias"
+      },
+      "input": {
+        "fields": {
+          "id_eli_or_alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getArticleWithIdEliOrAlias"
+        ],
+        "body": {
+          "json": {
+            "idEliOrAlias": "input.id_eli_or_alias"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bocc_text_pdf_metadata_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées du PDF d'un texte du bulletin officiel des conventions collectives",
+        "en": "Get the PDF metadata of a text of the official bulletin of collective agreements"
+      },
+      "input": {
+        "fields": {
+          "for_global_bocc": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getBoccTextPdfMetadata"
+        ],
+        "body": {
+          "json": {
+            "forGlobalBocc": "input.for_global_bocc",
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cnil_text_by_former_id_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte CNIL par son ancien identifiant",
+        "en": "Get a CNIL text by its former identifier"
+      },
+      "input": {
+        "fields": {
+          "ancien_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getCnilWithAncienId"
+        ],
+        "body": {
+          "json": {
+            "ancienId": "input.ancien_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "code_by_former_id_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un code par son ancien identifiant",
+        "en": "Get a code by its former identifier"
+      },
+      "input": {
+        "fields": {
+          "ancien_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getCodeWithAncienId"
+        ],
+        "body": {
+          "json": {
+            "ancienId": "input.ancien_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_text_by_nor_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du Journal officiel par son numéro NOR",
+        "en": "Get a text of the Journal officiel by its NOR number"
+      },
+      "input": {
+        "fields": {
+          "nor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getJoWithNor"
+        ],
+        "body": {
+          "json": {
+            "nor": "input.nor"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "case_law_by_former_id_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une décision de jurisprudence par son ancien identifiant",
+        "en": "Get a case law decision by its former identifier"
+      },
+      "input": {
+        "fields": {
+          "ancien_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getJuriWithAncienId"
+        ],
+        "body": {
+          "json": {
+            "ancienId": "input.ancien_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "section_version_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'une section par son identifiant commun",
+        "en": "List the versions of a section by its common identifier"
+      },
+      "input": {
+        "fields": {
+          "cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getSectionByCid"
+        ],
+        "body": {
+          "json": {
+            "cid": "input.cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "annual_table_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les tables annuelles du Journal officiel d'une période",
+        "en": "List the annual tables of the Journal officiel for a period"
+      },
+      "input": {
+        "fields": {
+          "end_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "getTables"
+        ],
+        "body": {
+          "json": {
+            "endYear": "input.end_year",
+            "startYear": "input.start_year"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_text_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du Journal officiel",
+        "en": "Get a text of the Journal officiel"
+      },
+      "input": {
+        "fields": {
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "jorf"
+        ],
+        "body": {
+          "json": {
+            "searchedString": "input.searched_string",
+            "textCid": "input.text_cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_summary_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les sommaires du Journal officiel",
+        "en": "List the summaries of the Journal officiel"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dayOfMonth": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "month": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "year": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "highlight_activated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "num": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dayOfMonth": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "month": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "year": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "jorfCont"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "end": "input.end",
+            "highlightActivated": "input.highlight_activated",
+            "id": "input.id",
+            "num": "input.num",
+            "pageNumber": "input.page_number",
+            "pageSize": "input.page_size",
+            "searchText": "input.search_text",
+            "start": "input.start"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_text_by_part_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du Journal officiel depuis l'une de ses sections ou l'un de ses articles",
+        "en": "Get a text of the Journal officiel from one of its sections or articles"
+      },
+      "input": {
+        "fields": {
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "jorfPart"
+        ],
+        "body": {
+          "json": {
+            "searchedString": "input.searched_string",
+            "textCid": "input.text_cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "case_law_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une décision de jurisprudence (fonds JURI)",
+        "en": "Get a case law decision (JURI collection)"
+      },
+      "input": {
+        "fields": {
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "juri"
+        ],
+        "body": {
+          "json": {
+            "searchedString": "input.searched_string",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_by_article_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une convention collective depuis l'un de ses articles",
+        "en": "Get a collective agreement from one of its articles"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "kaliArticle"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_container_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire le conteneur d'une convention collective par son identifiant",
+        "en": "Get a collective agreement container by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "kaliCont"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "searchedString": "input.searched_string"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_container_by_idcc_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire le conteneur d'une convention collective par son numéro IDCC",
+        "en": "Get a collective agreement container by its IDCC number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "kaliContIdcc"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_by_section_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une convention collective depuis l'une de ses sections",
+        "en": "Get a collective agreement from one of its sections"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "kaliSection"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "collective_agreement_text_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte de convention collective",
+        "en": "Get a collective agreement text"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "kaliText"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "searchedString": "input.searched_string"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jorf_latest_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les derniers Journaux officiels",
+        "en": "List the latest issues of the Journal officiel"
+      },
+      "input": {
+        "fields": {
+          "nb_element": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "lastNJo"
+        ],
+        "body": {
+          "json": {
+            "nbElement": "input.nb_element"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "law_decree_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une loi, une ordonnance, un décret ou un arrêté (LODA)",
+        "en": "Get a law, ordinance, decree or order (LODA)"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_suggest": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "lawDecree"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "fromSuggest": "input.from_suggest",
+            "searchedString": "input.searched_string",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "legi_text_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire un texte du fonds LEGI à une date de vigueur",
+        "en": "Get a text of the LEGI collection at an effective date"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searched_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "legiPart"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "searchedString": "input.searched_string",
+            "textId": "input.text_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consult_ping_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Vérifier l'accès au service de consultation",
+        "en": "Check access to the consultation service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consult",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_related_link_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les liens relatifs d'un article",
+        "en": "List the related links of an article"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "relatedLinksArticle"
+        ],
+        "body": {
+          "json": {
+            "articleId": "input.article_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "article_same_number_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les articles ayant porté le même numéro",
+        "en": "List the articles that had the same number"
+      },
+      "input": {
+        "fields": {
+          "article_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "article_num": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text_cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consult",
+          "sameNumArticle"
+        ],
+        "body": {
+          "json": {
+            "articleCid": "input.article_cid",
+            "articleNum": "input.article_num",
+            "date": "input.date",
+            "textCid": "input.text_cid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

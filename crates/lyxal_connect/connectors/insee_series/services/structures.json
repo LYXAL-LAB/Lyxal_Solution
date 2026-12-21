@@ -1,0 +1,130 @@
+{
+  "operations": [
+    {
+      "id": "structure_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter des métadonnées structurelles",
+        "en": "Get structural metadata"
+      },
+      "input": {
+        "fields": {
+          "ressource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dataflow",
+                    "datastructure",
+                    "conceptscheme",
+                    "codelist",
+                    "categoryscheme"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "codelist"
+          },
+          "identifiant": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "default": "CL_PERIODICITE"
+          },
+          "start_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_n_observations": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "last_n_observations": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "include_history": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "input.ressource",
+          "FR1",
+          "input.identifiant"
+        ],
+        "query": {
+          "startPeriod": "input.start_period",
+          "endPeriod": "input.end_period",
+          "firstNObservations": "input.first_n_observations",
+          "lastNObservations": "input.last_n_observations",
+          "includeHistory": "input.include_history",
+          "updatedAfter": "input.updated_after"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

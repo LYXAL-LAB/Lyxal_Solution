@@ -1,0 +1,56 @@
+{
+  "id": "judilibre",
+  "version": "0.1.1",
+  "labels": {
+    "name": "connect.judilibre.name",
+    "description": "connect.judilibre.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://github.com/Cour-de-cassation/judilibre-search",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "piste.gouv.fr"
+    ]
+  },
+  "base_url": "https://{environment}.piste.gouv.fr/cassation/judilibre/v1.0",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "api",
+              "sandbox-api"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "keyid"
+    }
+  ],
+  "test": {
+    "operation": "healthcheck_get"
+  },
+  "services": [
+    {
+      "id": "decisions",
+      "labels": {
+        "fr": "Décisions de justice",
+        "en": "Court decisions"
+      }
+    }
+  ]
+}

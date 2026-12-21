@@ -724,6 +724,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "annuaire_administration",
             "api_carto",
             "api_geo",
+            "bdnb",
             "boamp",
             "bodacc",
             "brevo",
@@ -738,9 +739,15 @@ async fn connectors_are_hosted_and_served_through_http() {
             "http",
             "hubspot",
             "info_financiere",
+            "insee_melodi",
+            "insee_metadonnees",
+            "insee_series",
             "insee_sirene",
             "journal_officiel",
             "jours_feries",
+            "judilibre",
+            "la_bonne_alternance",
+            "legifrance",
             "lucca",
             "microsoft",
             "mon_entreprise",
@@ -755,8 +762,9 @@ async fn connectors_are_hosted_and_served_through_http() {
             "slack",
             "stripe",
             "webhook",
+            "webstat",
             "whatsapp",
-            "yousign"
+            "yousign",
         ]
     );
     let mut response = client

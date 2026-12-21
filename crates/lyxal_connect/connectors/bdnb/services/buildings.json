@@ -1,0 +1,77 @@
+{
+  "operations": [
+    {
+      "id": "batiment_groupe_complet_bbox_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de bâtiments d'une emprise géographique",
+        "en": "List the building groups of a bounding box"
+      },
+      "input": {
+        "fields": {
+          "xmin": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "ymin": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "xmax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "ymax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "srid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "donnees",
+          "batiment_groupe_complet",
+          "bbox"
+        ],
+        "query": {
+          "xmin": "input.xmin",
+          "ymin": "input.ymin",
+          "xmax": "input.xmax",
+          "ymax": "input.ymax",
+          "srid": "input.srid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

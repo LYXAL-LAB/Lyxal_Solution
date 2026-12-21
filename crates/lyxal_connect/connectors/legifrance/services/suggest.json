@@ -1,0 +1,166 @@
+{
+  "operations": [
+    {
+      "id": "suggestion_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les suggestions de résultats d'une recherche",
+        "en": "List the result suggestions for a search"
+      },
+      "input": {
+        "fields": {
+          "search_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "supplies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ALL",
+                          "ALL_SUGGEST",
+                          "LODA_LIST",
+                          "CODE_LIST",
+                          "CODE_RELEASE_DATE",
+                          "CODE_RELEASE_DATE_SUGGEST",
+                          "CODE_LEGAL_STATUS",
+                          "LODA_RELEASE_DATE",
+                          "LODA_RELEASE_DATE_SUGGEST",
+                          "LODA_LEGAL_STATUS",
+                          "KALI",
+                          "KALI_TEXT",
+                          "CONSTIT",
+                          "CETAT",
+                          "JURI",
+                          "JORF",
+                          "JORF_SUGGEST",
+                          "CNIL",
+                          "ARTICLE",
+                          "CIRC",
+                          "ACCO",
+                          "PDF"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "suggest"
+        ],
+        "body": {
+          "json": {
+            "searchText": "input.search_text",
+            "supplies": "input.supplies"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_agreement_suggestion_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les suggestions de SIRET et de raisons sociales pour les accords d'entreprise",
+        "en": "List SIRET and company name suggestions for company agreements"
+      },
+      "input": {
+        "fields": {
+          "search_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "suggest",
+          "acco"
+        ],
+        "body": {
+          "json": {
+            "searchText": "input.search_text"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "suggest_ping_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Vérifier l'accès au service de suggestions",
+        "en": "Check access to the suggestion service"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "suggest",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

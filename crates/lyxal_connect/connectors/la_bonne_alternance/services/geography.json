@@ -1,0 +1,135 @@
+{
+  "operations": [
+    {
+      "id": "commune_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des communes par code INSEE ou postal",
+        "en": "Search municipalities by INSEE or postal code"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{5}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geographie",
+          "v1",
+          "commune",
+          "search"
+        ],
+        "query": {
+          "code": "input.code"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "departement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les départements",
+        "en": "List departments"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geographie",
+          "v1",
+          "departement"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mission_locale_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les missions locales",
+        "en": "List Missions Locales"
+      },
+      "input": {
+        "fields": {
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -90,
+                  "max_value": 90
+                }
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": -180,
+                  "max_value": 180
+                }
+              }
+            ]
+          },
+          "radius": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "geographie",
+          "v1",
+          "mission-locale"
+        ],
+        "query": {
+          "latitude": "input.latitude",
+          "longitude": "input.longitude",
+          "radius": "input.radius"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

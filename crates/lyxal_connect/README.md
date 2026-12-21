@@ -1271,6 +1271,55 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C3 : comptes gratuits
+
+Huit connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par
+chaque service, lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`.
+Aucun compte n'a été créé et aucune API appelée avec une clé : les essais réels viennent à
+l'étape finale. Un cas enregistré par opération (plus un `404` et un `429` par service), rejoué
+par `tests/it/execute.rs` (`recorded_cases_lot_c3`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français et anglais écrits à la
+relecture (un à un, ou par gabarit pour les familles régulières : territoires du code officiel
+géographique, tables de la BDNB) ; noms et descriptions dans `seeds/connect_i18n.surql`. Chaque
+connecteur a une opération d'essai appelable sans entrée.
+
+| Connecteur | Description et licence | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `la_bonne_alternance` | OpenAPI 3.1 de l'API Apprentissage, Licence Ouverte 2.0 : recopiée avec sa licence dans `specs/la_bonne_alternance/` | clé d'API du compte en `Bearer` | 18 dans 6 services (offres, formations, certifications, organismes, géographie, service) | Catégorie `hr` ; pages comptées depuis 0 (`page_index`) ; habilitations d'écriture accordées à l'organisme, non contrôlées par la connexion ; adresse électronique d'exemple remplacée (`[cases.replace]`) ; 1 appel par seconde |
+| `judilibre` | OpenAPI 3.0 de la Cour de cassation (`judilibre-search`), sans licence : non recopiée, `[source] download` et empreinte | clé d'API PISTE, en-tête `KeyId` | 7 dans `decisions` ; 1 exclue (export déprécié) | Environnement PISTE en étiquette d'adresse `environment` (`api`, `sandbox-api`, source `config`), écrite à la main dans `connector.json` et gardée par la régénération ; recherche par pages comptées depuis 0 |
+| `legifrance` | Swagger 2.0 de la DILA (copie d'api.gouv.fr, citée par data.gouv.fr), Licence Ouverte 2.0 : recopiée dans `specs/legifrance/` | application PISTE, OAuth 2.0 `client_credentials` (`client_secret_post`, portée `openid`) | 61 dans 6 services (consultation, listes, recherche, suggestions, versions, divers) | 52 lectures en `POST` à corps JSON (`[effects]`) ; corps entier rendu pour les listes et recherches ; **adresse de production et point de jeton à confirmer aux essais réels** (la description ne déclare que le bac à sable) |
+| `insee_melodi` | OpenAPI 3.0 du portail des API de l'Insee, Licence Ouverte 2.0 : recopiée dans `specs/insee_melodi/` | aucune (plan « libre ») | 13 dans `data`, `catalog`, `references` ; 2 exclues (CSV sans pagination, fichiers entiers) | Filtres `GEO` et `maxResult` (`[inputs] form_objects`) ; page suivante par l'adresse `paging.next` ; JSON demandé (`accept`) ; 20 appels par seconde |
+| `insee_series` | OpenAPI 3.0 du portail (BDM), sans licence : non recopiée | aucune (plan « Api BDM ») | 4 dans `series`, `dataflows`, `structures` | Réponses SDMX-ML (XML) rendues en texte ; cas enregistrés à corps fictif tiré du schéma ; barre oblique finale de `/data/{dataflow}/` ; nombres d'observations en entiers ; essai : liste de codes `CL_PERIODICITE` par défaut ; 1 appel par seconde |
+| `insee_metadonnees` | OpenAPI 3.1 du portail (API Métadonnées V2), sans licence : non recopiée | aucune (plan « Public ») | 99 dans `geography` (90), `structures`, `concepts`, `classifications` ; 6 exclues (réponses décrites par des schémas extérieurs non publiés) | Code officiel géographique : 20 types de territoires, leurs prédécesseurs, successeurs, projections, ascendants et descendants à une date ; motifs des codes repris de la description |
+| `webstat` | Description de l'API Explore v2.1 d'Opendatasoft publiée par le portail, « Copyright Opendatasoft » : non recopiée | clé d'API, paramètre `apikey` | 7 dans `catalog`, `datasets` ; 9 exclues (exports) | Mêmes réglages que les portails Opendatasoft du lot C2 |
+| `bdnb` | OpenAPI 3.0 de l'API BDNB Open (portail Gravitee de la BDNB), sans licence : non recopiée | aucune (plan « Open ») | 53 dans `tables`, `buildings`, `metadata`, `autocomplete` ; 22 exclues (7 tuiles, géocodage à clé, 5 tables dépréciées, 9 tables de plus de 64 colonnes) | Tables PostgREST : chaque colonne est un filtre « opérateur.valeur » en texte (`[inputs] plain` pour les SIREN, SIRET et dates) ; pages par `limit` et `offset` (compté depuis 0) ; 2 appels par seconde |
+
+Générateur (CONNECTORS.md §11) : `[inputs] form_objects` (paramètre de requête objet de style
+`form` éclaté : une entrée par membre simple déclaré, au nom du membre) ; format de date écarté
+pour les noms de `[inputs] plain` ; schéma `type: date` lu comme un texte au format date ; sortie des
+connecteurs existants inchangée. Aucun format
+déclaré nouveau.
+
+Services prévus au lot C3 **reportés** (ROADMAP, « Compléments du lot C3 ») : Météo-France
+(descriptions sans hôte, réponses de succès non décrites, en-tête de la clé non documenté sans
+compte), France Travail et La Poste (descriptions servies à un compte du portail seulement),
+INPI RNE (moyen « session » : lot C3 bis, plan propre).
+
+## Décisions prises au lot C3, absentes du plan (validées par le CTO le 2026-12-21, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Légifrance, adresse | La description officielle ne déclare que le bac à sable de PISTE. Le connecteur vise la production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`, jeton `oauth.piste.gouv.fr/api/oauth/token`) : hôte de production de PISTE donné par la Cour de cassation pour Judilibre, chemin et point de jeton repris de clients publics de l'API, **à confirmer aux essais réels** (portail PISTE injoignable le 2026-12-21) |
+| PISTE, authentification | Légifrance par `client_credentials` (programme France) alors que la description déclare les flux implicite et par code du bac à sable ; Judilibre par la clé `KeyId` seule, que sa description déclare, l'adresse de jeton ne suivant pas l'étiquette d'environnement |
+| INSEE | Trois connecteurs (`insee_melodi`, `insee_series`, `insee_metadonnees`) plutôt qu'un : trois API du portail, trois adresses, trois descriptions ; accès libre sans compte (plans sans clé du portail), contrairement à l'inventaire qui prévoyait un compte |
+| Melodi, filtres | Objets de requête de style `form` éclatés en leurs membres déclarés (`[inputs] form_objects`, réglage nouveau du générateur, sans effet sans lui) ; filtres par dimension à noms libres reportés |
+| BDNB, filtres | Colonnes filtrées « opérateur.valeur » : texte libre, sans règle d'identifiant ni format de date (`[inputs] plain`, étendu au format de date) ; tables de plus de 64 colonnes exclues plutôt que la limite des paramètres de requête relevée |
+| Métadonnées Insee | Six opérations exclues plutôt que décrites de mémoire (schémas extérieurs non publiés) ; motifs de codes à alternatives non ancrées repris tels quels de la description, le service restant juge ; dates de projection déclarées `type: date` (type inconnu d'OpenAPI) lues comme des textes au format date (générateur) |
+| Réponses XML | Séries BDM rendues en texte (aucune lecture du SDMX) ; cas enregistrés à corps fictif JSON, comme pour toute réponse générée |
+| Catégories | Aucune catégorie nouvelle : `public_data`, et `hr` pour La bonne alternance |
+| Débits | Déclarés au niveau de l'installation pour les accès sans clé (limite par adresse) : Melodi 20 par seconde, BDM 1, Métadonnées 100, BDNB 2 ; La bonne alternance 1 par connexion ; PISTE et Webstat non déclarés |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification nouveau |
+
 ## Connecteurs du lot C2 : administrations ouvertes, sans compte
 
 Seize connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par

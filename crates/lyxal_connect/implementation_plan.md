@@ -1801,6 +1801,47 @@ cryptographique ni dépendance nouvelle) ; tout le reste est reporté avec sa ra
   par le générateur, remplacée par `regex` dans la Géoplateforme, comme avant).
 * **Écarts au plan** : README, « Décisions prises au lot C2, absentes du plan ».
 
+### 8.1 octies. Lot C3 : comptes gratuits (validé par le CTO le 2026-12-21, délégation)
+
+Deuxième lot du programme France (`ROADMAP.md`, « Programme France », point 1). Le lot reste dans
+la chaîne existante : descriptions publiques lues sans compte, générateur `generate.py`, moyens
+d'authentification déjà offerts (`none`, clé en en-tête ou en paramètre, `bearer`,
+`oauth2_client_credentials`), aucune table, fonction publique, code d'erreur, droit, règle du
+Core, primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API
+n'est appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* **Périmètre visé** : Légifrance et Judilibre (PISTE), INSEE Melodi, séries chronologiques
+  (BDM) et métadonnées, Météo-France, France Travail, La bonne alternance, BDNB, Webstat, La
+  Poste (Okapi). **INPI RNE exclu** : nouveau moyen « session », plan propre (lot C3 bis).
+* **Méthode** (celle des lots C1 et C2) : une description recopiée seulement sous licence qui le
+  permet (Licence Ouverte, MIT, Apache), avec sa licence, dans `specs/<id>/` ; sinon `[source]
+  download` et empreinte dans `coverage.md`. Réglages `connectors/<id>/generate.toml`, libellés
+  français et anglais écrits à la relecture (glossaire `scripts/connect/glossaire.toml`), cases
+  de `coverage.md` cochées après relecture, un cas enregistré par opération plus un `404` et un
+  `429` par service, rejoués par `recorded_cases_lot_c3` ; `tests/connectors/<id>.test.surql`.
+* **Report plutôt que doute** : un portail injoignable ou une description servie seulement à un
+  compte reportent le connecteur à la ROADMAP avec la raison exacte ; aucune description n'est
+  écrite de mémoire. Une adresse que la description officielle ne donne pas (production de
+  Légifrance) est notée comme point à confirmer aux essais réels.
+* **Socle** : `src/module.rs` (`EmbeddedPackage`, `RELEASE_CONNECTORS`), `src/lib.rs`, liste des
+  connecteurs de `apps/lyxal-server`, noms et descriptions dans `seeds/connect_i18n.surql`. La
+  table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Décisions hors plan** : la plus petite possible, notée ici (« Exécution ») et dans le README
+  (« Décisions prises au lot C3, absentes du plan »).
+
+**Exécution.** Huit connecteurs livrés : `la_bonne_alternance` (18 opérations, `bearer`),
+`judilibre` (7, clé `KeyId`, étiquette d'adresse `environment`), `legifrance` (61,
+`oauth2_client_credentials`), `insee_melodi` (13, `none`), `insee_series` (4, `none`),
+`insee_metadonnees` (99, `none`), `webstat` (7, `api_key_query`), `bdnb` (53, `none`).
+Reportés : Météo-France (descriptions sans hôte ni réponses décrites, en-tête de la clé non
+documenté sans compte), France Travail et La Poste (descriptions servies à un compte seulement),
+INPI RNE (lot C3 bis). Générateur, trois ajouts sans effet sur les connecteurs existants (un schéma `type: date`, inconnu
+d'OpenAPI, lu comme un texte au format date : dates de projection de l'Insee) : `[inputs]
+form_objects` (objet de requête de style `form` éclaté en ses membres déclarés : filtres de
+Melodi) et format de date écarté pour les noms de `[inputs] plain` (filtres « opérateur.valeur »
+de la BDNB). Aucun format déclaré, moyen d'authentification, table, fonction publique, code
+d'erreur ni primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C3 ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

@@ -1,0 +1,97 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur judilibre (lot C3 ; plan
+# §8.1 octies). API Judilibre de la Cour de cassation (décisions de justice en données ouvertes,
+# pseudonymisées : recherche, décision, taxonomie, statistiques), servie par le portail PISTE,
+# générée depuis la description OpenAPI 3.0 publiée par la Cour de cassation
+# (dépôt Cour-de-cassation/judilibre-search), puis relue (plan §6.3).
+#
+# La description et le dépôt ne portent aucune licence (la Licence Ouverte 2.0 du README vise les
+# décisions, non la description) : elle n'est pas recopiée dans le dépôt. Régénérer : télécharger
+# [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/judilibre --spec <fichier>.json
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Environnement choisi par la connexion (étiquette d'adresse environment : api pour la
+# production, sandbox-api pour le bac à sable de PISTE ; les deux adresses sont données par le
+# README du dépôt, la description ne déclare que le bac à sable ; une clé ne vaut que pour
+# l'application PISTE de son environnement).
+
+[connector]
+id = "judilibre"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://github.com/Cour-de-cassation/judilibre-search"
+base_url = "https://{environment}.piste.gouv.fr/cassation/judilibre/v1.0"
+host_suffixes = ["piste.gouv.fr"]
+
+[source]
+url = "https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/dev/public/JUDILIBRE-public.json (version 1.2.5, téléchargée le 2026-12-21, non recopiée)"
+download = "https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/dev/public/JUDILIBRE-public.json"
+license = "aucune licence déclarée par la description ni par le dépôt (Licence Ouverte 2.0 pour les décisions, conditions générales d'utilisation de PISTE) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Date de départ de l'historique des transactions : déclarée au format date, illustrée par la
+# description en date et heure ISO 8601 (« 2021-05-13T06:00:00Z ») : texte, format écarté
+[inputs]
+plain = ["date"]
+
+[services]
+default = "decisions"
+
+[services.labels.decisions]
+fr = "Décisions de justice"
+en = "Court decisions"
+
+# Clé de l'application PISTE (KeyId), envoyée dans l'en-tête KeyId : moyen déclaré par la
+# description et par le README de la Cour de cassation. Le jeton OAuth 2.0 client_credentials de
+# PISTE n'est pas offert ici : le point de jeton du bac à sable et celui de la production sont
+# sur deux hôtes (sandbox-oauth et oauth), une seconde étiquette serait à tenir en accord avec
+# la première (ROADMAP). Moyen lu dans la description (securitySchemes access)
+
+# Recherche : corps entier rendu (total, page, page_size, next_page, results) ; pages comptées
+# depuis 0. Export par lot (scan) et historique : la suite se demande par search_after ou
+# from_id, donnés par next_batch et next_page (adresse ou chaîne de requête, forme non décrite :
+# aucune page enchaînée automatiquement)
+[output.operations]
+decision_search = {}
+decision_scan = {}
+transaction_history_list = {}
+
+[pagination.operations]
+decision_search = { style = "page_number", param = "page", size = "input.page_size", start = 0, items = "/results" }
+
+# Essai : état du service (aucune entrée). Pas de « qui suis-je » : aucune route ne rend
+# l'application de la clé
+[test]
+operation = "healthcheck_get"
+
+[cases]
+auth = "api_key_header"
+config = { environment = "sandbox-api" }
+
+[labels_fr]
+decision_search = "Rechercher des décisions de justice"
+decision_get = "Lire le contenu intégral d'une décision"
+decision_scan = "Exporter des décisions de justice par lot"
+taxonomy_get = "Lire les listes de termes de la recherche (taxonomie)"
+stats_get = "Lire les statistiques de la base Judilibre"
+transaction_history_list = "Lister les publications, mises à jour et suppressions de décisions d'une date"
+healthcheck_get = "Lire l'état de disponibilité du service"
+
+[labels_en]
+decision_search = "Search court decisions"
+decision_get = "Get the full content of a decision"
+decision_scan = "Export court decisions by batch"
+taxonomy_get = "Get the lists of terms used by the search (taxonomy)"
+stats_get = "Get statistics on the Judilibre database"
+transaction_history_list = "List decision publications, updates and deletions since a date"
+healthcheck_get = "Get the service availability status"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /decision" = "decision_get"
+"GET /healthcheck" = "healthcheck_get"
+"GET /scan" = "decision_scan"
+"GET /search" = "decision_search"
+"GET /stats" = "stats_get"
+"GET /taxonomy" = "taxonomy_get"
+"GET /transactionalhistory" = "transaction_history_list"

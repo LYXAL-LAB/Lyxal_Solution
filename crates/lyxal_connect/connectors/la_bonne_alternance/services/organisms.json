@@ -1,0 +1,132 @@
+{
+  "operations": [
+    {
+      "id": "organisme_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organismes de formation en apprentissage",
+        "en": "List apprenticeship training organizations"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisme",
+          "v1",
+          "export"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page_index": "input.page_index"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page_index",
+        "size": "input.page_size",
+        "start": 0
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "export"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organisme_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des organismes de formation par UAI ou SIRET",
+        "en": "Search training organizations by UAI or SIRET"
+      },
+      "input": {
+        "fields": {
+          "uai": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{7}[A-Z]$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{14}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisme",
+          "v1",
+          "recherche"
+        ],
+        "query": {
+          "uai": "input.uai",
+          "siret": "input.siret"
+        }
+      },
+      "output": {
+        "pointer": "/candidats",
+        "key": "recherche"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

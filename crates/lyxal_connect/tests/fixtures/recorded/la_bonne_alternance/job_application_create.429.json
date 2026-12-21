@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "applicant_first_name": "exemple",
+    "applicant_last_name": "exemple",
+    "applicant_email": "client@exemple.test",
+    "applicant_phone": "+33612345678",
+    "applicant_attachment_name": "cv.pdf",
+    "applicant_attachment_content": "data:application/pdf;base64,JVBERi0xLjQK",
+    "recipient_id": "exemple",
+    "applicant_inscription_formation": true,
+    "applicant_formation_description": "IUT de Rennes / BUT Informatique / Rennes",
+    "applicant_rythm_description": "1 semaine à l'école / 2 semaines en entreprise",
+    "applicant_contract_duration": "12 mois"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/job/v1/apply",
+    "query": {},
+    "body_json": {
+      "applicant_first_name": "exemple",
+      "applicant_last_name": "exemple",
+      "applicant_email": "client@exemple.test",
+      "applicant_phone": "+33612345678",
+      "applicant_attachment_name": "cv.pdf",
+      "applicant_attachment_content": "data:application/pdf;base64,JVBERi0xLjQK",
+      "recipient_id": "exemple",
+      "applicant_inscription_formation": true,
+      "applicant_formation_description": "IUT de Rennes / BUT Informatique / Rennes",
+      "applicant_rythm_description": "1 semaine à l'école / 2 semaines en entreprise",
+      "applicant_contract_duration": "12 mois"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

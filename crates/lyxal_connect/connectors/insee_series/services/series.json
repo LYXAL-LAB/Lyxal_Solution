@@ -1,0 +1,112 @@
+{
+  "operations": [
+    {
+      "id": "series_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Consulter des séries par idBank",
+        "en": "Get series by idBank"
+      },
+      "input": {
+        "fields": {
+          "idbanks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_n_observations": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "last_n_observations": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "include_history": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "data",
+          "SERIES_BDM",
+          "input.idbanks"
+        ],
+        "query": {
+          "startPeriod": "input.start_period",
+          "endPeriod": "input.end_period",
+          "firstNObservations": "input.first_n_observations",
+          "lastNObservations": "input.last_n_observations",
+          "includeHistory": "input.include_history",
+          "updatedAfter": "input.updated_after"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
