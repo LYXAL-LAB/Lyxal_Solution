@@ -1,0 +1,372 @@
+{
+  "operations": [
+    {
+      "id": "index_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les index de recherche",
+        "en": "List search indexes"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recherche",
+          "api",
+          "indexes"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher dans un index (filtre dans le corps)",
+        "en": "Search an index (filter in the body)"
+      },
+      "input": {
+        "fields": {
+          "index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "recherche",
+          "api",
+          "indexes",
+          "input.index"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_offering_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une offre de service d'un index",
+        "en": "Read a service offering of an index"
+      },
+      "input": {
+        "fields": {
+          "index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "offering_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recherche",
+          "api",
+          "indexes",
+          "input.index",
+          "documents",
+          "offerings",
+          "input.offering_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document d'un index",
+        "en": "Read a document of an index"
+      },
+      "input": {
+        "fields": {
+          "index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recherche",
+          "api",
+          "indexes",
+          "input.index",
+          "documents",
+          "input.document_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_suggest",
+      "effect": "read",
+      "labels": {
+        "fr": "Suggérer des documents d'un index",
+        "en": "Suggest documents of an index"
+      },
+      "input": {
+        "fields": {
+          "index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recherche",
+          "api",
+          "indexes",
+          "input.index",
+          "suggest"
+        ],
+        "query": {
+          "size": "input.size",
+          "text": "input.text",
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "index_suggest_autocomplete",
+      "effect": "read",
+      "labels": {
+        "fr": "Compléter une saisie dans un index",
+        "en": "Complete an entry in an index"
+      },
+      "input": {
+        "fields": {
+          "index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recherche",
+          "api",
+          "indexes",
+          "input.index",
+          "suggest_autocomplete"
+        ],
+        "query": {
+          "text": "input.text",
+          "field": "input.field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

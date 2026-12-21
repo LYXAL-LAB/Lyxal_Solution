@@ -1,0 +1,708 @@
+{
+  "operations": [
+    {
+      "id": "cadastre_commune_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les communes du cadastre (code INSEE ou géométrie)",
+        "en": "Search land registry municipalities (INSEE code or geometry)"
+      },
+      "input": {
+        "fields": {
+          "code_insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{5}"
+                }
+              }
+            ]
+          },
+          "code_dep": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{2,3}"
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_ign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "cadastre",
+          "commune"
+        ],
+        "query": {
+          "code_insee": "input.code_insee",
+          "code_dep": "input.code_dep",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start",
+          "source_ign": "input.source_ign"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "commune"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cadastre_division_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les divisions cadastrales",
+        "en": "Search land registry divisions"
+      },
+      "input": {
+        "fields": {
+          "code_insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{5}"
+                }
+              }
+            ]
+          },
+          "code_dep": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{2,3}"
+                }
+              }
+            ]
+          },
+          "code_com": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{2,3}"
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\w{2}"
+                }
+              }
+            ]
+          },
+          "code_arr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{3}"
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "cadastre",
+          "division"
+        ],
+        "query": {
+          "code_insee": "input.code_insee",
+          "code_dep": "input.code_dep",
+          "code_com": "input.code_com",
+          "section": "input.section",
+          "code_arr": "input.code_arr",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "division"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cadastre_sheet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les feuilles cadastrales",
+        "en": "Search land registry sheets"
+      },
+      "input": {
+        "fields": {
+          "code_insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{5}"
+                }
+              }
+            ]
+          },
+          "code_dep": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{2,3}"
+                }
+              }
+            ]
+          },
+          "code_com": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{2,3}"
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\w{2}"
+                }
+              }
+            ]
+          },
+          "code_arr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{3}"
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "cadastre",
+          "feuille"
+        ],
+        "query": {
+          "code_insee": "input.code_insee",
+          "code_dep": "input.code_dep",
+          "code_com": "input.code_com",
+          "section": "input.section",
+          "code_arr": "input.code_arr",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "feuille"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cadastre_locator_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les localisants des parcelles",
+        "en": "Search parcel locators"
+      },
+      "input": {
+        "fields": {
+          "code_insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{5}"
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\w{2}"
+                }
+              }
+            ]
+          },
+          "numero": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{4}"
+                }
+              }
+            ]
+          },
+          "code_arr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{3}"
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_ign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "cadastre",
+          "localisant"
+        ],
+        "query": {
+          "code_insee": "input.code_insee",
+          "section": "input.section",
+          "numero": "input.numero",
+          "code_arr": "input.code_arr",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start",
+          "source_ign": "input.source_ign"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "localisant"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cadastre_parcel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des parcelles cadastrales",
+        "en": "Search land parcels"
+      },
+      "input": {
+        "fields": {
+          "code_insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{5}"
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\w{2}"
+                }
+              }
+            ]
+          },
+          "numero": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{4}"
+                }
+              }
+            ]
+          },
+          "code_arr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{3}"
+                }
+              }
+            ]
+          },
+          "com_abs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{3}"
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_ign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "cadastre",
+          "parcelle"
+        ],
+        "query": {
+          "code_insee": "input.code_insee",
+          "section": "input.section",
+          "numero": "input.numero",
+          "code_arr": "input.code_arr",
+          "com_abs": "input.com_abs",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start",
+          "source_ign": "input.source_ign"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "parcelle"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -226,12 +226,27 @@ def load_document(path: Path) -> dict:
             first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
             for first, resolvers in base.yaml_implicit_resolvers.items()
         }
-        document = yaml.load(text, Loader=Loader)  # noqa: S506 (SafeLoader ou CSafeLoader)
+        document = text_status_codes(yaml.load(text, Loader=Loader))  # noqa: S506 (SafeLoader ou CSafeLoader)
     else:
         document = json.loads(text)
     if not isinstance(document, dict):
         raise GenerateError("description : objet attendu")
     return document
+
+
+def text_status_codes(node):
+    """Codes de réponse écrits sans guillemets dans une description YAML (`200:` de l'API Géo, lot
+    C2) : lus comme des entiers, ramenés au texte, comme en JSON."""
+    if isinstance(node, dict):
+        out = {}
+        for key, value in node.items():
+            if key == "responses" and isinstance(value, dict):
+                value = {str(c) if isinstance(c, int) and not isinstance(c, bool) else c: r for c, r in value.items()}
+            out[key] = text_status_codes(value)
+        return out
+    if isinstance(node, list):
+        return [text_status_codes(v) for v in node]
+    return node
 
 
 def rewrite_refs(node, old: str, new: str):
@@ -297,6 +312,10 @@ def swagger_to_openapi(spec: dict) -> dict:
         schema = {k: v for k, v in parameter.items() if k in ("type", "format", "enum", "items", "minimum", "maximum", "minLength", "maxLength", "pattern", "default")}
         converted = {k: v for k, v in parameter.items() if k in ("name", "in", "required", "description")}
         converted["schema"] = schema
+        if parameter.get("in") == "query" and parameter.get("type") == "array" and parameter.get("collectionFormat", "csv") in ("csv", "multi"):
+            # Liste en paramètre de requête : « a,b » dans un seul paramètre (csv, défaut de
+            # Swagger 2.0 ; lu en texte à virgules avec [inputs] comma_lists) ou répétée (multi)
+            converted["style"], converted["explode"] = "form", parameter.get("collectionFormat") == "multi"
         return converted
 
     def operation(item: dict, shared: list) -> dict:
@@ -415,16 +434,22 @@ def merge_openapi(files: list[Path]) -> dict:
     moyens d'authentification fusionnés (portées réunies), opérations ajoutées dans l'ordre des
     noms de fichier ; une opération déjà présente (même méthode, même chemin) dans un fichier
     précédent est gardée telle quelle et notée (doublon). Les paramètres d'un chemin sont recopiés
-    dans chacune de ses opérations. Toutes les descriptions doivent avoir la même adresse."""
+    dans chacune de ses opérations. Les descriptions ont la même adresse ; à défaut (lot C2 :
+    géocodage, autocomplétion et recherche de la Géoplateforme, une API par chemin d'un même
+    hôte), des adresses HTTPS absolues du même hôte : adresse réunie au plus long chemin commun,
+    chemins de chaque description préfixés par le reste du chemin de son adresse."""
     merged: dict = {"openapi": None, "info": {}, "servers": None, "paths": {}, "components": {"securitySchemes": {}}, "tags": []}
     versions, notes, owners = set(), [], {}
-    for file in files:
-        document = load_document(file)
+    documents = [(file, load_document(file)) for file in files]
+    prefixes = merged_prefixes(documents)
+    for file, document in documents:
         version = str(document.get("openapi", ""))
         if not re.match(r"3\.[01]\.", version):
             raise GenerateError(f"{file.name} : OpenAPI 3.0 ou 3.1 attendu")
         merged["openapi"] = merged["openapi"] or version
         servers = [s.get("url") for s in document.get("servers") or []][:1]
+        if file.name in prefixes:
+            servers = [prefixes[""]]
         if merged["servers"] is None:
             merged["servers"] = servers
         elif servers != merged["servers"]:
@@ -449,6 +474,8 @@ def merge_openapi(files: list[Path]) -> dict:
             if isinstance(tag, dict) and all(t.get("name") != tag.get("name") for t in merged["tags"]):
                 merged["tags"].append(tag)
         for path, item in (document.get("paths") or {}).items():
+            if prefixes.get(file.name):
+                path = prefixes[file.name] + (path.rstrip("/") or "")
             shared = item.get("parameters") or []
             for method in METHODS + OTHER_METHODS:
                 if method not in item:
@@ -469,6 +496,29 @@ def merge_openapi(files: list[Path]) -> dict:
     merged["info"] = {"title": f"{len(files)} descriptions OpenAPI", "version": ", ".join(sorted(versions))}
     merged["x-lyxal-notes"] = notes
     return merged
+
+
+def merged_prefixes(documents: list[tuple[Path, dict]]) -> dict[str, str]:
+    """Descriptions réunies d'adresses différentes (`merge_openapi`) : aucune quand toutes ont la
+    même adresse ; sinon `{ "": adresse réunie, <fichier>: préfixe de ses chemins }`, quand toutes
+    sont des adresses HTTPS absolues du même hôte (adresse réunie : plus long chemin commun, par
+    segments). Autrement : aucune (l'écart est refusé par `merge_openapi`)."""
+    urls = [str(([s.get("url") for s in d.get("servers") or []][:1] or [""])[0]).rstrip("/") for _, d in documents]
+    if len(set(urls)) <= 1:
+        return {}
+    parsed = [urlparse(u) for u in urls]
+    if any(p.scheme != "https" or not p.hostname for p in parsed) or len({p.netloc for p in parsed}) != 1:
+        return {}
+    paths = [[s for s in p.path.split("/") if s] for p in parsed]
+    common: list[str] = []
+    for parts in zip(*paths):
+        if len(set(parts)) != 1:
+            break
+        common.append(parts[0])
+    out = {"": f"https://{parsed[0].netloc}" + "".join("/" + s for s in common)}
+    for (file, _), parts in zip(documents, paths):
+        out[file.name] = "".join("/" + s for s in parts[len(common):])
+    return out
 
 
 def spec_fingerprint(path: Path) -> str:
@@ -2440,10 +2490,11 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
         if not part:
             continue
         match = re.fullmatch(r"\{([^}]+)\}", part)
-        joined = re.fullmatch(r"\{([^}]+)\}(:[A-Za-z0-9_.~-]+)", part)
+        joined = re.fullmatch(r"\{([^}]+)\}([:.][A-Za-z0-9_.~-]+)", part)
         if joined:
-            # Identifiant suivi d'une action ({name}:batchUpdate de Google) : paramètre puis
-            # suffixe collé, segment composé { join: [...] } dans la déclaration
+            # Identifiant suivi d'une action ({name}:batchUpdate de Google) ou d'une extension
+            # ({annee}.json des jours fériés, lot C2) : paramètre puis suffixe collé, segment
+            # composé { join: [...] } dans la déclaration
             segments += [("param", joined.group(1)), ("suffix", joined.group(2))]
             continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
@@ -2598,6 +2649,13 @@ class Generator:
                                                   for k, b in v.items())
                 for v in self.odata_bind.values()):
             raise GenerateError("[inputs.odata_bind] : { \"<méthode> <chemin>\" = { <navigation> = { many, required, max_items } } } attendu")
+        # Valeurs par défaut de paramètres ([inputs.defaults.<opération>] : { <entrée> = valeur })
+        self.input_defaults: dict[str, dict] = inputs_settings.get("defaults", {})
+        if not isinstance(self.input_defaults, dict) or not all(
+                isinstance(v, dict) and v and all(isinstance(k, str) and isinstance(d, (str, int, float, bool)) for k, d in v.items())
+                for v in self.input_defaults.values()):
+            raise GenerateError("[inputs.defaults] : { <opération> = { <entrée> = <texte, nombre ou booléen> } } attendu")
+        self.defaults_used: set[tuple[str, str]] = set()
         self.keep_used: set[str] = set()
         self.bind_used: set[str] = set()
         self.ctx = Context(self.spec)
@@ -3316,6 +3374,14 @@ class Generator:
                 entry["required"] = True
             if nullable:
                 entry["nullable"] = True
+            given = self.input_defaults.get(name, {})
+            if field_name in given:
+                # Valeur par défaut d'un paramètre ([inputs.defaults.<opération>], lot C2 : zone
+                # des jours fériés) : entrée facultative, opération d'essai appelable sans entrée
+                entry.pop("required", None)
+                entry["default"] = given[field_name]
+                self.defaults_used.add((name, field_name))
+                self.ctx.note("inputs", f"{where_label}.{field_name} : valeur par défaut {json.dumps(given[field_name], ensure_ascii=False)} (réglages [inputs.defaults])")
             fields[field_name] = entry
             binding = f"input.{field_name}"
             if where == "query":
@@ -3761,6 +3827,9 @@ class Generator:
             services.setdefault(service, []).append(declaration)
             models[name] = model
             rows.append((service, name, operation))
+        unknown_defaults = sorted(f"{o}.{f}" for o, given in self.input_defaults.items() for f in given if (o, f) not in self.defaults_used)
+        if unknown_defaults:
+            raise GenerateError(f"[inputs.defaults] : entrées inconnues : {', '.join(unknown_defaults)}")
         for section, configured, used in (("[inputs.keep_marked]", self.keep_marked, self.keep_used),
                                           ("[inputs.odata_bind]", self.odata_bind, self.bind_used)):
             unknown = sorted(set(configured) - used)

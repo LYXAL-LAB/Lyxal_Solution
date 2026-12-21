@@ -1,0 +1,164 @@
+{
+  "operations": [
+    {
+      "id": "rpg_v1_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les parcelles du RPG de 2010 à 2014",
+        "en": "Search RPG parcels from 2010 to 2014"
+      },
+      "input": {
+        "fields": {
+          "annee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "code_cultu": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "rpg",
+          "v1"
+        ],
+        "query": {
+          "annee": "input.annee",
+          "code_cultu": "input.code_cultu",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "v1"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rpg_v2_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les parcelles du RPG depuis 2015",
+        "en": "Search RPG parcels since 2015"
+      },
+      "input": {
+        "fields": {
+          "annee": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "code_cultu": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "rpg",
+          "v2"
+        ],
+        "query": {
+          "annee": "input.annee",
+          "code_cultu": "input.code_cultu",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "v2"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

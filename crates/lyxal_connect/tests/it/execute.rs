@@ -21,10 +21,12 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, DROPCONTACT,
-    GITHUB, GOOGLE, HTTP, HUBSPOT, INSEE_SIRENE, LUCCA, MICROSOFT, NOTION, PAYFIT, PENNYLANE,
-    QONTO, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
-    TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, ANNUAIRE_ADMINISTRATION,
+    API_CARTO, API_GEO, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX,
+    DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT, INFO_FINANCIERE, INSEE_SIRENE,
+    JOURNAL_OFFICIEL, JOURS_FERIES, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT,
+    PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, SHOPIFY, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO,
+    TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -111,6 +113,21 @@ const HOSTS: &[&str] = &[
     "api.dropcontact.com",
     "api.insee.fr",
     "api-sandbox.yousign.app",
+    "recherche-entreprises.api.gouv.fr",
+    "geo.api.gouv.fr",
+    "data.geopf.fr",
+    "apicarto.ign.fr",
+    "calendrier.api.gouv.fr",
+    "bodacc-datadila.opendatasoft.com",
+    "boamp-datadila.opendatasoft.com",
+    "journal-officiel-datadila.opendatasoft.com",
+    "api-lannuaire.service-public.gouv.fr",
+    "open.urssaf.fr",
+    "data.economie.gouv.fr",
+    "www.info-financiere.gouv.fr",
+    "data.ademe.fr",
+    "data.laposte.fr",
+    "mon-entreprise.urssaf.fr",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -161,6 +178,36 @@ impl World {
             )
             .await
             .expect("connexion par clé");
+        self.bench
+            .store
+            .connection_activate(lyxal_connect::models::ConnectionActivateParams {
+                connection: created.id.to_sql(),
+                ..Default::default()
+            })
+            .await
+            .expect("activation");
+        created.id.to_sql()
+    }
+
+    /// Connexion sans identifiant (moyen `none` : administrations ouvertes du lot C2) de `user`,
+    /// active (activée directement par la session système), configuration `config`.
+    pub async fn open_connection(
+        &self,
+        user: &ConnectStore,
+        connector: &str,
+        config: Value,
+    ) -> String {
+        let created = user
+            .connection_create(ConnectionCreateParams {
+                tenant: TENANT.into(),
+                connector: connector.into(),
+                auth_mode: "none".into(),
+                label: format!("{connector} d'essai"),
+                config: Some(lyxal_surreal::SurrealValue::into_value(config)),
+                ..Default::default()
+            })
+            .await
+            .expect("connexion sans identifiant");
         self.bench
             .store
             .connection_activate(lyxal_connect::models::ConnectionActivateParams {
@@ -1349,6 +1396,23 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["microsoft"],
     &["payfit", "lucca", "yousign", "dropcontact", "insee_sirene"],
     &[
+        "recherche_entreprises",
+        "api_geo",
+        "geoplateforme",
+        "api_carto",
+        "jours_feries",
+        "bodacc",
+        "boamp",
+        "journal_officiel",
+        "annuaire_administration",
+        "open_urssaf",
+        "data_economie",
+        "info_financiere",
+        "data_ademe",
+        "data_laposte",
+        "mon_entreprise",
+    ],
+    &[
         "http",
         "test_shop",
         "test_openapi",
@@ -1379,6 +1443,21 @@ fn package(id: &str) -> EmbeddedPackage {
         "dropcontact" => DROPCONTACT,
         "insee_sirene" => INSEE_SIRENE,
         "yousign" => YOUSIGN,
+        "recherche_entreprises" => RECHERCHE_ENTREPRISES,
+        "api_geo" => API_GEO,
+        "geoplateforme" => GEOPLATEFORME,
+        "api_carto" => API_CARTO,
+        "jours_feries" => JOURS_FERIES,
+        "bodacc" => BODACC,
+        "boamp" => BOAMP,
+        "journal_officiel" => JOURNAL_OFFICIEL,
+        "annuaire_administration" => ANNUAIRE_ADMINISTRATION,
+        "open_urssaf" => OPEN_URSSAF,
+        "data_economie" => DATA_ECONOMIE,
+        "info_financiere" => INFO_FINANCIERE,
+        "data_ademe" => DATA_ADEME,
+        "data_laposte" => DATA_LAPOSTE,
+        "mon_entreprise" => MON_ENTREPRISE,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1461,8 +1540,13 @@ async fn recorded_cases_lot_c1() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c2() {
     replay_group(11).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(12).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1547,6 +1631,15 @@ async fn replay_group(index: usize) {
                                 &scopes,
                                 "jeton-essai",
                                 case.get("config").unwrap_or(&json!({})),
+                            )
+                            .await
+                    }
+                    _ if case["auth_mode"].as_str() == Some("none") => {
+                        world
+                            .open_connection(
+                                &user,
+                                &connector,
+                                case.get("config").cloned().unwrap_or(json!({})),
                             )
                             .await
                     }

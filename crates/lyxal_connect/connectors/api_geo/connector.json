@@ -1,0 +1,70 @@
+{
+  "id": "api_geo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.api_geo.name",
+    "description": "connect.api_geo.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://geo.api.gouv.fr/decoupage-administratif",
+  "hosts": {
+    "exact": [
+      "geo.api.gouv.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://geo.api.gouv.fr",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 50,
+    "level": "installation"
+  },
+  "test": {
+    "operation": "region_list"
+  },
+  "services": [
+    {
+      "id": "communes",
+      "labels": {
+        "fr": "Communes",
+        "en": "Municipalities"
+      }
+    },
+    {
+      "id": "associated_communes",
+      "labels": {
+        "fr": "Communes associées et déléguées",
+        "en": "Associated and delegated municipalities"
+      }
+    },
+    {
+      "id": "epcis",
+      "labels": {
+        "fr": "Intercommunalités (EPCI)",
+        "en": "Inter-municipal bodies (EPCI)"
+      }
+    },
+    {
+      "id": "departements",
+      "labels": {
+        "fr": "Départements",
+        "en": "Departments"
+      }
+    },
+    {
+      "id": "regions",
+      "labels": {
+        "fr": "Régions",
+        "en": "Regions"
+      }
+    }
+  ]
+}

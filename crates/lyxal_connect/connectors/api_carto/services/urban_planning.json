@@ -1,0 +1,982 @@
+{
+  "operations": [
+    {
+      "id": "easement_act_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les actes des servitudes d'utilité publique",
+        "en": "Search public utility easement acts"
+      },
+      "input": {
+        "fields": {
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "acte-sup"
+        ],
+        "query": {
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "acte_sup"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_area_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les assiettes linéaires des servitudes",
+        "en": "Search linear easement bases"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "assiette-sup-l"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "assiette_sup_l"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_area_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les assiettes ponctuelles des servitudes",
+        "en": "Search point easement bases"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "assiette-sup-p"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "assiette_sup_p"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_area_surface_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les assiettes surfaciques des servitudes",
+        "en": "Search surface easement bases"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "assiette-sup-s"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "assiette_sup_s"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les documents d'urbanisme",
+        "en": "Search urban planning documents"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "document"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "document"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_generator_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les générateurs linéaires des servitudes",
+        "en": "Search linear easement generators"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "generateur-sup-l"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "generateur_sup_l"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_generator_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les générateurs ponctuels des servitudes",
+        "en": "Search point easement generators"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "generateur-sup-p"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "generateur_sup_p"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "easement_generator_surface_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les générateurs surfaciques des servitudes",
+        "en": "Search surface easement generators"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "categorie": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "generateur-sup-s"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition",
+          "categorie": "input.categorie"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "generateur_sup_s"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_info_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les informations linéaires d'urbanisme",
+        "en": "Search linear urban planning information"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "info-lin"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "info_lin"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_info_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les informations ponctuelles d'urbanisme",
+        "en": "Search point urban planning information"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "info-pct"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "info_pct"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_info_surface_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les informations surfaciques d'urbanisme",
+        "en": "Search surface urban planning information"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "info-surf"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "info_surf"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_municipality_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les communes du Géoportail de l'urbanisme",
+        "en": "Search municipalities of the urban planning portal"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "insee": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "municipality"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "insee": "input.insee"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "municipality"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_prescription_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les prescriptions linéaires d'urbanisme",
+        "en": "Search linear urban planning prescriptions"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "prescription-lin"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "prescription_lin"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_prescription_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les prescriptions ponctuelles d'urbanisme",
+        "en": "Search point urban planning prescriptions"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "prescription-pct"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "prescription_pct"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_prescription_surface_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les prescriptions surfaciques d'urbanisme",
+        "en": "Search surface urban planning prescriptions"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "prescription-surf"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "prescription_surf"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_sector_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les secteurs des cartes communales",
+        "en": "Search municipal map sectors"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "secteur-cc"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "secteur_cc"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "urban_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les zones d'urbanisme (PLU)",
+        "en": "Search urban planning zones (PLU)"
+      },
+      "input": {
+        "fields": {
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "gpu",
+          "zone-urba"
+        ],
+        "query": {
+          "geom": "input.geom",
+          "partition": "input.partition"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "zone_urba"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

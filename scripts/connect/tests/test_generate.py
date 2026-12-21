@@ -1139,6 +1139,92 @@ class LotC1(unittest.TestCase):
             json.dumps(document)
 
 
+class LotC2(unittest.TestCase):
+    """Réglages et entrées ajoutés au lot C2 : descriptions réunies d'un même hôte à chemins
+    différents, extension collée à un paramètre de chemin, [inputs.defaults], codes de réponse
+    YAML entiers, listes Swagger 2.0 en paramètre de requête."""
+
+    def description(self, server: str, path: str) -> dict:
+        return {
+            "openapi": "3.0.3",
+            "info": {"title": "Essai", "version": "1"},
+            "servers": [{"url": server}],
+            "paths": {path: {"get": {"summary": "Lire", "responses": {"200": {"description": "ok"}}}}},
+        }
+
+    def test_same_host_descriptions_are_merged_under_a_common_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "a.json").write_text(json.dumps(self.description("https://api.essai.lyxal.test/geo", "/search/")), encoding="utf-8")
+            (folder / "b.json").write_text(json.dumps(self.description("https://api.essai.lyxal.test/geo/completion/", "/")), encoding="utf-8")
+            (folder / "c.json").write_text(json.dumps(self.description("https://api.essai.lyxal.test/recherche", "/api/indexes")), encoding="utf-8")
+            document, _ = generate.read_spec(folder)
+            self.assertEqual(document["servers"], [{"url": "https://api.essai.lyxal.test"}])
+            self.assertEqual(sorted(document["paths"]), ["/geo/completion", "/geo/search", "/recherche/api/indexes"])
+            # Hôtes différents, ou adresse relative : refusés comme avant
+            (folder / "d.json").write_text(json.dumps(self.description("https://ailleurs.lyxal.test/x", "/y")), encoding="utf-8")
+            with self.assertRaises(generate.GenerateError):
+                generate.read_spec(folder)
+        documents = [(Path("a.json"), self.description("https://h.lyxal.test/v1/a", "/x")), (Path("b.json"), self.description("https://h.lyxal.test/v1/b", "/x"))]
+        self.assertEqual(generate.merged_prefixes(documents), {"": "https://h.lyxal.test/v1", "a.json": "/a", "b.json": "/b"})
+        same = [(Path("a.json"), self.description("https://h.lyxal.test/v1", "/x")), (Path("b.json"), self.description("https://h.lyxal.test/v1/", "/y"))]
+        self.assertEqual(generate.merged_prefixes(same), {})
+        relative = [(Path("a.json"), self.description("/", "/x")), (Path("b.json"), self.description("/api", "/y"))]
+        self.assertEqual(generate.merged_prefixes(relative), {})
+
+    def test_extension_after_a_path_parameter_is_joined(self):
+        self.assertEqual(generate.path_segments("/{zone}/{annee}.json", ""), [("param", "zone"), ("param", "annee"), ("suffix", ".json")])
+        self.assertEqual(generate.path_segments("/{name}:batchUpdate", ""), [("param", "name"), ("suffix", ":batchUpdate")])
+        self.assertEqual(generate.path_segments("/{a}-b", ""), [("lit", "{a}-b")])
+
+    def test_input_defaults_make_parameters_optional(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "zone", "in": "query", "required": True, "schema": {"type": "string"}})
+        settings = SETTINGS.replace("[test]", '[inputs.defaults.widget_list]\nzone = "metropole"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertEqual(operation["input"]["fields"]["zone"]["default"], "metropole")
+            self.assertNotIn("required", operation["input"]["fields"]["zone"])
+            self.assertIn("valeur par défaut \"metropole\" (réglages [inputs.defaults])", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+        for wrong in ('[inputs.defaults.widget_list]\ninconnue = "x"', '[inputs.defaults.widget_list]\nzone = ["x"]', '[inputs.defaults]\nwidget_list = "x"'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", wrong + "\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, wrong)
+            finally:
+                workspace.close()
+
+    def test_yaml_integer_status_codes_become_text(self):
+        node = {"paths": {"/a": {"get": {"responses": {200: {"description": "ok"}, "default": {}}}}}, "x": {True: 1, 3: 2}}
+        self.assertEqual(generate.text_status_codes(node), {"paths": {"/a": {"get": {"responses": {"200": {"description": "ok"}, "default": {}}}}}, "x": {True: 1, 3: 2}})
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "spec.yaml"
+            path.write_text("openapi: 3.0.3\ninfo:\n  title: Essai\n  version: '1'\npaths:\n  /a:\n    get:\n      responses:\n        200:\n          description: ok\n", encoding="utf-8")
+            try:
+                document = generate.load_document(path)
+            except generate.YamlUnavailable:
+                self.skipTest("PyYAML absent")
+            self.assertEqual(list(document["paths"]["/a"]["get"]["responses"]), ["200"])
+
+    def test_swagger_query_lists_keep_their_collection_format(self):
+        swagger = {"swagger": "2.0", "info": {"title": "Essai", "version": "1"}, "host": "api.essai.lyxal.test", "schemes": ["https"], "paths": {"/a": {"get": {
+            "parameters": [
+                {"name": "csv", "in": "query", "type": "array", "items": {"type": "string"}},
+                {"name": "multi", "in": "query", "type": "array", "collectionFormat": "multi", "items": {"type": "string"}},
+                {"name": "pipes", "in": "query", "type": "array", "collectionFormat": "pipes", "items": {"type": "string"}},
+                {"name": "seul", "in": "query", "type": "string"},
+            ],
+            "responses": {"200": {"description": "ok"}}}}}}
+        parameters = {p["name"]: p for p in generate.swagger_to_openapi(swagger)["paths"]["/a"]["get"]["parameters"]}
+        self.assertEqual((parameters["csv"]["style"], parameters["csv"]["explode"]), ("form", False))
+        self.assertEqual((parameters["multi"]["style"], parameters["multi"]["explode"]), ("form", True))
+        self.assertNotIn("style", parameters["pipes"])
+        self.assertNotIn("style", parameters["seul"])
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

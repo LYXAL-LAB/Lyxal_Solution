@@ -1,0 +1,69 @@
+{
+  "operations": [
+    {
+      "id": "postal_code_commune_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les communes d'un code postal",
+        "en": "List the municipalities of a postal code"
+      },
+      "input": {
+        "fields": {
+          "code_postal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "codes-postaux",
+          "communes",
+          "input.code_postal"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès au service (code postal fixe)",
+        "en": "Check access to the service (fixed postal code)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "codes-postaux",
+          "communes",
+          "75001"
+        ]
+      },
+      "output": {
+        "pointer": "",
+        "key": "communes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

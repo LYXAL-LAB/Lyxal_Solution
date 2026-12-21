@@ -598,8 +598,18 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `application/octet-stream`, rendue `{ size, content_type, content_base64 }`, notée dans le
   rapport), `[cases.input.<opération>]` (entrées du cas fixées quand l'exemple
   de la spécification contredit son propre schéma ; noté dans le rapport ; un exemple de
-  paramètre contraire à son schéma, type ou énumération, est écarté du cas et noté), et en dernier la table
-  `[names]`, tenue par le générateur.
+  paramètre contraire à son schéma, type ou énumération, est écarté du cas et noté),
+  `[inputs.defaults.<opération>]` (`<entrée> = valeur` : texte, nombre ou booléen ; paramètre
+  rendu facultatif avec cette valeur par défaut, pour une opération d'essai appelable sans entrée
+  (zone `metropole` des jours fériés) ; une entrée inconnue arrête la génération ; noté dans le
+  rapport), et en dernier la table `[names]`, tenue par le générateur.
+* **Extension collée à un paramètre** : `{annee}.json` se déclare comme `{name}:batchUpdate` de
+  Google, segment composé `{ "join": ["input.annee", ".json"] }`.
+* **Listes de Swagger 2.0** : paramètre de requête `type: array` en `collectionFormat` `csv` (par
+  défaut) ou `multi` converti en `style: form` sans ou avec `explode` ; avec `[inputs]
+  comma_lists`, la liste `csv` est lue comme un texte à virgules (API Géo).
+* **Codes de réponse YAML** : `200:` sans guillemets, lu comme un entier, ramené au texte comme en
+  JSON.
 * **Adresse à étiquettes** : un hôte de `base_url` à étiquettes (`https://{account}.ilucca.net`
   de Lucca) n'est jamais rangé dans `hosts.exact` : il est couvert par `host_suffixes`, contrôlés
   à chaque appel ; les règles des étiquettes (`address_labels`) s'écrivent dans `connector.json`
@@ -612,8 +622,11 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 * **Plusieurs fichiers** : une API décrite par plusieurs descriptions OpenAPI 3 (HubSpot : une
   par API) se lit dans un répertoire (`--spec <répertoire>` ou `[source] path`) : descriptions
   réunies (composants préfixés par le nom du fichier, portées des moyens OAuth réunies, opération
-  déjà décrite par un fichier précédent gardée et notée, une seule adresse exigée) ; empreinte :
-  SHA-256 de la liste triée « nom:SHA-256 » des fichiers.
+  déjà décrite par un fichier précédent gardée et notée, une seule adresse exigée, ou des
+  adresses HTTPS du même hôte : adresse réunie au plus long chemin commun, chemins de chaque
+  fichier préfixés par le reste du chemin de son adresse, sans barre finale — Géoplateforme :
+  `/geocodage`, `/geocodage/completion`, `/recherche`) ; empreinte : SHA-256 de la liste triée
+  « nom:SHA-256 » des fichiers.
 * **Noms stables** : `<ressource>_<action>` dérivé du chemin et de la méthode (segments de
   version `v1`, `v2.1` et datés `2026-09` écartés) (`GET
   /customers/{id}` → `customer_get`, `POST /invoices/{id}/send` → `invoice_send`) ; chaque nom
@@ -786,6 +799,14 @@ téléchargement).
 | [`yousign`](connectors/yousign/) | 7 services de l'API v3 (généré ; spécification non recopiée, licence propriétaire) | Clé d'API (Bearer) | 162 : générées ; 16 exclues (dépréciées, `multipart/form-data`, abonnements de webhook qui rendent leur secret) | Adresse `https://{environment}.yousign.app/v3` (`api` ou `api-sandbox`) ; pages par `after` ; erreurs au pointeur `/type` ; documents signés et pistes d'audit en sortie binaire ; essai : `workspace_list` |
 | [`dropcontact`](connectors/dropcontact/) | 2 services (généré ; spécification non recopiée, aucune licence) | Clé d'API (en-tête `X-Access-Token`) | 6 : générées | Essai : solde de crédits ; contacts à enrichir en texte libre (`[inputs] plain`) |
 | [`insee_sirene`](connectors/insee_sirene/) | 3 services de l'API Sirene 3.11 (généré depuis la description YAML ; non recopiée) | Clé d'API (en-tête `X-INSEE-Api-Key-Integration`) | 8 : générées | Recherches `POST` en lecture ; pages par `debut` ou `curseur` laissées à l'appelant ; 1 appel par seconde |
+| [`recherche_entreprises`](connectors/recherche_entreprises/) | `companies` (généré, licence MIT recopiée dans `specs/recherche_entreprises/`) | aucune | 3 : 2 générées, plus `service_check` (essai : recherche fixe) (propre) | Recherche par nom, identifiant, activité, territoire ou dirigeant ; pages par `page` ; 7 appels par seconde par adresse IP |
+| [`api_geo`](connectors/api_geo/) | 5 services du découpage administratif (généré depuis Swagger 2.0 ; non recopiée, aucune licence) | aucune | 13 : générées | Listes `fields`, `type`, `zone` en textes à virgules ; 50 appels par seconde par adresse IP |
+| [`geoplateforme`](connectors/geoplateforme/) | `geocoding`, `completion`, `search` (généré depuis trois descriptions réunies ; non recopiées) | aucune | 11 : générées ; 12 exclues (géocodage par lot CSV, projets asynchrones à jeton) | Adresse `https://data.geopf.fr`, chemins `/geocodage…`, `/recherche…` ; recherche dans un index par `POST` en lecture ; 50 appels par seconde par adresse IP |
+| [`api_carto`](connectors/api_carto/) | 6 modules (cadastre, codes postaux, urbanisme, limites administratives, nature, RPG ; généré depuis six descriptions réunies ; non recopiées) | aucune | 38 : 37 générées, plus `service_check` (essai : code postal fixe) (propre) | Géométries GeoJSON en texte (`geom`) ; pages `_start` / `_limit` laissées à l'appelant |
+| [`jours_feries`](connectors/jours_feries/) | `holidays` (généré ; non recopiée) | aucune | 2 : générées | Zone `metropole` par défaut (`[inputs.defaults]`) ; chemin `/{zone}/{annee}.json` |
+| [`bodacc`](connectors/bodacc/), [`boamp`](connectors/boamp/), [`journal_officiel`](connectors/journal_officiel/), [`annuaire_administration`](connectors/annuaire_administration/), [`open_urssaf`](connectors/open_urssaf/), [`data_economie`](connectors/data_economie/), [`info_financiere`](connectors/info_financiere/) | `catalog`, `datasets` de l'API Explore v2.1 d'Opendatasoft (généré depuis la description de chaque portail ; « Copyright Opendatasoft », non recopiée) | aucune | 7 chacun : générées ; 9 exclues (exports de fichiers entiers) | Un connecteur par portail (adresse fixe) ; filtres ODSQL (`where`, `select`, `refine`) ; pages par `offset` ; erreurs au pointeur `/error_code` ; jeux privés (clé `apikey`) non faits |
+| [`data_ademe`](connectors/data_ademe/), [`data_laposte`](connectors/data_laposte/) | `catalog`, `datasets`, `lines` d'une instance Data Fair (généré ; non recopiée, aucune licence) | aucune | 17 chacun : générées (périmètre `[scope]` : lectures publiques) | Un connecteur par instance ; jeu de données en entrée `id` (RGE `liste-des-entreprises-rge-2`, DPE, codes postaux `laposte-hexasmal`) ; pages des lignes par l'adresse complète `next` ; fichiers entiers et écritures exclus |
+| [`mon_entreprise`](connectors/mon_entreprise/) | `api` (généré ; non recopiée, aucune licence) | aucune | 6 : générées | Évaluations publicodes par `POST` en lecture (`[effects]`) ; modèles `as` (assimilé salarié) et `ti` (travailleur indépendant) |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

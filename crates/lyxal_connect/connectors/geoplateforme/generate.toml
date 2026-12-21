@@ -1,0 +1,122 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur geoplateforme (lot C2 ; plan
+# §8.1 septies). Services ouverts de la Géoplateforme de l'IGN (data.geopf.fr) : géocodage de la
+# Base adresse nationale et des parcelles (/geocodage, qui remplace l'API Adresse
+# d'adresse.data.gouv.fr), autocomplétion (/geocodage/completion) et recherche dans les index
+# (/recherche), générés depuis les trois descriptions OpenAPI publiées par l'IGN, réunies par
+# merge_openapi (chemins préfixés par le chemin de l'adresse de chaque description), puis relus
+# (plan §6.3).
+#
+# Géocodage et autocomplétion : Licence Ouverte 2.0 ; recherche : aucune licence déclarée. Les
+# trois descriptions ne sont pas recopiées (une seule spécification lue, répertoire des trois
+# fichiers). Spécification lue : répertoire de geocodage.yaml ([source] download),
+# completion.yaml (https://data.geopf.fr/geocodage/completion/openapi.yaml) et recherche.json
+# (https://data.geopf.fr/recherche/v3/api-docs). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/geoplateforme --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+
+[connector]
+id = "geoplateforme"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://geoservices.ign.fr/documentation/services/services-geoplateforme/geocodage"
+
+[source]
+url = "https://data.geopf.fr/geocodage/openapi.yaml, https://data.geopf.fr/geocodage/completion/openapi.yaml et https://data.geopf.fr/recherche/v3/api-docs (téléchargées le 2026-12-21, non recopiées)"
+download = "https://data.geopf.fr/geocodage/openapi.yaml"
+license = "Licence Ouverte 2.0 (géocodage, autocomplétion) ; aucune licence déclarée (recherche) : non recopiées dans le dépôt, lues pour les noms, chemins et schémas"
+
+# Services ouverts, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Géocodage par lots : envoi d'un fichier CSV (multipart/form-data) et traitements asynchrones
+# (projets à jeton du compte Géoplateforme : « Token » ou « Bearer » dans Authorization, fichiers
+# d'entrée et de sortie) exclus
+[exclude]
+"POST /geocodage/search/csv" = "envoi d'un fichier CSV en multipart/form-data (géocodage par lot : encodeur en fonction propre, ROADMAP)"
+"POST /geocodage/reverse/csv" = "envoi d'un fichier CSV en multipart/form-data (géocodage inverse par lot : encodeur en fonction propre, ROADMAP)"
+"POST /geocodage/async/projects" = "géocodage asynchrone : jeton Bearer d'un compte Géoplateforme (hors du lot C2, sans compte)"
+"GET /geocodage/async/projects/{projectId}" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"DELETE /geocodage/async/projects/{projectId}" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"PUT /geocodage/async/projects/{projectId}/pipeline" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"PUT /geocodage/async/projects/{projectId}/input-file" = "géocodage asynchrone : jeton du projet et fichier binaire envoyé"
+"POST /geocodage/async/projects/{projectId}/start" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"POST /geocodage/async/projects/{projectId}/abort" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"POST /geocodage/async/projects/{projectId}/reset" = "géocodage asynchrone : jeton du projet (« Token … » dans Authorization, schéma absent des moyens offerts)"
+"GET /geocodage/async/projects/{projectId}/input-file/{token}" = "géocodage asynchrone : fichier d'entrée d'un projet (jeton de fichier, projets exclus)"
+"GET /geocodage/async/projects/{projectId}/output-file/{token}" = "géocodage asynchrone : fichier de résultat d'un projet (jeton de fichier, projets exclus)"
+
+# Recherche dans un index par POST (filtre dans le corps) : lecture
+[effects]
+"POST /recherche/api/indexes/{index}" = "read"
+
+[services.files]
+geocodage = "geocoding"
+completion = "completion"
+recherche = "search"
+
+[services.labels.geocoding]
+fr = "Géocodage"
+en = "Geocoding"
+
+[services.labels.completion]
+fr = "Autocomplétion"
+en = "Autocompletion"
+
+[services.labels.search]
+fr = "Recherche dans les index"
+en = "Index search"
+
+# Débit documenté par l'IGN pour le géocodage et l'autocomplétion : 50 appels par seconde par
+# adresse IP
+[rate_limit]
+per_second = 50
+level = "installation"
+
+# Essai : capacités du service de géocodage (aucune entrée, réponse courte)
+[test]
+operation = "geocoding_capabilities_get"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+address_search = "Géocoder une adresse, un lieu-dit ou une parcelle (BAN, cadastre)"
+address_reverse = "Géocodage inverse : adresses ou parcelles proches d'un point"
+geocoding_capabilities_get = "Lire les capacités du service de géocodage"
+address_autocomplete = "Compléter une saisie d'adresse ou de lieu"
+autocomplete_capabilities_get = "Lire les capacités du service d'autocomplétion"
+index_list = "Lister les index de recherche"
+index_search = "Rechercher dans un index (filtre dans le corps)"
+index_document_get = "Lire un document d'un index"
+index_offering_get = "Lire une offre de service d'un index"
+index_suggest = "Suggérer des documents d'un index"
+index_suggest_autocomplete = "Compléter une saisie dans un index"
+
+[labels_en]
+address_search = "Geocode an address, locality or parcel (BAN, cadastre)"
+address_reverse = "Reverse geocoding: addresses or parcels near a point"
+geocoding_capabilities_get = "Read the capabilities of the geocoding service"
+address_autocomplete = "Complete an address or place entry"
+autocomplete_capabilities_get = "Read the capabilities of the autocompletion service"
+index_list = "List search indexes"
+index_search = "Search an index (filter in the body)"
+index_document_get = "Read a document of an index"
+index_offering_get = "Read a service offering of an index"
+index_suggest = "Suggest documents of an index"
+index_suggest_autocomplete = "Complete an entry in an index"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /geocodage/completion" = "address_autocomplete"
+"GET /geocodage/completion/getCapabilities" = "autocomplete_capabilities_get"
+"GET /geocodage/getCapabilities" = "geocoding_capabilities_get"
+"GET /geocodage/reverse" = "address_reverse"
+"GET /geocodage/search" = "address_search"
+"GET /recherche/api/indexes" = "index_list"
+"GET /recherche/api/indexes/{index}/documents/offerings/{offeringId}" = "index_offering_get"
+"GET /recherche/api/indexes/{index}/documents/{documentId}" = "index_document_get"
+"GET /recherche/api/indexes/{index}/suggest" = "index_suggest"
+"GET /recherche/api/indexes/{index}/suggest_autocomplete" = "index_suggest_autocomplete"
+"POST /recherche/api/indexes/{index}" = "index_search"

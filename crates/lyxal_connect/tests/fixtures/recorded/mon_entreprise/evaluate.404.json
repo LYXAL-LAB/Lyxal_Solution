@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "none",
+  "input": {
+    "body": {
+      "situation": {
+        "salarié . contrat . salaire brut": {
+          "valeur": 4200,
+          "unité": "€/mois"
+        },
+        "salarié . contrat": "'CDI'"
+      },
+      "expressions": [
+        "salarié . rémunération . net . à payer avant impôt"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/evaluate",
+    "query": {},
+    "body_json": {
+      "situation": {
+        "salarié . contrat . salaire brut": {
+          "valeur": 4200,
+          "unité": "€/mois"
+        },
+        "salarié . contrat": "'CDI'"
+      },
+      "expressions": [
+        "salarié . rémunération . net . à payer avant impôt"
+      ]
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

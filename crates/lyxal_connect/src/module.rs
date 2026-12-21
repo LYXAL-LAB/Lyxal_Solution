@@ -108,6 +108,40 @@ pub const YOUSIGN: EmbeddedPackage = embedded!("yousign");
 pub const DROPCONTACT: EmbeddedPackage = embedded!("dropcontact");
 /// Connecteur INSEE Sirene (répertoire des entreprises et des établissements, API Sirene 3.11).
 pub const INSEE_SIRENE: EmbeddedPackage = embedded!("insee_sirene");
+/// Connecteur Recherche d'entreprises (DINUM : entreprises et établissements, sans compte).
+pub const RECHERCHE_ENTREPRISES: EmbeddedPackage = embedded!("recherche_entreprises");
+/// Connecteur API Géo (DINUM : communes, intercommunalités, départements, régions, sans
+/// compte).
+pub const API_GEO: EmbeddedPackage = embedded!("api_geo");
+/// Connecteur de la Géoplateforme de l'IGN (géocodage de la Base adresse nationale,
+/// autocomplétion, recherche, sans compte).
+pub const GEOPLATEFORME: EmbeddedPackage = embedded!("geoplateforme");
+/// Connecteur API Carto de l'IGN (cadastre, codes postaux, urbanisme, limites administratives,
+/// espaces naturels, registre parcellaire graphique, sans compte).
+pub const API_CARTO: EmbeddedPackage = embedded!("api_carto");
+/// Connecteur des jours fériés en France, par zone et par année (sans compte).
+pub const JOURS_FERIES: EmbeddedPackage = embedded!("jours_feries");
+/// Connecteur du portail Opendatasoft du BODACC (DILA, sans compte).
+pub const BODACC: EmbeddedPackage = embedded!("bodacc");
+/// Connecteur du portail Opendatasoft du BOAMP (DILA, sans compte).
+pub const BOAMP: EmbeddedPackage = embedded!("boamp");
+/// Connecteur du portail Opendatasoft des données du Journal officiel (associations, BALO ;
+/// DILA, sans compte).
+pub const JOURNAL_OFFICIEL: EmbeddedPackage = embedded!("journal_officiel");
+/// Connecteur du portail Opendatasoft de l'Annuaire de l'administration (DILA, sans compte).
+pub const ANNUAIRE_ADMINISTRATION: EmbeddedPackage = embedded!("annuaire_administration");
+/// Connecteur du portail Opendatasoft des données ouvertes de l'Urssaf (sans compte).
+pub const OPEN_URSSAF: EmbeddedPackage = embedded!("open_urssaf");
+/// Connecteur du portail Opendatasoft du ministère de l'Économie (sans compte).
+pub const DATA_ECONOMIE: EmbeddedPackage = embedded!("data_economie");
+/// Connecteur du portail Opendatasoft de l'information financière réglementée (sans compte).
+pub const INFO_FINANCIERE: EmbeddedPackage = embedded!("info_financiere");
+/// Connecteur de l'instance Data Fair de l'ADEME (RGE, DPE ; sans compte).
+pub const DATA_ADEME: EmbeddedPackage = embedded!("data_ademe");
+/// Connecteur de l'instance Data Fair de La Poste (codes postaux ; sans compte).
+pub const DATA_LAPOSTE: EmbeddedPackage = embedded!("data_laposte");
+/// Connecteur Mon entreprise de l'Urssaf (règles et simulations publicodes, sans compte).
+pub const MON_ENTREPRISE: EmbeddedPackage = embedded!("mon_entreprise");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -135,6 +169,21 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     YOUSIGN,
     DROPCONTACT,
     INSEE_SIRENE,
+    RECHERCHE_ENTREPRISES,
+    API_GEO,
+    GEOPLATEFORME,
+    API_CARTO,
+    JOURS_FERIES,
+    BODACC,
+    BOAMP,
+    JOURNAL_OFFICIEL,
+    ANNUAIRE_ADMINISTRATION,
+    OPEN_URSSAF,
+    DATA_ECONOMIE,
+    INFO_FINANCIERE,
+    DATA_ADEME,
+    DATA_LAPOSTE,
+    MON_ENTREPRISE,
 ];
 
 /// Module `lyxal_connect`.

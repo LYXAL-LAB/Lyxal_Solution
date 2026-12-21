@@ -1,0 +1,91 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur open_urssaf (lot C2 ; plan
+# §8.1 septies). Portail Opendatasoft public : données ouvertes de l'Urssaf (open.urssaf.fr) : effectifs salariés et masse salariale par secteur et territoire, cotisations, auto-entrepreneurs. API Explore v2.1 d'Opendatasoft (jeux de
+# données, enregistrements, facettes), générée depuis la description OpenAPI publiée par le
+# portail lui-même (même description pour tous les portails Opendatasoft, seule l'adresse du
+# serveur change), puis relue (plan §6.3).
+#
+# Un connecteur par portail (plan §8.1 septies, décision du lot C2) : chaque portail a son propre
+# nom de domaine, que l'adresse de base fixe ; une étiquette d'adresse ne remplace qu'un label DNS
+# ou un segment de chemin, et un suffixe d'hôte commun aux portails (gouv.fr) serait trop large.
+#
+# Description « Copyright Opendatasoft » : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/open_urssaf --spec <fichier>.json
+
+[connector]
+id = "open_urssaf"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://help.opendatasoft.com/apis/ods-explore-v2/"
+
+[source]
+url = "https://open.urssaf.fr/api/explore/v2.1/swagger.json (version v2.1, téléchargée le 2026-12-21, non recopiée)"
+download = "https://open.urssaf.fr/api/explore/v2.1/swagger.json"
+license = "Copyright Opendatasoft (conditions d'utilisation d'Opendatasoft) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Portail public : lecture sans clé ni compte (la clé d'API facultative, passée en paramètre
+# apikey, ne sert qu'aux jeux de données privés : hors du lot C2)
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Exports : fichiers entiers d'un jeu de données ou du catalogue (CSV, Parquet, GPX, DCAT,
+# formats au choix), au-delà de la taille de réponse permise (4 Mio) ; les enregistrements se
+# lisent par pages par record_list
+[exclude]
+"GET /catalog/exports" = "formats d'export du catalogue : exports exclus (fichiers entiers)"
+"GET /catalog/exports/{format}" = "export du catalogue entier (fichier, au-delà de la taille de réponse permise)"
+"GET /catalog/exports/csv" = "export du catalogue entier en CSV (fichier, au-delà de la taille de réponse permise)"
+"GET /catalog/exports/dcat{dcat_ap_format}" = "export DCAT du catalogue entier (fichier RDF, au-delà de la taille de réponse permise)"
+"GET /catalog/datasets/{dataset_id}/exports" = "formats d'export d'un jeu de données : exports exclus (fichiers entiers)"
+"GET /catalog/datasets/{dataset_id}/exports/{format}" = "export d'un jeu de données entier (fichier, au-delà de la taille de réponse permise ; lecture par pages : record_list)"
+"GET /catalog/datasets/{dataset_id}/exports/csv" = "export CSV d'un jeu de données entier (fichier ; lecture par pages : record_list)"
+"GET /catalog/datasets/{dataset_id}/exports/parquet" = "export Parquet d'un jeu de données entier (fichier ; lecture par pages : record_list)"
+"GET /catalog/datasets/{dataset_id}/exports/gpx" = "export GPX d'un jeu de données entier (fichier ; lecture par pages : record_list)"
+
+[services.map]
+"Catalog" = "catalog"
+"Dataset" = "datasets"
+
+[services.labels.catalog]
+fr = "Catalogue des jeux de données"
+en = "Dataset catalog"
+
+[services.labels.datasets]
+fr = "Enregistrements d'un jeu de données"
+en = "Dataset records"
+
+# Essai : liste des jeux de données du portail (aucune entrée, 10 jeux par défaut)
+[test]
+operation = "dataset_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+dataset_list = "Rechercher les jeux de données du portail (ODSQL)"
+dataset_facet_list = "Lister les facettes du catalogue"
+dataset_get = "Lire un jeu de données"
+record_list = "Rechercher les enregistrements d'un jeu de données (ODSQL)"
+record_get = "Lire un enregistrement"
+record_facet_list = "Lister les facettes d'un jeu de données"
+dataset_attachment_list = "Lister les pièces jointes d'un jeu de données"
+
+[labels_en]
+dataset_list = "Search the datasets of the portal (ODSQL)"
+dataset_facet_list = "List the catalog facets"
+dataset_get = "Read a dataset"
+record_list = "Search the records of a dataset (ODSQL)"
+record_get = "Read a record"
+record_facet_list = "List the facets of a dataset"
+dataset_attachment_list = "List the attachments of a dataset"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /catalog/datasets" = "dataset_list"
+"GET /catalog/datasets/{dataset_id}" = "dataset_get"
+"GET /catalog/datasets/{dataset_id}/attachments" = "dataset_attachment_list"
+"GET /catalog/datasets/{dataset_id}/facets" = "record_facet_list"
+"GET /catalog/datasets/{dataset_id}/records" = "record_list"
+"GET /catalog/datasets/{dataset_id}/records/{record_id}" = "record_get"
+"GET /catalog/facets" = "dataset_facet_list"

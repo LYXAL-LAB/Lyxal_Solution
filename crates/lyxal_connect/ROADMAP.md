@@ -139,9 +139,10 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 ## Lots C
 
 Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
-« Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 à C7 quater programme
-France ci-dessous ; C8 à C29 intérêt fort ; C30 à C122 moyen ; C123 à C153 faible ; puis la longue
-traîne à la demande. Compléments du lot C1 :
+« Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
+« Connecteurs du lot C2 ») ; C3 à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
+C1 :
 
 * PayFit : OAuth 2.0 des partenaires, webhooks Svix (schéma de signature à ajouter à la
   vérification `hmac` : `id.horodatage.corps` et secret `whsec_`).
@@ -152,6 +153,24 @@ traîne à la demande. Compléments du lot C1 :
   `multipart/form-data` de documents, de cachets et d'archives.
 * INSEE Sirene : API V4 (officielle à la mi-2027), pagination par curseur à fin égale.
 
+Compléments du lot C2 :
+
+* RNB (Référentiel national des bâtiments) : barre oblique finale des chemins (le service répond
+  `301` sans elle, redirection jamais suivie) ; extension du format déclaré à soumettre au CTO
+  (segment final vide, refusé aujourd'hui par `RequestDescription`), puis lectures ouvertes
+  (18 opérations, réglages prêts) ; écritures par jeton de compte (`Token …`, moyen à ajouter).
+* Gels des avoirs (DG Trésor) : hôte injoignable le 2026-12-21, à reprendre.
+* Sitadel (permis de construire, SDES) : aucune description lisible par machine trouvée (API
+  DiDo) ; à reprendre quand elle sera publiée.
+* Cadastre d'Etalab (archives et fichiers par commune) : fichiers entiers au-delà de 4 Mio ;
+  lecture en flux vers `lyxal_storage` à prévoir.
+* Géoplateforme : géocodage par lot (`multipart/form-data` de CSV) et projets asynchrones (jeton
+  de projet, compte Géoplateforme).
+* Opendatasoft et Data Fair : exports et fichiers entiers (vers `lyxal_storage`), jeux privés par
+  clé d'API (`apikey` en paramètre, en-tête `x-apiKey`).
+* API Carto : pagination `_start` / `_limit` déclarée quand la taille par défaut des pages sera
+  documentée.
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -160,16 +179,7 @@ besoins marqués **CTO** demandent une décision avant la PR du lot ; « à dema
 l'entreprise qui utilise Lyxal obtient elle-même, une fois, avant les essais réels (délais
 d'instruction non publiés sauf mention contraire).
 
-1. **C2 — administrations ouvertes, sans compte** : Recherche d'entreprises, API Géo,
-   Géoplateforme (géocodage de la BAN, autocomplétion, recherche), API Carto et Cadastre, Jours
-   fériés, portails Opendatasoft publics (BODACC, BOAMP, BALO, annuaire de l'administration,
-   open.urssaf.fr, data.economie.gouv.fr, info-financiere.gouv.fr : une description commune,
-   « Copyright Opendatasoft », non recopiée, `[source] download`, une adresse de base par
-   portail), jeux data-fair de l'ADEME (RGE, DPE) et de La Poste (codes postaux), Mon entreprise,
-   RNB, Gels des avoirs, Sitadel. Prérequis : aucun. Génération : moyen `none`, adresses de base
-   en étiquette ou par opération (déjà offertes) ; descriptions sans licence téléchargées.
-   À demander : rien.
-2. **C3 — comptes gratuits** : Légifrance et Judilibre (PISTE, OAuth 2.0 `client_credentials`),
+1. **C3 — comptes gratuits** : Légifrance et Judilibre (PISTE, OAuth 2.0 `client_credentials`),
    INSEE (Melodi, séries, métadonnées ; Sirene du lot C1), Météo-France, France Travail
    (francetravail.io), La bonne alternance, BDNB, Webstat, La Poste (Okapi, clé `X-Okapi-Key` ;
    Colissimo), INPI RNE. Génération : rien de neuf, sauf **INPI** (jeton de session obtenu par
@@ -178,7 +188,7 @@ d'instruction non publiés sauf mention contraire).
    PISTE, INSEE, Météo-France, France Travail, La bonne alternance, La Poste et INPI (libre
    service, immédiat), habilitation de l'API Offres d'emploi de France Travail (usage instruit),
    accès API du RNE à l'INPI.
-3. **C4 — facturation électronique** (réception obligatoire au 2026-09-01, émission des PME au
+2. **C4 — facturation électronique** (réception obligatoire au 2026-09-01, émission des PME au
    2027-09-01) : connecteur générique des plateformes agréées selon XP Z12-013 (document
    téléchargeable gratuitement chez l'AFNOR d'après impots.gouv.fr ; forme des fichiers associés
    non vérifiée, compte AFNOR nécessaire), Chorus Pro (factures aux entités publiques), Sellsy,
@@ -191,7 +201,7 @@ d'instruction non publiés sauf mention contraire).
    (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement API
    déclaré dans Chorus Pro et compte technique (qualification puis production). L'annuaire du
    PPF reste hors cible (réservé aux plateformes agréées) : il est lu par la plateforme agréée.
-4. **C5 — social et paie** : URSSAF Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et
+3. **C5 — social et paie** : URSSAF Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et
    Tiers de prestation (avance immédiate), Silae, Factorial, Welcome to the Jungle, Combo,
    Edenred, Expensya, N2F, Skello, Swile, Taleez. Prérequis : habilitation URSSAF (souscription
    sur `portailapi.urssaf.fr`, `habilitation-api@urssaf.fr`, CGU de l'API ; OAuth 2.0
@@ -207,13 +217,13 @@ d'instruction non publiés sauf mention contraire).
    au service DSN de net-entreprises ; pour un dépôt par Lyxal en concentrateur : signature de
    la charte des concentrateurs et inscription au GIP-MDS, essais sur
    `test-services.net-entreprises.fr`.
-5. **C6 — banque et paiement** : HelloAsso, SumUp, Bridge, Powens, Mangopay, Spendesk, Alma,
+4. **C6 — banque et paiement** : HelloAsso, SumUp, Bridge, Powens, Mangopay, Spendesk, Alma,
    Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine, Stancer, Swan,
    Treezor, Agicap, Monext. Les comptes bancaires passent par un agrégateur agréé (Bridge,
    Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats eIDAS).
    À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai gratuit),
    comptes marchands des prestataires de paiement.
-6. **C7 — BTP, ERP, comptabilité** : Procore (plus de 3 000 opérations : PR propre, périmètre
+5. **C7 — BTP, ERP, comptabilité** : Procore (plus de 3 000 opérations : PR propre, périmètre
    `[scope]` et réunion des 684 descriptions par groupe), Cegid, EBP et EBP Bâtiment, Sage
    (France), Dolibarr, Divalto, Fieldwire, Finalcad, PlanRadar, Inqom, MyUnisoft, Archireport,
    Odoo (JSON-RPC et JSON-2 sans OpenAPI : écrit à la main, plan propre), noCRM.io (HTML
@@ -221,13 +231,13 @@ d'instruction non publiés sauf mention contraire).
    documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient. À demander :
    inscription de Lyxal aux portails partenaires de Cegid, EBP et Sage (descriptions non
    publiques ; portail de Sage en 403 depuis l'environnement).
-7. **C7 bis — commerce et logistique** : Sendcloud, Boxtal, Mondial Relay, Chronopost, Mirakl,
+6. **C7 bis — commerce et logistique** : Sendcloud, Boxtal, Mondial Relay, Chronopost, Mirakl,
    Cdiscount, PrestaShop, WiziShop, Ankorstore, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
    Zenchef, Weezevent. À demander : comptes marchands ou vendeurs.
-8. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : Universign, Docage, Lex
+7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : Universign, Docage, Lex
    Persona, Oodrive Sign, Contralia, Ringover, Diabolocom, iAdvize, Sarbacane, Plezi, Didomi,
    Axeptio, Pappers, Societe.com, Kaspr. À demander : comptes et clés des éditeurs.
-9. **C7 quater — hébergeurs français** : OVHcloud (signature propre des requêtes, à étudier), Scaleway,
+8. **C7 quater — hébergeurs français** : OVHcloud (signature propre des requêtes, à étudier), Scaleway,
    Gandi, Infomaniak, IONOS ; à articuler avec `lyxal_infra` (DNS déjà piloté chez Scaleway).
 
 Hors programme :

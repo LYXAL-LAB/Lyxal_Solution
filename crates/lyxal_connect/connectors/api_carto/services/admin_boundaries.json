@@ -1,0 +1,229 @@
+{
+  "operations": [
+    {
+      "id": "boundary_commune_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver la commune d'un point ou d'une géométrie",
+        "en": "Find the municipality of a point or geometry"
+      },
+      "input": {
+        "fields": {
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "limites-administratives",
+          "commune"
+        ],
+        "query": {
+          "lon": "input.lon",
+          "lat": "input.lat",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "commune"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "boundary_departement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver le département d'un point ou d'une géométrie",
+        "en": "Find the department of a point or geometry"
+      },
+      "input": {
+        "fields": {
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "limites-administratives",
+          "departement"
+        ],
+        "query": {
+          "lon": "input.lon",
+          "lat": "input.lat",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "departement"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "boundary_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver la région d'un point ou d'une géométrie",
+        "en": "Find the region of a point or geometry"
+      },
+      "input": {
+        "fields": {
+          "lon": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "geom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "limites-administratives",
+          "region"
+        ],
+        "query": {
+          "lon": "input.lon",
+          "lat": "input.lat",
+          "geom": "input.geom",
+          "_limit": "input.limit",
+          "_start": "input.start"
+        }
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "region"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

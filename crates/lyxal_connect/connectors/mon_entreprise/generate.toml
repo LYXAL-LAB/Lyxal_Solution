@@ -1,0 +1,67 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mon_entreprise (lot C2 ; plan
+# §8.1 septies). API REST de Mon entreprise (mon-entreprise.urssaf.fr, Urssaf) : évaluation des
+# règles publicodes des simulateurs (coût d'un salarié, cotisations et revenu d'un indépendant,
+# assimilé salarié ou travailleur indépendant), générée depuis la description OpenAPI publiée par
+# le service, puis relue (plan §6.3).
+#
+# Description sans licence déclarée : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/mon_entreprise --spec <fichier>.json
+
+[connector]
+id = "mon_entreprise"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://mon-entreprise.urssaf.fr/d%C3%A9veloppeur/api"
+base_url = "https://mon-entreprise.urssaf.fr/api/v1"
+
+[source]
+url = "https://mon-entreprise.urssaf.fr/api/v1/openapi.json (version v1, téléchargée le 2026-12-21, non recopiée)"
+download = "https://mon-entreprise.urssaf.fr/api/v1/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Service ouvert, sans clé ni compte
+[auth]
+entries = [{ kind = "none", apply = "none" }]
+
+# Évaluations : calcul sans effet chez le service (situation dans le corps)
+[effects]
+"POST /evaluate" = "read"
+"POST /modeles/{modele}/evaluate" = "read"
+
+[services.labels.api]
+fr = "Règles et simulations"
+en = "Rules and simulations"
+
+# Essai : liste des règles du modèle général (aucune entrée, 1,3 Mo)
+[test]
+operation = "rule_list"
+
+[cases]
+auth = "none"
+
+[labels_fr]
+evaluate = "Évaluer des expressions publicodes dans une situation (modèle général)"
+rule_list = "Lister les règles du modèle général"
+rule_get = "Lire une règle du modèle général"
+model_evaluate = "Évaluer des expressions dans une situation (modèle assimilé salarié ou indépendant)"
+model_rule_list = "Lister les règles d'un modèle"
+model_rule_get = "Lire une règle d'un modèle"
+
+[labels_en]
+evaluate = "Evaluate publicodes expressions in a situation (general model)"
+rule_list = "List the rules of the general model"
+rule_get = "Read a rule of the general model"
+model_evaluate = "Evaluate expressions in a situation (assimilated employee or self-employed model)"
+model_rule_list = "List the rules of a model"
+model_rule_get = "Read a rule of a model"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /modeles/{modele}/rules" = "model_rule_list"
+"GET /modeles/{modele}/rules/{rule}" = "model_rule_get"
+"GET /rules" = "rule_list"
+"GET /rules/{rule}" = "rule_get"
+"POST /evaluate" = "evaluate"
+"POST /modeles/{modele}/evaluate" = "model_evaluate"
