@@ -19,7 +19,8 @@ publiée par le service lui-même.
 | PD | Pipedream | Plans du site publics (applications, actions, déclencheurs) | https://pipedream.com/sitemap.xml | 3 220 applications, 11 751 actions, 3 289 déclencheurs ; 3 193 services |
 | NG | Nango | Fichier public des fournisseurs : nom, catégories, mode d'authentification, adresse de base, routage des webhooks | https://raw.githubusercontent.com/NangoHQ/nango/master/packages/providers/providers.yaml | 1 579 fournisseurs ; 1 346 services |
 | — | APIs.guru | Annuaire de spécifications OpenAPI (indicateur : souvent ancien) | https://api.apis.guru/v2/list.json | 2 529 API |
-| — | DGFiP | Liste des plateformes agréées de facturation électronique (candidatures) | https://www.impots.gouv.fr/je-consulte-la-liste-des-plateformes-agreees | 159 opérateurs |
+| — | DGFiP | Liste des plateformes agréées de facturation électronique (liste du 2026-12-18, relue le 2026-12-21) | https://www.impots.gouv.fr/je-consulte-la-liste-des-plateformes-agreees | 159 opérateurs |
+| — | data.gouv.fr | Catalogue des API publiques (fiches `dataservices` : type d'accès, adresse de base, description lisible par machine, demande d'accès), lu le 2026-12-21 | https://www.data.gouv.fr/api/1/dataservices/ | 1 652 fiches |
 
 Non consultés ou bloqués : Make (page des intégrations, 403 ; remplacée par sa documentation), GitHub API
 (403 : listes des dépôts non parcourues, fichiers lus par leur adresse brute), Windmill et Airbyte (non
@@ -39,7 +40,9 @@ Dropbox ≈ 230 routes (Stone) ; Shopify GraphQL Admin 298 requêtes et 532 muta
   Microsoft Excel…). Des doublons restent possibles pour des noms très différents.
 * **Résultat** : 7535 services ; 2314 présents dans au moins deux
   plateformes (78 dans 6, 131 dans 5, 277 dans 4, 580 dans 3, 1248 dans 2) ;
-  5221 dans une seule (annexe). 137 services français ou très utilisés en France ajoutés à la main.
+  5221 dans une seule (annexe). Services français ou très utilisés en France ajoutés à la main : 137 le
+  2026-12-01 ; revue du 2026-12-21 : 35 lignes d'administrations, d'opérateurs publics et de flux
+  réglementés, 123 éditeurs et services privés, 21 lignes ajoutées à l'inventaire dédoublonné.
 * **Catégorie** : déduite des catégories des plateformes (règles fixes), corrigée à la main pour les services
   français. **Authentification** : modes déclarés par Nango, Activepieces et les identifiants de n8n
   (« personnalisée » : formulaire propre, souvent plusieurs champs). **OpenAPI** : spécification officielle
@@ -59,7 +62,11 @@ Dropbox ≈ 230 routes (Stone) ; Shopify GraphQL Admin 298 requêtes et 532 muta
   Google ou Microsoft rejoint ce connecteur), puis C1 à C153 : 15 connecteurs par lot, triés par
   intérêt pour la France puis par demande. Un service d'une famille (Zoho, Atlassian, Meta, AWS, Salesforce,
   Intuit) rejoint le connecteur de sa famille, au lot du premier service de la famille. « sans API publique » :
-  service à suivre, sans connecteur possible aujourd'hui.
+  service à suivre, sans connecteur possible aujourd'hui. Les lots C2 à C7 quater forment le programme
+  France (revue du 2026-12-21, `ROADMAP.md` « Programme France ») : regroupés par conditions d'accès
+  et par domaine plutôt que par demande, de taille variable ; « plan propre » : connecteur écrit à la
+  main dans un plan soumis au CTO ; « hors cible » : réservé aux administrations ou à des opérateurs
+  agréés ; « hors modèle » : protocole que la chaîne ne sait pas porter.
 
 ## Résumé par catégorie
 
@@ -74,8 +81,8 @@ Dropbox ≈ 230 routes (Stone) ; Shopify GraphQL Admin 298 requêtes et 532 muta
 | Fichiers, documents, GED | 136 | 43 |
 | IA | 111 | 0 |
 | Bureautique, notes, tableurs, bases | 101 | 10 |
+| Paie, RH, temps, recrutement | 96 | 33 |
 | Projets, tâches, temps | 96 | 18 |
-| Paie, RH, temps, recrutement | 94 | 31 |
 | Formulaires, sondages | 86 | 18 |
 | Analytique, BI | 85 | 10 |
 | Téléphonie, SMS, centre d'appels | 75 | 14 |
@@ -89,29 +96,88 @@ Dropbox ≈ 230 routes (Stone) ; Shopify GraphQL Admin 298 requêtes et 532 muta
 | Formation, éducation | 30 | 0 |
 | Facturation, devis, facturation électronique | 29 | 16 |
 | Signature électronique | 26 | 14 |
+| Administration, données publiques, entreprises | 23 | 23 |
 | Événements, webinaires, billetterie | 22 | 3 |
-| BTP, chantier, terrain | 15 | 15 |
-| Identité, sécurité | 13 | 1 |
-| Banque, agrégation bancaire | 12 | 8 |
-| Administration, données publiques, entreprises | 12 | 12 |
+| BTP, chantier, terrain | 19 | 19 |
+| Identité, sécurité | 14 | 2 |
+| Banque, agrégation bancaire | 13 | 9 |
 | Objets connectés | 12 | 0 |
 | Transport, expédition, flotte | 7 | 5 |
+| Juridique | 4 | 3 |
 | Voyage, mobilité | 4 | 0 |
-| Juridique | 2 | 1 |
 | Santé | 2 | 2 |
 
 ## Services français ou très utilisés en France (liste établie à la main)
 
-État de la documentation : « doc » = page d'API publique joignable le 2026-12-01 ; « nj » = adresse non
-joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas d'API publique connue.
+Liste revue le 2026-12-21 sur les sources officielles : catalogue des API publiques de data.gouv.fr
+(`https://www.data.gouv.fr/api/1/dataservices/`, 1 652 fiches lues : type d'accès, adresse de base,
+description lisible par machine, adresse de la demande d'accès), pages des opérateurs (impots.gouv.fr,
+net-entreprises.fr, douane.gouv.fr, entreprise.api.gouv.fr, impots.gouv.fr/specifications-externes-b2b)
+et documents publics téléchargés puis lus (guide d'implémentation de l'API DSN v6.9 du 2026-09-04,
+spécifications externes de la facturation électronique v3.3 du 2026-12-18, modalités d'accès aux API
+de l'EDI Douane v1.10). Chaque description citée a été téléchargée le 2026-12-21 et ses opérations
+comptées ; aucune n'est recopiée dans le dépôt. Aucun compte n'a été créé : ce qui n'est visible
+qu'avec un compte est noté « non vérifié » avec sa raison. Non joignables depuis l'environnement le
+2026-12-21 : `portailapi.urssaf.fr` (503 puis coupure), `piste.gouv.fr` (503),
+`communaute.chorus-pro.gouv.fr` (503), `gels-avoirs.dgtresor.gouv.fr`.
 
+### Administrations, opérateurs publics et flux réglementés
+
+Accès : **ouvert** (aucune démarche), **compte** (inscription libre et gratuite sur un portail),
+**habilitation** (demande instruite : DataPass, souscription, convention), **réservé** (administrations
+seulement, ou opérateurs agréés). Modèle HTTP : le connecteur s'écrit avec la chaîne actuelle (« oui »),
+ou ce qui manque.
+
+| Service (connecteur prévu) | Ce que permet l'API | Accès et authentification | Description lisible par machine | Essai | Modèle HTTP | Lot |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| API Recherche d'entreprises (DINUM) | Recherche d'entreprises par nom, SIREN, SIRET, dirigeant, lieu ; état, siège, établissements | ouvert, sans clé | [OpenAPI 3.0](https://recherche-entreprises.api.gouv.fr/openapi.json) (2 op., licence MIT) | production seulement (lecture) | oui | C2 |
+| API Géo (DINUM) | Communes, EPCI, départements, régions, codes postaux, contours | ouvert, sans clé | [Swagger 2.0](https://geo.api.gouv.fr/definition.yml) (13 op.) | — | oui | C2 |
+| Géoplateforme IGN : géocodage de la Base adresse nationale, autocomplétion, recherche | Adresse → coordonnées et inverse, saisie assistée des adresses de chantier (remplace l'API Adresse d'adresse.data.gouv.fr) | ouvert, sans clé | [géocodage](https://data.geopf.fr/geocodage/openapi.yaml) (OpenAPI 3.1, 15 op., Licence ouverte 2.0), [autocomplétion](https://data.geopf.fr/geocodage/completion/openapi.yaml) (2 op.), [recherche](https://data.geopf.fr/recherche/v3/api-docs) (6 op.) | — | oui | C2 |
+| API Carto IGN et API Cadastre (Etalab) | Parcelles cadastrales, zonage et servitudes du PLU (Géoportail de l'urbanisme), codes postaux, limites administratives, espaces naturels | ouvert, sans clé | une description YAML par module (`https://apicarto.ign.fr/api/doc/<module>.yml` : cadastre 5 op., gpu 17, codes-postaux 1, limites-administratives 3, nature 9, rpg 2) ; [cadastre Etalab](https://raw.githubusercontent.com/datagouv/cadastre-bundler-api/master/definition.yml) | — | oui | C2 |
+| Jours fériés (DINUM) | Jours fériés par zone (métropole, Alsace-Moselle, outre-mer) : plannings, délais | ouvert, sans clé | [OpenAPI 3.0](https://calendrier.api.gouv.fr/jours-feries/openapi.yml) (2 op.) | — | oui | C2 |
+| Portails Opendatasoft publics : BODACC, BOAMP, BALO et annonces des associations (DILA), annuaire de l'administration (service-public.gouv.fr), open.urssaf.fr, data.economie.gouv.fr (dont les données essentielles de la commande publique), info-financiere.gouv.fr | BODACC : procédures collectives, ventes, immatriculations, radiations (surveillance des clients et fournisseurs) ; BOAMP : avis de marchés publics (veille des appels d'offres du BTP) ; annuaire : services publics compétents d'une commune | ouvert, clé facultative | même description « Explore API » d'Opendatasoft sur chaque portail ([BODACC](https://bodacc-datadila.opendatasoft.com/api/v2/swagger.json), [BOAMP](https://boamp-datadila.opendatasoft.com/api/v2/swagger.json), [annuaire](https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/swagger.json), [data.economie](https://data.economie.gouv.fr/api/explore/v2.1/swagger.json) ; OpenAPI 3.0.3, 16 op., « Copyright Opendatasoft » : non recopiable, `[source] download`) | — | oui ; un paquet par portail (hôte fixe), générés depuis la même description | C2 |
+| Jeux data-fair de l'ADEME (entreprises RGE, DPE des logements et du tertiaire) et de La Poste (base officielle des codes postaux) | Vérifier la qualification RGE d'un artisan (aides MaPrimeRénov'), DPE d'un bâtiment | ouvert, sans clé | une description par jeu (`…/data-fair/api/v1/datasets/<jeu>/api-docs.json` : [RGE](https://data.ademe.fr/data-fair/api/v1/datasets/liste-des-entreprises-rge-2/api-docs.json) 14 op., [DPE](https://data.ademe.fr/data-fair/api/v1/datasets/dpe-france/api-docs.json) 12 op.) | — | oui ; jeu en étiquette d'adresse | C2 |
+| API Mon entreprise (URSSAF) | Simulateurs de l'URSSAF : coût d'un salarié, cotisations d'un indépendant, revenu après impôt | ouvert, sans clé | [OpenAPI 3.0](https://mon-entreprise.urssaf.fr/api/v1/openapi.json) (6 op.) | — | oui | C2 |
+| API RNB (Référentiel national des bâtiments) | Identifiant unique d'un bâtiment depuis une adresse ou un point (rattachement des chantiers) ; écritures par jeton | lecture ouverte ; écriture par jeton (compte) | [OpenAPI 3.1](https://rnb-api.beta.gouv.fr/api/alpha/schema/) (29 op., version « alpha ») | bac à sable `sandbox.rnb-api.beta.gouv.fr` | oui | C2 |
+| API Gels des avoirs (DG Trésor) | Contrôle des personnes et entités sous gel des avoirs (lutte anti-blanchiment) | ouvert | page Swagger `gels-avoirs.dgtresor.gouv.fr/ApiPublic/index.html` : non vérifié (hôte non joignable le 2026-12-21) | — | à confirmer | C2 |
+| Sitadel (SDES, plateforme DiDo) | Permis de construire, d'aménager et de démolir déposés et autorisés (prospection du BTP) | ouvert (source tierce) | non vérifié : aucune description trouvée sur `data.statistiques.developpement-durable.gouv.fr/dido/api/v1/` (404 sur `openapi.json` et `apidoc.json`) | — | à confirmer | C2 |
+| Légifrance (DILA, par PISTE) | Codes, lois, conventions collectives (KALI), JORF : recherche et textes consolidés | compte PISTE gratuit et acceptation des CGU de l'API ; OAuth 2.0 `client_credentials` | Swagger 2.0 sur PISTE ; copie publique [api-legifrance-v2.json](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json) (61 op., Licence ouverte 2.0) | bac à sable `sandbox-api.piste.gouv.fr` | oui | C3 |
+| Judilibre (Cour de cassation, par PISTE) | Décisions de justice pseudonymisées : recherche plein texte | compte PISTE gratuit ; OAuth 2.0 `client_credentials` (ou clé `KeyId`) | [OpenAPI 3.0](https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/dev/public/JUDILIBRE-public.json) (8 op.) | bac à sable PISTE | oui | C3 |
+| INSEE (Melodi, séries chronologiques, métadonnées) | Indices (dont BT01 et index du bâtiment pour la révision des prix), nomenclatures, géographie | compte sur le portail API de l'INSEE | descriptions servies par le portail (`api-apimanager.insee.fr`), comme Sirene | — | oui ; complète `insee_sirene` | C3 |
+| Météo-France | Observations, vigilance, climatologie, prévisions (intempéries et arrêts de chantier) | compte gratuit sur `portail-api.meteofrance.fr` ; clé d'application (mode exact non vérifié) | une description par API, téléchargeable sans compte (`…/devportal/v3/apis/<id>/swagger` : observations 9 op., vigilance 16, climatologie 10 ; 20 API publiques) | — | oui | C3 |
+| France Travail (francetravail.io) | ROME 4.0, marché du travail, La Bonne Boîte, informations territoriales, référentiel des agences, Anotéa, événements ; offres d'emploi (lecture) | compte gratuit, OAuth 2.0 `client_credentials` ; API Offres d'emploi en **habilitation** (usage instruit, 10 appels/s) | documentation par API sur francetravail.io (pages en JavaScript) : non vérifié | — | oui | C3 |
+| La bonne alternance (DINUM, apprentissage) | Offres d'alternance, formations, dépôt d'offres d'apprentissage | compte ; clé `api-key` | [OpenAPI 3.1](https://api.apprentissage.beta.gouv.fr/api/swagger.json) (18 op., Etalab-2.0) | — | oui | C3 |
+| BDNB (CSTB) | Base de données nationale des bâtiments : caractéristiques, énergie, risques | Open : ouvert ; Open Plus et Expert : compte | page de documentation Gravitee (`api-management-api.bdnb.io`) : non vérifié | — | à confirmer | C3 |
+| Webstat (Banque de France) | Séries statistiques (taux, crédit, conjoncture) | compte gratuit ; 10 000 appels par jour | non vérifié (`developer.webstat.banque-france.fr` non joignable) | — | à confirmer | C3 |
+| La Poste (Okapi : Suivi v2, ControlAdresse, Géolocalisation, Lettre recommandée en ligne, Digiposte) | Suivi des lettres, colis Colissimo et Chronopost ; contrôle d'adresse ; recommandé en ligne | compte développeur `developer.api.laposte.fr`, offres gratuites et payantes ; clé `X-Okapi-Key` (source tierce) | catalogue en JavaScript : non vérifié | non vérifié | oui | C3 |
+| INPI, Registre national des entreprises (RNE) | Fiche d'entreprise du RNE (`/api/companies/{siren}`), actes et comptes annuels | compte INPI et accès API à demander ; `POST /api/sso/login` (identifiant, mot de passe) puis jeton Bearer | aucune : documentation PDF (« API formalités » et « API Actes » v3.0) | pré-production `registre-national-entreprises-pprod.inpi.fr` | manque : connexion par identifiant et mot de passe qui rend un jeton de session (moyen nouveau) | C3 |
+| Plateformes agréées (norme AFNOR XP Z12-013) | Émettre et recevoir les factures électroniques B2B, statuts du cycle de vie, e-reporting, annuaire : obligation de réception au 2026-09-01 et d'émission en 2026-2027 selon la taille | selon la plateforme (contrat de l'entreprise avec **sa** plateforme agréée) ; liste DGFiP du 2026-12-18 : 159 opérateurs | norme de décembre 2026 « téléchargeable gratuitement sur le site de l'AFNOR » (impots.gouv.fr) ; fichiers associés à la norme (format non vérifié : compte AFNOR nécessaire) | selon la plateforme | oui si la norme livre une description OpenAPI ; un connecteur générique, adresse de la plateforme en étiquette | C4 |
+| Chorus Pro (AIFE, par PISTE) | Dépôt et suivi des factures adressées au secteur public (B2G), structures, engagements | ouvert à tous les fournisseurs ; compte PISTE, raccordement API déclaré dans Chorus Pro et **compte technique** ; OAuth 2.0 `client_credentials` plus en-tête `cpro-account` (identifiant et mot de passe du compte technique en Base64) | Swagger sur PISTE (compte) ; copie publique partielle [api-chorus-pro.json](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-chorus-pro.json) (Factures, Swagger 2.0, 22 op., sans licence) ; spécifications externes Chorus Pro v1.2 du 2026-12-18 | qualification (`sandbox-api.piste.gouv.fr`) | manque : deux moyens à la fois (jeton OAuth et en-tête du compte technique) | C4 |
+| Annuaire du portail public de facturation (PPF) | Destinataires des factures électroniques et leur plateforme de réception | **réservé** aux plateformes agréées et solutions compatibles habilitées et raccordées ; consultation libre par le site seulement | [OpenAPI 3.0.3 publiée](https://www.impots.gouv.fr/specifications-externes-b2b) dans le paquet des spécifications v3.3 (`ppf-openapi-annuaire-api-public-1.11.0`, 20 op.) | qualification PISTE | hors cible : l'entreprise passe par l'annuaire de sa plateforme agréée | hors cible |
+| API DSN (GIP-MDS, net-entreprises et MSA) | Dépôt des DSN (et signalements), accusés d'enregistrement, certificats de conformité, comptes rendus métier (URSSAF, Agirc-Arrco, France Travail, prévoyance), bordereaux d'indemnités journalières de la CNAM, fiches de paramétrage des organismes complémentaires | inscription du déclarant au service DSN de net-entreprises ; `POST /authentifier/1.0/` (XML : SIRET, nom, prénom, mot de passe, code du service) puis `Authorization: DSNLogin jeton=…` ; tiers déclarant : **charte concentrateur** signée et inscription comme concentrateur | aucune : guide PDF v6.9 du 2026-09-04 (`net-entreprises.fr/media/documentation/dsn-guide-implementation-API.zip`), bouchons sur GitHub `ArchitectureDSN/dsn-api` ; fichier DSN selon le cahier technique annuel (norme NEODeS) | environnement de test éditeurs (`test-services.net-entreprises.fr`, `depot-edit.dsnrg.net-entreprises.fr`, codes de service 97 et 94) | HTTP, mais manquent : connexion par identifiants rendant un jeton à schéma propre, corps texte compressé en gzip, port 8443 de certains services ; production du fichier DSN = moteur de paie (hors connecteur) | C5 (plan propre) |
+| API DPAE (URSSAF) | Déclaration préalable à l'embauche en masse, accusés et comptes rendus | habilitation (comptes du déclarant), même modèle que l'API DSN | Swagger 2.0 « API DPAE » servi par `portailapi.urssaf.fr` : non vérifié (portail non joignable) | non vérifié | comme l'API DSN | C5 (plan propre) |
+| URSSAF, API Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) | Pour le compte d'un auto-entrepreneur ou d'un particulier employeur : déclarations, montants des cotisations, paiement, mandats SEPA | **habilitation** : demande de souscription sur `portailapi.urssaf.fr` (questions : `habilitation-api@urssaf.fr`) ; OAuth 2.0 `client_credentials` | Swagger sur le portail : non vérifié ; copie publique [Pajemploi](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-pajemploi.json) (12 op.) | non vérifié | oui | C5 |
+| URSSAF, API Tiers de prestation (avance immédiate du crédit d'impôt) | Services à la personne : inscrire un client, transmettre les demandes de paiement, suivre leur statut | **habilitation** (souscription, CGU de l'API) ; OAuth 2.0 | copie publique [api-tiers-de-prestation.json](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-tiers-de-prestation.json) (3 op.) | non vérifié | oui | C5 |
+| EDI Douane par API (DGDDI : Delta H7, Delta IE, Gamma 2, ANTES) | Déclarations en douane et leurs réponses (import, export, accises) | compte API demandé au service de certification de la Douane ; OAuth 2.0 ; **certification de la solution logicielle** ; la Douane rappelle le système de l'opérateur avec un jeton | aucune : contrats de service PDF par téléprocédure, messages XML | tests libres puis certification | HTTP, messages XML ; points d'arrivée appelés par la Douane | plan propre |
+| EBICS (banques françaises) | Relevés et virements de masse par les banques | contrat EBICS de chaque banque ; certificats X.509, signatures XML | protocole EBICS 3.0, pas d'OpenAPI | selon la banque | hors modèle : signatures et chiffrement EBICS absents de `lyxal_crypto` | hors modèle |
+| API DSP2 des banques (comptes et paiements) | Comptes et initiation de paiement en direct auprès de chaque banque | **réservé** aux prestataires agréés par l'ACPR (AISP, PISP) avec certificats eIDAS (QWAC, QSealC) | selon la banque | selon la banque | hors cible : passer par un agrégateur agréé (Bridge, Powens) | hors cible |
+| FranceConnect, ProConnect | Connexion des particuliers (FranceConnect) et des professionnels (ProConnect) par OpenID Connect | **habilitation** DataPass | OpenID Connect (découverte standard) | environnement d'intégration | hors connecteurs : fournisseur d'identité de `lyxal_auth` (plan propre de `lyxal_auth`) | hors cible |
+| API réservées aux administrations : API Entreprise (attestations de vigilance et fiscale, Qualibat, RGE, carte professionnelle des travaux publics, CIBTP, extraits RCS…), API Particulier, Impôt particulier, R2P, FICOBA, SFiP, CNAM (droits, indemnités journalières), Ingres, API DECP, Chorus Pro G2B | Données administratives d'entreprises et de particuliers pour un téléservice public | **réservé** : administrations, et éditeurs de logiciels destinés aux administrations (API Entreprise) ; DataPass | [API Entreprise](https://entreprise.api.gouv.fr/open-api-without-deprecated-paths.yml) (OpenAPI 3.0.1, 47 op.), [API Particulier](https://particulier.api.gouv.fr/open-api-without-deprecated-paths.yml) (43 op., AGPL-3.0) ; autres dans `betagouv/api_gouv_swaggers` | `staging.entreprise.api.gouv.fr` | hors cible tant que Lyxal ne sert pas d'administration | hors cible |
+| Agirc-Arrco, prévoyance, MSA, CNAM côté employeur | Retours vers l'employeur | par l'API DSN (comptes rendus métier, bordereaux d'indemnités, fiches de paramétrage ; dépôt du régime agricole sur `dsnra`) | aucune API propre trouvée | — | voir API DSN | C5 (plan propre) |
+
+### Éditeurs et services privés français
+
+État de la documentation : « doc » = page d'API publique joignable ; « nj » = adresse non joignable
+depuis l'environnement de recherche (à vérifier) ; « priv » = pas d'API publique connue. Lignes
+vérifiées le 2026-12-21 : description téléchargée et comptée (✓), ou absence d'API constatée sur le
+site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Service | Catégorie | Authentification | Documentation | État | OpenAPI | Webhooks | Note |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | Qonto | Banque, agrégation bancaire | OAuth2 (PKCE) / clé | https://docs.qonto.com/ | doc | référence publique (index https://docs.qonto.com/llms.txt) ; OpenAPI à obtenir | webhooks signés (abonnements par API) | Business API ≈ 190 opérations |
 | Shine | Banque, agrégation bancaire | OAuth2 | https://developers.shine.fr/ | doc | à vérifier | à vérifier | API réservée aux partenaires |
 | Swan | Banque, agrégation bancaire | OAuth2 (client_credentials et utilisateur) | https://docs.swan.io/ | doc | GraphQL (schéma par introspection) | webhooks | banque embarquée (BaaS), GraphQL |
-| Bridge (Bankin') | Banque, agrégation bancaire | client_id/secret + jeton utilisateur | https://docs.bridgeapi.io/ | doc | OpenAPI publiée par la documentation (à confirmer) | webhooks signés | agrégation bancaire DSP2 |
-| Powens (Budget Insight) | Banque, agrégation bancaire | jeton | https://docs.powens.com/ | doc | à confirmer | webhooks | agrégation bancaire DSP2 |
+| Bridge (Bankin') | Banque, agrégation bancaire | client_id/secret + jeton utilisateur | https://docs.bridgeapi.io/ | doc | référence readme.io : un bloc OpenAPI 3.1 par opération (44 pages `/reference/` de https://docs.bridgeapi.io/llms.txt), à réunir comme Qonto ; vérifié le 2026-12-21 | webhooks signés | agrégation bancaire DSP2 (agrément de Bridge) ; contrat commercial de l'entreprise |
+| Powens (Budget Insight) | Banque, agrégation bancaire | jeton | https://docs.powens.com/ | doc | référence GitBook (https://docs.powens.com/api-reference/llms.txt) ; aucune description publiée par Powens (celle d'APIs.io est générée par un tiers) : non vérifié le 2026-12-21 | webhooks | agrégation bancaire DSP2 (agrément de Powens) ; contrat commercial |
 | Fintecture | Paiement, encaissement | OAuth2 client_credentials + signature HTTP | https://docs.fintecture.com/ | doc | à confirmer | webhooks signés | paiement par virement (initiation DSP2) ; signature des requêtes à étudier |
 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials | https://docs.treezor.com/ | doc | à confirmer | webhooks signés | BaaS |
 | Stancer | Paiement, encaissement | clé (Basic) | https://www.stancer.com/documentation/ | doc | à confirmer | à vérifier | PSP français |
@@ -122,8 +188,7 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | https://documentation.lemonway.com/ | doc | à confirmer | notifications | paiement pour places de marché |
 | Mangopay | Paiement, encaissement | OAuth2 client_credentials | https://docs.mangopay.com/ | doc | à confirmer | notifications (GET sans signature) | paiement pour places de marché |
 | HiPay | Paiement, encaissement | Basic | https://developer.hipay.com/ | doc | à confirmer | notifications signées (SHA) | PSP français |
-| SumUp | Paiement, encaissement | OAuth2 / clé | https://developer.sumup.com/ | doc | OpenAPI publiée (à confirmer) | webhooks | terminaux de paiement des artisans |
-| EBICS (banques françaises) | Banque, agrégation bancaire | certificats X.509 (protocole EBICS) | https://www.ebics.org/ | doc | protocole XML, hors HTTP REST | — | hors modèle des connecteurs HTTP : décision du CTO |
+| SumUp | Paiement, encaissement | OAuth2 / clé | https://developer.sumup.com/ | doc | [OpenAPI 3.0.3](https://developer.sumup.com/openapi.json) ✓ (48 op., Apache 2.0) | webhooks | terminaux de paiement des artisans |
 | Edenred (Ticket Restaurant) | Paie, RH, temps, recrutement | OAuth2 | https://developer.edenred.com/ | nj | à vérifier | à vérifier | titres-restaurant |
 | Swile | Paie, RH, temps, recrutement | OAuth2 | https://developers.swile.co/ | nj | à vérifier | à vérifier | titres-restaurant, avantages salariés |
 | Pennylane | Comptabilité, trésorerie, dépenses | OAuth2 / jeton d'entreprise ou de cabinet | https://pennylane.readme.io/ | doc | référence readme.io (index https://pennylane.readme.io/llms.txt) ; OpenAPI v2 téléchargeable depuis la référence (à confirmer) | webhooks signés (abonnements par API) | API v2 ≈ 190 opérations ; plateforme agréée |
@@ -136,20 +201,17 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.cegid.com/ | doc | à confirmer | à vérifier | plateforme agréée |
 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | https://developer.sage.com/ | nj | OpenAPI par produit (à confirmer) | à vérifier | plateforme agréée |
 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | https://developpeurs.ebp.com/ | doc | à confirmer | à vérifier | TPE et artisans (EBP Bâtiment) |
-| Axonaut | ERP, gestion commerciale | clé (userApiKey) | https://axonaut.com/api/v2/doc | doc | Swagger publié (à confirmer) | webhooks | CRM et facturation des TPE ; plateforme agréée |
-| Sellsy | CRM, ventes, prospection | OAuth2 (PKCE) / client_credentials | https://api.sellsy.com/doc/v2/ | doc | OpenAPI v2 (Redoc, à confirmer) | webhooks | CRM et facturation ; plateforme agréée (TeamSystem Sellsy) |
+| Axonaut | ERP, gestion commerciale | clé (userApiKey) | https://axonaut.com/api/v2/doc | doc | [OpenAPI 3.0](https://axonaut.com/api/v2/doc.json) ✓ (136 op., sans licence) | webhooks | CRM et facturation des TPE ; plateforme agréée |
+| Sellsy | CRM, ventes, prospection | OAuth2 (PKCE) / client_credentials | https://api.sellsy.com/doc/v2/ | doc | [OpenAPI v2](https://docs.sellsy.com/api/v2/dist/sellsy.v2.latest.yaml) ✓ (449 op.) | webhooks | CRM et facturation ; plateforme agréée (TeamSystem Sellsy) |
 | Evoliz | Facturation, devis, facturation électronique | clé + secret | https://www.evoliz.io/documentation | doc | à confirmer | à vérifier | facturation des TPE |
 | VosFactures | Facturation, devis, facturation électronique | jeton | https://vosfactures.fr/api | doc | — | webhooks | plateforme agréée |
 | Abby | Facturation, devis, facturation électronique | à vérifier | https://www.abby.fr/ | doc | à vérifier | — | plateforme agréée |
 | Henrri | Facturation, devis, facturation électronique | — | https://www.henrri.com/ | priv | — | — | pas d'API publique connue |
 | Zervant | Facturation, devis, facturation électronique | — | https://www.zervant.com/ | priv | — | — | pas d'API publique connue |
-| Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | https://developer.aife.economie.gouv.fr/ | nj | Swagger par API sur PISTE (https://piste.gouv.fr/) | — | facturation au secteur public ; interrogation des statuts |
-| Portail public de facturation (annuaire) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) | https://piste.gouv.fr/ | nj | Swagger sur PISTE (à confirmer) | — | annuaire des destinataires de la facturation électronique |
-| Plateformes agréées (norme AFNOR XP Z12-013) | Facturation, devis, facturation électronique | OAuth2 (selon la plateforme) | https://www.impots.gouv.fr/je-consulte-la-liste-des-plateformes-agreees | doc | API normalisée par la norme XP Z12-013 (à confirmer) : un connecteur générique pour les plateformes qui la suivent | selon la plateforme | 159 opérateurs candidats listés par la DGFiP (liste téléchargée le 2026-12-01) |
 | Docoon | Facturation, devis, facturation électronique | à vérifier | https://docoon.com | doc | à vérifier | — | plateforme agréée |
 | Generix (Invoice Services) | Facturation, devis, facturation électronique | à vérifier | https://www.generixgroup.com/ | doc | à vérifier | — | plateforme agréée |
 | Esker | Facturation, devis, facturation électronique | à vérifier | https://www.esker.fr | doc | à vérifier | — | plateforme agréée |
-| Iopole | Facturation, devis, facturation électronique | OAuth2 | https://www.iopole.com | doc | à vérifier | à vérifier | plateforme agréée orientée API |
+| Iopole | Facturation, devis, facturation électronique | OAuth2 | https://docs.iopole.com/ | doc | documentation joignable le 2026-12-21 ; description lisible par machine non trouvée | à vérifier | plateforme agréée orientée API |
 | Libeo | Facturation, devis, facturation électronique | OAuth2 | https://docs.libeo.io/ | nj | à vérifier | à vérifier | paiement des fournisseurs |
 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | https://developer.agicap.com/ | nj | à vérifier | à vérifier | trésorerie ; plateforme agréée |
 | Spendesk | Comptabilité, trésorerie, dépenses | OAuth2 | https://developer.spendesk.com/ | doc | à confirmer | webhooks | dépenses ; plateforme agréée |
@@ -158,45 +220,34 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Expensya | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.expensya.com/ | nj | à vérifier | à vérifier | notes de frais |
 | iPaidThat | Comptabilité, trésorerie, dépenses | à vérifier | https://www.ipaidthat.io/ | doc | à vérifier | — | collecte de factures ; plateforme agréée |
 | Fygr | Comptabilité, trésorerie, dépenses | — | https://www.fygr.io/ | priv | — | — | trésorerie ; pas d'API publique connue |
-| PayFit | Paie, RH, temps, recrutement | OAuth2 / clé | https://developers.payfit.io/ | doc | à confirmer | webhooks | paie des PME |
-| Lucca | Paie, RH, temps, recrutement | clé (jeton d'API) | https://developers.lucca.fr/ | doc | à confirmer | webhooks | congés, temps, notes de frais ; plateforme agréée |
+| PayFit | Paie, RH, temps, recrutement | OAuth2 / clé | https://developers.payfit.io/ | doc | OpenAPI Partner ✓ (connecteur `payfit`, lot C1) | webhooks | paie des PME |
+| Lucca | Paie, RH, temps, recrutement | clé (jeton d'API) | https://developers.lucca.fr/ | doc | OpenAPI 2024-11-01 ✓ (connecteur `lucca`, lot C1) | webhooks | congés, temps, notes de frais ; plateforme agréée |
 | Silae | Paie, RH, temps, recrutement | OAuth2 | https://www.silae.fr/api/ | doc | à confirmer | — | paie (cabinets et entreprises) |
 | Combo (ex-Snapshift) | Paie, RH, temps, recrutement | clé | https://developers.combohr.com/ | nj | à vérifier | à vérifier | plannings (restauration, commerce) |
 | Skello | Paie, RH, temps, recrutement | clé | https://developers.skello.io/ | nj | à vérifier | à vérifier | plannings |
-| Factorial | Paie, RH, temps, recrutement | OAuth2 / clé | https://apidoc.factorialhr.com/ | doc | OpenAPI (à confirmer) | webhooks | SIRH des PME |
+| Factorial | Paie, RH, temps, recrutement | OAuth2 / clé | https://apidoc.factorialhr.com/ | doc | [OpenAPI 3.1](https://api.factorialhr.com/oas) ✓ (version 2026-10-01, 615 op. ; démonstration `api.demo.factorial.dev`) | webhooks | SIRH des PME |
 | Eurecia | Paie, RH, temps, recrutement | — | https://www.eurecia.com/ | priv | — | — | SIRH |
 | OpenPaye | Paie, RH, temps, recrutement | — | https://www.openpaye.co/ | priv | — | — | paie |
-| URSSAF (API Tierce déclaration, avance immédiate) | Administration, données publiques, entreprises | OAuth2 client_credentials | https://portailapi.urssaf.fr/ | nj | Swagger sur le portail (à confirmer) | — | services à la personne : avance immédiate du crédit d'impôt |
-| Net-entreprises (DSN) | Administration, données publiques, entreprises | certificat / compte | https://net-entreprises.fr/ | doc | — | — | dépôt DSN : protocole propre, hors modèle REST simple |
-| France Travail (ex-Pôle emploi) | Paie, RH, temps, recrutement | OAuth2 client_credentials | https://francetravail.io/ | doc | Swagger par API (à confirmer) | — | offres d'emploi, candidats |
 | HelloWork | Paie, RH, temps, recrutement | — | https://www.hellowork.com/ | priv | — | — | recrutement ; diffusion par partenariat |
 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | https://developers.welcomekit.co/ | doc | à confirmer | webhooks | ATS |
 | Malt | Paie, RH, temps, recrutement | — | https://www.malt.fr/ | priv | — | — | pas d'API publique connue |
-| API Entreprise | Administration, données publiques, entreprises | jeton (habilitation) | https://entreprise.api.gouv.fr/ | doc | OpenAPI publiée | — | données des entreprises pour les administrations (accès sur habilitation) |
-| API Recherche d'entreprises | Administration, données publiques, entreprises | aucune | https://recherche-entreprises.api.gouv.fr/docs/ | nj | OpenAPI publiée (à confirmer) | — | recherche SIREN/SIRET ouverte |
-| INSEE Sirene | Administration, données publiques, entreprises | clé (portail API INSEE) | https://portail-api.insee.fr/ | doc | OpenAPI publiée (à confirmer) | — | répertoire des entreprises |
-| Base adresse nationale (API Adresse) | Administration, données publiques, entreprises | aucune | https://adresse.data.gouv.fr/outils/api-doc/adresse | doc | OpenAPI (à confirmer) | — | géocodage des chantiers |
-| API Carto IGN (cadastre, urbanisme) | Administration, données publiques, entreprises | aucune | https://apicarto.ign.fr/api/doc/ | doc | Swagger publié | — | parcelles, PLU : utile au BTP |
-| Météo-France | Administration, données publiques, entreprises | clé (portail) | https://portail-api.meteofrance.fr/ | doc | Swagger par API | — | intempéries de chantier |
-| ADEME (DPE, entreprises RGE) | BTP, chantier, terrain | aucune / clé | https://data.ademe.fr/ | doc | OpenAPI (data-fair) | — | DPE des logements, artisans RGE |
 | Pappers | Administration, données publiques, entreprises | clé | https://www.pappers.fr/api/documentation | nj | à confirmer | — | données légales des entreprises |
 | Societe.com | Administration, données publiques, entreprises | clé | https://www.societe.com/ | doc | à vérifier | — | données des entreprises |
 | Infogreffe | Administration, données publiques, entreprises | — | https://www.infogreffe.fr/ | priv | — | — | API sur contrat |
-| API Particulier | Administration, données publiques, entreprises | jeton (habilitation) | https://particulier.api.gouv.fr/ | doc | OpenAPI publiée | — | réservée aux administrations |
-| Yousign | Signature électronique | clé (Bearer) | https://developers.yousign.com/ | doc | OpenAPI téléchargeable (à confirmer) | webhooks signés (HMAC-SHA256) | signature électronique française |
+| Yousign | Signature électronique | clé (Bearer) | https://developers.yousign.com/ | doc | OpenAPI v3 ✓ (connecteur `yousign`, lot C1) | webhooks signés (HMAC-SHA256) | signature électronique française |
 | Universign | Signature électronique | Basic / jeton | https://docs.universign.com/ | doc | à confirmer | webhooks | signature et horodatage qualifiés |
 | Docage | Signature électronique | clé | https://api.docage.com/ | doc | à confirmer | webhooks | signature électronique française |
 | Contralia (Docapost) | Signature électronique | Basic | https://www.contralia.fr/ | nj | à vérifier | à vérifier | signature électronique |
 | Oodrive Sign | Signature électronique | à vérifier | https://www.oodrive.com/ | doc | à vérifier | — | signature électronique |
 | Lex Persona | Signature électronique | à vérifier | https://www.lex-persona.com/ | doc | à vérifier | — | signature électronique |
-| Batappli | BTP, chantier, terrain | — | https://www.batappli.fr/ | priv | — | — | devis et factures du bâtiment ; pas d'API publique trouvée |
-| Obat | BTP, chantier, terrain | — | https://www.obat.fr/ | priv | — | — | devis et factures du bâtiment ; pas d'API publique trouvée |
-| Tolteck | BTP, chantier, terrain | — | https://www.tolteck.com/ | priv | — | — | devis et factures du bâtiment ; pas d'API publique trouvée |
-| Extrabat | BTP, chantier, terrain | clé (sur demande) | https://www.extrabat.com/ | priv | — | — | gestion des artisans ; API sur demande |
-| Graneet | BTP, chantier, terrain | — | https://www.graneet.com/ | priv | — | — | gestion des entreprises du BTP ; API sur demande |
+| Batappli | BTP, chantier, terrain | — | https://www.batappli.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
+| Obat | BTP, chantier, terrain | — | https://www.obat.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
+| Tolteck | BTP, chantier, terrain | — | https://www.tolteck.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
+| Extrabat | BTP, chantier, terrain | clé (sur demande) | https://www.extrabat.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
+| Graneet | BTP, chantier, terrain | — | https://www.graneet.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
 | Sage Batigest | BTP, chantier, terrain | — | https://www.sage.com/fr-fr/ | priv | — | — | pas d'API publique connue |
 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | https://developpeurs.ebp.com/ | doc | à confirmer | — | voir EBP |
-| Onaya | BTP, chantier, terrain | — | https://www.onaya.com/ | priv | — | — | pas d'API publique connue |
+| Onaya | BTP, chantier, terrain | — | https://www.onaya.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander (Orisha Construction) |
 | Finalcad | BTP, chantier, terrain | OAuth2 | https://www.finalcad.com/ | doc | à vérifier | à vérifier | suivi de chantier |
 | Archipad | BTP, chantier, terrain | — | https://www.archipad.com/ | priv | — | — | suivi de chantier |
 | PlanRadar | BTP, chantier, terrain | clé | https://www.planradar.com/ | doc | OpenAPI (à confirmer) | webhooks | suivi de chantier (Autriche, très présent en France) |
@@ -213,7 +264,6 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Zelty | Commerce en ligne, caisse, places de marché | jeton | https://api.zelty.fr/ | nj | à vérifier | webhooks | caisse des restaurants |
 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | https://developers.lightspeedhq.com/ | doc | à confirmer | webhooks | caisse |
 | Zenchef | Agenda, rendez-vous, réservation | jeton | https://docs.zenchef.com/ | nj | à vérifier | webhooks | réservation de restaurants |
-| La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | https://developer.laposte.fr/ | doc | OpenAPI par API (à confirmer) | — | suivi des colis, étiquettes Colissimo |
 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | https://api.mondialrelay.com/ | doc | SOAP et REST (à confirmer) | — | points relais |
 | Chronopost | Transport, expédition, flotte | compte (webservice) | https://www.chronopost.fr/ | nj | SOAP | — |  |
 | Boxtal | Transport, expédition, flotte | OAuth2 / clé | https://developer.boxtal.com/ | doc | à confirmer | webhooks | comparateur de transporteurs |
@@ -228,7 +278,7 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Ringover | Téléphonie, SMS, centre d'appels | clé | https://developer.ringover.com/ | doc | OpenAPI (à confirmer) | webhooks | téléphonie d'entreprise française |
 | Diabolocom | Téléphonie, SMS, centre d'appels | à vérifier | https://www.diabolocom.com/ | doc | à vérifier | webhooks | centre de contact |
 | Kaspr | CRM, ventes, prospection | clé | https://developers.kaspr.io/ | nj | à vérifier | — | enrichissement de contacts |
-| Dropcontact | CRM, ventes, prospection | clé | https://developer.dropcontact.com/ | doc | à confirmer | — | enrichissement d'adresses e-mail (RGPD) |
+| Dropcontact | CRM, ventes, prospection | clé | https://developer.dropcontact.com/ | doc | OpenAPI ✓ (connecteur `dropcontact`, lot C1) | — | enrichissement d'adresses e-mail (RGPD) |
 | Plezi | Marketing, e-mailing, SMS | clé | https://www.plezi.co/ | nj | à vérifier | webhooks | marketing automation des PME |
 | OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | https://api.ovh.com/ | doc | schémas JSON (v1) et OpenAPI (v2) | — | signature SHA1 des requêtes v1 : besoin crypto à étudier ; OAuth2 en v2 |
 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | https://www.scaleway.com/en/developers/api/ | nj | OpenAPI publiée par produit | — | déjà utilisé par lyxal_infra |
@@ -244,6 +294,8 @@ joignable depuis l'environnement de recherche (à vérifier) ; « priv » = pas 
 | Odoo | ERP, gestion commerciale | clé (JSON-2) / session | https://www.odoo.com/documentation/ | doc | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | ERP (belge) très répandu ; adresse choisie |
 | Divalto | ERP, gestion commerciale | — | https://www.divalto.com/ | doc | — | — | ERP ; API sur partenariat |
 | WaveSoft | ERP, gestion commerciale | — | https://www.wavesoft.fr/ | priv | — | — | ERP des PME |
+| Taleez | Paie, RH, temps, recrutement | clé publique et clé secrète (deux en-têtes) | https://api.taleez.com/ | doc | [OpenAPI 3.1](https://api.taleez.com/openapi.json) ✓ (41 op., vérifié le 2026-12-21) | à vérifier | logiciel de recrutement (ATS) français |
+| Archireport | BTP, chantier, terrain | à vérifier | https://api.archireport.com/ | doc | non vérifié : service d'API joignable (version 6.39.1) le 2026-12-21, documentation non trouvée | à vérifier | rapports et réserves de chantier ; présent dans Zapier |
 
 ## Inventaire dédoublonné
 
@@ -348,2365 +400,2386 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 74 | Microsoft Graph Security | Autre | OAuth2 | [msgraph-metadata](https://github.com/microsoftgraph/msgraph-metadata) ✓ (18 094 op.) | — | 2 : N8 PD |  | faible | V1 (microsoft) |
 | 75 | Microsoft Intune | Développement, hébergement, supervision | — | [msgraph-metadata](https://github.com/microsoftgraph/msgraph-metadata) ✓ (18 094 op.) | — | 2 : MK NG |  | faible | V1 (microsoft) |
 | 76 | PayFit | Paie, RH, temps, recrutement | OAuth2 | [OpenAPI Partner](https://developers.payfit.io/openapi/partner-api.json) ✓ (30 op. dont 1 propre ; 3 exclues) | webhooks | 2 : MK NG |  | très fort | C1 (payfit) |
-| 77 | Plateformes agréées (norme AFNOR XP Z12-013) | Facturation, devis, facturation électronique | OAuth2 (selon la plateforme) | API normalisée par la norme XP Z12-013 (à confirmer) : un connecteur générique pour les plateformes qui la suivent | selon la plateforme | 0 : — |  | très fort | C1 reporté : norme AFNOR XP Z12-013 payante, texte de la norme nécessaire |
-| 78 | Lucca | Paie, RH, temps, recrutement | — | [OpenAPI 2024-11-01](https://developers.luccasoftware.com/openapi-specs/lucca-api@2024-11-01.json) ✓ (Apache 2.0 ; 76 op. dont 1 propre ; 3 exclues) | webhooks | 1 : PD |  | très fort | C1 (lucca) |
-| 79 | Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | Swagger par API sur PISTE (https://piste.gouv.fr/) | — | 0 : — |  | très fort | C1 reporté : Swagger sur PISTE seulement, compte PISTE et compte technique Chorus Pro de qualification nécessaires |
-| 80 | Yousign | Signature électronique | — | [OpenAPI v3](https://developers.youtrust.com/openapi/public-api-v3.json) ✓ (162 op. ; 16 exclues) | X-Yousign-Signature-256 | 1 : MK |  | très fort | C1 (yousign) |
-| 81 | Portail public de facturation (annuaire) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) | Swagger sur PISTE (à confirmer) | — | 0 : — |  | très fort | C1 reporté : Swagger sur PISTE seulement, compte PISTE nécessaire |
-| 82 | Dropcontact | CRM, ventes, prospection | clé/jeton | [OpenAPI](https://developer.dropcontact.com/openapi.json) ✓ (6 op.) | — | 5 : MK N8 NG PD ZP | 2116 | très fort | C1 (dropcontact) |
-| 83 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 reporté : portail développeur sur inscription, description non publique |
-| 84 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C1 reporté : portail API (Azure APIM) sur inscription, description non publique |
-| 85 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C1 reporté : pas de description OpenAPI (JSON-RPC et JSON-2, modèles propres à chaque base), connecteur écrit à la main dans un plan propre |
-| 86 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C1 reporté : portail développeur inaccessible (403), Sage 50 et Sage 100 sans API publique |
-| 87 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C1 reporté : aucune description lisible par machine |
-| 88 | Sellsy | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials | [OpenAPI v2](https://docs.sellsy.com/api/v2/dist/sellsy.v2.latest.yaml) ✓ (449 op. décrites) | — ; webhooks (NG) | 4 : MK NG PD ZP | 702 | très fort | C1 bis : reporté au lot suivant (taille du lot) |
-| 89 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI par groupe de ressources (684 groupes, ≈ 2 370 chemins) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C1 bis : reporté (plus de 3 000 opérations, PR propre avec périmètre [scope]) |
-| 90 | INSEE Sirene | Administration, données publiques, entreprises | clé (portail API INSEE) | [OpenAPI Sirene 3.11](https://api-apimanager.insee.fr/) ✓ (8 op.) | — | 0 : — |  | très fort | C1 (insee_sirene) |
-| 91 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | OpenAPI par API (à confirmer) | — | 0 : — |  | très fort | C2 |
-| 92 | Silae | Paie, RH, temps, recrutement | OAuth2 | à confirmer | — | 0 : — |  | très fort | C2 |
-| 93 | Ringover | Téléphonie, SMS, centre d'appels | clé/jeton | OpenAPI (à confirmer) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C2 |
-| 94 | API Recherche d'entreprises | Administration, données publiques, entreprises | aucune | OpenAPI publiée (à confirmer) | — | 0 : — |  | très fort | C2 |
-| 95 | Base adresse nationale (API Adresse) | Administration, données publiques, entreprises | aucune | OpenAPI (à confirmer) | — | 0 : — |  | très fort | C2 |
-| 96 | Axonaut | ERP, gestion commerciale | — | Swagger publié (à confirmer) | webhooks | 3 : MK PD ZP | 549 | très fort | C2 |
-| 97 | Factorial | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | OpenAPI (à confirmer) | webhooks | 3 : MK NG ZP | 1937 | très fort | C2 |
-| 98 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials | OpenAPI publiée (à confirmer) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C2 |
-| 99 | HelloAsso | Paiement, encaissement | — | Swagger publié (à confirmer) | notifications | 2 : MK ZP | 717 | très fort | C2 |
-| 100 | Pappers | Administration, données publiques, entreprises | — | à confirmer | — | 2 : MK ZP | 2728 | très fort | C2 |
-| 101 | Dolibarr | ERP, gestion commerciale | — | Swagger intégré à chaque instance (/api/index.php/explorer) | déclencheurs (modules) | 2 : MK PD |  | très fort | C2 |
-| 102 | VosFactures | Facturation, devis, facturation électronique | — | — | webhooks | 2 : MK PD |  | très fort | C2 |
-| 103 | Evoliz | Facturation, devis, facturation électronique | — | à confirmer | à vérifier | 1 : ZP | 1186 | très fort | C2 |
-| 104 | Weezevent | Événements, webinaires, billetterie | — | à confirmer | webhooks | 1 : ZP | 1322 | très fort | C2 |
-| 105 | Sarbacane | Marketing, e-mailing, SMS | — | à confirmer | webhooks | 1 : ZP | 1644 | très fort | C2 |
-| 106 | Plezi | Marketing, e-mailing, SMS | — | à vérifier | webhooks | 1 : ZP | 1855 | très fort | C3 |
-| 107 | SumUp | Paiement, encaissement | — | OpenAPI publiée (à confirmer) | webhooks | 1 : PD |  | très fort | C3 |
-| 108 | Abby | Facturation, devis, facturation électronique | — | à vérifier | — | 1 : MK |  | très fort | C3 |
-| 109 | Bridge (Bankin') | Banque, agrégation bancaire | — | OpenAPI publiée par la documentation (à confirmer) | webhooks signés | 1 : PD |  | très fort | C3 |
-| 110 | Diabolocom | Téléphonie, SMS, centre d'appels | — | à vérifier | webhooks | 1 : MK |  | très fort | C3 |
-| 111 | Fieldwire | BTP, chantier, terrain | — | à confirmer | webhooks | 1 : MK |  | très fort | C3 |
-| 112 | IONOS | Développement, hébergement, supervision | — | OpenAPI (à confirmer) | — | 1 : MK |  | très fort | C3 |
-| 113 | Mangopay | Paiement, encaissement | — | à confirmer | notifications (GET sans signature) | 1 : MK |  | très fort | C3 |
-| 114 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API (à confirmer) | — | 1 : MK |  | très fort | C3 |
-| 115 | PrestaShop | Commerce en ligne, caisse, places de marché | — | webservice XML (pas d'OpenAPI) | modules | 1 : MK |  | très fort | C3 |
-| 116 | Societe.com | Administration, données publiques, entreprises | — | à vérifier | — | 1 : MK |  | très fort | C3 |
-| 117 | Spendesk | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | webhooks | 1 : NG |  | très fort | C3 |
-| 118 | Tiime | Comptabilité, trésorerie, dépenses | — | à vérifier | à vérifier | 1 : MK |  | très fort | C3 |
-| 119 | WiziShop | Commerce en ligne, caisse, places de marché | — | à vérifier | — | 1 : MK |  | très fort | C3 |
-| 120 | ADEME (DPE, entreprises RGE) | BTP, chantier, terrain | aucune / clé | OpenAPI (data-fair) | — | 0 : — |  | très fort | C3 |
-| 121 | Alma | Paiement, encaissement | clé | à confirmer | webhooks | 0 : — |  | très fort | C4 |
-| 122 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C4 |
-| 123 | API Carto IGN (cadastre, urbanisme) | Administration, données publiques, entreprises | aucune | Swagger publié | — | 0 : — |  | très fort | C4 |
-| 124 | Boxtal | Transport, expédition, flotte | OAuth2 / clé | à confirmer | webhooks | 0 : — |  | très fort | C4 |
-| 125 | Didomi | Marketing, e-mailing, SMS | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C4 |
-| 126 | Divalto | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | C4 |
-| 127 | Docage | Signature électronique | clé | à confirmer | webhooks | 0 : — |  | très fort | C4 |
-| 128 | Docoon | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
-| 129 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | à confirmer | — | 0 : — |  | très fort | C4 |
-| 130 | Esker | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
-| 131 | Finalcad | BTP, chantier, terrain | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C4 |
-| 132 | Fintecture | Paiement, encaissement | OAuth2 client_credentials + signature HTTP | à confirmer | webhooks signés | 0 : — |  | très fort | C4 |
-| 133 | France Travail (ex-Pôle emploi) | Paie, RH, temps, recrutement | OAuth2 client_credentials | Swagger par API (à confirmer) | — | 0 : — |  | très fort | C4 |
-| 134 | Gandi | Développement, hébergement, supervision | jeton (PAT) | OpenAPI publiée | webhooks | 0 : — |  | très fort | C4 |
-| 135 | Generix (Invoice Services) | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
-| 136 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | à confirmer | webhooks | 0 : — |  | très fort | C5 |
-| 137 | HiPay | Paiement, encaissement | Basic | à confirmer | notifications signées (SHA) | 0 : — |  | très fort | C5 |
-| 138 | iAdvize | Support client | OAuth2 | GraphQL et REST (à confirmer) | webhooks | 0 : — |  | très fort | C5 |
-| 139 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI (à confirmer) | — | 0 : — |  | très fort | C5 |
-| 140 | Iopole | Facturation, devis, facturation électronique | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
-| 141 | iPaidThat | Comptabilité, trésorerie, dépenses | à vérifier | à vérifier | — | 0 : — |  | très fort | C5 |
-| 142 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | à confirmer | notifications | 0 : — |  | très fort | C5 |
-| 143 | Lex Persona | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C5 |
-| 144 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | à confirmer | webhooks | 0 : — |  | très fort | C5 |
-| 145 | Lyra / PayZen / Systempay | Paiement, encaissement | Basic | à confirmer | IPN signée (HMAC-SHA256) | 0 : — |  | très fort | C5 |
-| 146 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | SOAP et REST (à confirmer) | — | 0 : — |  | très fort | C5 |
-| 147 | Météo-France | Administration, données publiques, entreprises | clé (portail) | Swagger par API | — | 0 : — |  | très fort | C5 |
-| 148 | Oodrive Sign | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C5 |
-| 149 | OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | schémas JSON (v1) et OpenAPI (v2) | — | 0 : — |  | très fort | C5 |
-| 150 | PayPlug | Paiement, encaissement | clé (Bearer) | à confirmer | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | C5 |
-| 151 | PlanRadar | BTP, chantier, terrain | clé | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C6 |
-| 152 | Powens (Budget Insight) | Banque, agrégation bancaire | jeton | à confirmer | webhooks | 0 : — |  | très fort | C6 |
-| 153 | Shine | Banque, agrégation bancaire | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 154 | Stancer | Paiement, encaissement | clé (Basic) | à confirmer | à vérifier | 0 : — |  | très fort | C6 |
-| 155 | Swan | Banque, agrégation bancaire | OAuth2 (client_credentials et utilisateur) | GraphQL (schéma par introspection) | webhooks | 0 : — |  | très fort | C6 |
-| 156 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials | à confirmer | webhooks signés | 0 : — |  | très fort | C6 |
-| 157 | Universign | Signature électronique | Basic / jeton | à confirmer | webhooks | 0 : — |  | très fort | C6 |
-| 158 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | à confirmer | webhooks | 0 : — |  | très fort | C6 |
-| 159 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 160 | Axeptio | Marketing, e-mailing, SMS | à vérifier | à vérifier | webhooks | 0 : — |  | très fort | C6 |
-| 161 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | à vérifier | — | 0 : — |  | très fort | C6 |
-| 162 | Chronopost | Transport, expédition, flotte | compte (webservice) | SOAP | — | 0 : — |  | très fort | C6 |
-| 163 | Combo (ex-Snapshift) | Paie, RH, temps, recrutement | clé | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 164 | Contralia (Docapost) | Signature électronique | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 165 | Edenred (Ticket Restaurant) | Paie, RH, temps, recrutement | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 166 | Expensya | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 167 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | — | 0 : — |  | très fort | C7 |
-| 168 | Kaspr | CRM, ventes, prospection | clé | à vérifier | — | 0 : — |  | très fort | C7 |
-| 169 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 |
-| 170 | Libeo | Facturation, devis, facturation électronique | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 171 | Monext (Payline) | Paiement, encaissement | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 172 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | à vérifier | — | 0 : — |  | très fort | C7 |
-| 173 | N2F | Comptabilité, trésorerie, dépenses | clé | à vérifier | — | 0 : — |  | très fort | C7 |
-| 174 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | OpenAPI publiée par produit | — | 0 : — |  | très fort | C7 |
-| 175 | Skello | Paie, RH, temps, recrutement | clé | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 176 | Swile | Paie, RH, temps, recrutement | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 177 | URSSAF (API Tierce déclaration, avance immédiate) | Administration, données publiques, entreprises | OAuth2 client_credentials | Swagger sur le portail (à confirmer) | — | 0 : — |  | très fort | C7 |
-| 178 | Zelty | Commerce en ligne, caisse, places de marché | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 |
-| 179 | Zenchef | Agenda, rendez-vous, réservation | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 |
-| 180 | Telegram | Messagerie, chat, visio | clé/jeton | [APIs.guru : telegram.org](https://api.apis.guru/v2/specs/telegram.org/5.0.0/openapi.json) | jeton partagé (secret_token) | 6 : AP MK N8 NG PD ZP | 57 | fort | C7 |
-| 181 | Airtable | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | par base (métadonnées) | X-Airtable-Content-MAC (hmac-sha256=) | 6 : AP MK N8 NG PD ZP | 28 | fort | C8 |
-| 182 | Mailchimp | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | à confirmer | sans signature (secret dans l'adresse) | 6 : AP MK N8 NG PD ZP | 19 | fort | C8 |
-| 183 | Trello | Projets, tâches, temps | Basic / OAuth1 / clé/jeton | [swagger](https://developer.atlassian.com/cloud/trello/swagger.v3.json) | X-Trello-Webhook (HMAC-SHA1 corps + adresse) | 6 : AP MK N8 NG PD ZP | 29 | fort | C8 |
-| 184 | ClickUp | Projets, tâches, temps | OAuth2 / clé/jeton | [APIs.guru : clickup.com](https://api.apis.guru/v2/specs/clickup.com/1.0.0/openapi.json) | décl. N8, AP 30, PD 7 | 6 : AP MK N8 NG PD ZP | 45 | fort | C8 |
-| 185 | Discord | Messagerie, chat, visio | OAuth2 / clé/jeton | — | Ed25519 (interactions) | 6 : AP MK N8 NG PD ZP | 55 | fort | C8 |
-| 186 | QuickBooks | Comptabilité, trésorerie, dépenses | OAuth2 | — | intuit-signature (HMAC-SHA256 Base64) | 6 : AP MK N8 NG PD ZP | 59 | fort | C8 (intuit) |
-| 187 | Calendly | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | à confirmer | Calendly-Webhook-Signature (t=, v1=) | 6 : AP MK N8 NG PD ZP | 25 | fort | C8 |
-| 188 | Typeform | Formulaires, sondages | OAuth2 / clé/jeton | — | Typeform-Signature (sha256= Base64) | 6 : AP MK N8 NG PD ZP | 27 | fort | C8 |
-| 189 | Asana | Projets, tâches, temps | OAuth2 / clé/jeton | [Asana/openapi](https://github.com/Asana/openapi) | X-Hook-Secret (poignée de main) + X-Hook-Signature | 6 : AP MK N8 NG PD ZP | 36 | fort | C8 |
-| 190 | monday.com | Projets, tâches, temps | OAuth2 / clé/jeton | GraphQL (introspection) | décl. AP 2, PD 10 | 6 : AP MK N8 NG PD ZP | 34 | fort | C8 |
-| 191 | Zoom | Messagerie, chat, visio | OAuth2 / OAuth2 client_credentials / clé/jeton | [APIs.guru : zoom.us](https://api.apis.guru/v2/specs/zoom.us/2.0.0/openapi.json) | x-zm-signature (v0) + défi endpoint.url_validation | 6 : AP MK N8 NG PD ZP | 43 | fort | C8 |
-| 192 | Todoist | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. AP 1, PD 8 | 6 : AP MK N8 NG PD ZP | 77 | fort | C8 |
-| 193 | Webflow | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : webflow.com](https://api.apis.guru/v2/specs/webflow.com/2023-03-01T164537Z/openapi.json) | décl. N8, AP 1, PD 8 | 6 : AP MK N8 NG PD ZP | 35 | fort | C8 |
-| 194 | ActiveCampaign | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | décl. N8, AP 13, PD 18 | 6 : AP MK N8 NG PD ZP | 46 | fort | C8 |
-| 195 | Jotform | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 32 | fort | C8 |
-| 196 | LinkedIn | Réseaux sociaux, publicité | OAuth2 | — | décl. PD 1 | 6 : AP MK N8 NG PD ZP | 114 | fort | C9 |
-| 197 | Twilio | Téléphonie, SMS, centre d'appels | Basic / clé/jeton | [twilio-oai](https://github.com/twilio/twilio-oai) | X-Twilio-Signature (HMAC-SHA1 Base64 adresse + paramètres) | 6 : AP MK N8 NG PD ZP | 70 | fort | C9 |
-| 198 | Zendesk | Support client | Basic / OAuth2 / clé/jeton / personnalisée | [oas.yaml](https://developer.zendesk.com/zendesk/oas.yaml) | X-Zendesk-Webhook-Signature (Base64, horodaté) | 6 : AP MK N8 NG PD ZP | 90 | fort | C9 |
-| 199 | Acuity Scheduling | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | — | décl. N8, AP 2, PD 3 | 6 : AP MK N8 NG PD ZP | 66 | fort | C9 |
-| 200 | MailerLite | Marketing, e-mailing, SMS | clé/jeton | — | décl. N8, AP 4, PD 3 | 6 : AP MK N8 NG PD ZP | 62 | fort | C9 |
-| 201 | WooCommerce | Commerce en ligne, caisse, places de marché | Basic / clé/jeton / personnalisée | — | X-WC-Webhook-Signature (Base64) | 6 : AP MK N8 NG PD ZP | 85 | fort | C9 |
-| 202 | Zoho CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 3, PD 9 | 6 : AP MK N8 NG PD ZP | 75 | fort | C9 (zoho) |
-| 203 | Freshdesk | Support client | Basic / clé/jeton / personnalisée | — | décl. PD 4 | 6 : AP MK N8 NG PD ZP | 181 | fort | C9 |
-| 204 | Zoho Books | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 4 | 5 : AP MK NG PD ZP | 244 | fort | C9 (zoho) |
-| 205 | Zoho Mail | Messagerie, chat, visio | OAuth2 | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 178 | fort | C9 (zoho) |
-| 206 | Zoho Desk | Support client | OAuth2 | — | décl. PD 12 | 5 : AP MK NG PD ZP | 320 | fort | C9 (zoho) |
-| 207 | Zoho Invoice | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 398 | fort | C9 (zoho) |
-| 208 | Zoho Campaigns | Marketing, e-mailing, SMS | OAuth2 | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 272 | fort | C9 (zoho) |
-| 209 | Zoho Calendar | Agenda, rendez-vous, réservation | — | — | décl. PD 2 | 4 : MK NG PD ZP | 563 | fort | C9 (zoho) |
-| 210 | Zoho Recruit | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 4 : MK NG PD ZP | 632 | fort | C9 (zoho) |
-| 211 | Zoho Inventory | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 4 : MK NG PD ZP | 866 | fort | C9 (zoho) |
-| 212 | Zoho People | Paie, RH, temps, recrutement | — | — | — | 4 : MK NG PD ZP | 1259 | fort | C9 (zoho) |
-| 213 | Zoho Forms | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 175 | moyen | C9 (zoho) |
-| 214 | Zoho Sheet | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 293 | moyen | C9 (zoho) |
-| 215 | Zoho Bookings | Agenda, rendez-vous, réservation | OAuth2 | — | — | 3 : AP PD ZP | 394 | moyen | C9 (zoho) |
-| 216 | Zoho Sign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 511 | moyen | C9 (zoho) |
-| 217 | Zoho Cliq | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 542 | moyen | C9 (zoho) |
-| 218 | Zoho WorkDrive | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 685 | moyen | C9 (zoho) |
-| 219 | Zoho Projects | Projets, tâches, temps | — | — | décl. PD 6 | 3 : MK PD ZP | 783 | moyen | C9 (zoho) |
-| 220 | Zoho Analytics | Analytique, BI | — | — | — | 3 : MK PD ZP | 1013 | moyen | C9 (zoho) |
-| 221 | Zoho Notebook | Fichiers, documents, GED | — | — | décl. PD 3 | 3 : MK PD ZP | 2085 | moyen | C9 (zoho) |
-| 222 | Zoho Survey | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1021 | moyen | C9 (zoho) |
-| 223 | Zoho Meeting | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 1898 | moyen | C9 (zoho) |
-| 224 | Zoho Writer | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2548 | moyen | C9 (zoho) |
-| 225 | zoho-bigin | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : NG PD |  | moyen | C9 (zoho) |
-| 226 | Zoho SalesIQ | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C9 (zoho) |
-| 227 | Zoho Creator | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 497 | faible | C9 (zoho) |
-| 228 | Linear | Projets, tâches, temps | OAuth2 / clé/jeton | GraphQL (introspection) | Linear-Signature (HMAC-SHA256 hex) | 6 : AP MK N8 NG PD ZP | 144 | fort | C10 |
-| 229 | Intercom | Support client | OAuth2 / clé/jeton / personnalisée | [Intercom-OpenAPI](https://github.com/intercom/Intercom-OpenAPI) | X-Hub-Signature (sha1=) | 6 : AP MK N8 NG PD ZP | 115 | fort | C10 |
-| 230 | BambooHR | Paie, RH, temps, recrutement | Basic / OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 236 | fort | C10 |
-| 231 | SendGrid | Marketing, e-mailing, SMS | clé/jeton / personnalisée | [sendgrid-oai](https://github.com/twilio/sendgrid-oai) | ECDSA P-256 (vérification absente de lyxal_crypto) | 6 : AP MK N8 NG PD ZP | 174 | fort | C10 |
-| 232 | SurveyMonkey | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. N8, AP 1, PD 3 | 6 : AP MK N8 NG PD ZP | 162 | fort | C10 |
-| 233 | Harvest | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. PD 2 | 6 : AP MK N8 NG PD ZP | 312 | fort | C10 |
-| 234 | Box | Fichiers, documents, GED | OAuth2 | [box-openapi](https://github.com/box/box-openapi) | deux clés HMAC-SHA256 (primaire, secondaire) | 6 : AP MK N8 NG PD ZP | 245 | fort | C10 |
-| 235 | Mailgun | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | HMAC-SHA256 (horodatage + jeton dans le corps) | 6 : AP MK N8 NG PD ZP | 261 | fort | C10 |
-| 236 | Chargebee | Comptabilité, trésorerie, dépenses | Basic / clé/jeton / personnalisée | — | décl. N8, AP 8, PD 20 | 6 : AP MK N8 NG PD ZP | 223 | fort | C10 |
-| 237 | Bitly | Réseaux sociaux, publicité | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 234 | fort | C10 |
-| 238 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | C10 |
-| 239 | Lemlist | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | C10 |
-| 240 | Copper | CRM, ventes, prospection | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 11, PD 3 | 6 : AP MK N8 NG PD ZP | 277 | fort | C10 |
-| 241 | Mailjet | Marketing, e-mailing, SMS | Basic / clé/jeton | — | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | C10 |
-| 242 | Databricks | Analytique, BI | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. N8 | 6 : AP MK N8 NG PD ZP | 739 | fort | C10 |
-| 243 | Freshservice | Support client | Basic / clé/jeton / personnalisée | — | décl. AP 8, PD 4 | 6 : AP MK N8 NG PD ZP | 503 | fort | C11 |
-| 244 | PostHog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 537 | fort | C11 |
-| 245 | Hunter | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 765 | fort | C11 |
-| 246 | Mattermost | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. PD 1 | 6 : AP MK N8 NG PD ZP | 825 | fort | C11 |
-| 247 | Okta | Identité, sécurité | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. AP 1, PD 1 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 946 | fort | C11 |
-| 248 | Baserow | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. AP 7, PD 1 | 6 : AP MK N8 NG PD ZP | 1023 | fort | C11 |
-| 249 | Discourse | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 5, PD 3 | 6 : AP MK N8 NG PD ZP | 1177 | fort | C11 |
-| 250 | Grist | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 1480 | fort | C11 |
-| 251 | Figma | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. N8, AP 5, PD 1 | 6 : AP MK N8 NG PD ZP | 1643 | fort | C11 |
-| 252 | Pipedrive | CRM, ventes, prospection | OAuth2 / clé/jeton | [openapi](https://developers.pipedrive.com/docs/api/v1) | Basic sur l'adresse | 5 : AP N8 NG PD ZP | 47 | fort | C11 |
-| 253 | NocoDB | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2292 | fort | C11 |
-| 254 | Tally | Formulaires, sondages | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 63 | fort | C11 |
-| 255 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | C11 (salesforce) |
-| 256 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) | signature (à confirmer) | 5 : AP MK NG PD ZP | 64 | fort | C11 |
-| 257 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. AP 1, PD 1 ; webhooks (NG) | 5 : AP MK NG PD ZP | 76 | fort | C11 |
-| 258 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
-| 259 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 6, PD 5 | 5 : AP MK NG PD ZP | 103 | fort | C12 |
-| 260 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | C12 |
-| 261 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | C12 |
-| 262 | Constant Contact | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 5 : AP MK NG PD ZP | 98 | fort | C12 |
-| 263 | WordPress | Sites web, CMS | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 5 : AP MK N8 NG ZP | 111 | fort | C12 |
-| 264 | Netlify | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : netlify.com](https://api.apis.guru/v2/specs/netlify.com/2.15.0/swagger.json) | décl. N8, AP 4, PD 4 | 5 : AP MK N8 PD ZP | 95 | fort | C12 |
-| 265 | Eventbrite | Événements, webinaires, billetterie | OAuth2 / clé/jeton | — | décl. N8, PD 7 | 5 : MK N8 NG PD ZP | 113 | fort | C12 |
-| 266 | RingCentral | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. AP 3, PD 10 | 5 : AP MK NG PD ZP | 123 | fort | C12 |
-| 267 | PDF.co | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 148 | fort | C12 |
-| 268 | beehiiv | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4 | 5 : AP MK NG PD ZP | 130 | fort | C12 |
-| 269 | Cal.com | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 ; webhooks (NG) | 5 : AP MK NG PD ZP | 145 | fort | C12 |
-| 270 | TickTick | Projets, tâches, temps | OAuth2 | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 143 | fort | C12 |
-| 271 | Attio | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 5, PD 10 ; webhooks (NG) | 5 : AP MK NG PD ZP | 167 | fort | C12 |
-| 272 | Wufoo | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 2, PD 1 | 5 : AP MK N8 PD ZP | 154 | fort | C12 |
-| 273 | Clockify | Projets, tâches, temps | clé/jeton | — | décl. N8, AP 3 | 5 : AP MK N8 PD ZP | 246 | fort | C13 |
-| 274 | Apify | Analytique, BI | clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 5 : AP MK NG PD ZP | 270 | fort | C13 |
-| 275 | PayPal | Paiement, encaissement | OAuth2 / clé/jeton | — | vérification par l'API ou certificat (à étudier) | 5 : MK N8 NG PD ZP | 169 | fort | C13 |
-| 276 | GetResponse | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, PD 4 | 5 : AP MK N8 PD ZP | 217 | fort | C13 |
-| 277 | Gumroad | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. N8, PD 4 | 5 : MK N8 NG PD ZP | 195 | fort | C13 |
-| 278 | Formstack | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. N8, AP 2, PD 2 | 5 : AP MK N8 PD ZP | 214 | fort | C13 |
-| 279 | EmailOctopus | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 5, PD 3 | 5 : AP MK NG PD ZP | 216 | fort | C13 |
-| 280 | Help Scout | Support client | OAuth2 | — | décl. N8, AP 4, PD 7 | 5 : AP MK N8 PD ZP | 289 | fort | C13 |
-| 281 | Vimeo | Messagerie, chat, visio | Basic / OAuth2 | [APIs.guru : vimeo.com](https://api.apis.guru/v2/specs/vimeo.com/3.4/openapi.json) | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 251 | fort | C13 |
-| 282 | Streak | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 11, PD 11 ; webhooks (NG) | 5 : AP MK NG PD ZP | 271 | fort | C13 |
-| 283 | SignNow | Signature électronique | OAuth2 / personnalisée | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 257 | fort | C13 |
-| 284 | CloudConvert | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 309 | fort | C13 |
-| 285 | Omnisend | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 5 : AP MK NG PD ZP | 319 | fort | C13 |
-| 286 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | C13 |
-| 287 | VideoAsk | Formulaires, sondages | OAuth2 | — | décl. AP 4, PD 3 ; webhooks (NG) | 5 : AP MK NG PD ZP | 315 | fort | C13 |
-| 288 | Teamwork | Projets, tâches, temps | OAuth2 / personnalisée | — | décl. AP 7, PD 5 | 5 : AP MK NG PD ZP | 359 | fort | C14 |
-| 289 | NetSuite | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes / jeton (TBA) / personnalisée | — | — | 5 : AP MK NG PD ZP | 356 | fort | C14 |
-| 290 | BigCommerce | Commerce en ligne, caisse, places de marché | OAuth2 / personnalisée | — | décl. AP 11, PD 3 | 5 : AP MK NG PD ZP | 383 | fort | C14 |
-| 291 | YouCanBookMe | CRM, ventes, prospection | Basic / aucune / clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 334 | fort | C14 |
-| 292 | Resend | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 384 | fort | C14 |
-| 293 | PDFMonkey | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 367 | fort | C14 |
-| 294 | Demio | Événements, webinaires, billetterie | Basic / clé/jeton | — | décl. PD 1 | 5 : MK N8 NG PD ZP | 375 | fort | C14 |
-| 295 | Aircall | Téléphonie, SMS, centre d'appels | Basic / OAuth2 | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 402 | fort | C14 |
-| 296 | Wrike | Projets, tâches, temps | OAuth2 | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 453 | fort | C14 |
-| 297 | Canva | Fichiers, documents, GED | OAuth2 / clé/jeton | — | — | 5 : AP MK NG PD ZP | 413 | fort | C14 |
-| 298 | Ashby | Paie, RH, temps, recrutement | Basic / personnalisée | — | — | 5 : AP MK NG PD ZP | 478 | fort | C14 |
-| 299 | ZeroBounce | Marketing, e-mailing, SMS | clé/jeton | — | — | 5 : AP MK NG PD ZP | 467 | fort | C14 |
-| 300 | Productboard | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 489 | fort | C14 |
-| 301 | Cloudinary | Fichiers, documents, GED | Basic / personnalisée | — | décl. AP 2 | 5 : AP MK NG PD ZP | 526 | fort | C14 |
-| 302 | Gorgias | Commerce en ligne, caisse, places de marché | Basic / OAuth2 / personnalisée | — | décl. PD 6 | 5 : AP MK NG PD ZP | 744 | fort | C14 |
-| 303 | Telnyx | Téléphonie, SMS, centre d'appels | clé/jeton | [APIs.guru : telnyx.com](https://api.apis.guru/v2/specs/telnyx.com/2.0.0/openapi.json) | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 593 | fort | C15 |
-| 304 | Parseur | Fichiers, documents, GED | clé/jeton | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 508 | fort | C15 |
-| 305 | Zendesk Sell | CRM, ventes, prospection | OAuth2 / personnalisée | — | décl. AP 8, PD 3 | 5 : AP MK NG PD ZP | 566 | fort | C15 |
-| 306 | Gong | Messagerie, chat, visio | Basic / OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 5 : MK N8 NG PD ZP | 622 | fort | C15 |
-| 307 | Affinity | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8 ; webhooks (NG) | 5 : MK N8 NG PD ZP | 558 | fort | C15 |
-| 308 | Sendy | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | — | 5 : AP MK N8 PD ZP | 623 | fort | C15 |
-| 309 | Missive | CRM, ventes, prospection | clé/jeton | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 662 | fort | C15 |
-| 310 | Crisp | Support client | Basic / personnalisée | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 647 | fort | C15 |
-| 311 | Agile CRM | CRM, ventes, prospection | Basic / clé/jeton | — | décl. PD 3 | 5 : MK N8 NG PD ZP | 799 | fort | C15 |
-| 312 | NeverBounce | CRM, ventes, prospection | clé/jeton | — | — | 5 : AP MK NG PD ZP | 609 | fort | C15 |
-| 313 | FreeAgent | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 645 | fort | C15 |
-| 314 | Invoice Ninja | Comptabilité, trésorerie, dépenses | clé/jeton / personnalisée | — | décl. N8 | 5 : AP MK N8 PD ZP | 611 | fort | C15 |
-| 315 | Beamer | Projets, tâches, temps | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 665 | fort | C15 |
-| 316 | Wistia | Messagerie, chat, visio | clé/jeton | — | décl. AP 2, PD 4 | 5 : AP MK NG PD ZP | 688 | fort | C15 |
-| 317 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | C15 |
-| 318 | Mautic | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 4, PD 3 | 5 : AP MK N8 PD ZP | 886 | fort | C16 |
-| 319 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | C16 |
-| 320 | Canny | Support client | clé/jeton | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 1001 | fort | C16 |
-| 321 | Tapfiliate | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 5 : AP MK N8 PD ZP | 1082 | fort | C16 |
-| 322 | Readwise | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 1076 | fort | C16 |
-| 323 | Kustomer | Support client | clé/jeton | — | décl. PD 5 | 5 : AP MK NG PD ZP | 1315 | fort | C16 |
-| 324 | Mixpanel | Réseaux sociaux, publicité | Basic / clé/jeton | — | — | 5 : AP MK NG PD ZP | 1135 | fort | C16 |
-| 325 | PhantomBuster | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK N8 PD ZP | 1170 | fort | C16 |
-| 326 | ServiceNow | Projets, tâches, temps | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes / personnalisée | — | décl. AP 3 | 5 : AP MK N8 NG ZP | 1141 | fort | C16 |
-| 327 | Onfleet | Projets, tâches, temps | clé/jeton | — | décl. N8, AP 18, PD 14 | 5 : AP MK N8 PD ZP | 1222 | fort | C16 |
-| 328 | Datadog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. PD 1 | 5 : AP MK NG PD ZP | 1467 | fort | C16 |
-| 329 | Tableau | Analytique, BI | deux étapes / personnalisée | — | décl. AP 9, PD 2 | 5 : AP MK NG PD ZP | 1298 | fort | C16 |
-| 330 | Salesloft | CRM, ventes, prospection | OAuth2 / clé/jeton | [APIs.guru : salesloft.com](https://api.apis.guru/v2/specs/salesloft.com/v2/openapi.json) | décl. PD 3 | 5 : AP MK NG PD ZP | 1424 | fort | C16 |
-| 331 | Elastic Email | Messagerie, chat, visio | clé/jeton | — | décl. PD 4 | 5 : AP MK NG PD ZP | 1873 | fort | C16 |
-| 332 | Everhour | Projets, tâches, temps | clé/jeton | — | décl. PD 3 | 5 : AP MK NG PD ZP | 1709 | fort | C16 |
-| 333 | Clearout | CRM, ventes, prospection | clé/jeton / personnalisée | — | — | 5 : AP MK NG PD ZP | 2002 | fort | C17 |
-| 334 | Vero | Messagerie, chat, visio | clé/jeton | — | décl. AP 11 | 5 : AP MK N8 PD ZP | 2067 | fort | C17 |
-| 335 | Sage Intacct | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes | — | décl. AP 5 | 5 : AP MK NG PD ZP | 2544 | fort | C17 |
-| 336 | Gravity Forms | Formulaires, sondages | personnalisée | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 33 | fort | C17 |
-| 337 | Square | Paiement, encaissement | OAuth2 | [APIs.guru : squareup.com](https://api.apis.guru/v2/specs/squareup.com/2.0/openapi.json) | HMAC-SHA256 (adresse + corps) | 4 : AP MK PD ZP | 74 | fort | C17 |
-| 338 | Manychat | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 4 : AP MK PD ZP | 94 | fort | C17 |
-| 339 | Circle | CRM, ventes, prospection | clé/jeton | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 97 | fort | C17 |
-| 340 | Supabase | Fichiers, documents, GED | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 2 | 5 : AP MK N8 NG PD |  | fort | C17 |
-| 341 | Close | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 | 4 : AP NG PD ZP | 105 | fort | C17 |
-| 342 | Postmark | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : postmarkapp.com:account](https://api.apis.guru/v2/specs/postmarkapp.com/account/0.9.0/swagger.json) | décl. N8, PD 4 | 5 : AP MK N8 NG PD |  | fort | C17 |
-| 343 | CallRail | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 118 | fort | C17 |
-| 344 | Confluence | Fichiers, documents, GED | Basic / OAuth2 / personnalisée | [swagger-v3](https://developer.atlassian.com/cloud/confluence/swagger.v3.json) | décl. AP 5, PD 3 | 5 : AP MK N8 NG PD |  | fort | C17 (atlassian) |
-| 345 | Metabase | Analytique, BI | clé/jeton / personnalisée | — | — | 5 : AP MK N8 NG PD |  | fort | C17 (meta) |
-| 346 | Facebook Pages | Réseaux sociaux, publicité | OAuth2 | — | — | 4 : AP MK PD ZP | 60 | moyen | C17 (meta) |
-| 347 | Facebook Lead Ads | Réseaux sociaux, publicité | OAuth2 | — | X-Hub-Signature-256 + défi GET | 3 : MK N8 ZP | 14 | moyen | C17 (meta) |
-| 348 | Instagram for Business | Réseaux sociaux, publicité | OAuth2 | [APIs.guru : instagram.com](https://api.apis.guru/v2/specs/instagram.com/1.0.0/swagger.json) | — | 3 : AP MK ZP | 80 | moyen | C17 (meta) |
-| 349 | Facebook Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 41 | moyen | C17 (meta) |
-| 350 | Jira | Projets, tâches, temps | Basic / OAuth2 / clé/jeton | [swagger-v3](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json) | décl. N8, PD 4 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | C17 (atlassian) |
-| 351 | Jira Data Center | Projets, tâches, temps | Basic / OAuth2 / clé/jeton / personnalisée | — | décl. AP 3 | 3 : AP NG PD |  | moyen | C17 (atlassian) |
-| 352 | Facebook | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. N8 | 3 : MK N8 NG |  | moyen | C17 (meta) |
-| 353 | Facebook Messenger | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 150 | moyen | C17 (meta) |
-| 354 | Facebook Custom Audiences | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 164 | moyen | C17 (meta) |
-| 355 | Jira Service Management | Support client | Basic / personnalisée | [APIs.guru : atlassian.com:jira](https://api.apis.guru/v2/specs/atlassian.com/jira/1001.0.0-SNAPSHOT/openapi.json) | décl. AP 1 | 2 : AP ZP | 282 | moyen | C17 (atlassian) |
-| 356 | Metaview | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : NG ZP | 878 | moyen | C17 (meta) |
-| 357 | confluence-data-center | Projets, tâches, temps | — | — | décl. PD 4 | 2 : NG PD |  | moyen | C17 (atlassian) |
-| 358 | Bitbucket | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : bitbucket.org](https://api.apis.guru/v2/specs/bitbucket.org/2.0/openapi.json) | décl. N8, PD 11 | 4 : MK N8 NG PD |  | faible | C17 (atlassian) |
-| 359 | OpsGenie | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 971 | faible | C17 (atlassian) |
-| 360 | Statuspage | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C17 (atlassian) |
-| 361 | Facebook Graph Api | Autre | OAuth2 / clé/jeton | — | — | 2 : N8 PD |  | faible | C17 (meta) |
-| 362 | Segment | Analytique, BI | OAuth2 / clé/jeton | — | décl. PD 1 | 5 : AP MK N8 NG PD |  | fort | C18 |
-| 363 | Paddle | Paiement, encaissement | clé/jeton | — | décl. AP 5 | 5 : AP MK N8 NG PD |  | fort | C18 |
-| 364 | TidyCal | Agenda, rendez-vous, réservation | clé/jeton | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 151 | fort | C18 |
-| 365 | ShipStation | Commerce en ligne, caisse, places de marché | Basic / clé/jeton | [APIs.guru : shipstation.com](https://api.apis.guru/v2/specs/shipstation.com/1.0.0/openapi.json) | décl. PD 2 ; webhooks (NG) | 4 : MK NG PD ZP | 187 | fort | C18 |
-| 366 | Connecteam | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 201 | fort | C18 |
-| 367 | Campaign Monitor | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4, PD 3 | 4 : AP MK PD ZP | 206 | fort | C18 |
-| 368 | OnceHub | CRM, ventes, prospection | clé/jeton | — | décl. AP 9, PD 13 | 4 : AP MK PD ZP | 194 | fort | C18 |
-| 369 | Instantly | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 208 | fort | C18 |
-| 370 | Kommo | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 4 : AP MK PD ZP | 198 | fort | C18 |
-| 371 | Paperform | Formulaires, sondages | clé/jeton | — | décl. AP 2, PD 3 | 4 : AP MK PD ZP | 232 | fort | C18 |
-| 372 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | C18 |
-| 373 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | C18 |
-| 374 | Dialpad | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 247 | fort | C18 |
-| 375 | Amazon S3 | Fichiers, documents, GED | OIDC / clé/jeton / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 4 : AP MK N8 ZP | 262 | fort | C18 (aws) |
-| 376 | Amazon SES | Messagerie, chat, visio | personnalisée | Smithy (aws/api-models-aws) | — | 4 : AP MK PD ZP | 830 | fort | C18 (aws) |
-| 377 | Amazon SNS | Messagerie, chat, visio | personnalisée | Smithy (aws/api-models-aws) | — | 3 : AP MK ZP | 931 | moyen | C18 (aws) |
-| 378 | Amazon Redshift | Analytique, BI | OIDC / personnalisée | Smithy (aws/api-models-aws) | décl. AP 2 | 3 : AP MK ZP | 1272 | moyen | C18 (aws) |
-| 379 | Amazon Seller Central | Commerce en ligne, caisse, places de marché | — | Smithy (aws/api-models-aws) | — | 2 : MK ZP | 553 | moyen | C18 (aws) |
-| 380 | aws | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | Smithy (aws/api-models-aws) | décl. PD 11 | 2 : NG PD |  | moyen | C18 (aws) |
-| 381 | amazon-selling-partner | Commerce en ligne, caisse, places de marché | OAuth2 | Smithy (aws/api-models-aws) | décl. PD 2 | 2 : NG PD |  | moyen | C18 (aws) |
-| 382 | amazon | Commerce en ligne, caisse, places de marché | OAuth2 | Smithy (aws/api-models-aws) | — | 2 : NG PD |  | moyen | C18 (aws) |
-| 383 | Aws Iam | Identité, sécurité | Basic | Smithy (aws/api-models-aws) | — | 2 : N8 NG |  | moyen | C18 (aws) |
-| 384 | AWS Lambda | Autre | OIDC / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 3 : AP N8 ZP | 546 | faible | C18 (aws) |
-| 385 | Amazon SQS | Développement, hébergement, supervision | personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 3 : AP MK ZP | 1194 | faible | C18 (aws) |
-| 386 | Amazon Bedrock | IA | — | Smithy (aws/api-models-aws) | — | 2 : MK ZP | 2237 | faible | C18 (aws) |
-| 387 | Aws Textract | Autre | OIDC / personnalisée | Smithy (aws/api-models-aws) | — | 2 : AP N8 |  | faible | C18 (aws) |
-| 388 | Clay | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 1 | 4 : AP MK NG ZP | 267 | fort | C19 |
-| 389 | JustCall | Téléphonie, SMS, centre d'appels | Basic | — | décl. PD 2 | 4 : MK NG PD ZP | 286 | fort | C19 |
-| 390 | Drip | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 10, PD 4 | 4 : AP MK PD ZP | 322 | fort | C19 |
-| 391 | Holded | Comptabilité, trésorerie, dépenses | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 305 | fort | C19 |
-| 392 | Front | Support client | OAuth2 / clé/jeton | — | décl. AP 5 | 4 : AP MK NG ZP | 278 | fort | C19 |
-| 393 | Respond.io | CRM, ventes, prospection | personnalisée | — | décl. AP 7 | 4 : AP MK PD ZP | 279 | fort | C19 |
-| 394 | Mandrill | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : mandrillapp.com](https://api.apis.guru/v2/specs/mandrillapp.com/1.0/swagger.json) | — | 4 : N8 NG PD ZP | 350 | fort | C19 |
-| 395 | Booqable | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 360 | fort | C19 |
-| 396 | SimplyBook.me | Agenda, rendez-vous, réservation | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 358 | fort | C19 |
-| 397 | SignRequest | Signature électronique | clé/jeton | — | — | 4 : AP MK PD ZP | 373 | fort | C19 |
-| 398 | Knack | Fichiers, documents, GED | personnalisée | — | décl. PD 1 | 4 : AP MK PD ZP | 397 | fort | C19 |
-| 399 | Salesmsg | Téléphonie, SMS, centre d'appels | OAuth2 / deux étapes | — | décl. PD 2 | 4 : MK NG PD ZP | 411 | fort | C19 |
-| 400 | Moneybird | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 1 | 4 : MK NG PD ZP | 429 | fort | C19 |
-| 401 | Insightly | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 3, PD 3 | 4 : AP NG PD ZP | 409 | fort | C19 |
-| 402 | Formsite | CRM, ventes, prospection | — | — | décl. AP 1 | 4 : AP MK PD ZP | 390 | fort | C19 |
-| 403 | Uscreen | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5 | 4 : AP MK PD ZP | 423 | fort | C20 |
-| 404 | Heartbeat | Messagerie, chat, visio | clé/jeton | — | décl. AP 5, PD 3 | 4 : AP MK PD ZP | 451 | fort | C20 |
-| 405 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | C20 |
-| 406 | Better Proposals | Facturation, devis, facturation électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 416 | fort | C20 |
-| 407 | Judge.me | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 437 | fort | C20 |
-| 408 | SendFox | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : AP MK PD ZP | 443 | fort | C20 |
-| 409 | Qwilr | Facturation, devis, facturation électronique | clé/jeton | — | décl. AP 7 | 4 : AP MK PD ZP | 445 | fort | C20 |
-| 410 | bexio | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 7 | 4 : AP MK PD ZP | 459 | fort | C20 |
-| 411 | Softr | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 4 : AP MK PD ZP | 570 | fort | C20 |
-| 412 | Short.io | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | décl. AP 1 | 4 : AP MK NG ZP | 463 | fort | C20 |
-| 413 | Recharge | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 557 | fort | C20 |
-| 414 | HeyReach | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 480 | fort | C20 |
-| 415 | 2Chat | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 529 | fort | C20 |
-| 416 | Formstack Documents | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 535 | fort | C20 |
-| 417 | Personio | Paie, RH, temps, recrutement | OAuth2 client_credentials | [APIs.guru : personio.de:authentication](https://api.apis.guru/v2/specs/personio.de/authentication/1.0/openapi.json) | décl. PD 1 | 4 : MK NG PD ZP | 552 | fort | C20 |
-| 418 | Basin | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 528 | fort | C21 |
-| 419 | Bluesky | Messagerie, chat, visio | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 633 | fort | C21 |
-| 420 | Lemon Squeezy | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 16, PD 3 | 4 : AP MK PD ZP | 569 | fort | C21 |
-| 421 | Moxie | CRM, ventes, prospection | personnalisée | — | décl. AP 32, PD 2 | 4 : AP MK PD ZP | 592 | fort | C21 |
-| 422 | Cloudbeds | CRM, ventes, prospection | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 547 | fort | C21 |
-| 423 | HTML/CSS to Image | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 585 | fort | C21 |
-| 424 | Docparser | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 606 | fort | C21 |
-| 425 | Finmo | CRM, ventes, prospection | Basic | — | — | 4 : MK NG PD ZP | 571 | fort | C21 |
-| 426 | Folk | CRM, ventes, prospection | clé/jeton | — | décl. AP 8 ; webhooks (NG) | 4 : AP MK NG ZP | 590 | fort | C21 |
-| 427 | CleverReach | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 642 | fort | C21 |
-| 428 | Tremendous | Paiement, encaissement | OAuth2 | — | — | 4 : MK NG PD ZP | 660 | fort | C21 |
-| 429 | Salesmate | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 648 | fort | C21 |
-| 430 | SendPulse | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 3 | 4 : AP MK PD ZP | 641 | fort | C21 |
-| 431 | Deputy | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 696 | fort | C21 |
-| 432 | BoldSign | Signature électronique | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 698 | fort | C21 |
-| 433 | Recruit CRM | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 678 | fort | C22 |
-| 434 | Dropbox Sign | Signature électronique | OAuth2 | — | — | 4 : MK NG PD ZP | 691 | fort | C22 |
-| 435 | Splitwise | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | décl. AP 1 | 4 : AP MK NG ZP | 670 | fort | C22 |
-| 436 | Fortnox | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 4 : MK NG PD ZP | 996 | fort | C22 |
-| 437 | Attentive | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 697 | fort | C22 |
-| 438 | Greenhouse | Paie, RH, temps, recrutement | Basic / OAuth2 | — | décl. AP 6, PD 3 | 4 : AP NG PD ZP | 822 | fort | C22 |
-| 439 | Float | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 873 | fort | C22 |
-| 440 | Quentn | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 798 | fort | C22 |
-| 441 | Recurly | Paiement, encaissement | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 748 | fort | C22 |
-| 442 | Docupilot | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 772 | fort | C22 |
-| 443 | DocuSeal | Signature électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 756 | fort | C22 |
-| 444 | Moosend | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 803 | fort | C22 |
-| 445 | Quaderno | Comptabilité, trésorerie, dépenses | personnalisée | — | décl. PD 2 | 4 : AP MK PD ZP | 845 | fort | C22 |
-| 446 | PDF4me | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 846 | fort | C22 |
-| 447 | Mem | Messagerie, chat, visio | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 833 | fort | C22 |
-| 448 | RocketReach | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 829 | fort | C23 |
-| 449 | Upsales | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1697 | fort | C23 |
-| 450 | Smoove | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4, PD 3 | 4 : AP MK PD ZP | 900 | fort | C23 |
-| 451 | SavvyCal | CRM, ventes, prospection | OAuth2 / personnalisée | — | décl. AP 3, PD 1 | 4 : AP MK PD ZP | 821 | fort | C23 |
-| 452 | CloudTalk | Téléphonie, SMS, centre d'appels | Basic | — | — | 4 : MK NG PD ZP | 857 | fort | C23 |
-| 453 | MailerSend | Messagerie, chat, visio | clé/jeton | — | décl. PD 8 | 4 : MK NG PD ZP | 890 | fort | C23 |
-| 454 | Acumbamail | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 3 | 4 : AP MK PD ZP | 974 | fort | C23 |
-| 455 | VBOUT | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 1041 | fort | C23 |
-| 456 | Outseta | CRM, ventes, prospection | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 942 | fort | C23 |
-| 457 | La Growth Machine | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 926 | fort | C23 |
-| 458 | Pylon | Support client | clé/jeton | — | — | 4 : AP MK NG ZP | 933 | fort | C23 |
-| 459 | Zulip | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK N8 PD ZP | 976 | fort | C23 |
-| 460 | Egnyte | Fichiers, documents, GED | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1025 | fort | C23 |
-| 461 | Placid | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 989 | fort | C23 |
-| 462 | Waitwhile | Paie, RH, temps, recrutement | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 1233 | fort | C23 |
-| 463 | Brilliant Directories | CRM, ventes, prospection | clé/jeton / personnalisée | — | — | 4 : AP NG PD ZP | 1026 | fort | C24 |
-| 464 | Leadfeeder | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 1009 | fort | C24 |
-| 465 | Breezy HR | Paie, RH, temps, recrutement | deux étapes | — | — | 4 : MK NG PD ZP | 1035 | fort | C24 |
-| 466 | Hubstaff | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1071 | fort | C24 |
-| 467 | APITemplate.io | Fichiers, documents, GED | personnalisée | — | — | 4 : AP MK PD ZP | 1102 | fort | C24 |
-| 468 | Lob | Marketing, e-mailing, SMS | Basic | — | — | 4 : MK NG PD ZP | 1119 | fort | C24 |
-| 469 | Pushcut | Messagerie, chat, visio | clé/jeton | — | décl. N8, PD 1 | 4 : MK N8 PD ZP | 1139 | fort | C24 |
-| 470 | Typefully | Messagerie, chat, visio | clé/jeton | — | décl. AP 1, PD 2 | 4 : AP NG PD ZP | 1127 | fort | C24 |
-| 471 | ActiveTrail | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1050 | fort | C24 |
-| 472 | SuperSaaS | Agenda, rendez-vous, réservation | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1054 | fort | C24 |
-| 473 | Deel | Paie, RH, temps, recrutement | OAuth2 | — | — | 4 : MK NG PD ZP | 1562 | fort | C24 |
-| 474 | Outreach | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 1132 | fort | C24 |
-| 475 | Clearbit | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK N8 PD ZP | 1202 | fort | C24 |
-| 476 | Nifty | Paie, RH, temps, recrutement | OAuth2 | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 1273 | fort | C24 |
-| 477 | Braintree | Paiement, encaissement | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1152 | fort | C24 |
-| 478 | Documint | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 1184 | fort | C25 |
-| 479 | ClickMeeting | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1147 | fort | C25 |
-| 480 | Ecologi | Paiement, encaissement | clé/jeton | — | — | 4 : MK NG PD ZP | 1187 | fort | C25 |
-| 481 | Twist | Messagerie, chat, visio | OAuth2 | — | décl. PD 7 | 4 : MK N8 PD ZP | 1293 | fort | C25 |
-| 482 | Hive | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1242 | fort | C25 |
-| 483 | Accelo | Facturation, devis, facturation électronique | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1415 | fort | C25 |
-| 484 | Bland AI | Support client | clé/jeton | — | — | 4 : AP NG PD ZP | 1309 | fort | C25 |
-| 485 | Brex | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 1776 | fort | C25 |
-| 486 | MessageBird | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 1380 | fort | C25 |
-| 487 | FullEnrich | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1402 | fort | C25 |
-| 488 | Callingly | CRM, ventes, prospection | clé/jeton | — | décl. PD 4 | 4 : MK NG PD ZP | 1427 | fort | C25 |
-| 489 | Kickbox | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1423 | fort | C25 |
-| 490 | CommCare | Formulaires, sondages | Basic | — | — | 4 : MK NG PD ZP | 1395 | fort | C25 |
-| 491 | Shipday | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 4 : MK NG PD ZP | 1435 | fort | C25 |
-| 492 | Files.com | Fichiers, documents, GED | clé/jeton | [APIs.guru : files.com](https://api.apis.guru/v2/specs/files.com/0.0.1/openapi.json) | — | 4 : MK NG PD ZP | 1434 | fort | C25 |
-| 493 | Descript | Messagerie, chat, visio | clé/jeton | — | décl. AP 1 | 4 : AP MK PD ZP | 1510 | fort | C26 |
-| 494 | Documentero | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 1569 | fort | C26 |
-| 495 | Kizeo Forms | Formulaires, sondages | clé/jeton | — | décl. AP 6, PD 2 | 4 : AP MK PD ZP | 1722 | fort | C26 |
-| 496 | Flexmail | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1842 | fort | C26 |
-| 497 | Drift | Support client | OAuth2 / clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 1810 | fort | C26 |
-| 498 | Refiner | Formulaires, sondages | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 1823 | fort | C26 |
-| 499 | Feathery | Formulaires, sondages | OAuth2 client_credentials / clé/jeton | — | décl. AP 3 | 4 : AP NG PD ZP | 1733 | fort | C26 |
-| 500 | Klenty | CRM, ventes, prospection | personnalisée | — | décl. PD 2 | 4 : AP MK PD ZP | 1849 | fort | C26 |
-| 501 | Expensify | Comptabilité, trésorerie, dépenses | Basic | — | — | 4 : MK NG PD ZP | 1957 | fort | C26 |
-| 502 | Emailable | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1825 | fort | C26 |
-| 503 | numverify | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1775 | fort | C26 |
-| 504 | Mailercloud | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1875 | fort | C26 |
-| 505 | remove.bg | Fichiers, documents, GED | clé/jeton | [APIs.guru : remove.bg](https://api.apis.guru/v2/specs/remove.bg/1.0.0/openapi.json) | — | 4 : MK NG PD ZP | 1819 | fort | C26 |
-| 506 | DocuGenerate | Fichiers, documents, GED | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 2031 | fort | C26 |
-| 507 | LiveSwitch | Messagerie, chat, visio | OAuth2 | — | — | 4 : MK NG PD ZP | 1914 | fort | C26 |
-| 508 | Thankster | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 1803 | fort | C27 |
-| 509 | People Data Labs | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1910 | fort | C27 |
-| 510 | Uploadcare | Fichiers, documents, GED | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 1907 | fort | C27 |
-| 511 | QuickChart | Fichiers, documents, GED | — | [APIs.guru : quickchart.io](https://api.apis.guru/v2/specs/quickchart.io/1.0.0/openapi.json) | — | 4 : MK N8 PD ZP | 1905 | fort | C27 |
-| 512 | Detrack | Agenda, rendez-vous, réservation | clé/jeton | — | — | 4 : MK NG PD ZP | 1918 | fort | C27 |
-| 513 | Linkly | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 2171 | fort | C27 |
-| 514 | E-goi | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK N8 PD ZP | 1992 | fort | C27 |
-| 515 | MillionVerifier | Messagerie, chat, visio | clé/jeton | — | — | 4 : AP MK NG ZP | 1995 | fort | C27 |
-| 516 | Bouncer | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 2078 | fort | C27 |
-| 517 | KrispCall | Téléphonie, SMS, centre d'appels | personnalisée | — | décl. AP 5, PD 4 | 4 : AP MK PD ZP | 2196 | fort | C27 |
-| 518 | Templated | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2182 | fort | C27 |
-| 519 | Plivo | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 2233 | fort | C27 |
-| 520 | Dub | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 2201 | fort | C27 |
-| 521 | DocsAutomator | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2253 | fort | C27 |
-| 522 | Endorsal | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2301 | fort | C27 |
-| 523 | Sellercloud | Commerce en ligne, caisse, places de marché | deux étapes | — | décl. PD 2 | 4 : MK NG PD ZP | 2535 | fort | C28 |
-| 524 | Drupal | Commerce en ligne, caisse, places de marché | deux étapes / personnalisée | — | décl. AP 3 | 4 : AP MK NG ZP | 2252 | fort | C28 |
-| 525 | BigMailer | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2408 | fort | C28 |
-| 526 | CoinGecko | Commerce en ligne, caisse, places de marché | — | — | — | 4 : MK N8 PD ZP | 2771 | fort | C28 |
-| 527 | EspoCRM | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2594 | fort | C28 |
-| 528 | OpnForm | Formulaires, sondages | personnalisée | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 2516 | fort | C28 |
-| 529 | Prospeo | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 2790 | fort | C28 |
-| 530 | Document360 | Support client | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2821 | fort | C28 |
-| 531 | Abyssale | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2781 | fort | C28 |
-| 532 | Documenso | Signature électronique | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2816 | fort | C28 |
-| 533 | BoloForms | Signature électronique | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2877 | fort | C28 |
-| 534 | Enginemailer | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 2748 | fort | C28 |
-| 535 | Pushinator | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 2789 | fort | C28 |
-| 536 | Smaily | Marketing, e-mailing, SMS | personnalisée | — | — | 4 : AP MK PD ZP | 2895 | fort | C28 |
-| 537 | UpLead | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK N8 PD ZP | 2873 | fort | C28 |
-| 538 | Lever | Paie, RH, temps, recrutement | Basic / OAuth2 / personnalisée | — | — | 4 : AP MK NG PD |  | fort | C29 |
-| 539 | Wealthbox | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 4, PD 9 | 4 : AP MK NG PD |  | fort | C29 |
-| 540 | Raindrop | Fichiers, documents, GED | OAuth2 | — | décl. PD 2 | 4 : AP N8 NG PD |  | fort | C29 |
-| 541 | Wise | Banque, agrégation bancaire | clé/jeton | — | décl. N8, PD 3 | 4 : MK N8 NG PD |  | fort | C29 |
-| 542 | Reply.io | CRM, ventes, prospection | clé/jeton | — | décl. PD 8 | 4 : AP MK NG PD |  | fort | C29 |
-| 543 | Freshsales | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 5 | 4 : AP MK NG PD |  | fort | C29 |
-| 544 | Lokalise | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 4 : AP MK NG PD |  | fort | C29 |
-| 545 | PredictLeads | CRM, ventes, prospection | Basic / personnalisée | — | décl. PD 4 | 4 : AP MK NG PD |  | fort | C29 |
-| 546 | ConvertAPI | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK NG PD |  | fort | C29 |
-| 547 | Formbricks | Formulaires, sondages | clé/jeton / personnalisée | — | décl. AP 3, PD 1 | 4 : AP MK NG PD |  | fort | C29 |
-| 548 | Carbone | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK NG PD |  | fort | C29 |
-| 549 | Emelia | CRM, ventes, prospection | clé/jeton | — | décl. N8 | 4 : MK N8 NG PD |  | fort | C29 |
-| 550 | Matrix | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 4 : AP MK N8 PD |  | fort | C29 |
-| 551 | Zuora | Paiement, encaissement | OAuth2 client_credentials / personnalisée | — | — | 4 : AP MK NG PD |  | fort | C29 |
-| 552 | GoCardless | Paiement, encaissement | — | — | Webhook-Signature (HMAC-SHA256 hex) | 2 : MK ZP | 302 | fort | C29 |
-| 553 | PagerDuty | Développement, hébergement, supervision | OAuth2 / clé/jeton | [api-schema](https://github.com/PagerDuty/api-schema) | décl. AP 3, PD 2 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 275 | moyen | C30 |
-| 554 | Pushover | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 176 | moyen | C30 |
-| 555 | GitLab | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : gitlab.com](https://api.apis.guru/v2/specs/gitlab.com/v3/swagger.json) | décl. N8, AP 1, PD 10 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 485 | moyen | C30 |
-| 556 | Quickbase | Développement, hébergement, supervision | clé/jeton / personnalisée | — | décl. AP 2, PD 1 | 6 : AP MK N8 NG PD ZP | 422 | moyen | C30 |
-| 557 | Bubble | Développement, hébergement, supervision | clé/jeton | — | — | 6 : AP MK N8 NG PD ZP | 479 | moyen | C30 |
-| 558 | Bannerbear | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 777 | moyen | C30 |
-| 559 | OpenAI | Développement, hébergement, supervision | clé/jeton | [APIs.guru : openai.com](https://api.apis.guru/v2/specs/openai.com/1.2.0/openapi.json) | décl. PD 4 | 5 : AP MK NG PD ZP | 48 | moyen | C30 |
-| 560 | Contentful | Développement, hébergement, supervision | OAuth2 / clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 1828 | moyen | C30 |
-| 561 | Mistral AI | IA | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2023 | moyen | C30 |
-| 562 | DeepL | IA | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 2918 | moyen | C30 |
-| 563 | Anthropic Claude | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 89 | moyen | C30 |
-| 564 | Razorpay | Paiement, encaissement | Basic / personnalisée | — | — | 5 : AP MK NG PD ZP | 368 | moyen | C30 |
-| 565 | Retell AI | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 3, PD 1 | 5 : AP MK NG PD ZP | 378 | moyen | C30 |
-| 566 | OpenRouter | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 712 | moyen | C30 |
-| 567 | Pushbullet | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. AP 1 | 5 : AP MK N8 PD ZP | 473 | moyen | C30 |
-| 568 | ElevenLabs | IA | clé/jeton / personnalisée | [APIs.guru : elevenlabs.io](https://api.apis.guru/v2/specs/elevenlabs.io/1.0/openapi.json) | décl. PD 1 | 5 : AP MK NG PD ZP | 689 | moyen | C31 |
-| 569 | Browse AI | Développement, hébergement, supervision | clé/jeton | — | décl. AP 2, PD 2 | 5 : AP MK NG PD ZP | 502 | moyen | C31 |
-| 570 | AssemblyAI | IA | clé/jeton | — | décl. PD 1 | 5 : AP MK NG PD ZP | 701 | moyen | C31 |
-| 571 | Firecrawl | Développement, hébergement, supervision | clé/jeton | — | — | 5 : AP MK NG PD ZP | 870 | moyen | C31 |
-| 572 | Vapi | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 5 : AP MK NG PD ZP | 936 | moyen | C31 |
-| 573 | HeyGen | IA | OAuth2 / clé/jeton | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 1047 | moyen | C31 |
-| 574 | Airparser | Développement, hébergement, supervision | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 1205 | moyen | C31 |
-| 575 | Gamma | Fichiers, documents, GED | clé/jeton / personnalisée | — | — | 5 : AP MK NG PD ZP | 1204 | moyen | C31 |
-| 576 | Deepgram | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1493 | moyen | C31 |
-| 577 | DeepSeek | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1413 | moyen | C31 |
-| 578 | Supadata | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1630 | moyen | C31 |
-| 579 | Fireberry | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 1831 | moyen | C31 |
-| 580 | Tavily | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1765 | moyen | C31 |
-| 581 | Exa | IA | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 2069 | moyen | C31 |
-| 582 | 0CodeKit | ERP, gestion commerciale | clé/jeton | — | — | 5 : AP MK NG PD ZP | 2593 | moyen | C31 |
-| 583 | Gladia | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 2792 | moyen | C32 |
-| 584 | Follow Up Boss | CRM, ventes, prospection | OAuth2 | — | — | 4 : MK NG PD ZP | 73 | moyen | C32 |
-| 585 | ServiceM8 | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 5 | 4 : MK NG PD ZP | 182 | moyen | C32 |
-| 586 | Strava | Réseaux sociaux, publicité | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 86 | moyen | C32 |
-| 587 | Buffer | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. AP 3 | 4 : AP MK NG ZP | 88 | moyen | C32 |
-| 588 | ThriveCart | Paiement, encaissement | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 93 | moyen | C32 |
-| 589 | Systeme.io | Sites web, CMS | clé/jeton | — | décl. AP 6 | 4 : AP MK PD ZP | 124 | moyen | C32 |
-| 590 | Granola | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 2 ; webhooks (NG) | 4 : AP NG PD ZP | 131 | moyen | C32 |
-| 591 | Airtop | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 5 : AP MK N8 NG PD |  | moyen | C32 |
-| 592 | Housecall Pro | CRM, ventes, prospection | clé/jeton | — | — | 4 : AP MK PD ZP | 134 | moyen | C32 |
-| 593 | Keap | CRM, ventes, prospection | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 149 | moyen | C32 |
-| 594 | Motion | Projets, tâches, temps | clé/jeton | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 180 | moyen | C32 |
-| 595 | Podio | Projets, tâches, temps | OAuth2 | — | décl. AP 6, PD 7 | 4 : AP MK PD ZP | 211 | moyen | C32 |
-| 596 | JobNimbus | CRM, ventes, prospection | clé/jeton | — | décl. PD 7 | 4 : MK NG PD ZP | 200 | moyen | C32 |
-| 597 | Apollo | Analytique, BI | OAuth2 / clé/jeton | — | — | 4 : AP MK NG ZP | 184 | moyen | C32 |
-| 598 | Bloomerang | Paiement, encaissement | clé/jeton | — | décl. PD 3 | 4 : AP MK PD ZP | 215 | moyen | C33 |
-| 599 | CompanyCam | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 6 | 4 : MK NG PD ZP | 199 | moyen | C33 |
-| 600 | WhatConverts | CRM, ventes, prospection | personnalisée | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 207 | moyen | C33 |
-| 601 | Luma | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 240 | moyen | C33 |
-| 602 | Ghost | Sites web, CMS | JWT / clé/jeton | — | — | 4 : MK N8 NG ZP | 225 | moyen | C33 |
-| 603 | FreshBooks | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 1 | 4 : MK NG PD ZP | 324 | moyen | C33 |
-| 604 | Tumblr | Réseaux sociaux, publicité | OAuth2 | — | — | 4 : MK NG PD ZP | 335 | moyen | C33 |
-| 605 | MeisterTask | Projets, tâches, temps | OAuth2 | — | décl. AP 9, PD 4 | 4 : AP MK PD ZP | 493 | moyen | C33 |
-| 606 | GIPHY | Réseaux sociaux, publicité | clé/jeton | [APIs.guru : giphy.com](https://api.apis.guru/v2/specs/giphy.com/1.0/openapi.json) | — | 4 : MK NG PD ZP | 439 | moyen | C33 |
-| 607 | SEMrush | Analytique, BI | clé/jeton | — | — | 4 : MK NG PD ZP | 450 | moyen | C33 |
-| 608 | Pendo | Analytique, BI | OAuth2 client_credentials / clé/jeton | [APIs.guru : pendo.io](https://api.apis.guru/v2/specs/pendo.io/1.0.0/swagger.json) | — | 4 : AP NG PD ZP | 650 | moyen | C33 |
-| 609 | SmartSuite | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 709 | moyen | C33 |
-| 610 | Shortcut | Projets, tâches, temps | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 831 | moyen | C33 |
-| 611 | Ninox | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 4 : AP MK PD ZP | 849 | moyen | C33 |
-| 612 | Guru | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 985 | moyen | C33 |
-| 613 | ChartMogul | Réseaux sociaux, publicité | Basic | — | — | 4 : MK NG PD ZP | 1369 | moyen | C34 |
-| 614 | Dovetail | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 982 | moyen | C34 |
-| 615 | Databox | Analytique, BI | clé/jeton | — | — | 4 : MK NG PD ZP | 1069 | moyen | C34 |
-| 616 | Amazing Marvin | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 1257 | moyen | C34 |
-| 617 | Beeminder | Projets, tâches, temps | OAuth2 / clé/jeton | — | — | 4 : MK N8 PD ZP | 1319 | moyen | C34 |
-| 618 | Hootsuite | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 2, PD 1 | 4 : AP MK PD ZP | 1465 | moyen | C34 |
-| 619 | Sea Table | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. N8, PD 2 | 4 : MK N8 PD ZP | 1481 | moyen | C34 |
-| 620 | BugHerd | Projets, tâches, temps | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1565 | moyen | C34 |
-| 621 | Taskade | Projets, tâches, temps | clé/jeton | — | décl. AP 6, PD 1 | 4 : AP MK PD ZP | 1623 | moyen | C34 |
-| 622 | Eventzilla | Événements, webinaires, billetterie | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2076 | moyen | C34 |
-| 623 | Stackby | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 4 : MK N8 PD ZP | 2492 | moyen | C34 |
-| 624 | DigitalOcean | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : digitalocean.com](https://api.apis.guru/v2/specs/digitalocean.com/2.0/openapi.json) | — | 4 : AP NG PD ZP | 2762 | moyen | C34 |
-| 625 | Aha! | Projets, tâches, temps | OAuth2 | — | — | 4 : MK NG PD ZP | 2618 | moyen | C34 |
-| 626 | Favro | Projets, tâches, temps | Basic | — | — | 4 : MK NG PD ZP | 2772 | moyen | C34 |
-| 627 | Flodesk | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 51 | moyen | C34 |
-| 628 | Kit | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG ZP | 58 | moyen | C35 |
-| 629 | Wix | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 3 : MK NG ZP | 67 | moyen | C35 |
-| 630 | Jobber | CRM, ventes, prospection | OAuth2 | — | — ; webhooks (NG) | 3 : MK NG ZP | 91 | moyen | C35 |
-| 631 | WPForms | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 106 | moyen | C35 |
-| 632 | Coda | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 1 | 4 : AP N8 NG PD |  | moyen | C35 |
-| 633 | Cognito Forms | Formulaires, sondages | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 117 | moyen | C35 |
-| 634 | Unbounce | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 138 | moyen | C35 |
-| 635 | Wave | Comptabilité, trésorerie, dépenses | — | — | décl. PD 2 | 3 : MK PD ZP | 139 | moyen | C35 |
-| 636 | ClickSend SMS | Téléphonie, SMS, centre d'appels | Basic | [APIs.guru : clicksend.com](https://api.apis.guru/v2/specs/clicksend.com/1.0.0/openapi.json) | décl. AP 1 | 3 : AP MK ZP | 133 | moyen | C35 |
-| 637 | Whop | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 158 | moyen | C35 |
-| 638 | Fillout Forms | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 137 | moyen | C35 |
-| 639 | UptimeRobot | Analytique, BI | clé/jeton | — | — | 4 : AP N8 NG PD |  | moyen | C35 |
-| 640 | Lofty | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP MK ZP | 141 | moyen | C35 |
-| 641 | SerpApi | Analytique, BI | clé/jeton | — | — | 4 : AP MK NG PD |  | moyen | C35 |
-| 642 | Clio | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 157 | moyen | C35 |
-| 643 | NASA | Analytique, BI | clé/jeton | [APIs.guru : nasa.gov:apod](https://api.apis.guru/v2/specs/nasa.gov/apod/1.0.0/openapi.json) | — | 4 : MK N8 NG PD |  | moyen | C36 |
-| 644 | Basecamp | Projets, tâches, temps | OAuth2 | — | décl. PD 6 | 3 : NG PD ZP | 179 | moyen | C36 |
-| 645 | Chatwork | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 170 | moyen | C36 |
-| 646 | Evernote | Fichiers, documents, GED | — | — | décl. PD 3 | 3 : MK PD ZP | 202 | moyen | C36 |
-| 647 | ServiceTitan | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 171 | moyen | C36 |
-| 648 | Givebutter | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 191 | moyen | C36 |
-| 649 | AWeber | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 203 | moyen | C36 |
-| 650 | Formidable Forms | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 185 | moyen | C36 |
-| 651 | ClickFunnels | Messagerie, chat, visio | personnalisée | — | décl. AP 8, PD 3 | 3 : AP PD ZP | 196 | moyen | C36 |
-| 652 | AgencyZoom | CRM, ventes, prospection | deux étapes | — | — | 3 : MK NG ZP | 190 | moyen | C36 |
-| 653 | LearnWorlds | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 205 | moyen | C36 |
-| 654 | Ecwid | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 3 : MK PD ZP | 220 | moyen | C36 |
-| 655 | Pipefy | Projets, tâches, temps | — | — | décl. PD 7 | 3 : MK PD ZP | 304 | moyen | C36 |
-| 656 | Instapaper | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 222 | moyen | C36 |
-| 657 | Ticket Tailor | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 230 | moyen | C36 |
-| 658 | Teamleader Focus | Facturation, devis, facturation électronique | OAuth2 | — | décl. PD 7 | 3 : NG PD ZP | 337 | moyen | C37 |
-| 659 | SamCart | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 235 | moyen | C37 |
-| 660 | Toggl Track | Projets, tâches, temps | Basic / clé/jeton / personnalisée | — | décl. AP 7 | 3 : AP NG ZP | 242 | moyen | C37 |
-| 661 | Bigin by Zoho CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 9 | 3 : AP MK ZP | 248 | moyen | C37 |
-| 662 | Digistore24 | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 260 | moyen | C37 |
-| 663 | SimpleTexting | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 255 | moyen | C37 |
-| 664 | Hyros | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 268 | moyen | C37 |
-| 665 | Kartra | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 264 | moyen | C37 |
-| 666 | Ontraport | Marketing, e-mailing, SMS | — | — | décl. PD 5 | 3 : MK PD ZP | 284 | moyen | C37 |
-| 667 | Lawmatics | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 291 | moyen | C37 |
-| 668 | Sender | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7, PD 3 | 3 : AP PD ZP | 321 | moyen | C37 |
-| 669 | Textmagic | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 288 | moyen | C37 |
-| 670 | Payhip | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 317 | moyen | C37 |
-| 671 | tawk.to | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 300 | moyen | C37 |
-| 672 | Salla | Commerce en ligne, caisse, places de marché | OAuth2 | — | décl. AP 14 | 3 : AP MK ZP | 313 | moyen | C37 |
-| 673 | Capsule CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 4 | 3 : AP MK ZP | 314 | moyen | C38 |
-| 674 | Marketo | Marketing, e-mailing, SMS | OAuth2 client_credentials | — | — | 3 : NG PD ZP | 316 | moyen | C38 |
-| 675 | Paystack | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 560 | moyen | C38 |
-| 676 | WebinarGeek | Messagerie, chat, visio | — | — | décl. PD 5 | 3 : MK PD ZP | 323 | moyen | C38 |
-| 677 | MyCase | CRM, ventes, prospection | OAuth2 | — | décl. AP 5 | 3 : AP MK ZP | 329 | moyen | C38 |
-| 678 | Nutshell | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 484 | moyen | C38 |
-| 679 | Read AI | Messagerie, chat, visio | OAuth2 | — | — | 3 : NG PD ZP | 343 | moyen | C38 |
-| 680 | Jibble | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 391 | moyen | C38 |
-| 681 | Hostaway | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 370 | moyen | C38 |
-| 682 | KlickTipp | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG ZP | 338 | moyen | C38 |
-| 683 | SureCart | Commerce en ligne, caisse, places de marché | — | — | décl. PD 53 | 3 : MK PD ZP | 893 | moyen | C38 |
-| 684 | Lodgify | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 3 : MK PD ZP | 340 | moyen | C38 |
-| 685 | Memberstack | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 365 | moyen | C38 |
-| 686 | MOCO | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 362 | moyen | C38 |
-| 687 | Donorbox | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 347 | moyen | C38 |
-| 688 | Streamtime | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 386 | moyen | C39 |
-| 689 | TeamUp | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 371 | moyen | C39 |
-| 690 | SignWell | Signature électronique | — | — | — | 3 : MK PD ZP | 361 | moyen | C39 |
-| 691 | Humanitix | Événements, webinaires, billetterie | — | — | décl. PD 3 | 3 : MK PD ZP | 385 | moyen | C39 |
-| 692 | Less Annoying CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 3 : MK PD ZP | 468 | moyen | C39 |
-| 693 | Livestorm | Événements, webinaires, billetterie | — | — | décl. PD 4 | 3 : MK PD ZP | 433 | moyen | C39 |
-| 694 | Simpro | Projets, tâches, temps | OAuth2 | — | — | 3 : MK NG ZP | 372 | moyen | C39 |
-| 695 | Grain | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. PD 9 | 3 : NG PD ZP | 454 | moyen | C39 |
-| 696 | Process Street | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 403 | moyen | C39 |
-| 697 | Recruitee | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 426 | moyen | C39 |
-| 698 | Loops | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : AP MK ZP | 395 | moyen | C39 |
-| 699 | Workiz | Agenda, rendez-vous, réservation | — | — | décl. PD 2 | 3 : MK PD ZP | 418 | moyen | C39 |
-| 700 | Bonjoro | Support client | personnalisée | — | — | 3 : AP MK ZP | 404 | moyen | C39 |
-| 701 | Go To Webinar | Messagerie, chat, visio | OAuth2 | — | — | 3 : MK N8 ZP | 407 | moyen | C39 |
-| 702 | LiveChat | Support client | — | — | — | 3 : MK PD ZP | 412 | moyen | C39 |
-| 703 | Revolut Business | Banque, agrégation bancaire | OAuth2 | — | — | 3 : MK NG ZP | 417 | moyen | C40 |
-| 704 | Metricool | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 448 | moyen | C40 |
-| 705 | Podium | Messagerie, chat, visio | OAuth2 | — | — | 3 : MK NG ZP | 452 | moyen | C40 |
-| 706 | pdfFiller | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 519 | moyen | C40 |
-| 707 | GoCanvas | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 498 | moyen | C40 |
-| 708 | Hospitable | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 461 | moyen | C40 |
-| 709 | Patreon | Paiement, encaissement | — | — | décl. PD 4 | 3 : MK PD ZP | 464 | moyen | C40 |
-| 710 | NationBuilder | CRM, ventes, prospection | OAuth2 | — | — | 3 : NG PD ZP | 564 | moyen | C40 |
-| 711 | Loyverse | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 505 | moyen | C40 |
-| 712 | SharpSpring | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 481 | moyen | C40 |
-| 713 | Cloze | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 514 | moyen | C40 |
-| 714 | Outgrow | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 494 | moyen | C40 |
-| 715 | Better Stack | Analytique, BI | clé/jeton | — | — | 3 : NG PD ZP | 517 | moyen | C40 |
-| 716 | thanks.io | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 620 | moyen | C40 |
-| 717 | Hibob | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 496 | moyen | C40 |
-| 718 | SMSAPI | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 551 | moyen | C41 |
-| 719 | Vitally | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 533 | moyen | C41 |
-| 720 | OnePageCRM | CRM, ventes, prospection | — | — | décl. PD 2 | 3 : MK PD ZP | 604 | moyen | C41 |
-| 721 | Clientify | CRM, ventes, prospection | — | — | décl. PD 2 | 3 : MK PD ZP | 559 | moyen | C41 |
-| 722 | Dext | Comptabilité, trésorerie, dépenses | — | — | décl. PD 1 | 3 : MK PD ZP | 534 | moyen | C41 |
-| 723 | Qualtrics | Support client | OAuth2 | [APIs.guru : qualtrics.com](https://api.apis.guru/v2/specs/qualtrics.com/0.2/openapi.json) | — | 3 : MK NG ZP | 522 | moyen | C41 |
-| 724 | Alegra | Comptabilité, trésorerie, dépenses | — | — | décl. PD 3 | 3 : MK PD ZP | 652 | moyen | C41 |
-| 725 | Iterable | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK N8 ZP | 524 | moyen | C41 |
-| 726 | AddEvent | Événements, webinaires, billetterie | clé/jeton | — | décl. AP 2, PD 2 | 3 : AP PD ZP | 578 | moyen | C41 |
-| 727 | Crunchbase | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 562 | moyen | C41 |
-| 728 | Landbot | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 595 | moyen | C41 |
-| 729 | Printavo | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 624 | moyen | C41 |
-| 730 | MaintainX | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 615 | moyen | C41 |
-| 731 | SlickText | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 653 | moyen | C41 |
-| 732 | JobAdder | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 580 | moyen | C41 |
-| 733 | Hotjar | Analytique, BI | — | — | — | 3 : MK PD ZP | 591 | moyen | C42 |
-| 734 | Fatture in Cloud | Comptabilité, trésorerie, dépenses | — | — | — | 3 : MK PD ZP | 600 | moyen | C42 |
-| 735 | Ko-fi | Paiement, encaissement | clé/jeton | — | décl. AP 4 | 3 : AP MK ZP | 613 | moyen | C42 |
-| 736 | RegFox | Événements, webinaires, billetterie | — | — | décl. PD 3 | 3 : MK PD ZP | 630 | moyen | C42 |
-| 737 | Timely | Bureautique, notes, tableurs, bases | OAuth2 | — | — | 3 : MK NG ZP | 631 | moyen | C42 |
-| 738 | FunnelCockpit | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 643 | moyen | C42 |
-| 739 | Kudosity | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 3 | 3 : AP PD ZP | 644 | moyen | C42 |
-| 740 | Sakari SMS | Téléphonie, SMS, centre d'appels | — | [APIs.guru : sakari.io](https://api.apis.guru/v2/specs/sakari.io/1.0.1/openapi.json) | — | 3 : MK PD ZP | 646 | moyen | C42 |
-| 741 | Pumble | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 703 | moyen | C42 |
-| 742 | Laposta | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 3 : NG PD ZP | 722 | moyen | C42 |
-| 743 | Rentman | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 720 | moyen | C42 |
-| 744 | Miro | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 686 | moyen | C42 |
-| 745 | Encharge | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 750 | moyen | C42 |
-| 746 | Action Network | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 690 | moyen | C42 |
-| 747 | RepairShopr | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 775 | moyen | C42 |
-| 748 | Inoreader | Sites web, CMS | — | — | décl. PD 4 | 3 : MK PD ZP | 725 | moyen | C43 |
-| 749 | Recruiterflow | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : NG PD ZP | 927 | moyen | C43 |
-| 750 | Handwrytten | Marketing, e-mailing, SMS | — | [APIs.guru : handwrytten.com](https://api.apis.guru/v2/specs/handwrytten.com/1.0.0/swagger.json) | — | 3 : MK PD ZP | 705 | moyen | C43 |
-| 751 | Slybroadcast | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 754 | moyen | C43 |
-| 752 | Salesflare | CRM, ventes, prospection | — | — | décl. PD 5 | 3 : MK PD ZP | 1040 | moyen | C43 |
-| 753 | Content Snare | Formulaires, sondages | — | — | décl. PD 3 | 3 : MK PD ZP | 764 | moyen | C43 |
-| 754 | Syncro | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 742 | moyen | C43 |
-| 755 | Rebrandly | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 779 | moyen | C43 |
-| 756 | Appcues | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 747 | moyen | C43 |
-| 757 | RescueTime | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 753 | moyen | C43 |
-| 758 | Arlo | Événements, webinaires, billetterie | — | — | — | 3 : MK PD ZP | 915 | moyen | C43 |
-| 759 | Teamwork Desk | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 997 | moyen | C43 |
-| 760 | FacturaDirecta | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 3 : NG PD ZP | 787 | moyen | C43 |
-| 761 | Donately | Paiement, encaissement | Basic | — | décl. PD 3 | 3 : NG PD ZP | 937 | moyen | C43 |
-| 762 | Contacts+ | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 795 | moyen | C43 |
-| 763 | GetAccept | Signature électronique | — | — | décl. PD 2 | 3 : MK PD ZP | 880 | moyen | C44 |
-| 764 | WildApricot | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 864 | moyen | C44 |
-| 765 | SuiteDash | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 871 | moyen | C44 |
-| 766 | StealthSeminar | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 852 | moyen | C44 |
-| 767 | Transistor.fm | Messagerie, chat, visio | — | — | décl. PD 1 | 3 : MK PD ZP | 872 | moyen | C44 |
-| 768 | Textline | Support client | — | — | — | 3 : MK PD ZP | 903 | moyen | C44 |
-| 769 | Survicate | Support client | — | — | — | 3 : MK PD ZP | 986 | moyen | C44 |
-| 770 | EasyCSV | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 862 | moyen | C44 |
-| 771 | SurveySparrow | Formulaires, sondages | — | — | décl. PD 4 | 3 : MK PD ZP | 957 | moyen | C44 |
-| 772 | Wachete | Fichiers, documents, GED | — | — | décl. PD 1 | 3 : MK PD ZP | 917 | moyen | C44 |
-| 773 | BaseLinker | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 977 | moyen | C44 |
-| 774 | Teamtailor | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 895 | moyen | C44 |
-| 775 | Creatomate | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG ZP | 907 | moyen | C44 |
-| 776 | Moonclerk | Paiement, encaissement | clé/jeton | — | décl. AP 5 | 3 : AP PD ZP | 909 | moyen | C44 |
-| 777 | Big Cartel | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 924 | moyen | C44 |
-| 778 | Cliengo | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 929 | moyen | C45 |
-| 779 | Userflow | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 948 | moyen | C45 |
-| 780 | PreciseFP | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 944 | moyen | C45 |
-| 781 | Memberful | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 3 : MK PD ZP | 951 | moyen | C45 |
-| 782 | ZoomInfo | CRM, ventes, prospection | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 961 | moyen | C45 |
-| 783 | Jumpseller | Commerce en ligne, caisse, places de marché | — | [APIs.guru : jumpseller.com](https://api.apis.guru/v2/specs/jumpseller.com/1.0.0/openapi.json) | décl. PD 2 | 3 : MK PD ZP | 1032 | moyen | C45 |
-| 784 | Exact Online | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 3 : MK NG ZP | 978 | moyen | C45 |
-| 785 | Ironclad | Fichiers, documents, GED | OAuth2 / OAuth2 client_credentials | — | décl. PD 3 | 3 : NG PD ZP | 1267 | moyen | C45 |
-| 786 | Mailbox Power | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 994 | moyen | C45 |
-| 787 | Swoogo | Événements, webinaires, billetterie | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 993 | moyen | C45 |
-| 788 | AidaForm | Formulaires, sondages | — | — | décl. PD 2 | 3 : MK PD ZP | 1028 | moyen | C45 |
-| 789 | Manatal | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 1017 | moyen | C45 |
-| 790 | Infinity | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 1062 | moyen | C45 |
-| 791 | Vtiger CRM | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 1024 | moyen | C45 |
-| 792 | Pointerpro | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 1031 | moyen | C45 |
-| 793 | PhoneBurner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1094 | moyen | C46 |
-| 794 | Zenkit | Projets, tâches, temps | — | — | décl. PD 4 | 3 : MK PD ZP | 1159 | moyen | C46 |
-| 795 | Looker | Analytique, BI | OAuth2 / deux étapes | [APIs.guru : google.com](https://api.apis.guru/v2/specs/google.com/v3/openapi.json) | — | 3 : NG PD ZP | 1042 | moyen | C46 |
-| 796 | Contactout | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 1201 | moyen | C46 |
-| 797 | QuickEmailVerification | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1072 | moyen | C46 |
-| 798 | Agendor | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 1195 | moyen | C46 |
-| 799 | Order Desk | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 1160 | moyen | C46 |
-| 800 | Trafft | Agenda, rendez-vous, réservation | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 1078 | moyen | C46 |
-| 801 | SatisMeter | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1123 | moyen | C46 |
-| 802 | Freedcamp | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 1189 | moyen | C46 |
-| 803 | Simplesat | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1108 | moyen | C46 |
-| 804 | Corsizio | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 1128 | moyen | C46 |
-| 805 | Flock | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1200 | moyen | C46 |
-| 806 | ClassMarker | Formulaires, sondages | Basic | — | — | 3 : NG PD ZP | 1148 | moyen | C46 |
-| 807 | Cyberimpact | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 1155 | moyen | C46 |
-| 808 | SolarWinds Service Desk | Support client | — | — | — | 3 : MK PD ZP | 1151 | moyen | C47 |
-| 809 | Sage Accounting | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 8 | 3 : AP PD ZP | 1165 | moyen | C47 |
-| 810 | Nimble | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 1232 | moyen | C47 |
-| 811 | Parsio | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG ZP | 1173 | moyen | C47 |
-| 812 | Bettermode | Réseaux sociaux, publicité | personnalisée | — | décl. AP 3 | 3 : AP MK ZP | 1192 | moyen | C47 |
-| 813 | Postscript | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 3 : MK NG ZP | 1182 | moyen | C47 |
-| 814 | Formcarry | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 1197 | moyen | C47 |
-| 815 | Easyship | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 1253 | moyen | C47 |
-| 816 | Formaloo | Formulaires, sondages | — | — | décl. PD 4 | 3 : MK PD ZP | 1252 | moyen | C47 |
-| 817 | AroFlo | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 1212 | moyen | C47 |
-| 818 | T2M URL Shortener | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1223 | moyen | C47 |
-| 819 | Fomo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 1241 | moyen | C47 |
-| 820 | ArcSite | Facturation, devis, facturation électronique | clé/jeton | — | — | 3 : MK NG ZP | 1231 | moyen | C47 |
-| 821 | Invision Community | Sites web, CMS | — | — | décl. PD 3 | 3 : MK PD ZP | 1394 | moyen | C47 |
-| 822 | Invoiced | Comptabilité, trésorerie, dépenses | — | — | décl. PD 3 | 3 : MK PD ZP | 1421 | moyen | C47 |
-| 823 | Ascora | ERP, gestion commerciale | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1332 | moyen | C48 |
-| 824 | Referral Factory | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1246 | moyen | C48 |
-| 825 | Paymo | Commerce en ligne, caisse, places de marché | — | — | décl. PD 5 | 3 : MK PD ZP | 1420 | moyen | C48 |
-| 826 | Twenty | CRM, ventes, prospection | personnalisée | — | décl. AP 2, PD 1 | 3 : AP PD ZP | 1316 | moyen | C48 |
-| 827 | Fibery | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 1438 | moyen | C48 |
-| 828 | seven | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 1, PD 2 | 3 : AP PD ZP | 1452 | moyen | C48 |
-| 829 | Orderspace | Commerce en ligne, caisse, places de marché | — | — | décl. PD 8 | 3 : MK PD ZP | 1522 | moyen | C48 |
-| 830 | Phaxio | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1307 | moyen | C48 |
-| 831 | Placetel | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1289 | moyen | C48 |
-| 832 | Vision6 | Marketing, e-mailing, SMS | — | — | décl. PD 6 | 3 : MK PD ZP | 1494 | moyen | C48 |
-| 833 | awork | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 1363 | moyen | C48 |
-| 834 | WaiverFile | Formulaires, sondages | — | — | décl. PD 3 | 3 : MK PD ZP | 1473 | moyen | C48 |
-| 835 | Clerk | Identité, sécurité | clé/jeton | — | — | 3 : NG PD ZP | 1498 | moyen | C48 |
-| 836 | FlippingBook | Fichiers, documents, GED | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 1428 | moyen | C48 |
-| 837 | eTermin | Agenda, rendez-vous, réservation | Basic | — | — | 3 : NG PD ZP | 1377 | moyen | C48 |
-| 838 | Retently | Support client | — | — | décl. PD 2 | 3 : MK PD ZP | 1412 | moyen | C49 |
-| 839 | Signaturit | Signature électronique | — | — | décl. PD 1 | 3 : MK PD ZP | 1501 | moyen | C49 |
-| 840 | ChargeOver | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 1338 | moyen | C49 |
-| 841 | Reamaze | Support client | — | — | — | 3 : MK PD ZP | 1334 | moyen | C49 |
-| 842 | Stannp | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 1443 | moyen | C49 |
-| 843 | Signable | Signature électronique | — | — | — | 3 : MK PD ZP | 1346 | moyen | C49 |
-| 844 | Robly | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 1458 | moyen | C49 |
-| 845 | Dixa | Support client | clé/jeton | — | décl. PD 5 | 3 : NG PD ZP | 1827 | moyen | C49 |
-| 846 | Clarify | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 1378 | moyen | C49 |
-| 847 | Chatra | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1397 | moyen | C49 |
-| 848 | Typebot | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 1416 | moyen | C49 |
-| 849 | SMS Alert | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1489 | moyen | C49 |
-| 850 | Hiver | Support client | — | — | — | 3 : MK PD ZP | 1544 | moyen | C49 |
-| 851 | Mailmodo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 1547 | moyen | C49 |
-| 852 | SendOwl | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 1446 | moyen | C49 |
-| 853 | Trainual | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 1450 | moyen | C50 |
-| 854 | iLovePDF | Fichiers, documents, GED | — | — | décl. PD 1 | 3 : MK PD ZP | 1484 | moyen | C50 |
-| 855 | Resource Guru | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 3 : MK PD ZP | 1656 | moyen | C50 |
-| 856 | DataForSEO | Analytique, BI | — | — | — | 3 : MK PD ZP | 2970 | moyen | C50 |
-| 857 | Kanban Tool | Projets, tâches, temps | — | — | décl. PD 12 | 3 : MK PD ZP | 1839 | moyen | C50 |
-| 858 | eSputnik | Marketing, e-mailing, SMS | Basic | — | décl. PD 2 | 3 : NG PD ZP | 1589 | moyen | C50 |
-| 859 | Gist | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1700 | moyen | C50 |
-| 860 | Airmeet | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1577 | moyen | C50 |
-| 861 | Avaza | Projets, tâches, temps | — | [APIs.guru : avaza.com](https://api.apis.guru/v2/specs/avaza.com/v1/swagger.json) | — | 3 : MK PD ZP | 1511 | moyen | C50 |
-| 862 | Avochato | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1505 | moyen | C50 |
-| 863 | Updown.io | Analytique, BI | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1512 | moyen | C50 |
-| 864 | Timing | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 1639 | moyen | C50 |
-| 865 | Clicksign | Facturation, devis, facturation électronique | — | — | — | 3 : MK PD ZP | 1542 | moyen | C50 |
-| 866 | Sendlane | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1567 | moyen | C50 |
-| 867 | Buttondown | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 3 | 3 : AP MK ZP | 1571 | moyen | C50 |
-| 868 | Dux-Soup | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1675 | moyen | C51 |
-| 869 | SegMetrics | Analytique, BI | — | — | — | 3 : MK PD ZP | 1652 | moyen | C51 |
-| 870 | Quipu | Comptabilité, trésorerie, dépenses | — | — | — | 3 : MK PD ZP | 1738 | moyen | C51 |
-| 871 | ProdPad | Projets, tâches, temps | — | — | décl. PD 11 | 3 : MK PD ZP | 2295 | moyen | C51 |
-| 872 | CallPage | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 1669 | moyen | C51 |
-| 873 | DialMyCalls | Téléphonie, SMS, centre d'appels | Basic | — | — | 3 : NG PD ZP | 1632 | moyen | C51 |
-| 874 | Infobip | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 3 : MK PD ZP | 1785 | moyen | C51 |
-| 875 | Loop Returns | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1742 | moyen | C51 |
-| 876 | Billit | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 3 : MK NG ZP | 1658 | moyen | C51 |
-| 877 | Cardly | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 1832 | moyen | C51 |
-| 878 | HTML to Image | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 1790 | moyen | C51 |
-| 879 | Amplemarket | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG ZP | 1711 | moyen | C51 |
-| 880 | HeySummit | Événements, webinaires, billetterie | — | — | décl. PD 2 | 3 : MK PD ZP | 1731 | moyen | C51 |
-| 881 | Ryver | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1712 | moyen | C51 |
-| 882 | Tookan | Agenda, rendez-vous, réservation | — | — | — | 3 : MK PD ZP | 1854 | moyen | C51 |
-| 883 | Hubflo | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 1737 | moyen | C52 |
-| 884 | Aimfox | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 1762 | moyen | C52 |
-| 885 | Blink | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1876 | moyen | C52 |
-| 886 | CodeREADr | Événements, webinaires, billetterie | — | — | décl. PD 1 | 3 : MK PD ZP | 1884 | moyen | C52 |
-| 887 | timetonic | Bureautique, notes, tableurs, bases | — | — | décl. PD 4 | 3 : MK PD ZP | 1953 | moyen | C52 |
-| 888 | Pinboard | Bureautique, notes, tableurs, bases | — | — | — | 3 : MK PD ZP | 1856 | moyen | C52 |
-| 889 | KanbanFlow | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 1888 | moyen | C52 |
-| 890 | EmailListVerify | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1892 | moyen | C52 |
-| 891 | Viral Loops | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1929 | moyen | C52 |
-| 892 | Webling | CRM, ventes, prospection | personnalisée | — | décl. AP 2 | 3 : AP PD ZP | 1865 | moyen | C52 |
-| 893 | SignalWire | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 3 : MK PD ZP | 1933 | moyen | C52 |
-| 894 | User.com | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1902 | moyen | C52 |
-| 895 | Userlist | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1999 | moyen | C52 |
-| 896 | Geckoboard | Analytique, BI | — | — | — | 3 : MK PD ZP | 2050 | moyen | C52 |
-| 897 | intelliHR | Paie, RH, temps, recrutement | — | — | décl. PD 3 | 3 : MK PD ZP | 2060 | moyen | C52 |
-| 898 | Disqus | Support client | clé/jeton | — | — | 3 : MK N8 ZP | 1952 | moyen | C53 |
-| 899 | JOIN | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 1972 | moyen | C53 |
-| 900 | LiveAgent | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 2293 | moyen | C53 |
-| 901 | CentralStationCRM | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 2065 | moyen | C53 |
-| 902 | ReferralHero | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2064 | moyen | C53 |
-| 903 | Wiza | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2053 | moyen | C53 |
-| 904 | Billsby | Paiement, encaissement | — | — | décl. PD 3 | 3 : MK PD ZP | 2113 | moyen | C53 |
-| 905 | TrackingTime | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2128 | moyen | C53 |
-| 906 | Instamojo | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 2006 | moyen | C53 |
-| 907 | TextIt | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 3 : MK PD ZP | 2018 | moyen | C53 |
-| 908 | Slite | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP PD ZP | 2103 | moyen | C53 |
-| 909 | HitPay | Paiement, encaissement | OAuth2 | — | — | 3 : MK NG ZP | 2040 | moyen | C53 |
-| 910 | MailerCheck | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP MK ZP | 2092 | moyen | C53 |
-| 911 | Postalytics | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2187 | moyen | C53 |
-| 912 | Focuster | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2115 | moyen | C53 |
-| 913 | Frill | Paie, RH, temps, recrutement | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 2125 | moyen | C54 |
-| 914 | RenderForm | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2245 | moyen | C54 |
-| 915 | ClearoutPhone | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 3 : AP MK ZP | 2141 | moyen | C54 |
-| 916 | SMS Partner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2138 | moyen | C54 |
-| 917 | CalendarHero | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2203 | moyen | C54 |
-| 918 | SparkPost | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 2238 | moyen | C54 |
-| 919 | Lnk.Bio | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 2257 | moyen | C54 |
-| 920 | Air | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 2200 | moyen | C54 |
-| 921 | Common Ninja | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2247 | moyen | C54 |
-| 922 | Transcript Downloader | Bureautique, notes, tableurs, bases | — | — | — | 3 : MK PD ZP | 2283 | moyen | C54 |
-| 923 | BulkGate | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2319 | moyen | C54 |
-| 924 | change.photos | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 2297 | moyen | C54 |
-| 925 | PDF-API.io | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : NG PD ZP | 2447 | moyen | C54 |
-| 926 | CloudCart | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 2307 | moyen | C54 |
-| 927 | Siteglide | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2331 | moyen | C54 |
-| 928 | ChMeetings | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2420 | moyen | C55 |
-| 929 | TaxJar | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 2425 | moyen | C55 |
-| 930 | timeBuzzer | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 2584 | moyen | C55 |
-| 931 | Appointo | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2371 | moyen | C55 |
-| 932 | FeedBlitz | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 2358 | moyen | C55 |
-| 933 | Salesforge | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 2376 | moyen | C55 |
-| 934 | Wishpond | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2369 | moyen | C55 |
-| 935 | AnnounceKit | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 2484 | moyen | C55 |
-| 936 | SendX | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 2539 | moyen | C55 |
-| 937 | UpViral | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 2464 | moyen | C55 |
-| 938 | TalentHR | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 3 : MK PD ZP | 2887 | moyen | C55 |
-| 939 | TimeCamp | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 2554 | moyen | C55 |
-| 940 | Taiga | Projets, tâches, temps | clé/jeton | — | décl. N8, PD 8 | 3 : N8 PD ZP | 2905 | moyen | C55 |
-| 941 | LeadConnector | Marketing, e-mailing, SMS | OAuth2 | — | décl. AP 4 | 2 : AP ZP | 22 | moyen | C55 |
-| 942 | Octopush SMS | Téléphonie, SMS, centre d'appels | personnalisée | — | — | 3 : AP PD ZP | 2563 | moyen | C55 |
-| 943 | SMS Everyone | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2588 | moyen | C56 |
-| 944 | Celoxis | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2494 | moyen | C56 |
-| 945 | Myphoner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2510 | moyen | C56 |
-| 946 | Zonka Feedback | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 2636 | moyen | C56 |
-| 947 | GetScreenshot | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 2644 | moyen | C56 |
-| 948 | Veriphone | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 2608 | moyen | C56 |
-| 949 | Edusign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 2881 | moyen | C56 |
-| 950 | Helpwise | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 3 : MK PD ZP | 2793 | moyen | C56 |
-| 951 | Transloadit | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 2765 | moyen | C56 |
-| 952 | PhotoRoom | Fichiers, documents, GED | personnalisée | — | — | 3 : AP MK ZP | 2609 | moyen | C56 |
-| 953 | DocsBot AI | Support client | clé/jeton | — | — | 3 : NG PD ZP | 2744 | moyen | C56 |
-| 954 | FinalScout | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2743 | moyen | C56 |
-| 955 | Runn | Agenda, rendez-vous, réservation | — | — | — | 3 : MK PD ZP | 2703 | moyen | C56 |
-| 956 | Tidely | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : AP MK ZP | 2723 | moyen | C56 |
-| 957 | ProAbono | Paiement, encaissement | — | — | décl. PD 3 | 3 : MK PD ZP | 2863 | moyen | C56 |
-| 958 | Unisender | Marketing, e-mailing, SMS | — | — | décl. PD 4 | 3 : MK PD ZP | 2777 | moyen | C57 |
-| 959 | Selzy | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 2946 | moyen | C57 |
-| 960 | Blue | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2785 | moyen | C57 |
-| 961 | BoxHero | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2807 | moyen | C57 |
-| 962 | Reachinbox | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7 | 3 : AP MK ZP | 2724 | moyen | C57 |
-| 963 | Tolstoy | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 2803 | moyen | C57 |
-| 964 | Uspacy | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 2727 | moyen | C57 |
-| 965 | AcyMailing | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 2971 | moyen | C57 |
-| 966 | GupShup | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 2908 | moyen | C57 |
-| 967 | Autopilot | Agenda, rendez-vous, réservation | clé/jeton | — | décl. N8 | 3 : MK N8 ZP | 2825 | moyen | C57 |
-| 968 | Curated | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 4 | 3 : NG PD ZP | 2979 | moyen | C57 |
-| 969 | Workast | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 2990 | moyen | C57 |
-| 970 | People HR | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 2999 | moyen | C57 |
-| 971 | Zigpoll | Formulaires, sondages | clé/jeton | — | — | 3 : MK NG ZP | 2952 | moyen | C57 |
-| 972 | Kajabi | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 65 | moyen | C57 |
-| 973 | Quo | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 83 | moyen | C58 |
-| 974 | LinkedIn Ads | Réseaux sociaux, publicité | — | — | décl. PD 2 | 2 : PD ZP | 99 | moyen | C58 |
-| 975 | Enrich Layer | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C58 |
-| 976 | Lusha | Analytique, BI | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C58 |
-| 977 | Mastodon | Messagerie, chat, visio | personnalisée | — | décl. AP 4, PD 4 | 3 : AP MK PD |  | moyen | C58 |
-| 978 | Form Io | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 2 | 3 : AP N8 PD |  | moyen | C58 |
-| 979 | OpenPhone | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5, PD 4 | 3 : AP MK PD |  | moyen | C58 |
-| 980 | e-conomic | Comptabilité, trésorerie, dépenses | Basic | — | — | 3 : MK NG PD |  | moyen | C58 |
-| 981 | Returnless | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 4 | 3 : MK NG PD |  | moyen | C58 |
-| 982 | Toggl | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. N8, PD 4 | 3 : MK N8 PD |  | moyen | C58 |
-| 983 | Unleashed Software | ERP, gestion commerciale | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C58 |
-| 984 | LinkedIn Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 120 | moyen | C58 |
-| 985 | Mindbody | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C58 |
-| 986 | Mural | Bureautique, notes, tableurs, bases | OAuth2 | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C58 |
-| 987 | Amplitude | Analytique, BI | Basic / OAuth2 | — | — | 3 : MK NG PD |  | moyen | C58 |
-| 988 | OneNote | Fichiers, documents, GED | — | — | — | 3 : MK NG PD |  | moyen | C59 |
-| 989 | Workday | Paie, RH, temps, recrutement | Basic / OAuth2 / deux étapes / personnalisée | — | décl. AP 14, PD 1 | 3 : AP NG PD |  | moyen | C59 |
-| 990 | SendIt | Messagerie, chat, visio | clé/jeton | — | décl. AP 3, PD 3 | 3 : AP MK PD |  | moyen | C59 |
-| 991 | Aidbase | Support client | clé/jeton | — | décl. AP 8, PD 3 | 3 : AP MK PD |  | moyen | C59 |
-| 992 | Sentry | Analytique, BI | OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 3 : MK NG PD |  | moyen | C59 |
-| 993 | Sperse | Paiement, encaissement | personnalisée | — | décl. AP 3, PD 2 | 3 : AP MK PD |  | moyen | C59 |
-| 994 | ChargeKeep | Paiement, encaissement | personnalisée | — | décl. AP 3, PD 2 | 3 : AP MK PD |  | moyen | C59 |
-| 995 | Convert Kit | Marketing, e-mailing, SMS | clé/jeton | — | décl. N8, AP 12, PD 3 | 3 : AP N8 PD |  | moyen | C59 |
-| 996 | Dappier | Analytique, BI | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C59 |
-| 997 | Findymail | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C59 |
-| 998 | High Level | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. PD 2 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | C59 |
-| 999 | Mixmax | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 3 : AP MK PD |  | moyen | C59 |
-| 1000 | Navan | ERP, gestion commerciale | OAuth2 client_credentials | — | — | 3 : MK NG PD |  | moyen | C59 |
-| 1001 | Splunk | Analytique, BI | clé/jeton | — | décl. PD 3 | 3 : N8 NG PD |  | moyen | C59 |
-| 1002 | Upgrade.chat | CRM, ventes, prospection | personnalisée | — | décl. AP 3, PD 4 | 3 : AP MK PD |  | moyen | C59 |
-| 1003 | Adyen | Paiement, encaissement | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C60 |
-| 1004 | All-Images.ai | Fichiers, documents, GED | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C60 |
-| 1005 | Altoviz | Comptabilité, trésorerie, dépenses | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C60 |
-| 1006 | Clientary | Facturation, devis, facturation électronique | Basic | — | décl. PD 9 | 3 : MK NG PD |  | moyen | C60 |
-| 1007 | Dify | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C60 |
-| 1008 | Rocketchat | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 3 : MK N8 PD |  | moyen | C60 |
-| 1009 | Trust | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 1, PD 1 | 3 : AP MK PD |  | moyen | C60 |
-| 1010 | Twitter | Messagerie, chat, visio | OAuth1 / OAuth2 / OAuth2 client_credentials / personnalisée | [APIs.guru : twitter.com:current](https://api.apis.guru/v2/specs/twitter.com/current/2.61/openapi.json) | — | 3 : AP N8 NG |  | moyen | C60 |
-| 1011 | kvCORE | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 135 | moyen | C60 |
-| 1012 | BotPenguin | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
-| 1013 | Breeze | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C60 |
-| 1014 | Bright Data | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C60 |
-| 1015 | Checkvist | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
-| 1016 | Cloudpress | Sites web, CMS | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
-| 1017 | Cody | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C60 |
-| 1018 | CoinMarketCap | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C61 |
-| 1019 | Filestack | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C61 |
-| 1020 | GettyImages | Fichiers, documents, GED | OAuth2 | [APIs.guru : gettyimages.com](https://api.apis.guru/v2/specs/gettyimages.com/3/openapi.json) | décl. PD 3 | 3 : MK NG PD |  | moyen | C61 |
-| 1021 | Printful | Commerce en ligne, caisse, places de marché | OAuth2 | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C61 |
-| 1022 | Profit Well | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C61 |
-| 1023 | Rippling | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
-| 1024 | Squarespace | Sites web, CMS | OAuth2 | — | décl. PD 5 | 3 : MK NG PD |  | moyen | C61 |
-| 1025 | Ahrefs | Analytique, BI | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C61 |
-| 1026 | BigML | Analytique, BI | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C61 |
-| 1027 | Chat Data | Messagerie, chat, visio | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C61 |
-| 1028 | Cuttly | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
-| 1029 | Gem | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
-| 1030 | Icypeas | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
-| 1031 | LastPass | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
-| 1032 | Next Cloud | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | — | décl. PD 1 | 3 : MK N8 PD |  | moyen | C61 |
-| 1033 | Pivotal Tracker | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C62 |
-| 1034 | Retable | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C62 |
-| 1035 | Shotstack | Messagerie, chat, visio | clé/jeton | [APIs.guru : shotstack.io](https://api.apis.guru/v2/specs/shotstack.io/v1/openapi.json) | décl. PD 1 | 3 : MK NG PD |  | moyen | C62 |
-| 1036 | UniOne | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1037 | Affinda | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C62 |
-| 1038 | Anymail Finder | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1039 | BotStar | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C62 |
-| 1040 | Campaign Cleaner | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1041 | Diffbot | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1042 | eSignatures.io | Fichiers, documents, GED | Basic | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1043 | FraudLabs Pro | Commerce en ligne, caisse, places de marché | clé/jeton | [APIs.guru : fraudlabspro.com:fraud-detection](https://api.apis.guru/v2/specs/fraudlabspro.com/fraud-detection/1.1/openapi.json) | décl. PD 1 | 3 : MK NG PD |  | moyen | C62 |
-| 1044 | Mocean | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 3 : MK N8 PD |  | moyen | C62 |
-| 1045 | New Relic | Analytique, BI | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C62 |
-| 1046 | Shorten.Rest | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : shorten.rest](https://api.apis.guru/v2/specs/shorten.rest/1.0.0/openapi.json) | — | 3 : MK NG PD |  | moyen | C62 |
-| 1047 | SMTP2GO | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
-| 1048 | ClickFunnels Classic | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 142 | moyen | C63 |
-| 1049 | Bandwidth | Messagerie, chat, visio | OAuth2 client_credentials | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C63 |
-| 1050 | Dhl | ERP, gestion commerciale | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C63 |
-| 1051 | ntfy | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 1 | 3 : AP NG PD |  | moyen | C63 |
-| 1052 | Poper | Sites web, CMS | — | — | décl. AP 1, PD 1 | 3 : AP MK PD |  | moyen | C63 |
-| 1053 | Short Menu | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1054 | Wappalyzer | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1055 | apaleo | ERP, gestion commerciale | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1056 | Benchmark Email | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1057 | BetterContact | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1058 | Bidsketch | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1059 | Bika.ai | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | — | 3 : AP NG PD |  | moyen | C63 |
-| 1060 | Bill | Paiement, encaissement | personnalisée | — | — | 3 : MK NG PD |  | moyen | C63 |
-| 1061 | Billplz | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C63 |
-| 1062 | Bird | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 3 : AP MK NG |  | moyen | C63 |
-| 1063 | bitwarden | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C64 |
-| 1064 | Braze | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1065 | Chartly | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C64 |
-| 1066 | Chatwoot | Support client | personnalisée | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C64 |
-| 1067 | Checkout.com | Paiement, encaissement | OAuth2 client_credentials / clé/jeton | — | décl. AP 2 | 3 : AP NG PD |  | moyen | C64 |
-| 1068 | Clockodo | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 2 | 3 : AP MK PD |  | moyen | C64 |
-| 1069 | Cloudflare | Sites web, CMS | OAuth2 / clé/jeton | — | — | 3 : MK N8 NG |  | moyen | C64 |
-| 1070 | Datagma | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1071 | DataRobot | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1072 | EasyPost | Commerce en ligne, caisse, places de marché | Basic | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1073 | ERPNext | ERP, gestion commerciale | Basic / clé/jeton | — | — | 3 : N8 NG PD |  | moyen | C64 |
-| 1074 | FaceUp | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C64 |
-| 1075 | Feedier | Support client | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1076 | Fiserv | Banque, agrégation bancaire | OAuth2 client_credentials / clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1077 | Gusto | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C64 |
-| 1078 | Instasent | Messagerie, chat, visio | personnalisée | — | — | 3 : AP MK PD |  | moyen | C65 |
-| 1079 | JumpCloud | Identité, sécurité | clé/jeton / personnalisée | — | décl. AP 1 | 3 : AP NG PD |  | moyen | C65 |
-| 1080 | JustInvoice | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
-| 1081 | KnowBe4 | Support client | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1082 | Lattice | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1083 | Maileroo | Messagerie, chat, visio | personnalisée | — | — | 3 : AP MK PD |  | moyen | C65 |
-| 1084 | Mailtrap | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1085 | Outline | Fichiers, documents, GED | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1086 | Paylocity | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1087 | PDF Vector | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
-| 1088 | Postiz | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C65 |
-| 1089 | ProvenExpert | Formulaires, sondages | Basic / personnalisée | — | — | 3 : AP MK NG |  | moyen | C65 |
-| 1090 | Runway | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
-| 1091 | Socialkit | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
-| 1092 | StackExchange | Support client | OAuth2 | [APIs.guru : stackexchange.com](https://api.apis.guru/v2/specs/stackexchange.com/2.0/openapi.json) | décl. PD 3 | 3 : MK NG PD |  | moyen | C65 |
-| 1093 | UProc | Analytique, BI | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
-| 1094 | VLM Run | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C66 |
-| 1095 | Vonage | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
-| 1096 | VTEX | Commerce en ligne, caisse, places de marché | clé/jeton / personnalisée | — | — | 3 : AP MK NG |  | moyen | C66 |
-| 1097 | WebinarJam | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C66 |
-| 1098 | Yourls | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
-| 1099 | Zammad | Support client | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
-| 1100 | Perspective | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 173 | moyen | C66 |
-| 1101 | Ninja Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 183 | moyen | C66 |
-| 1102 | PostgreSQL | Bureautique, notes, tableurs, bases | — | — | décl. PD 5 | 2 : PD ZP | 227 | moyen | C66 |
-| 1103 | JobTread | Projets, tâches, temps | — | — | — | 2 : MK ZP | 197 | moyen | C66 |
-| 1104 | Setmore Appointments | Agenda, rendez-vous, réservation | — | — | décl. PD 1 | 2 : PD ZP | 219 | moyen | C66 |
-| 1105 | Luxury Presence | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 209 | moyen | C66 |
-| 1106 | iClosed | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 210 | moyen | C66 |
-| 1107 | MailerLite Classic | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 218 | moyen | C66 |
-| 1108 | Plug & Pay | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 226 | moyen | C67 |
-| 1109 | Planning Center | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 243 | moyen | C67 |
-| 1110 | BookingKoala | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 239 | moyen | C67 |
-| 1111 | Little Green Light | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 310 | moyen | C67 |
-| 1112 | Boulevard | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 280 | moyen | C67 |
-| 1113 | Acculynx | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 281 | moyen | C67 |
-| 1114 | MemberPress | Sites web, CMS | — | — | — | 2 : MK ZP | 283 | moyen | C67 |
-| 1115 | OneSignal | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 290 | moyen | C67 |
-| 1116 | Redtail CRM | CRM, ventes, prospection | deux étapes | — | — | 2 : NG ZP | 292 | moyen | C67 |
-| 1117 | ablefy | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 294 | moyen | C67 |
-| 1118 | Lexware Office | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 295 | moyen | C67 |
-| 1119 | Superchat | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 308 | moyen | C67 |
-| 1120 | Duda | Sites web, CMS | — | — | — | 2 : MK ZP | 311 | moyen | C67 |
-| 1121 | Quotient | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 325 | moyen | C67 |
-| 1122 | Feedly | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 328 | moyen | C67 |
-| 1123 | Interact | Formulaires, sondages | — | — | — | 2 : MK ZP | 330 | moyen | C68 |
-| 1124 | FareHarbor | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 331 | moyen | C68 |
-| 1125 | Tidio | Support client | — | — | — | 2 : MK ZP | 352 | moyen | C68 |
-| 1126 | SOLAPI | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 355 | moyen | C68 |
-| 1127 | TikTok Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 363 | moyen | C68 |
-| 1128 | Mews | Projets, tâches, temps | — | — | décl. PD 9 | 2 : PD ZP | 579 | moyen | C68 |
-| 1129 | Popl | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 387 | moyen | C68 |
-| 1130 | Raindrop.io | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 392 | moyen | C68 |
-| 1131 | EZ Texting | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 396 | moyen | C68 |
-| 1132 | Credit Repair Cloud | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 432 | moyen | C68 |
-| 1133 | Sierra Interactive | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 405 | moyen | C68 |
-| 1134 | Smith.ai | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 415 | moyen | C68 |
-| 1135 | CINC | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 460 | moyen | C68 |
-| 1136 | Formspark | Formulaires, sondages | — | — | décl. AP 1 | 2 : AP ZP | 425 | moyen | C68 |
-| 1137 | Instapage | Formulaires, sondages | — | — | — | 2 : MK ZP | 427 | moyen | C68 |
-| 1138 | TimelinesAI | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7 | 2 : AP ZP | 428 | moyen | C69 |
-| 1139 | Toodledo | Projets, tâches, temps | — | — | — | 2 : MK ZP | 434 | moyen | C69 |
-| 1140 | Membership.io | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 435 | moyen | C69 |
-| 1141 | Autotask | CRM, ventes, prospection | clé/jeton | — | — ; webhooks (NG) | 2 : NG ZP | 438 | moyen | C69 |
-| 1142 | 123FormBuilder | Formulaires, sondages | — | — | — | 2 : MK ZP | 442 | moyen | C69 |
-| 1143 | Workflowy | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 486 | moyen | C69 |
-| 1144 | Real Geeks | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 470 | moyen | C69 |
-| 1145 | Guesty | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 471 | moyen | C69 |
-| 1146 | CallTrackingMetrics | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 475 | moyen | C69 |
-| 1147 | Book Like A Boss | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 482 | moyen | C69 |
-| 1148 | Zenoti | Marketing, e-mailing, SMS | — | [APIs.guru : zenoti.com](https://api.apis.guru/v2/specs/zenoti.com/1.0.0/openapi.json) | — | 2 : MK ZP | 491 | moyen | C69 |
-| 1149 | Youform | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 495 | moyen | C69 |
-| 1150 | Aryeo | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 506 | moyen | C69 |
-| 1151 | Frame.io V4 | Fichiers, documents, GED | — | [APIs.guru : adobe.com:aem](https://api.apis.guru/v2/specs/adobe.com/aem/3.7.1-pre.0/openapi.json) | — | 2 : MK ZP | 512 | moyen | C69 |
-| 1152 | OrbisX | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 525 | moyen | C69 |
-| 1153 | Daylite | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 527 | moyen | C70 |
-| 1154 | Mercury | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 2 : NG ZP | 536 | moyen | C70 |
-| 1155 | Birdeye | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 538 | moyen | C70 |
-| 1156 | involve.me | Formulaires, sondages | — | — | — | 2 : MK ZP | 539 | moyen | C70 |
-| 1157 | Karbon | Projets, tâches, temps | — | — | — | 2 : PD ZP | 540 | moyen | C70 |
-| 1158 | Raisely | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 577 | moyen | C70 |
-| 1159 | Leadinfo | Analytique, BI | — | — | — | 2 : MK ZP | 561 | moyen | C70 |
-| 1160 | Launch27 | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 638 | moyen | C70 |
-| 1161 | Ninety | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 3 | 2 : AP ZP | 567 | moyen | C70 |
-| 1162 | Trengo | Support client | — | — | décl. PD 10 | 2 : PD ZP | 1122 | moyen | C70 |
-| 1163 | Uplisting | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 2 : PD ZP | 599 | moyen | C70 |
-| 1164 | Dotdigital | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 572 | moyen | C70 |
-| 1165 | CraftMyPDF.com | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 583 | moyen | C70 |
-| 1166 | Canopy | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 589 | moyen | C70 |
-| 1167 | vCita | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 597 | moyen | C70 |
-| 1168 | iHomefinder | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 608 | moyen | C71 |
-| 1169 | Landingi | Sites web, CMS | — | — | — | 2 : MK ZP | 618 | moyen | C71 |
-| 1170 | Anchor | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 626 | moyen | C71 |
-| 1171 | Woodpecker.co | Marketing, e-mailing, SMS | — | — | décl. PD 12 | 2 : PD ZP | 704 | moyen | C71 |
-| 1172 | Poptin | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 659 | moyen | C71 |
-| 1173 | Rex | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 805 | moyen | C71 |
-| 1174 | BotConversa | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 729 | moyen | C71 |
-| 1175 | Beacon | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 692 | moyen | C71 |
-| 1176 | LassoCRM | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 695 | moyen | C71 |
-| 1177 | Productive.io | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 838 | moyen | C71 |
-| 1178 | NetHunt CRM | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 824 | moyen | C71 |
-| 1179 | FastField Mobile Forms | Formulaires, sondages | — | — | — | 2 : PD ZP | 730 | moyen | C71 |
-| 1180 | Chili Piper | CRM, ventes, prospection | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 735 | moyen | C71 |
-| 1181 | LeadSquared | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 736 | moyen | C71 |
-| 1182 | Scoro | Projets, tâches, temps | — | — | — | 2 : PD ZP | 749 | moyen | C71 |
-| 1183 | Customer Fields | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : PD ZP | 820 | moyen | C72 |
-| 1184 | Checkfront | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 758 | moyen | C72 |
-| 1185 | FieldPulse | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 755 | moyen | C72 |
-| 1186 | Homeworks | CRM, ventes, prospection | OAuth2 | — | — | 2 : NG ZP | 760 | moyen | C72 |
-| 1187 | Heymarket SMS | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 770 | moyen | C72 |
-| 1188 | Senja | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 768 | moyen | C72 |
-| 1189 | Arbox | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 771 | moyen | C72 |
-| 1190 | YNAB | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 774 | moyen | C72 |
-| 1191 | Pipeline CRM | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG ZP | 793 | moyen | C72 |
-| 1192 | BookFunnel | Sites web, CMS | — | — | — | 2 : MK ZP | 797 | moyen | C72 |
-| 1193 | iContact | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 875 | moyen | C72 |
-| 1194 | Reply | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 809 | moyen | C72 |
-| 1195 | ShareFile | Fichiers, documents, GED | OAuth2 | — | — | 2 : NG ZP | 808 | moyen | C72 |
-| 1196 | Project Broadcast | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 887 | moyen | C72 |
-| 1197 | eWebinar | Événements, webinaires, billetterie | — | — | décl. PD 2 | 2 : PD ZP | 812 | moyen | C72 |
-| 1198 | Rocketlane | Projets, tâches, temps | clé/jeton | — | — | 2 : NG ZP | 810 | moyen | C73 |
-| 1199 | Sortlist | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 813 | moyen | C73 |
-| 1200 | Appointlet | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 817 | moyen | C73 |
-| 1201 | Bokun | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 826 | moyen | C73 |
-| 1202 | Buy Me a Coffee | Sites web, CMS | — | — | décl. PD 3 | 2 : PD ZP | 836 | moyen | C73 |
-| 1203 | Alchemer | Formulaires, sondages | — | — | — | 2 : PD ZP | 842 | moyen | C73 |
-| 1204 | WaiverForever | Fichiers, documents, GED | — | — | décl. PD 1 | 2 : PD ZP | 881 | moyen | C73 |
-| 1205 | Reflect | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 935 | moyen | C73 |
-| 1206 | Bluedot | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 860 | moyen | C73 |
-| 1207 | PartnerStack | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 865 | moyen | C73 |
-| 1208 | Emma | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 867 | moyen | C73 |
-| 1209 | Beekeeper | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : PD ZP | 962 | moyen | C73 |
-| 1210 | Chargify | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 980 | moyen | C73 |
-| 1211 | Event Tickets | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 879 | moyen | C73 |
-| 1212 | WebinarFuel | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 930 | moyen | C73 |
-| 1213 | Nextdoor | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1006 | moyen | C74 |
-| 1214 | Xodo Sign | Signature électronique | — | — | — | 2 : MK ZP | 911 | moyen | C74 |
-| 1215 | Mobile Text Alerts | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 921 | moyen | C74 |
-| 1216 | Livespace | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 923 | moyen | C74 |
-| 1217 | BigMarker | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 940 | moyen | C74 |
-| 1218 | Opinion Stage | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 963 | moyen | C74 |
-| 1219 | WS Form | Formulaires, sondages | — | — | — | 2 : MK ZP | 953 | moyen | C74 |
-| 1220 | Wayfront | Projets, tâches, temps | personnalisée | — | — | 2 : AP ZP | 964 | moyen | C74 |
-| 1221 | AppSheet | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 969 | moyen | C74 |
-| 1222 | Steady | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 968 | moyen | C74 |
-| 1223 | SOS Inventory | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 975 | moyen | C74 |
-| 1224 | Kixie | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 983 | moyen | C74 |
-| 1225 | Referral Rock | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 979 | moyen | C74 |
-| 1226 | LEAP (Legal) | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1061 | moyen | C74 |
-| 1227 | Adobe Acrobat Sign | Signature électronique | — | [APIs.guru : adobe.com:aem](https://api.apis.guru/v2/specs/adobe.com/aem/3.7.1-pre.0/openapi.json) | — | 2 : MK ZP | 1004 | moyen | C74 |
-| 1228 | RunSignup | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1019 | moyen | C75 |
-| 1229 | AskNicely | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1080 | moyen | C75 |
-| 1230 | GatherUp | Formulaires, sondages | — | — | décl. PD 3 | 2 : PD ZP | 1051 | moyen | C75 |
-| 1231 | Payfunnels | Paiement, encaissement | — | — | — | 2 : MK ZP | 1027 | moyen | C75 |
-| 1232 | Enormail | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1034 | moyen | C75 |
-| 1233 | Simpletix | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 1039 | moyen | C75 |
-| 1234 | BatchDialer | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1043 | moyen | C75 |
-| 1235 | The Events Calendar | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1045 | moyen | C75 |
-| 1236 | Referrizer | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : PD ZP | 1131 | moyen | C75 |
-| 1237 | EasyBroker | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 1193 | moyen | C75 |
-| 1238 | Wootric | Formulaires, sondages | OAuth2 | — | — | 2 : AP ZP | 1049 | moyen | C75 |
-| 1239 | Zadarma | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1055 | moyen | C75 |
-| 1240 | Cometly | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1074 | moyen | C75 |
-| 1241 | Simplicate | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1066 | moyen | C75 |
-| 1242 | Wisepops | Formulaires, sondages | — | — | décl. PD 3 | 2 : PD ZP | 1085 | moyen | C75 |
-| 1243 | UpKeep | Projets, tâches, temps | — | — | décl. PD 7 | 2 : PD ZP | 1407 | moyen | C76 |
-| 1244 | RepairDesk | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1079 | moyen | C76 |
-| 1245 | Starshipit | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1171 | moyen | C76 |
-| 1246 | Giftbit | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 1096 | moyen | C76 |
-| 1247 | Spotio | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1098 | moyen | C76 |
-| 1248 | Responder Live (רב מסר) | Sites web, CMS | — | — | — | 2 : MK ZP | 1105 | moyen | C76 |
-| 1249 | Shift4Shop | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1103 | moyen | C76 |
-| 1250 | Glean | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : NG ZP | 1112 | moyen | C76 |
-| 1251 | PagePixels Screenshots | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1110 | moyen | C76 |
-| 1252 | Element451 | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1116 | moyen | C76 |
-| 1253 | FireText | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1120 | moyen | C76 |
-| 1254 | Forminit | Formulaires, sondages | — | — | — | 2 : MK ZP | 1125 | moyen | C76 |
-| 1255 | Oneflow | Signature électronique | — | — | — | 2 : PD ZP | 1129 | moyen | C76 |
-| 1256 | Xola | Commerce en ligne, caisse, places de marché | — | — | décl. PD 9 | 2 : PD ZP | 1270 | moyen | C76 |
-| 1257 | SmartEmailing | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1133 | moyen | C76 |
-| 1258 | GivingFuel | Paiement, encaissement | — | — | — | 2 : PD ZP | 1137 | moyen | C77 |
-| 1259 | Vybit Notifications | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1150 | moyen | C77 |
-| 1260 | incident.io | Projets, tâches, temps | clé/jeton | — | — | 2 : NG ZP | 1167 | moyen | C77 |
-| 1261 | Timely Time Tracking | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1166 | moyen | C77 |
-| 1262 | VoiceDrop | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1169 | moyen | C77 |
-| 1263 | ArtiBot.ai | Support client | — | — | — | 2 : MK ZP | 1180 | moyen | C77 |
-| 1264 | WorkflowMax | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1245 | moyen | C77 |
-| 1265 | Amilia | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 2 : PD ZP | 1227 | moyen | C77 |
-| 1266 | Phone.com | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1185 | moyen | C77 |
-| 1267 | Product Fruits | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1203 | moyen | C77 |
-| 1268 | SleekFlow | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1207 | moyen | C77 |
-| 1269 | Roam Research | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 1418 | moyen | C77 |
-| 1270 | Snov.io | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1219 | moyen | C77 |
-| 1271 | Vincere | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : NG ZP | 1221 | moyen | C77 |
-| 1272 | MRPeasy | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1230 | moyen | C77 |
-| 1273 | Formcrafts | Formulaires, sondages | — | — | — | 2 : MK ZP | 1235 | moyen | C78 |
-| 1274 | Fattura24 | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1248 | moyen | C78 |
-| 1275 | Plumsail Documents | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1256 | moyen | C78 |
-| 1276 | Push by Techulus | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG ZP | 1251 | moyen | C78 |
-| 1277 | Bookeo | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1268 | moyen | C78 |
-| 1278 | Gift Up! | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1266 | moyen | C78 |
-| 1279 | Halo Service Solutions | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1264 | moyen | C78 |
-| 1280 | Trustmary | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1276 | moyen | C78 |
-| 1281 | ISN | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1287 | moyen | C78 |
-| 1282 | PDF Export | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1285 | moyen | C78 |
-| 1283 | Convenia | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 2 : PD ZP | 1396 | moyen | C78 |
-| 1284 | Veeqo | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1297 | moyen | C78 |
-| 1285 | Sympla | Événements, webinaires, billetterie | — | — | décl. PD 3 | 2 : PD ZP | 1320 | moyen | C78 |
-| 1286 | PeopleForce | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1310 | moyen | C78 |
-| 1287 | SMSFactor | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1324 | moyen | C78 |
-| 1288 | Vidalytics | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1328 | moyen | C79 |
-| 1289 | Dispatch | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1405 | moyen | C79 |
-| 1290 | Groove | Support client | — | — | — | 2 : MK ZP | 1337 | moyen | C79 |
-| 1291 | mallabe Currencies | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1341 | moyen | C79 |
-| 1292 | DNSFilter | Identité, sécurité | — | — | décl. PD 2 | 2 : PD ZP | 1387 | moyen | C79 |
-| 1293 | Bind ERP | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1349 | moyen | C79 |
-| 1294 | Any.do Workspace | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1357 | moyen | C79 |
-| 1295 | InforUMobile | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1360 | moyen | C79 |
-| 1296 | Morgen | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1372 | moyen | C79 |
-| 1297 | SocialBee | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1356 | moyen | C79 |
-| 1298 | Senta | Comptabilité, trésorerie, dépenses | — | — | décl. PD 2 | 2 : PD ZP | 1422 | moyen | C79 |
-| 1299 | RentCast | Analytique, BI | — | — | — | 2 : PD ZP | 1459 | moyen | C79 |
-| 1300 | Small Improvements | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 1464 | moyen | C79 |
-| 1301 | Chorus by ZoomInfo | Analytique, BI | clé/jeton | — | — | 2 : NG ZP | 1382 | moyen | C79 |
-| 1302 | Loopy Loyalty | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1375 | moyen | C79 |
-| 1303 | Roam | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG ZP | 1373 | moyen | C80 |
-| 1304 | shopVOX | Comptabilité, trésorerie, dépenses | deux étapes | — | — | 2 : NG ZP | 1381 | moyen | C80 |
-| 1305 | Hireflix | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1385 | moyen | C80 |
-| 1306 | Userback | Support client | — | — | — | 2 : MK ZP | 1393 | moyen | C80 |
-| 1307 | Visma eAccounting | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1388 | moyen | C80 |
-| 1308 | Badger Maps | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1581 | moyen | C80 |
-| 1309 | BenchmarkONE | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1557 | moyen | C80 |
-| 1310 | PayKickstart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1399 | moyen | C80 |
-| 1311 | Pike13 | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1410 | moyen | C80 |
-| 1312 | Dreamdata | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1582 | moyen | C80 |
-| 1313 | HappyForms | Formulaires, sondages | — | — | — | 2 : MK ZP | 1425 | moyen | C80 |
-| 1314 | IPQualityScore | Identité, sécurité | — | [APIs.guru : ipqualityscore.com](https://api.apis.guru/v2/specs/ipqualityscore.com/1.0.0/openapi.json) | — | 2 : MK ZP | 1430 | moyen | C80 |
-| 1315 | VaultRE | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1419 | moyen | C80 |
-| 1316 | BirdSend | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1442 | moyen | C80 |
-| 1317 | Force24 | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1451 | moyen | C80 |
-| 1318 | JVZoo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : PD ZP | 1457 | moyen | C81 |
-| 1319 | PayPro | Paiement, encaissement | — | — | — | 2 : PD ZP | 1466 | moyen | C81 |
-| 1320 | YoPrint | Transport, expédition, flotte | — | — | — | 2 : PD ZP | 1456 | moyen | C81 |
-| 1321 | WorkRamp | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG ZP | 1482 | moyen | C81 |
-| 1322 | FastBill | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1503 | moyen | C81 |
-| 1323 | Gripp | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1504 | moyen | C81 |
-| 1324 | Onoff Business | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1496 | moyen | C81 |
-| 1325 | Refersion | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1596 | moyen | C81 |
-| 1326 | Award Force | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1520 | moyen | C81 |
-| 1327 | Flickr | Fichiers, documents, GED | — | [APIs.guru : flickr.com](https://api.apis.guru/v2/specs/flickr.com/1.0.0/openapi.json) | — | 2 : MK ZP | 1527 | moyen | C81 |
-| 1328 | Funnelforms Legacy | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1538 | moyen | C81 |
-| 1329 | Real Phone Validation | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1536 | moyen | C81 |
-| 1330 | Riddle Quiz Maker | Formulaires, sondages | — | — | — | 2 : PD ZP | 1519 | moyen | C81 |
-| 1331 | Chatfuel | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1554 | moyen | C81 |
-| 1332 | Vista Social | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1551 | moyen | C81 |
-| 1333 | AttractWell | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1814 | moyen | C82 |
-| 1334 | Perfex CRM | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1563 | moyen | C82 |
-| 1335 | Stibee | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1558 | moyen | C82 |
-| 1336 | HigherGov | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1572 | moyen | C82 |
-| 1337 | Device Magic | Formulaires, sondages | — | — | — | 2 : PD ZP | 1588 | moyen | C82 |
-| 1338 | Nusii Proposals | Facturation, devis, facturation électronique | — | — | — | 2 : PD ZP | 1602 | moyen | C82 |
-| 1339 | RoundPie | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 1595 | moyen | C82 |
-| 1340 | Polar | Commerce en ligne, caisse, places de marché | — | — | décl. PD 5 | 2 : PD ZP | 1761 | moyen | C82 |
-| 1341 | EARLY | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 1606 | moyen | C82 |
-| 1342 | Easy2 | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1619 | moyen | C82 |
-| 1343 | Snapchat Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1607 | moyen | C82 |
-| 1344 | SproutVideo | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1616 | moyen | C82 |
-| 1345 | ClubPlanner | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1628 | moyen | C82 |
-| 1346 | SetSmart | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1646 | moyen | C82 |
-| 1347 | Planyo Online Booking | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1787 | moyen | C82 |
-| 1348 | Dex | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1768 | moyen | C83 |
-| 1349 | AdRoll | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1713 | moyen | C83 |
-| 1350 | Callbell | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1653 | moyen | C83 |
-| 1351 | Moskit | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1678 | moyen | C83 |
-| 1352 | Plutio | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1649 | moyen | C83 |
-| 1353 | Social Snowball | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1671 | moyen | C83 |
-| 1354 | Wisernotify | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1660 | moyen | C83 |
-| 1355 | Plecto | Analytique, BI | — | — | — | 2 : PD ZP | 1753 | moyen | C83 |
-| 1356 | Habitify | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 1720 | moyen | C83 |
-| 1357 | CallFire | Téléphonie, SMS, centre d'appels | — | [APIs.guru : callfire.com](https://api.apis.guru/v2/specs/callfire.com/V2/openapi.json) | — | 2 : PD ZP | 1699 | moyen | C83 |
-| 1358 | Custify | Analytique, BI | — | — | — | 2 : MK ZP | 1690 | moyen | C83 |
-| 1359 | Doppler | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG ZP | 1701 | moyen | C83 |
-| 1360 | Socket | Comptabilité, trésorerie, dépenses | — | — | — | 2 : PD ZP | 1688 | moyen | C83 |
-| 1361 | Zernio | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1695 | moyen | C83 |
-| 1362 | Goody | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : PD ZP | 1843 | moyen | C83 |
-| 1363 | Workbooks CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 2 : PD ZP | 1846 | moyen | C84 |
-| 1364 | LeadDyno | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 1893 | moyen | C84 |
-| 1365 | cituro | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 1706 | moyen | C84 |
-| 1366 | Mailshake | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1705 | moyen | C84 |
-| 1367 | TestGorilla | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1727 | moyen | C84 |
-| 1368 | TrackVia | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 1717 | moyen | C84 |
-| 1369 | Umso | Sites web, CMS | — | — | — | 2 : MK ZP | 1718 | moyen | C84 |
-| 1370 | Niceboard | Sites web, CMS | — | — | décl. PD 3 | 2 : PD ZP | 1797 | moyen | C84 |
-| 1371 | Hover | Projets, tâches, temps | OAuth2 | — | — | 2 : NG ZP | 1750 | moyen | C84 |
-| 1372 | Phone Validator | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 1749 | moyen | C84 |
-| 1373 | Roll | Projets, tâches, temps | — | — | décl. PD 4 | 2 : PD ZP | 2111 | moyen | C84 |
-| 1374 | TicketSource | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1940 | moyen | C84 |
-| 1375 | Katana | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 1763 | moyen | C84 |
-| 1376 | MEETOVO | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1771 | moyen | C84 |
-| 1377 | Popupsmart | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : PD ZP | 1769 | moyen | C84 |
-| 1378 | When I Work | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1754 | moyen | C85 |
-| 1379 | Wicked Reports | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1757 | moyen | C85 |
-| 1380 | Fulcrum | Formulaires, sondages | — | — | — | 2 : MK ZP | 1780 | moyen | C85 |
-| 1381 | NeetoCal | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1788 | moyen | C85 |
-| 1382 | Padlet | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1774 | moyen | C85 |
-| 1383 | CATS | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 2026 | moyen | C85 |
-| 1384 | Businessmap | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1808 | moyen | C85 |
-| 1385 | mfr - field service management | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 1820 | moyen | C85 |
-| 1386 | HelloLeads | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1880 | moyen | C85 |
-| 1387 | SMSGlobal | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1840 | moyen | C85 |
-| 1388 | TIMIFY | Agenda, rendez-vous, réservation | deux étapes | — | — | 2 : NG ZP | 1829 | moyen | C85 |
-| 1389 | Totango | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1830 | moyen | C85 |
-| 1390 | VoIPstudio | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 7 | 2 : AP ZP | 1838 | moyen | C85 |
-| 1391 | Memento Database | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : PD ZP | 1939 | moyen | C85 |
-| 1392 | Allo | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1857 | moyen | C85 |
-| 1393 | inMobile - SMS gateway | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1850 | moyen | C86 |
-| 1394 | Solve CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 2 : PD ZP | 1901 | moyen | C86 |
-| 1395 | Boomerangme | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1871 | moyen | C86 |
-| 1396 | 46elks | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 1942 | moyen | C86 |
-| 1397 | Storeganise | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1974 | moyen | C86 |
-| 1398 | GoFormz | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1984 | moyen | C86 |
-| 1399 | Brillium | Paie, RH, temps, recrutement | — | — | décl. PD 5 | 2 : PD ZP | 2062 | moyen | C86 |
-| 1400 | mallabe Images | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1894 | moyen | C86 |
-| 1401 | Voodoo SMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1895 | moyen | C86 |
-| 1402 | CS-Cart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1949 | moyen | C86 |
-| 1403 | Humanity | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1931 | moyen | C86 |
-| 1404 | JivoChat | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1951 | moyen | C86 |
-| 1405 | QuickFile | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1944 | moyen | C86 |
-| 1406 | Relatel | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1928 | moyen | C86 |
-| 1407 | Sage Sales Management | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1947 | moyen | C86 |
-| 1408 | Schedule It | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1948 | moyen | C87 |
-| 1409 | Street.co.uk | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1921 | moyen | C87 |
-| 1410 | GoSquared | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 2020 | moyen | C87 |
-| 1411 | TeamGantt | Projets, tâches, temps | — | — | décl. PD 1 | 2 : PD ZP | 2063 | moyen | C87 |
-| 1412 | ActiveDEMAND | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1967 | moyen | C87 |
-| 1413 | Social Intents | Support client | — | — | décl. PD 2 | 2 : PD ZP | 1962 | moyen | C87 |
-| 1414 | Woobox | Formulaires, sondages | — | — | — | 2 : MK ZP | 1966 | moyen | C87 |
-| 1415 | SwagUp | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1983 | moyen | C87 |
-| 1416 | Proposify | Facturation, devis, facturation électronique | — | — | — | 2 : PD ZP | 1994 | moyen | C87 |
-| 1417 | Rize | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1997 | moyen | C87 |
-| 1418 | Veriff | Identité, sécurité | — | — | — | 2 : PD ZP | 1985 | moyen | C87 |
-| 1419 | AITable.ai | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 2146 | moyen | C87 |
-| 1420 | NiftyImages | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2068 | moyen | C87 |
-| 1421 | DropInBlog | Sites web, CMS | — | — | décl. PD 1 | 2 : PD ZP | 2106 | moyen | C87 |
-| 1422 | BoldDesk | Support client | — | — | — | 2 : MK ZP | 2027 | moyen | C87 |
-| 1423 | GatewayAPI SMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2041 | moyen | C88 |
-| 1424 | Instabot: Chatbot Platform | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2038 | moyen | C88 |
-| 1425 | inwink | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 2030 | moyen | C88 |
-| 1426 | Meetime | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2047 | moyen | C88 |
-| 1427 | PlatoForms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2024 | moyen | C88 |
-| 1428 | Anvil | Signature électronique | Basic | — | — | 2 : NG ZP | 2091 | moyen | C88 |
-| 1429 | Appointedd | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 2 : PD ZP | 2084 | moyen | C88 |
-| 1430 | LeadMetrics | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 2086 | moyen | C88 |
-| 1431 | Nozbe | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2070 | moyen | C88 |
-| 1432 | SerwerSMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2073 | moyen | C88 |
-| 1433 | Toky | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2066 | moyen | C88 |
-| 1434 | Uniqode | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2094 | moyen | C88 |
-| 1435 | DeBounce | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2107 | moyen | C88 |
-| 1436 | FileInvite | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2129 | moyen | C88 |
-| 1437 | FluidForms | Formulaires, sondages | — | — | — | 2 : PD ZP | 2098 | moyen | C88 |
-| 1438 | Gmelius | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2124 | moyen | C89 |
-| 1439 | Maileon | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2127 | moyen | C89 |
-| 1440 | Olark | Support client | — | — | — | 2 : MK ZP | 2101 | moyen | C89 |
-| 1441 | VideoGen | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2118 | moyen | C89 |
-| 1442 | Overloop | CRM, ventes, prospection | — | — | décl. PD 13 | 2 : PD ZP | 2830 | moyen | C89 |
-| 1443 | RiskAdvisor | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 2225 | moyen | C89 |
-| 1444 | Chaport | Support client | — | — | — | 2 : PD ZP | 2143 | moyen | C89 |
-| 1445 | WhatChimp | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2147 | moyen | C89 |
-| 1446 | SuperPhone | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 2258 | moyen | C89 |
-| 1447 | Clientjoy | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2174 | moyen | C89 |
-| 1448 | Flashyapp | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2164 | moyen | C89 |
-| 1449 | ikas | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : PD ZP | 2173 | moyen | C89 |
-| 1450 | Nicereply | Formulaires, sondages | — | — | décl. PD 7 | 2 : PD ZP | 2157 | moyen | C89 |
-| 1451 | Pinpoint | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 2185 | moyen | C89 |
-| 1452 | vPlan | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2176 | moyen | C89 |
-| 1453 | WANotifier | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2178 | moyen | C90 |
-| 1454 | MailWizz | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : PD ZP | 2380 | moyen | C90 |
-| 1455 | HelpCrunch | Support client | — | — | décl. PD 3 | 2 : PD ZP | 2270 | moyen | C90 |
-| 1456 | 7shifts | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 2246 | moyen | C90 |
-| 1457 | Contractbook | Signature électronique | — | — | — | 2 : MK ZP | 2239 | moyen | C90 |
-| 1458 | Crmble | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2229 | moyen | C90 |
-| 1459 | Dubb | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2249 | moyen | C90 |
-| 1460 | Gallabox | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2202 | moyen | C90 |
-| 1461 | Membrain | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2213 | moyen | C90 |
-| 1462 | SimplyMeet.me | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 2204 | moyen | C90 |
-| 1463 | Yay! Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2254 | moyen | C90 |
-| 1464 | Outscraper | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 2324 | moyen | C90 |
-| 1465 | Iterate | Formulaires, sondages | — | — | décl. PD 2 | 2 : PD ZP | 2288 | moyen | C90 |
-| 1466 | Mamo Business | Paiement, encaissement | — | — | décl. PD 2 | 2 : PD ZP | 2272 | moyen | C90 |
-| 1467 | 800.com | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2287 | moyen | C90 |
-| 1468 | Digital Influencers | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2286 | moyen | C91 |
-| 1469 | Jiminny | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG ZP | 2274 | moyen | C91 |
-| 1470 | LiveWebinar | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2263 | moyen | C91 |
-| 1471 | Partnero | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2271 | moyen | C91 |
-| 1472 | TRAFFIT | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 2268 | moyen | C91 |
-| 1473 | Esendex | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2375 | moyen | C91 |
-| 1474 | CleverTap | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2501 | moyen | C91 |
-| 1475 | Quill Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2323 | moyen | C91 |
-| 1476 | Swipe One | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2322 | moyen | C91 |
-| 1477 | Noticeable | Projets, tâches, temps | — | — | décl. PD 5 | 2 : PD ZP | 2526 | moyen | C91 |
-| 1478 | HelpSpot | Support client | — | — | décl. PD 2 | 2 : PD ZP | 2705 | moyen | C91 |
-| 1479 | Workamajig | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 2495 | moyen | C91 |
-| 1480 | Verifalia | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2463 | moyen | C91 |
-| 1481 | Byteplant Phone Validator | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2383 | moyen | C91 |
-| 1482 | Fliki | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2364 | moyen | C91 |
-| 1483 | Manifestly Checklists | Projets, tâches, temps | — | — | — | 2 : PD ZP | 2363 | moyen | C92 |
-| 1484 | ManyContacts | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2389 | moyen | C92 |
-| 1485 | Qobrix | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2374 | moyen | C92 |
-| 1486 | TidyHQ | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2393 | moyen | C92 |
-| 1487 | Ziflow | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2398 | moyen | C92 |
-| 1488 | airfocus | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 2570 | moyen | C92 |
-| 1489 | Swell | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2589 | moyen | C92 |
-| 1490 | Auphonic | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2424 | moyen | C92 |
-| 1491 | Builderall Mailingboss | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2422 | moyen | C92 |
-| 1492 | Clickatell | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2416 | moyen | C92 |
-| 1493 | Clust | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2432 | moyen | C92 |
-| 1494 | WHMCS | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2451 | moyen | C92 |
-| 1495 | Trestle | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 2597 | moyen | C92 |
-| 1496 | Moaform | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 2465 | moyen | C92 |
-| 1497 | Smstools | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2721 | moyen | C92 |
-| 1498 | Reform | Formulaires, sondages | — | — | — | 2 : PD ZP | 2581 | moyen | C93 |
-| 1499 | Apex27 | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2528 | moyen | C93 |
-| 1500 | Byteplant Address Validator | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2468 | moyen | C93 |
-| 1501 | Convo | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2524 | moyen | C93 |
-| 1502 | EnforcedFlow | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2537 | moyen | C93 |
-| 1503 | Fax Plus | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2498 | moyen | C93 |
-| 1504 | Filestage | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 2504 | moyen | C93 |
-| 1505 | FreeScout | Support client | — | — | — | 2 : MK ZP | 2482 | moyen | C93 |
-| 1506 | Gather | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 2536 | moyen | C93 |
-| 1507 | HireTrack NX | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2478 | moyen | C93 |
-| 1508 | Notifications for Mercado Pago | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2477 | moyen | C93 |
-| 1509 | SHOPLINE | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 2506 | moyen | C93 |
-| 1510 | Firmao | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 2678 | moyen | C93 |
-| 1511 | KickoffLabs | Formulaires, sondages | — | — | — | 2 : PD ZP | 2658 | moyen | C93 |
-| 1512 | Cloud BOT | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 2601 | moyen | C93 |
-| 1513 | e-Boekhouden.nl | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2542 | moyen | C94 |
-| 1514 | Formlets | Formulaires, sondages | — | — | — | 2 : MK ZP | 2575 | moyen | C94 |
-| 1515 | Listrak | CRM, ventes, prospection | OAuth2 client_credentials | — | — | 2 : NG ZP | 2567 | moyen | C94 |
-| 1516 | Mindee OCR | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2566 | moyen | C94 |
-| 1517 | MyTime | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2545 | moyen | C94 |
-| 1518 | Occasion | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2578 | moyen | C94 |
-| 1519 | SUMIT | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2579 | moyen | C94 |
-| 1520 | Mojo Helpdesk | Support client | — | — | décl. PD 4 | 2 : PD ZP | 2673 | moyen | C94 |
-| 1521 | ProcessPlan | Projets, tâches, temps | — | — | décl. PD 1 | 2 : PD ZP | 2706 | moyen | C94 |
-| 1522 | EditionGuard | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 2651 | moyen | C94 |
-| 1523 | GetMyInvoices | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2615 | moyen | C94 |
-| 1524 | Inbox | Messagerie, chat, visio | Basic | — | décl. AP 6 | 2 : AP ZP | 2629 | moyen | C94 |
-| 1525 | Ometria | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2660 | moyen | C94 |
-| 1526 | Pleo | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 2634 | moyen | C94 |
-| 1527 | Valuecase | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2640 | moyen | C94 |
-| 1528 | Print Autopilot | Transport, expédition, flotte | — | — | — | 2 : PD ZP | 2686 | moyen | C95 |
-| 1529 | SurveyCTO | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 2694 | moyen | C95 |
-| 1530 | Chargeblast | Paiement, encaissement | — | — | décl. PD 1 | 2 : PD ZP | 2669 | moyen | C95 |
-| 1531 | Dash | Fichiers, documents, GED | OAuth2 | — | — | 2 : NG ZP | 2696 | moyen | C95 |
-| 1532 | Joblogic | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2675 | moyen | C95 |
-| 1533 | Kayako | Support client | — | — | — | 2 : MK ZP | 2691 | moyen | C95 |
-| 1534 | Quizell | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 2716 | moyen | C95 |
-| 1535 | Papersign | Signature électronique | — | — | décl. PD 3 | 2 : PD ZP | 2922 | moyen | C95 |
-| 1536 | allmysms | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2755 | moyen | C95 |
-| 1537 | Amplifier | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 2798 | moyen | C95 |
-| 1538 | CalendarLink | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 2726 | moyen | C95 |
-| 1539 | CallHub | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2778 | moyen | C95 |
-| 1540 | EventSquare | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2742 | moyen | C95 |
-| 1541 | Let's Calendar | Messagerie, chat, visio | personnalisée | — | décl. AP 1 | 2 : AP ZP | 2737 | moyen | C95 |
-| 1542 | Magentrix | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2799 | moyen | C95 |
-| 1543 | PlanOK GCI | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2782 | moyen | C96 |
-| 1544 | Spoke Phone | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 2740 | moyen | C96 |
-| 1545 | Cliento | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2987 | moyen | C96 |
-| 1546 | Craftboxx | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : PD ZP | 2934 | moyen | C96 |
-| 1547 | DropFunnels | Sites web, CMS | — | — | — | 2 : MK ZP | 2842 | moyen | C96 |
-| 1548 | Formdesk | Formulaires, sondages | — | — | — | 2 : PD ZP | 2861 | moyen | C96 |
-| 1549 | Netgsm | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2867 | moyen | C96 |
-| 1550 | Notify | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2833 | moyen | C96 |
-| 1551 | Prospero | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 2838 | moyen | C96 |
-| 1552 | Pulseem | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2822 | moyen | C96 |
-| 1553 | SMS.dk | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2890 | moyen | C96 |
-| 1554 | smsmode | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 2884 | moyen | C96 |
-| 1555 | Truss | Fichiers, documents, GED | — | — | — | 2 : PD ZP | 2901 | moyen | C96 |
-| 1556 | Fullstory | Analytique, BI | — | — | décl. PD 5 | 2 : PD ZP | 2919 | moyen | C96 |
-| 1557 | Vida | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 2932 | moyen | C96 |
-| 1558 | BrandMentions | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2912 | moyen | C97 |
-| 1559 | Formitable | CRM, ventes, prospection | clé/jeton | — | décl. AP 16 | 2 : AP ZP | 2924 | moyen | C97 |
-| 1560 | Parallel | Formulaires, sondages | clé/jeton | — | — | 2 : AP ZP | 2925 | moyen | C97 |
-| 1561 | Pembee | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2930 | moyen | C97 |
-| 1562 | Salescaptain | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG ZP | 2994 | moyen | C97 |
-| 1563 | SmartReach | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2928 | moyen | C97 |
-| 1564 | Stylish Cost Calculator | Sites web, CMS | — | — | — | 2 : MK ZP | 2947 | moyen | C97 |
-| 1565 | Tanda | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 2966 | moyen | C97 |
-| 1566 | Picqer (debesis) | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C97 |
-| 1567 | connectwise-psa | Support client | Basic | — | décl. PD 3 ; webhooks (NG) | 2 : NG PD |  | moyen | C97 |
-| 1568 | ramp | Banque, agrégation bancaire | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C97 |
-| 1569 | rydoo | Comptabilité, trésorerie, dépenses | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C97 |
-| 1570 | snipe-it | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C97 |
-| 1571 | amara | Messagerie, chat, visio | clé/jeton | — | décl. PD 6 | 2 : NG PD |  | moyen | C97 |
-| 1572 | fireflies | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C97 |
-| 1573 | LinkupAPI | CRM, ventes, prospection | clé/jeton | — | décl. AP 2 | 2 : AP PD |  | moyen | C98 |
-| 1574 | bol-com | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C98 |
-| 1575 | Rendex | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | moyen | C98 |
-| 1576 | WhoisFreaks | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C98 |
-| 1577 | Freshchat | Messagerie, chat, visio | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C98 |
-| 1578 | hex | Analytique, BI | OAuth2 / clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
-| 1579 | sevDesk | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C98 |
-| 1580 | shopware | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C98 |
-| 1581 | AmeriCommerce | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C98 |
-| 1582 | OnlineCheckWriter | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C98 |
-| 1583 | slab | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
-| 1584 | Bonusly | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C98 |
-| 1585 | smugmug | Fichiers, documents, GED | OAuth1 | — | — | 2 : NG PD |  | moyen | C98 |
-| 1586 | loops-so | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
-| 1587 | QR Api | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C98 |
-| 1588 | Redmine | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C99 |
-| 1589 | Xquik | Analytique, BI | clé/jeton | — | — | 2 : AP PD |  | moyen | C99 |
-| 1590 | agiled | Facturation, devis, facturation électronique | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C99 |
-| 1591 | contentstack | Sites web, CMS | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C99 |
-| 1592 | DataForB2B | CRM, ventes, prospection | clé/jeton | — | — | 2 : AP PD |  | moyen | C99 |
-| 1593 | Freshmarketer | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C99 |
-| 1594 | Fynk | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1595 | klazify | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C99 |
-| 1596 | langfuse | Analytique, BI | Basic | — | décl. PD 2 | 2 : NG PD |  | moyen | C99 |
-| 1597 | Payrexx | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1598 | Ultramsg | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1599 | WICS | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1600 | Zixflow | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1601 | Blogger | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C99 |
-| 1602 | commerce-tools | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C99 |
-| 1603 | Insighto.ai | Messagerie, chat, visio | clé/jeton | — | décl. AP 3, PD 1 | 2 : AP PD |  | moyen | C100 |
-| 1604 | Klipy | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
-| 1605 | Merge | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1606 | Nexweave | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1607 | PicDefense | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1608 | The Official Board | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1609 | Barcode Lookup | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
-| 1610 | Baremetrics | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
-| 1611 | Blotato | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1612 | Botcake | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1613 | chattermill | Support client | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C100 |
-| 1614 | clicksend | Messagerie, chat, visio | Basic | [APIs.guru : clicksend.com](https://api.apis.guru/v2/specs/clicksend.com/1.0.0/openapi.json) | décl. PD 3 | 2 : NG PD |  | moyen | C100 |
-| 1615 | ClickTime | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C100 |
-| 1616 | CompanyHub | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C100 |
-| 1617 | craftmypdf | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C100 |
-| 1618 | doppler-marketing-automation | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
-| 1619 | DotSimple | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C101 |
-| 1620 | elevio | Support client | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C101 |
-| 1621 | elorus | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
-| 1622 | Engage | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C101 |
-| 1623 | filepost | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
-| 1624 | Frame | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 3, PD 4 | 2 : AP PD |  | moyen | C101 |
-| 1625 | gtmetrix | Analytique, BI | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C101 |
-| 1626 | Heyy | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C101 |
-| 1627 | Letmepost | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 2, PD 1 | 2 : AP PD |  | moyen | C101 |
-| 1628 | listmonk | Marketing, e-mailing, SMS | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C101 |
-| 1629 | MailBluster | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C101 |
-| 1630 | Mumble | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C101 |
-| 1631 | onelogin | Identité, sécurité | OAuth2 client_credentials | — | décl. PD 3 | 2 : NG PD |  | moyen | C101 |
-| 1632 | Orbit | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C101 |
-| 1633 | Orshot | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1634 | Papyrs | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1635 | Post Grid | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1636 | Printify | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C102 |
-| 1637 | Remote Retrieval | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1638 | RichPanel | Support client | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C102 |
-| 1639 | sendSMS | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1640 | TemplateDocs | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C102 |
-| 1641 | wakatime | Analytique, BI | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C102 |
-| 1642 | adrapid | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C102 |
-| 1643 | AfterShip | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C102 |
-| 1644 | algodocs | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C102 |
-| 1645 | asin-data-api | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
-| 1646 | ayrshare | Réseaux sociaux, publicité | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
-| 1647 | beaconchain | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
-| 1648 | campayn | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C103 |
-| 1649 | cincopa | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C103 |
-| 1650 | CommPeak | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1651 | dailybot | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C103 |
-| 1652 | Decision Journal | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C103 |
-| 1653 | DocuMerge | Fichiers, documents, GED | clé/jeton | — | décl. AP 2, PD 2 | 2 : AP PD |  | moyen | C103 |
-| 1654 | Fakturoid | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C103 |
-| 1655 | finnhub | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C103 |
-| 1656 | Flutterwave | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C103 |
-| 1657 | GPT-trainer | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1658 | Habitica | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1659 | KiyOh | Support client | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1660 | NewsMAN | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1661 | Néctar CRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C103 |
-| 1662 | Omise | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C103 |
-| 1663 | PDF Munk | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C104 |
-| 1664 | PHP Point of Sale | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C104 |
-| 1665 | plain | Support client | clé/jeton | — | décl. PD 11 | 2 : NG PD |  | moyen | C104 |
-| 1666 | Pointagram | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C104 |
-| 1667 | PolyDoc | Fichiers, documents, GED | personnalisée | — | — | 2 : AP PD |  | moyen | C104 |
-| 1668 | Snipcart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C104 |
-| 1669 | Surveybot | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C104 |
-| 1670 | TMetric | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C104 |
-| 1671 | Trint | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C104 |
-| 1672 | V7 Go | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C104 |
-| 1673 | wordpress-com | Sites web, CMS | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C104 |
-| 1674 | Yelp | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C104 |
-| 1675 | adyntel | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C104 |
-| 1676 | agility-cms | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C104 |
-| 1677 | Beebole | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : AP PD |  | moyen | C104 |
-| 1678 | builtwith | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
-| 1679 | chaser | Comptabilité, trésorerie, dépenses | Basic | — | — | 2 : NG PD |  | moyen | C105 |
-| 1680 | Chatforma | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C105 |
-| 1681 | ChatPDF | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C105 |
-| 1682 | countdown-api | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
-| 1683 | CrowdPower | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C105 |
-| 1684 | currencyscoop | Paiement, encaissement | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C105 |
-| 1685 | desktime | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
-| 1686 | discogs | Commerce en ligne, caisse, places de marché | OAuth1 / clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
-| 1687 | dock-certs | Identité, sécurité | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C105 |
-| 1688 | Dynalist | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C105 |
-| 1689 | envoy | Bureautique, notes, tableurs, bases | OAuth2 | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
-| 1690 | fidel-api | Paiement, encaissement | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
-| 1691 | GetProspect | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C105 |
-| 1692 | Interseller | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C105 |
-| 1693 | Letterdrop | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C106 |
-| 1694 | Loopify | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C106 |
-| 1695 | MonkeyLearn | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C106 |
-| 1696 | namely | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C106 |
-| 1697 | PDF-app.net | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C106 |
-| 1698 | PersistIQ | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
-| 1699 | polygon | Banque, agrégation bancaire | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C106 |
-| 1700 | Poof | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
-| 1701 | Proofly | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
-| 1702 | Proxycurl | CRM, ventes, prospection | clé/jeton | — | — | 2 : AP PD |  | moyen | C106 |
-| 1703 | RepliQ | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C106 |
-| 1704 | sanity | Sites web, CMS | OAuth2 | — | décl. PD 1 | 2 : NG PD |  | moyen | C106 |
-| 1705 | Shipcloud | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
-| 1706 | Shiphero | ERP, gestion commerciale | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C106 |
-| 1707 | spotlightr | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C106 |
-| 1708 | Status Hero | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
-| 1709 | TinyPNG | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C107 |
-| 1710 | tinyurl | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C107 |
-| 1711 | Unsplash | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C107 |
-| 1712 | VivoMeetings | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C107 |
-| 1713 | Voluum | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C107 |
-| 1714 | Workiom | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C107 |
-| 1715 | xendit | Paiement, encaissement | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C107 |
-| 1716 | Z-API | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C107 |
-| 1717 | Zamzar | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
-| 1718 | Zenventory | ERP, gestion commerciale | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
-| 1719 | Flowlu | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 2 : AP MK |  | moyen | C107 |
-| 1720 | Reoon Email Verifier | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C107 |
-| 1721 | btcpay-server | Paiement, encaissement | clé/jeton | — | — | 2 : NG PD |  | moyen | C107 |
-| 1722 | callerapi | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C107 |
-| 1723 | ChatBot | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
-| 1724 | Coinbase | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
-| 1725 | daffy | Paiement, encaissement | OAuth2 | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
-| 1726 | docmosis | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
-| 1727 | docsumo | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
-| 1728 | docupost | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
-| 1729 | dynapictures | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
-| 1730 | Expedy | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C108 |
-| 1731 | faktoora | Facturation, devis, facturation électronique | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
-| 1732 | feedbin | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 2 : NG PD |  | moyen | C108 |
-| 1733 | flexisign | Juridique | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
-| 1734 | Foursquare | Voyage, mobilité | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C108 |
-| 1735 | IFTTT | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C108 |
-| 1736 | Joomla | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C108 |
-| 1737 | JW Player | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
-| 1738 | kwtSMS | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1739 | Pdfless | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1740 | Pdforge | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1741 | PingBell | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1742 | QuestionPro | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C109 |
-| 1743 | sendspark | Messagerie, chat, visio | Basic | — | — | 2 : NG PD |  | moyen | C109 |
-| 1744 | siteleaf | Sites web, CMS | Basic | — | décl. PD 4 | 2 : NG PD |  | moyen | C109 |
-| 1745 | Snappy | Marketing, e-mailing, SMS | — | — | décl. PD 4 | 2 : MK PD |  | moyen | C109 |
-| 1746 | SnatchBot | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C109 |
-| 1747 | SupportBee | Support client | — | — | décl. PD 4 | 2 : MK PD |  | moyen | C109 |
-| 1748 | TemplateFox | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1749 | theMarketer | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1750 | autobound | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C109 |
-| 1751 | Brosix | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C109 |
-| 1752 | byteforms | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C109 |
-| 1753 | Cliniko | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C110 |
-| 1754 | Cyfe | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C110 |
-| 1755 | Delighted | Support client | — | — | — | 2 : MK PD |  | moyen | C110 |
-| 1756 | DitLead | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
-| 1757 | Drimify | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
-| 1758 | eventee | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C110 |
-| 1759 | fillout | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 2 : NG PD |  | moyen | C110 |
-| 1760 | finmei | Facturation, devis, facturation électronique | clé/jeton | — | — | 2 : NG PD |  | moyen | C110 |
-| 1761 | firefish | CRM, ventes, prospection | OAuth2 client_credentials | — | décl. PD 2 | 2 : NG PD |  | moyen | C110 |
-| 1762 | GrowSurf | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C110 |
-| 1763 | HTML 2 PDF | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C110 |
-| 1764 | ImgBB | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C110 |
-| 1765 | IP2WHOIS | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C110 |
-| 1766 | listclean | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C110 |
-| 1767 | Melo | Analytique, BI | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
-| 1768 | Notiff | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C111 |
-| 1769 | Pdfcrowd | Fichiers, documents, GED | Basic | — | — | 2 : AP PD |  | moyen | C111 |
-| 1770 | Product Hunt | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C111 |
-| 1771 | Screenshotbase | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C111 |
-| 1772 | Sessions | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C111 |
-| 1773 | Shoprocket | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C111 |
-| 1774 | statuscake | Analytique, BI | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C111 |
-| 1775 | TopMessage | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C111 |
-| 1776 | VIES API | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C111 |
-| 1777 | WeSupply | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C111 |
-| 1778 | 8x8 | Messagerie, chat, visio | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C111 |
-| 1779 | Adobe Commerce | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C111 |
-| 1780 | adp | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C111 |
-| 1781 | ADP Workforce Now | Paie, RH, temps, recrutement | — | — | — | 2 : MK NG |  | moyen | C111 |
-| 1782 | adtraction | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C111 |
-| 1783 | aeroleads | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
-| 1784 | AI Chatbot Hub | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
-| 1785 | aimtell | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
-| 1786 | AITable | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C112 |
-| 1787 | Alai | Fichiers, documents, GED | personnalisée | — | — | 2 : AP MK |  | moyen | C112 |
-| 1788 | ambee | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
-| 1789 | api2pdf | Bureautique, notes, tableurs, bases | clé/jeton | [APIs.guru : api2pdf.com](https://api.apis.guru/v2/specs/api2pdf.com/1.0.0/openapi.json) | — | 2 : NG PD |  | moyen | C112 |
-| 1790 | Arpoone | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
-| 1791 | Aspire | CRM, ventes, prospection | deux étapes | — | — | 2 : MK NG |  | moyen | C112 |
-| 1792 | ASPSMS | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
-| 1793 | Auth0 | Identité, sécurité | OAuth2 / OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C112 |
-| 1794 | Automizy | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C112 |
-| 1795 | Axiom | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C112 |
-| 1796 | benzinga | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
-| 1797 | Binance | Commerce en ligne, caisse, places de marché | — | — | — | 2 : AP MK |  | moyen | C112 |
-| 1798 | Blackbaud | CRM, ventes, prospection | Basic / OAuth2 | — | — | 2 : AP NG |  | moyen | C113 |
-| 1799 | Bling | CRM, ventes, prospection | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
-| 1800 | BoondManager | ERP, gestion commerciale | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
-| 1801 | Breathe HR | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C113 |
-| 1802 | builder-io | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
-| 1803 | Bullhorn API | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
-| 1804 | cabinpanda | Formulaires, sondages | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
-| 1805 | CallHippo | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C113 |
-| 1806 | castingwords | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
-| 1807 | Charlie HR | Paie, RH, temps, recrutement | Basic | — | — | 2 : MK NG |  | moyen | C113 |
-| 1808 | ChatNode | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C113 |
-| 1809 | Cin7 Core | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C113 |
-| 1810 | CommerceHQ | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C113 |
-| 1811 | contentdrips | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
-| 1812 | conversion-tools | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
-| 1813 | Copicake | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
-| 1814 | Coupa | Comptabilité, trésorerie, dépenses | personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C114 |
-| 1815 | crustdata | CRM, ventes, prospection | OAuth2 / clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
-| 1816 | D4Sign | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
-| 1817 | daily | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
-| 1818 | Daktela | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C114 |
-| 1819 | datascope | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
-| 1820 | Dayforce | Paie, RH, temps, recrutement | deux étapes | — | — | 2 : MK NG |  | moyen | C114 |
-| 1821 | Deftform | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 2 : AP MK |  | moyen | C114 |
-| 1822 | Demodesk | Messagerie, chat, visio | clé/jeton | — | — | 2 : MK NG |  | moyen | C114 |
-| 1823 | DigitalPilot | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C114 |
-| 1824 | docraptor | Bureautique, notes, tableurs, bases | Basic | — | — | 2 : NG PD |  | moyen | C114 |
-| 1825 | DocsGenFlow | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
-| 1826 | DocuWare | Fichiers, documents, GED | deux étapes | — | — | 2 : MK NG |  | moyen | C114 |
-| 1827 | Dokan | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C114 |
-| 1828 | domo | Bureautique, notes, tableurs, bases | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C115 |
-| 1829 | draftable | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
-| 1830 | Dribbble | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C115 |
-| 1831 | dripcel | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
-| 1832 | Dynamic Mockups | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : MK NG |  | moyen | C115 |
-| 1833 | dynatrace-api | Analytique, BI | OAuth2 client_credentials / clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
-| 1834 | eagle-doc | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
-| 1835 | Emailchaser | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C115 |
-| 1836 | Emarsys | Analytique, BI | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C115 |
-| 1837 | Employment Hero | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
-| 1838 | EngageBay | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C115 |
-| 1839 | Etsy | Commerce en ligne, caisse, places de marché | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
-| 1840 | EverWebinar | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C115 |
-| 1841 | eWay-CRM | CRM, ventes, prospection | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
-| 1842 | Extensiv | Commerce en ligne, caisse, places de marché | Basic | — | — | 2 : MK NG |  | moyen | C115 |
-| 1843 | fashn | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
-| 1844 | FeedHive | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C116 |
-| 1845 | financial-modeling-prep | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
-| 1846 | finlight | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
-| 1847 | fivetran | Analytique, BI | Basic | — | — | 2 : NG PD |  | moyen | C116 |
-| 1848 | flotiq | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
-| 1849 | FLOWii | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C116 |
-| 1850 | fluxguard | Analytique, BI | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C116 |
-| 1851 | Form.taxi | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C116 |
-| 1852 | FormCan | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C116 |
-| 1853 | Formspree | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C116 |
-| 1854 | Freepik | Fichiers, documents, GED | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
-| 1855 | Freshteam | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
-| 1856 | Global Exchange Rates | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C116 |
-| 1857 | hailey-hr | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
-| 1858 | Halo PSA | Support client | OAuth2 client_credentials / clé/jeton | — | — ; webhooks (NG) | 2 : N8 NG |  | moyen | C117 |
-| 1859 | Happyfox Chat | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1860 | Hiveage | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1861 | honeyhive | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
-| 1862 | imgix | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
-| 1863 | Imgur | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1864 | Invoicing.plus | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1865 | iplocate | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
-| 1866 | JobVite | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C117 |
-| 1867 | Kissflow | Bureautique, notes, tableurs, bases | personnalisée | — | — | 2 : AP MK |  | moyen | C117 |
-| 1868 | knocommerce | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | décl. PD 1 | 2 : NG PD |  | moyen | C117 |
-| 1869 | Kraken.io | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1870 | Line | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 2 : MK N8 |  | moyen | C117 |
-| 1871 | LionDesk | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C117 |
-| 1872 | loyaltylion | Commerce en ligne, caisse, places de marché | OAuth2 | — | — | 2 : NG PD |  | moyen | C117 |
-| 1873 | lucid | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
-| 1874 | Magileads | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
-| 1875 | Mailrelay | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
-| 1876 | Maxio | Paiement, encaissement | Basic | — | — | 2 : MK NG |  | moyen | C118 |
-| 1877 | Medium | Sites web, CMS | OAuth2 / clé/jeton | — | — | 2 : MK N8 |  | moyen | C118 |
-| 1878 | Meetgeek | Messagerie, chat, visio | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | moyen | C118 |
-| 1879 | mezmo | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
-| 1880 | minerstat | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
-| 1881 | Moon Invoice | Commerce en ligne, caisse, places de marché | personnalisée | — | — | 2 : AP MK |  | moyen | C118 |
-| 1882 | Mumara | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
-| 1883 | Nuelink | Fichiers, documents, GED | clé/jeton / personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C118 |
-| 1884 | Nvoip | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C118 |
-| 1885 | Ocean.io | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C118 |
-| 1886 | Open Weather Map | Voyage, mobilité | clé/jeton | — | — | 2 : MK N8 |  | moyen | C118 |
-| 1887 | Oracle Fusion Cloud ERP | Comptabilité, trésorerie, dépenses | personnalisée | — | — | 2 : AP MK |  | moyen | C118 |
-| 1888 | ory | Identité, sécurité | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C119 |
-| 1889 | Oyster | Paie, RH, temps, recrutement | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C119 |
-| 1890 | Parser Expert | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C119 |
-| 1891 | Pastebin | Fichiers, documents, GED | personnalisée | — | — | 2 : AP MK |  | moyen | C119 |
-| 1892 | Paychex | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C119 |
-| 1893 | Paycor | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C119 |
-| 1894 | perigon | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C119 |
-| 1895 | Pigment | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C119 |
-| 1896 | pinata | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C119 |
-| 1897 | pingone | Identité, sécurité | OAuth2 / OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C119 |
-| 1898 | Pipeliner CRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C119 |
-| 1899 | Planday | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C119 |
-| 1900 | Platformly | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C119 |
-| 1901 | Pocket | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : MK NG |  | moyen | C119 |
-| 1902 | ProxiedMail | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C119 |
-| 1903 | PushEngage | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1904 | RD Station CRM | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1905 | RelationCity | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1906 | Reportei | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1907 | Ringg AI | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1908 | Robocorp | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1909 | Roller | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C120 |
-| 1910 | SalesBlink | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1911 | SAP Ariba | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials / personnalisée | — | — | 2 : AP NG |  | moyen | C120 |
-| 1912 | sap-s-4hana-cloud | ERP, gestion commerciale | Basic / OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C120 |
-| 1913 | Savvy Folders | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1914 | Seamless AI | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C120 |
-| 1915 | SeekTable | Analytique, BI | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C120 |
-| 1916 | SEEN | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1917 | Sendle | Voyage, mobilité | — | — | — | 2 : MK PD |  | moyen | C120 |
-| 1918 | Sendr | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4 | 2 : AP MK |  | moyen | C121 |
-| 1919 | ShipBob | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
-| 1920 | ShortPen | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C121 |
-| 1921 | Simvoly | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C121 |
-| 1922 | SlideSpeak | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 2 : AP MK |  | moyen | C121 |
-| 1923 | Smart Lead AI | Messagerie, chat, visio | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
-| 1924 | SmartLead | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | moyen | C121 |
-| 1925 | SmartRecruiters | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
-| 1926 | Sonar | Support client | — | — | — | 2 : MK PD |  | moyen | C121 |
-| 1927 | Stay AI | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
-| 1928 | StealthGPT | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C121 |
-| 1929 | StoreLeads | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
-| 1930 | SugarCRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C121 |
-| 1931 | Superhuman | Messagerie, chat, visio | OAuth2 | — | — | 2 : MK NG |  | moyen | C121 |
-| 1932 | SurveyTale | Formulaires, sondages | clé/jeton | — | décl. AP 3 | 2 : AP MK |  | moyen | C121 |
-| 1933 | swiDOC | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1934 | Tarvent | Formulaires, sondages | personnalisée | — | décl. AP 17 | 2 : AP MK |  | moyen | C122 |
-| 1935 | Teamleader | CRM, ventes, prospection | OAuth2 | — | décl. AP 5 | 2 : AP MK |  | moyen | C122 |
-| 1936 | TeamViewer | Support client | OAuth2 | — | — | 2 : MK NG |  | moyen | C122 |
-| 1937 | TeamWave | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1938 | textrazor | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C122 |
-| 1939 | Tilda | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1940 | Time Doctor | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1941 | Toast | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 2 : MK NG |  | moyen | C122 |
-| 1942 | Trackabi | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1943 | Trakstar Hire | Paie, RH, temps, recrutement | Basic | — | — | 2 : MK NG |  | moyen | C122 |
-| 1944 | Tripletex | Comptabilité, trésorerie, dépenses | deux étapes | — | — | 2 : MK NG |  | moyen | C122 |
-| 1945 | TSheets | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C122 |
-| 1946 | Tuesday | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1947 | Turtlink | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C122 |
-| 1948 | Twin Web Agent | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C123 |
-| 1949 | UiPath | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C123 |
-| 1950 | Unipile | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C123 |
-| 1951 | Vend | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C123 |
-| 1952 | Webex | Messagerie, chat, visio | OAuth2 | — | — | 2 : MK NG |  | moyen | C123 |
-| 1953 | Weekdone | Paie, RH, temps, recrutement | OAuth2 | — | décl. AP 2 | 2 : AP MK |  | moyen | C123 |
-| 1954 | Woodpecker | CRM, ventes, prospection | clé/jeton | — | décl. AP 20 | 2 : AP MK |  | moyen | C123 |
-| 1955 | Workstack | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C123 |
-| 1956 | Writesonic | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C123 |
-| 1957 | Yodiz | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C123 |
-| 1958 | yotpo | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 2 : NG PD |  | moyen | C123 |
-| 1959 | Zagomail | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C123 |
-| 1960 | Zapier | ERP, gestion commerciale | OAuth2 / clé/jeton | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK NG |  | moyen | C123 |
-| 1961 | Spotify | Autre | OAuth2 / OAuth2 client_credentials | [APIs.guru : spotify.com](https://api.apis.guru/v2/specs/spotify.com/1.0.0/openapi.json) | décl. AP 4, PD 4 | 6 : AP MK N8 NG PD ZP | 333 | faible | C123 |
-| 1962 | Reddit | Réseaux sociaux, publicité | OAuth2 | — | décl. PD 7 | 6 : AP MK N8 NG PD ZP | 1853 | faible | C123 |
-| 1963 | Twitch | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 1, PD 8 | 5 : AP MK NG PD ZP | 348 | faible | C124 |
-| 1964 | tl;dv | IA | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 160 | faible | C124 |
-| 1965 | Kintone | Développement, hébergement, supervision | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 364 | faible | C124 |
-| 1966 | Adalo | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 401 | faible | C124 |
-| 1967 | Perplexity | Développement, hébergement, supervision | clé/jeton | — | — | 4 : N8 NG PD ZP | 449 | faible | C124 |
-| 1968 | Certifier | Formation, éducation | clé/jeton | — | — | 4 : MK NG PD ZP | 466 | faible | C124 |
-| 1969 | TalentLMS | Formation, éducation | clé/jeton | — | — | 4 : MK NG PD ZP | 474 | faible | C124 |
-| 1970 | Fellow | IA | clé/jeton | — | — | 4 : MK NG PD ZP | 500 | faible | C124 |
-| 1971 | Glide | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK PD ZP | 603 | faible | C124 |
-| 1972 | PrintNode | Objets connectés | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 684 | faible | C124 |
-| 1973 | Chatbase | IA | clé/jeton | — | — | 4 : AP MK PD ZP | 850 | faible | C124 |
-| 1974 | Avoma | IA | clé/jeton | — | décl. AP 4 | 4 : AP MK NG ZP | 1077 | faible | C124 |
-| 1975 | Dust | IA | personnalisée | — | — | 4 : AP MK PD ZP | 1281 | faible | C124 |
-| 1976 | ScreenshotOne | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK NG PD ZP | 1366 | faible | C124 |
-| 1977 | Browserless | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 4 : AP NG PD ZP | 1879 | faible | C124 |
-| 1978 | Cursor | Développement, hébergement, supervision | clé/jeton | — | décl. AP 5 | 4 : AP NG PD ZP | 2377 | faible | C125 |
-| 1979 | Jenkins | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 2165 | faible | C125 |
-| 1980 | ZenRows | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK NG PD ZP | 2266 | faible | C125 |
-| 1981 | AirOps | IA | clé/jeton | — | — | 4 : AP MK PD ZP | 2396 | faible | C125 |
-| 1982 | Pinecone | IA | personnalisée | [APIs.guru : pinecone.io](https://api.apis.guru/v2/specs/pinecone.io/20230401.1/openapi.json) | — | 4 : AP MK PD ZP | 2617 | faible | C125 |
-| 1983 | MindStudio | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK PD ZP | 2670 | faible | C125 |
-| 1984 | WebScraping.AI | IA | clé/jeton | [APIs.guru : webscraping.ai](https://api.apis.guru/v2/specs/webscraping.ai/2.0.7/openapi.json) | — | 4 : AP NG PD ZP | 2993 | faible | C125 |
-| 1985 | Thinkific | Formation, éducation | — | — | décl. PD 4 | 3 : MK PD ZP | 112 | faible | C125 |
-| 1986 | Algolia | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 4 : AP MK NG PD |  | faible | C125 |
-| 1987 | Eden AI | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
-| 1988 | AltText.ai | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
-| 1989 | Linkup | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
-| 1990 | Brandfetch | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK N8 NG PD |  | faible | C125 |
-| 1991 | CometAPI | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
-| 1992 | Extracta.ai | IA | clé/jeton | — | décl. AP 2 | 4 : AP MK NG PD |  | faible | C125 |
-| 1993 | Gender API | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C126 |
-| 1994 | Jina Ai | IA | clé/jeton | — | — | 4 : AP MK N8 PD |  | faible | C126 |
-| 1995 | Mindee | IA | clé/jeton | — | — | 4 : AP MK N8 PD |  | faible | C126 |
-| 1996 | Teachable | Formation, éducation | — | — | — | 3 : MK PD ZP | 163 | faible | C126 |
-| 1997 | Fireflies.ai | IA | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 155 | faible | C126 |
-| 1998 | Hotmart | Formation, éducation | — | — | — | 3 : MK PD ZP | 273 | faible | C126 |
-| 1999 | LearnDash | Formation, éducation | — | — | — | 3 : MK PD ZP | 266 | faible | C126 |
-| 2000 | Groq | IA | clé/jeton | — | — | 3 : AP MK ZP | 663 | faible | C126 |
-| 2001 | Memberspot | Formation, éducation | — | — | — | 3 : MK PD ZP | 414 | faible | C126 |
-| 2002 | Simplero | Formation, éducation | — | — | décl. PD 3 | 3 : MK PD ZP | 543 | faible | C126 |
-| 2003 | Circleback | IA | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 594 | faible | C126 |
-| 2004 | Zenler | Formation, éducation | — | — | décl. PD 6 | 3 : MK PD ZP | 700 | faible | C126 |
-| 2005 | MemberVault | Formation, éducation | — | — | — | 3 : MK PD ZP | 675 | faible | C126 |
-| 2006 | Hedy | IA | personnalisée | — | décl. AP 5 | 3 : AP PD ZP | 1005 | faible | C126 |
-| 2007 | Adafruit IO | Objets connectés | clé/jeton | [APIs.guru : adafruit.com](https://api.apis.guru/v2/specs/adafruit.com/2.0.0/swagger.json) | — | 3 : NG PD ZP | 906 | faible | C126 |
-| 2008 | Caspio | Développement, hébergement, supervision | — | — | décl. PD 3 | 3 : MK PD ZP | 966 | faible | C127 |
-| 2009 | Ragic | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 998 | faible | C127 |
-| 2010 | Moodle | Formation, éducation | — | — | — | 3 : MK PD ZP | 2001 | faible | C127 |
-| 2011 | Castmagic | IA | — | — | — | 3 : MK PD ZP | 1461 | faible | C127 |
-| 2012 | HappyScribe | IA | — | — | décl. PD 1 | 3 : MK PD ZP | 1535 | faible | C127 |
-| 2013 | Samsara | Objets connectés | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 1679 | faible | C127 |
-| 2014 | Whatsable | Autre | clé/jeton | — | — | 3 : AP PD ZP | 1514 | faible | C127 |
-| 2015 | IP2Location IO | Autre | clé/jeton | [APIs.guru : ip2location.io](https://api.apis.guru/v2/specs/ip2location.io/1.0/openapi.json) | — | 3 : NG PD ZP | 1723 | faible | C127 |
-| 2016 | CustomGPT.ai | IA | clé/jeton | — | — | 3 : MK NG ZP | 1721 | faible | C127 |
-| 2017 | Pingdom | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 2265 | faible | C127 |
-| 2018 | TRIGGERcmd | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2194 | faible | C127 |
-| 2019 | Leexi | IA | Basic | — | décl. AP 1, PD 1 | 3 : AP PD ZP | 2356 | faible | C127 |
-| 2020 | Skyvern | IA | clé/jeton | — | décl. PD 1 | 3 : AP PD ZP | 2458 | faible | C127 |
-| 2021 | currencyapi | Autre | clé/jeton | — | — | 3 : NG PD ZP | 2338 | faible | C127 |
-| 2022 | Synthesia | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 2532 | faible | C127 |
-| 2023 | Botsonic | IA | — | — | — | 3 : MK PD ZP | 2668 | faible | C128 |
-| 2024 | Scraptio | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2758 | faible | C128 |
-| 2025 | HasData | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2747 | faible | C128 |
-| 2026 | Wonderchat | IA | clé/jeton | — | décl. AP 1 | 3 : AP PD ZP | 2852 | faible | C128 |
-| 2027 | Msg91 | Autre | clé/jeton | — | — | 3 : N8 PD ZP | 2949 | faible | C128 |
-| 2028 | Copy.ai | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 2886 | faible | C128 |
-| 2029 | Rootly | Développement, hébergement, supervision | clé/jeton | — | — | 3 : NG PD ZP | 2975 | faible | C128 |
-| 2030 | Skool | Formation, éducation | — | — | — | 2 : MK ZP | 81 | faible | C128 |
-| 2031 | APIVerve | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
-| 2032 | Grafana | Développement, hébergement, supervision | clé/jeton | — | — | 3 : N8 NG PD |  | faible | C128 |
-| 2033 | Hugging Face | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C128 |
-| 2034 | ParseHub | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
-| 2035 | JoggAI | IA | clé/jeton | — | décl. AP 2, PD 1 | 3 : AP MK PD |  | faible | C128 |
-| 2036 | Qdrant | Développement, hébergement, supervision | personnalisée | — | — | 3 : AP MK PD |  | faible | C128 |
-| 2037 | xAI | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
-| 2038 | AltTextify | IA | clé/jeton | — | décl. PD 1 | 3 : AP MK PD |  | faible | C129 |
-| 2039 | Mailcheck | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C129 |
-| 2040 | Replicate | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2041 | Scrapeless | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
-| 2042 | Circle Ci | Développement, hébergement, supervision | clé/jeton | [APIs.guru : circleci.com](https://api.apis.guru/v2/specs/circleci.com/v1/openapi.json) | décl. PD 2 | 3 : N8 NG PD |  | faible | C129 |
-| 2043 | Claid.AI | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2044 | Coassemble | Formation, éducation | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | faible | C129 |
-| 2045 | Easy-Peasy.AI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
-| 2046 | Fal.ai | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2047 | OpenGraph.io | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2048 | ScrapeGraphAI | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
-| 2049 | ScrapFly | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2050 | Botpress | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | faible | C129 |
-| 2051 | Rev AI | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2052 | AltTextLab | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
-| 2053 | BurstyAI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
-| 2054 | MailboxValidator | Développement, hébergement, supervision | clé/jeton | [APIs.guru : mailboxvalidator.com:checker](https://api.apis.guru/v2/specs/mailboxvalidator.com/checker/1.0.0/openapi.json) | — | 3 : MK NG PD |  | faible | C130 |
-| 2055 | AgentX | IA | clé/jeton | — | décl. AP 2 | 3 : AP MK PD |  | faible | C130 |
-| 2056 | AI/ML API | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2057 | AnyDB | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2058 | Apiframe | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2059 | Bolt IoT | Objets connectés | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2060 | BrowserAct | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2061 | Captain-data | Développement, hébergement, supervision | personnalisée | — | — | 3 : AP MK PD |  | faible | C130 |
-| 2062 | Chatsistant | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK PD |  | faible | C130 |
-| 2063 | Clarifai | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
-| 2064 | Cohere | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK NG |  | faible | C130 |
-| 2065 | Currents | Autre | clé/jeton | — | décl. N8 | 3 : N8 NG PD |  | faible | C130 |
-| 2066 | Data24-7 | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
-| 2067 | Dumpling AI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
-| 2068 | Gotify | Autre | clé/jeton / personnalisée | — | — | 3 : AP N8 PD |  | faible | C131 |
-| 2069 | Hacker News | Autre | — | — | décl. PD 2 | 3 : AP N8 PD |  | faible | C131 |
-| 2070 | Home Assistant | Objets connectés | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C131 |
-| 2071 | Marketstack | Autre | clé/jeton | — | — | 3 : N8 NG PD |  | faible | C131 |
-| 2072 | Nanonets | Développement, hébergement, supervision | Basic | — | — | 3 : MK NG PD |  | faible | C131 |
-| 2073 | Olostep | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C131 |
-| 2074 | ScrapingBee | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C131 |
-| 2075 | Signl4 | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C131 |
-| 2076 | SwarmNode | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C131 |
-| 2077 | Human in the Loop | IA | — | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK ZP | 177 | faible | C131 |
-| 2078 | Wati | Autre | — | — | décl. PD 2 | 2 : PD ZP | 336 | faible | C131 |
-| 2079 | Runkeeper | Autre | — | — | — | 2 : MK ZP | 408 | faible | C131 |
-| 2080 | Sendblue | IA | — | — | décl. PD 2 | 2 : PD ZP | 446 | faible | C131 |
-| 2081 | Base44 | IA | personnalisée | — | décl. AP 1 | 2 : AP ZP | 441 | faible | C131 |
-| 2082 | LearningSuite | Formation, éducation | — | — | — | 2 : MK ZP | 504 | faible | C131 |
-| 2083 | Opus Clip | IA | — | — | — | 2 : MK ZP | 610 | faible | C132 |
-| 2084 | Ortto | Autre | — | — | décl. PD 1 | 2 : PD ZP | 682 | faible | C132 |
-| 2085 | Atera | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 635 | faible | C132 |
-| 2086 | ProveSource | Autre | — | — | — | 2 : PD ZP | 658 | faible | C132 |
-| 2087 | Zip Archive API | Autre | — | — | — | 2 : PD ZP | 706 | faible | C132 |
-| 2088 | WebinarKit | Autre | — | — | décl. PD 1 | 2 : PD ZP | 840 | faible | C132 |
-| 2089 | Grok by xAI | IA | clé/jeton | — | — | 2 : AP ZP | 884 | faible | C132 |
-| 2090 | Bloom Growth | Autre | — | — | décl. PD 3 | 2 : PD ZP | 874 | faible | C132 |
-| 2091 | Luxafor | Objets connectés | — | — | — | 2 : MK ZP | 847 | faible | C132 |
-| 2092 | Smiirl | Autre | — | — | — | 2 : PD ZP | 901 | faible | C132 |
-| 2093 | MCP Client by Zapier | IA | — | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK ZP | 854 | faible | C132 |
-| 2094 | Teachery | Formation, éducation | — | — | — | 2 : MK ZP | 856 | faible | C132 |
-| 2095 | Xperiencify | Formation, éducation | — | — | décl. PD 1 | 2 : PD ZP | 943 | faible | C132 |
-| 2096 | Transkriptor | IA | — | — | — | 2 : MK ZP | 882 | faible | C132 |
-| 2097 | Teachworks | Formation, éducation | — | — | — | 2 : MK ZP | 897 | faible | C132 |
-| 2098 | leadPops | Autre | — | — | — | 2 : PD ZP | 990 | faible | C133 |
-| 2099 | Reclaim AI | IA | — | — | — | 2 : MK ZP | 1010 | faible | C133 |
-| 2100 | Relevance AI | IA | — | — | — | 2 : PD ZP | 1158 | faible | C133 |
-| 2101 | GoodBarber | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1181 | faible | C133 |
-| 2102 | SchoolMaker | Formation, éducation | — | — | — | 2 : MK ZP | 1191 | faible | C133 |
-| 2103 | Keygen | Autre | — | — | — | 2 : PD ZP | 1198 | faible | C133 |
-| 2104 | Manus | IA | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 1313 | faible | C133 |
-| 2105 | Rev | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1283 | faible | C133 |
-| 2106 | magicplan | IA | — | — | — | 2 : MK ZP | 1218 | faible | C133 |
-| 2107 | Visualping | IA | — | — | décl. PD 3 | 2 : PD ZP | 1358 | faible | C133 |
-| 2108 | Sonix | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1353 | faible | C133 |
-| 2109 | FreshLearn | Formation, éducation | — | — | — | 2 : PD ZP | 1321 | faible | C133 |
-| 2110 | Vestaboard | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1370 | faible | C133 |
-| 2111 | TOPdesk | Autre | — | — | décl. PD 7 | 2 : PD ZP | 1861 | faible | C133 |
-| 2112 | DealMachine | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1448 | faible | C133 |
-| 2113 | LightSpeed VT | Formation, éducation | — | — | décl. PD 1 | 2 : PD ZP | 1432 | faible | C134 |
-| 2114 | Mentortools | Formation, éducation | — | — | — | 2 : MK ZP | 1318 | faible | C134 |
-| 2115 | LaunchDarkly | Autre | — | [APIs.guru : launchdarkly.com](https://api.apis.guru/v2/specs/launchdarkly.com/5.3.0/swagger.json) | décl. PD 3 | 2 : PD ZP | 1642 | faible | C134 |
-| 2116 | Noloco | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1532 | faible | C134 |
-| 2117 | Heyzine | Autre | — | — | — | 2 : PD ZP | 1573 | faible | C134 |
-| 2118 | KingSumo | Autre | — | — | — | 2 : PD ZP | 1681 | faible | C134 |
-| 2119 | Nudgify | Autre | — | — | — | 2 : PD ZP | 1674 | faible | C134 |
-| 2120 | Chatling | IA | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 1617 | faible | C134 |
-| 2121 | Meetgeek.ai | IA | — | — | — | 2 : MK ZP | 1636 | faible | C134 |
-| 2122 | Wbiztool | Autre | — | — | — | 2 : PD ZP | 1637 | faible | C134 |
-| 2123 | Gleap | Autre | — | — | décl. PD 2 | 2 : PD ZP | 1759 | faible | C134 |
-| 2124 | Site24x7 | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1863 | faible | C134 |
-| 2125 | IP2Location | Autre | — | [APIs.guru : ip2location.com:geolocation](https://api.apis.guru/v2/specs/ip2location.com/geolocation/1.0/openapi.json) | — | 2 : PD ZP | 1896 | faible | C134 |
-| 2126 | Sendoso | Autre | — | — | décl. PD 2 | 2 : PD ZP | 2379 | faible | C134 |
-| 2127 | Rise | Formation, éducation | — | — | — | 2 : PD ZP | 2010 | faible | C134 |
-| 2128 | Pickaxe | IA | — | — | — | 2 : MK ZP | 1979 | faible | C135 |
-| 2129 | Passcreator | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2007 | faible | C135 |
-| 2130 | LIME Go | Autre | — | — | — | 2 : PD ZP | 2056 | faible | C135 |
-| 2131 | Orca Scan | Autre | — | — | décl. PD 2 | 2 : PD ZP | 2180 | faible | C135 |
-| 2132 | OCR Web Service | Autre | — | — | — | 2 : PD ZP | 2097 | faible | C135 |
-| 2133 | Motive | Objets connectés | — | — | décl. PD 2 | 2 : PD ZP | 2214 | faible | C135 |
-| 2134 | Urlbox | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2159 | faible | C135 |
-| 2135 | Remote | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2330 | faible | C135 |
-| 2136 | AEvent | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2221 | faible | C135 |
-| 2137 | SalesHandy | IA | — | — | — | 2 : MK ZP | 2260 | faible | C135 |
-| 2138 | Pitchlane | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2399 | faible | C135 |
-| 2139 | Alpaca | Autre | — | — | — | 2 : PD ZP | 2622 | faible | C135 |
-| 2140 | Grade.us | Autre | — | — | — | 2 : PD ZP | 2390 | faible | C135 |
-| 2141 | Switchy.io | IA | — | — | — | 2 : MK ZP | 2402 | faible | C135 |
-| 2142 | Teach 'n Go | Formation, éducation | — | — | décl. PD 2 | 2 : PD ZP | 2496 | faible | C135 |
-| 2143 | LifterLMS | Formation, éducation | — | — | — | 2 : PD ZP | 2418 | faible | C136 |
-| 2144 | Tadabase | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2404 | faible | C136 |
-| 2145 | Abstract | Autre | — | [APIs.guru : abstractapi.com:geolocation](https://api.apis.guru/v2/specs/abstractapi.com/geolocation/1.0.0/openapi.json) | — | 2 : PD ZP | 2475 | faible | C136 |
-| 2146 | Planpoint | Autre | — | — | — | 2 : PD ZP | 2515 | faible | C136 |
-| 2147 | Screenshot API | Autre | — | — | — | 2 : PD ZP | 2513 | faible | C136 |
-| 2148 | TellScale | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2474 | faible | C136 |
-| 2149 | SourceForge | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2604 | faible | C136 |
-| 2150 | Hippo Video | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2692 | faible | C136 |
-| 2151 | Flenski | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2595 | faible | C136 |
-| 2152 | Flixcheck | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2557 | faible | C136 |
-| 2153 | Action1 | Autre | — | — | — | 2 : PD ZP | 2648 | faible | C136 |
-| 2154 | Leverly | Autre | — | — | — | 2 : PD ZP | 2620 | faible | C136 |
-| 2155 | SpamCheck.ai | Autre | — | — | — | 2 : PD ZP | 2764 | faible | C136 |
-| 2156 | AISA - AI Sales Assistant | IA | — | — | — | 2 : MK ZP | 2757 | faible | C136 |
-| 2157 | Devolens | Autre | — | — | — | 2 : PD ZP | 2783 | faible | C136 |
-| 2158 | Mini Course Generator | Formation, éducation | — | — | — | 2 : MK ZP | 2811 | faible | C137 |
-| 2159 | Retriever | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2846 | faible | C137 |
-| 2160 | HR Partner | Autre | — | — | — | 2 : PD ZP | 2856 | faible | C137 |
-| 2161 | Orsay | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2834 | faible | C137 |
-| 2162 | Uteach | Formation, éducation | — | — | — | 2 : MK ZP | 2964 | faible | C137 |
-| 2163 | Pubrio | Autre | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C137 |
-| 2164 | browser-use | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
-| 2165 | buildkite | Développement, hébergement, supervision | clé/jeton / deux étapes | — | — | 2 : NG PD |  | faible | C137 |
-| 2166 | drata | Développement, hébergement, supervision | clé/jeton | — | décl. PD 8 | 2 : NG PD |  | faible | C137 |
-| 2167 | devin | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
-| 2168 | pCloud | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C137 |
-| 2169 | Rhombus  | Objets connectés | — | — | décl. PD 7 | 2 : MK PD |  | faible | C137 |
-| 2170 | Elastic Security | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C137 |
-| 2171 | FogBugz | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C137 |
-| 2172 | ollama | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
-| 2173 | Zep | IA | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
-| 2174 | chatbotkit | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
-| 2175 | Crowdin | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
-| 2176 | expofp | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
-| 2177 | anchor-browser | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
-| 2178 | control-d | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
-| 2179 | DigitalOcean Spaces | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C138 |
-| 2180 | Keboola | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
-| 2181 | Qualiobee | Formation, éducation | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
-| 2182 | Runware | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C138 |
-| 2183 | accuweather | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
-| 2184 | Custom JS | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
-| 2185 | GoDaddy | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C138 |
-| 2186 | Issue Badge | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
-| 2187 | Leonardo.Ai | IA | — | — | — | 2 : MK PD |  | faible | C138 |
-| 2188 | Oxylabs | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C139 |
-| 2189 | postman | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
-| 2190 | svix | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
-| 2191 | Xata | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C139 |
-| 2192 | 1CRM | Formation, éducation | — | — | — | 2 : MK PD |  | faible | C139 |
-| 2193 | cloudflare-browser-rendering | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
-| 2194 | codacy | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
-| 2195 | CustomGPT | IA | clé/jeton | — | décl. AP 1, PD 2 | 2 : AP PD |  | faible | C139 |
-| 2196 | eodhd-apis | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C139 |
-| 2197 | ESPY | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C139 |
-| 2198 | FaunaDB | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C139 |
-| 2199 | filetopdf-dev | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
-| 2200 | finage | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
-| 2201 | hookdeck | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
-| 2202 | klipfolio | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
-| 2203 | Lighthouse | Développement, hébergement, supervision | — | — | décl. PD 4 | 2 : MK PD |  | faible | C140 |
-| 2204 | llmwhisperer | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2205 | ngrok | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2206 | openweather-api | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2207 | Overledger | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C140 |
-| 2208 | roboflow | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2209 | Supabase Management | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C140 |
-| 2210 | addressfinder | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2211 | addresszen | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2212 | api-ninjas | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2213 | astica-ai | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2214 | autom | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2215 | big-data-cloud | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
-| 2216 | Bot9 | IA | — | — | — | 2 : MK PD |  | faible | C140 |
-| 2217 | browserbase | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C140 |
-| 2218 | bugsnag | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C141 |
-| 2219 | Chaindesk | IA | clé/jeton | — | décl. PD 1 | 2 : AP PD |  | faible | C141 |
-| 2220 | Cisco Webex | Autre | OAuth2 | — | décl. N8, PD 1 | 2 : N8 PD |  | faible | C141 |
-| 2221 | Cloudmersive | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C141 |
-| 2222 | code-climate | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2223 | codemagic | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2224 | coinmarketcal | Autre | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C141 |
-| 2225 | evenium | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C141 |
-| 2226 | featherless | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2227 | geoapify | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2228 | ideal-postcodes | Autre | clé/jeton | [APIs.guru : ideal-postcodes.co.uk](https://api.apis.guru/v2/specs/ideal-postcodes.co.uk/3.7.0/openapi.json) | — | 2 : NG PD |  | faible | C141 |
-| 2229 | jigsawstack | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2230 | parsera | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
-| 2231 | Peaka | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C141 |
-| 2232 | Pexels | IA | — | — | décl. PD 2 | 2 : MK PD |  | faible | C141 |
-| 2233 | Philips Hue | Autre | OAuth2 | — | décl. PD 3 | 2 : N8 PD |  | faible | C142 |
-| 2234 | piloterr | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
-| 2235 | rollbar | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
-| 2236 | serply | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
-| 2237 | Strale | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C142 |
-| 2238 | terraform | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C142 |
-| 2239 | the-odds-api | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C142 |
-| 2240 | tomtom | Autre | clé/jeton | [APIs.guru : tomtom.com:maps](https://api.apis.guru/v2/specs/tomtom.com/maps/1.0.0/openapi.json) | — | 2 : NG PD |  | faible | C142 |
-| 2241 | Tuya | Objets connectés | — | — | décl. PD 1 | 2 : MK PD |  | faible | C142 |
-| 2242 | Undetectable AI | IA | — | — | — | 2 : MK PD |  | faible | C142 |
-| 2243 | Perplexity AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C142 |
-| 2244 | bugbug | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C142 |
-| 2245 | capturekit | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
-| 2246 | Chatfly | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C142 |
-| 2247 | Confection | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C142 |
-| 2248 | csvbox | Développement, hébergement, supervision | Basic | — | décl. PD 2 | 2 : NG PD |  | faible | C143 |
-| 2249 | DocumentPro | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C143 |
-| 2250 | Genderize | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C143 |
-| 2251 | geokeo | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2252 | groqcloud | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2253 | NioLeads | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C143 |
-| 2254 | ocrspace | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2255 | ScrapeNinja | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C143 |
-| 2256 | SiteSpeakAI | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C143 |
-| 2257 | aivoov | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2258 | apexverify | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2259 | BippyBox | Objets connectés | — | — | — | 2 : MK PD |  | faible | C143 |
-| 2260 | Brave Search | Autre | clé/jeton | — | — | 2 : AP PD |  | faible | C143 |
-| 2261 | ChainAware.AI | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C143 |
-| 2262 | crawlbase | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
-| 2263 | e2b | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
-| 2264 | honeybadger | Développement, hébergement, supervision | Basic | — | — | 2 : NG PD |  | faible | C144 |
-| 2265 | IdentityCheck | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2266 | IP2Proxy | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2267 | ipstack | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
-| 2268 | Llama AI | IA | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2269 | mails.so | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2270 | Muna | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C144 |
-| 2271 | Needle | IA | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2272 | Orimon | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C144 |
-| 2273 | phrase | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C144 |
-| 2274 | Reverse Contact | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2275 | scrapingant | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
-| 2276 | Temi | Autre | — | — | décl. PD 1 | 2 : MK PD |  | faible | C144 |
-| 2277 | Verifi.Email | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
-| 2278 | Adobe Workfront | Développement, hébergement, supervision | OAuth2 | — | — | 2 : MK NG |  | faible | C145 |
-| 2279 | agentql | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2280 | agenty | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2281 | alchemy | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C145 |
-| 2282 | alpha-vantage | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2283 | ambient-weather | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2284 | API Labz | IA | — | — | — | 2 : MK PD |  | faible | C145 |
-| 2285 | api-bible | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2286 | api-sports | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2287 | apiflash | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2288 | apilio | Autre | Basic | — | — | 2 : NG PD |  | faible | C145 |
-| 2289 | apipie-ai | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
-| 2290 | appveyor | Développement, hébergement, supervision | clé/jeton | [APIs.guru : appveyor.com](https://api.apis.guru/v2/specs/appveyor.com/1.0.0/swagger.json) | — | 2 : NG PD |  | faible | C145 |
-| 2291 | Autocalls | Autre | clé/jeton | — | décl. AP 3 | 2 : AP PD |  | faible | C145 |
-| 2292 | Backblaze | Autre | personnalisée | — | décl. AP 1 | 2 : AP PD |  | faible | C145 |
-| 2293 | Backendless | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
-| 2294 | bart | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
-| 2295 | battle-net | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C146 |
-| 2296 | bookingmood | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
-| 2297 | Brand.dev | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
-| 2298 | Bumpups | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C146 |
-| 2299 | Camb.AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C146 |
-| 2300 | Canvas LMS | Formation, éducation | OAuth2 | — | — | 2 : MK NG |  | faible | C146 |
-| 2301 | census-bureau | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
-| 2302 | Cflow | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
-| 2303 | ChatSonic | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
-| 2304 | Chess.com | Autre | — | — | — | 2 : AP MK |  | faible | C146 |
-| 2305 | Cockpit | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C146 |
-| 2306 | coinranking | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
-| 2307 | college-football-data | Autre | clé/jeton | [APIs.guru : collegefootballdata.com](https://api.apis.guru/v2/specs/collegefootballdata.com/4.4.12/openapi.json) | — | 2 : NG PD |  | faible | C146 |
-| 2308 | configcat | Développement, hébergement, supervision | Basic | [APIs.guru : configcat.com](https://api.apis.guru/v2/specs/configcat.com/v1/openapi.json) | — | 2 : NG PD |  | faible | C147 |
-| 2309 | conveyor | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
-| 2310 | corrently | Autre | clé/jeton | [APIs.guru : corrently.io](https://api.apis.guru/v2/specs/corrently.io/2.0.0/openapi.json) | — | 2 : NG PD |  | faible | C147 |
-| 2311 | Cortex | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C147 |
-| 2312 | cronly | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
-| 2313 | dadata-ru | Autre | Basic | — | — | 2 : NG PD |  | faible | C147 |
-| 2314 | Denser.ai | IA | personnalisée | — | — | 2 : AP MK |  | faible | C147 |
-| 2315 | DeutschlandGPT | IA | — | — | — | 2 : MK PD |  | faible | C147 |
-| 2316 | digicert | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
-| 2317 | drchrono | Autre | OAuth2 | [APIs.guru : drchrono.com](https://api.apis.guru/v2/specs/drchrono.com/v4 (Hunt Valley)/openapi.json) | — | 2 : NG PD |  | faible | C147 |
-| 2318 | dungeon-fighter-online | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
-| 2319 | Echowin | IA | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C147 |
-| 2320 | enigma | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
-| 2321 | epic-games | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C147 |
-| 2322 | exist | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C147 |
-| 2323 | felt | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2324 | filescan | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2325 | financial-data | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2326 | Fingertip | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C148 |
-| 2327 | Fish Audio | IA | clé/jeton | — | — | 2 : MK NG |  | faible | C148 |
-| 2328 | fleetbase | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2329 | Freshping | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C148 |
-| 2330 | geocodio | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2331 | Gitea | Autre | OAuth2 | — | décl. AP 4 | 2 : AP PD |  | faible | C148 |
-| 2332 | globalping | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
-| 2333 | graphhopper | Autre | clé/jeton | [APIs.guru : graphhopper.com](https://api.apis.guru/v2/specs/graphhopper.com/1.0.0/openapi.json) | — | 2 : NG PD |  | faible | C148 |
-| 2334 | Greip | Autre | clé/jeton | — | décl. AP 5 | 2 : AP PD |  | faible | C148 |
-| 2335 | heap | Autre | deux étapes | — | — | 2 : NG PD |  | faible | C148 |
-| 2336 | here | Autre | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C148 |
-| 2337 | Humantic Ai | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C148 |
-| 2338 | huntress | Autre | Basic | — | — | 2 : NG PD |  | faible | C149 |
-| 2339 | hyperbrowser | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
-| 2340 | Hystruct | IA | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C149 |
-| 2341 | Instabase | IA | personnalisée | — | décl. AP 1 | 2 : AP MK |  | faible | C149 |
-| 2342 | InstaCharts | IA | OAuth2 | — | — | 2 : AP MK |  | faible | C149 |
-| 2343 | IPGeolocation.io | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C149 |
-| 2344 | Ko Bo Toolbox | Autre | clé/jeton | — | décl. N8 | 2 : N8 PD |  | faible | C149 |
-| 2345 | Levity | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C149 |
-| 2346 | LIFX | Objets connectés | — | — | — | 2 : MK PD |  | faible | C149 |
-| 2347 | LiveSession | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C149 |
-| 2348 | logo-dev | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
-| 2349 | LogSnag | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C149 |
-| 2350 | Loqate | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C149 |
-| 2351 | mailboxlayer | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
-| 2352 | Make | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C149 |
-| 2353 | Minimax | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C150 |
-| 2354 | Misp | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
-| 2355 | Monica Crm | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
-| 2356 | Murf AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C150 |
-| 2357 | mx-toolbox | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C150 |
-| 2358 | nele.ai | IA | — | — | — | 2 : MK PD |  | faible | C150 |
-| 2359 | nextdns | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C150 |
-| 2360 | Octave | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
-| 2361 | OneSimpleApi | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
-| 2362 | Open Thesaurus | Autre | — | — | — | 2 : N8 PD |  | faible | C150 |
-| 2363 | opencage | Autre | clé/jeton | [APIs.guru : opencagedata.com](https://api.apis.guru/v2/specs/opencagedata.com/1/swagger.json) | — | 2 : NG PD |  | faible | C150 |
-| 2364 | osu | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C150 |
-| 2365 | Oura | Autre | OAuth2 / clé/jeton | — | — | 2 : N8 NG |  | faible | C150 |
-| 2366 | PDF API Hub | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
-| 2367 | Peekalink | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
-| 2368 | Peliqan | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C151 |
-| 2369 | Personal AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C151 |
-| 2370 | Pod AI | IA | — | — | — | 2 : MK PD |  | faible | C151 |
-| 2371 | Post Bin | Autre | — | — | — | 2 : N8 PD |  | faible | C151 |
-| 2372 | Predis.ai | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C151 |
-| 2373 | Productify.ai | IA | — | — | — | 2 : MK PD |  | faible | C151 |
-| 2374 | PromptHub | Autre | clé/jeton | — | — | 2 : AP PD |  | faible | C151 |
-| 2375 | PromptLayer | IA | — | — | — | 2 : MK PD |  | faible | C151 |
-| 2376 | QuintaDB | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C151 |
-| 2377 | radar | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
-| 2378 | rapidapi | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
-| 2379 | rawg-video-games-database | Autre | clé/jeton | [APIs.guru : rawg.io](https://api.apis.guru/v2/specs/rawg.io/v1.0/openapi.json) | — | 2 : NG PD |  | faible | C151 |
-| 2380 | Recall.ai | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 2 : AP NG |  | faible | C151 |
-| 2381 | render | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
-| 2382 | Roe AI | IA | personnalisée | — | — | 2 : AP MK |  | faible | C151 |
-| 2383 | Rudderstack | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C152 |
-| 2384 | Rundeck | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2385 | Security Scorecard | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2386 | Setmore | IA | deux étapes | — | — | 2 : MK NG |  | faible | C152 |
-| 2387 | SmartThings | Objets connectés | — | — | — | 2 : MK PD |  | faible | C152 |
-| 2388 | Stability AI | IA | personnalisée | — | — | 2 : AP MK |  | faible | C152 |
-| 2389 | Storyblok | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2390 | Strapi | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2391 | tailscale | Développement, hébergement, supervision | clé/jeton / deux étapes | — | — | 2 : NG PD |  | faible | C152 |
-| 2392 | TextCortex AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C152 |
-| 2393 | The Hive | Autre | clé/jeton | — | décl. N8 | 2 : N8 PD |  | faible | C152 |
-| 2394 | Travis Ci | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2395 | Twake | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
-| 2396 | twelve-data | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C152 |
-| 2397 | Upload to URL | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C152 |
-| 2398 | Vadoo AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C153 |
-| 2399 | Vercel | Développement, hébergement, supervision | OAuth2 / clé/jeton / personnalisée | [APIs.guru : vercel.com](https://api.apis.guru/v2/specs/vercel.com/0.0.1/openapi.json) | — | 2 : AP NG |  | faible | C153 |
-| 2400 | VirusTotal | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C153 |
-| 2401 | watsonx.ai | IA | — | — | — | 2 : MK PD |  | faible | C153 |
-| 2402 | Wekan | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C153 |
-| 2403 | YouTrack | Développement, hébergement, supervision | personnalisée | — | décl. AP 2 | 2 : AP MK |  | faible | C153 |
-| 2404 | Zeplin | Autre | clé/jeton | — | décl. AP 2 | 2 : AP PD |  | faible | C153 |
-| 2405 | Indy | Comptabilité, trésorerie, dépenses | — | — | — | 1 : ZP | 2523 | très fort | sans API publique |
-| 2406 | API Entreprise | Administration, données publiques, entreprises | jeton (habilitation) | OpenAPI publiée | — | 0 : — |  | très fort | hors cible (administrations) |
-| 2407 | API Particulier | Administration, données publiques, entreprises | jeton (habilitation) | OpenAPI publiée | — | 0 : — |  | très fort | hors cible (administrations) |
-| 2408 | EBICS (banques françaises) | Banque, agrégation bancaire | certificats X.509 (protocole EBICS) | protocole XML, hors HTTP REST | — | 0 : — |  | très fort | hors modèle HTTP |
-| 2409 | Net-entreprises (DSN) | Administration, données publiques, entreprises | certificat / compte | — | — | 0 : — |  | très fort | hors modèle HTTP |
-| 2410 | ACD Groupe | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2411 | Alan | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2412 | Archipad | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2413 | Batappli | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2414 | Batiprix | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2415 | Doctolib | Santé | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2416 | Dougs | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2417 | Eurecia | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2418 | Extrabat | BTP, chantier, terrain | clé (sur demande) | — | — | 0 : — |  | très fort | sans API publique |
-| 2419 | Fygr | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2420 | Graneet | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2421 | HelloWork | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2422 | Henrri | Facturation, devis, facturation électronique | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2423 | Infogreffe | Administration, données publiques, entreprises | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2424 | Legalstart | Juridique | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2425 | Maiia | Santé | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2426 | Malt | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2427 | Mooncard | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2428 | Obat | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2429 | Onaya | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2430 | OpenPaye | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2431 | Planity | Agenda, rendez-vous, réservation | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2432 | Sage Batigest | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2433 | Tolteck | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2434 | WaveSoft | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | sans API publique |
-| 2435 | Zervant | Facturation, devis, facturation électronique | — | — | — | 0 : — |  | très fort | sans API publique |
+| 77 | Lucca | Paie, RH, temps, recrutement | — | [OpenAPI 2024-11-01](https://developers.luccasoftware.com/openapi-specs/lucca-api@2024-11-01.json) ✓ (Apache 2.0 ; 76 op. dont 1 propre ; 3 exclues) | webhooks | 1 : PD |  | très fort | C1 (lucca) |
+| 78 | Yousign | Signature électronique | — | [OpenAPI v3](https://developers.youtrust.com/openapi/public-api-v3.json) ✓ (162 op. ; 16 exclues) | X-Yousign-Signature-256 | 1 : MK |  | très fort | C1 (yousign) |
+| 79 | Dropcontact | CRM, ventes, prospection | clé/jeton | [OpenAPI](https://developer.dropcontact.com/openapi.json) ✓ (6 op.) | — | 5 : MK N8 NG PD ZP | 2116 | très fort | C1 (dropcontact) |
+| 80 | INSEE Sirene | Administration, données publiques, entreprises | clé (portail API INSEE) | [OpenAPI Sirene 3.11](https://api-apimanager.insee.fr/) ✓ (8 op.) | — | 0 : — |  | très fort | C1 (insee_sirene) |
+| 81 | API Recherche d'entreprises | Administration, données publiques, entreprises | aucune | [OpenAPI 3.0](https://recherche-entreprises.api.gouv.fr/openapi.json) ✓ (2 op., MIT) | — | 0 : — |  | très fort | C2 |
+| 82 | Géoplateforme IGN (géocodage de la Base adresse nationale) | Administration, données publiques, entreprises | aucune | [OpenAPI 3.1](https://data.geopf.fr/geocodage/openapi.yaml) ✓ (15 op., Licence ouverte 2.0) | — | 0 : — |  | très fort | C2 |
+| 83 | ADEME (DPE, entreprises RGE) | BTP, chantier, terrain | aucune | data-fair `api-docs.json` par jeu ✓ (RGE 14 op., DPE 12 op.) | — | 0 : — |  | très fort | C2 |
+| 84 | API Carto IGN (cadastre, urbanisme) | Administration, données publiques, entreprises | aucune | YAML par module ✓ (37 op.) | — | 0 : — |  | très fort | C2 |
+| 85 | API Géo (découpage administratif) | Administration, données publiques, entreprises | aucune | [Swagger 2.0](https://geo.api.gouv.fr/definition.yml) ✓ (13 op.) | — | 0 : — |  | très fort | C2 |
+| 86 | Jours fériés (calendrier.api.gouv.fr) | Administration, données publiques, entreprises | aucune | [OpenAPI 3.0](https://calendrier.api.gouv.fr/jours-feries/openapi.yml) ✓ (2 op.) | — | 0 : — |  | très fort | C2 |
+| 87 | Portails Opendatasoft publics (BODACC, BOAMP, BALO, annuaire de l'administration, open.urssaf.fr, data.economie.gouv.fr) | Administration, données publiques, entreprises | aucune (clé facultative) | Explore API v2 d'Opendatasoft ✓ (16 op., non recopiable) | — | 0 : — |  | très fort | C2 |
+| 88 | API Mon entreprise (URSSAF) | Administration, données publiques, entreprises | aucune | [OpenAPI 3.0](https://mon-entreprise.urssaf.fr/api/v1/openapi.json) ✓ (6 op.) | — | 0 : — |  | très fort | C2 |
+| 89 | API RNB (Référentiel national des bâtiments) | BTP, chantier, terrain | aucune (lecture) / jeton (écriture) | [OpenAPI 3.1](https://rnb-api.beta.gouv.fr/api/alpha/schema/) ✓ (29 op.) | — | 0 : — |  | très fort | C2 |
+| 90 | API Gels des avoirs (DG Trésor) | Administration, données publiques, entreprises | aucune | non vérifié (hôte non joignable) | — | 0 : — |  | très fort | C2 |
+| 91 | Sitadel (permis de construire, SDES) | BTP, chantier, terrain | aucune | non vérifié (aucune description trouvée) | — | 0 : — |  | très fort | C2 |
+| 92 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | catalogue Okapi (non vérifié) | — | 0 : — |  | très fort | C3 |
+| 93 | France Travail (ex-Pôle emploi) | Paie, RH, temps, recrutement | OAuth2 client_credentials | documentation par API (non vérifié) | — | 0 : — |  | très fort | C3 |
+| 94 | Météo-France | Administration, données publiques, entreprises | clé (portail) | Swagger par API ✓ (20 API publiques) | — | 0 : — |  | très fort | C3 |
+| 95 | Légifrance (DILA, PISTE) | Juridique | OAuth2 client_credentials (compte PISTE) | [Swagger 2.0](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json) ✓ (61 op., Licence ouverte 2.0) | — | 0 : — |  | très fort | C3 |
+| 96 | Judilibre (Cour de cassation, PISTE) | Juridique | OAuth2 client_credentials (compte PISTE) | [OpenAPI 3.0](https://raw.githubusercontent.com/Cour-de-cassation/judilibre-search/dev/public/JUDILIBRE-public.json) ✓ (8 op.) | — | 0 : — |  | très fort | C3 |
+| 97 | INSEE (Melodi, séries chronologiques, métadonnées) | Administration, données publiques, entreprises | clé (portail API INSEE) | descriptions du portail API INSEE | — | 0 : — |  | très fort | C3 |
+| 98 | La bonne alternance | Paie, RH, temps, recrutement | clé (compte) | [OpenAPI 3.1](https://api.apprentissage.beta.gouv.fr/api/swagger.json) ✓ (18 op., Etalab-2.0) | — | 0 : — |  | très fort | C3 |
+| 99 | BDNB (CSTB) | BTP, chantier, terrain | aucune / clé (compte) | non vérifié (portail Gravitee) | — | 0 : — |  | très fort | C3 |
+| 100 | Webstat (Banque de France) | Administration, données publiques, entreprises | clé (compte) | non vérifié | — | 0 : — |  | très fort | C3 |
+| 101 | INPI (Registre national des entreprises) | Administration, données publiques, entreprises | identifiant et mot de passe → jeton de session | documentation PDF seulement | — | 0 : — |  | très fort | C3 (connexion par identifiants : moyen nouveau) |
+| 102 | Plateformes agréées (norme AFNOR XP Z12-013) | Facturation, devis, facturation électronique | OAuth2 (selon la plateforme) | norme de décembre 2026 téléchargeable gratuitement sur le site de l'AFNOR ; fichiers associés (format non vérifié) | selon la plateforme | 0 : — |  | très fort | C4 |
+| 103 | Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | Swagger sur PISTE ; copie publique partielle (Factures, 22 op.) | — | 0 : — |  | très fort | C4 (en-tête du compte technique en plus du jeton OAuth : accord du CTO) |
+| 104 | Sellsy | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials | [OpenAPI v2](https://docs.sellsy.com/api/v2/dist/sellsy.v2.latest.yaml) ✓ (449 op. décrites) | — ; webhooks (NG) | 4 : MK NG PD ZP | 702 | très fort | C4 |
+| 105 | Axonaut | ERP, gestion commerciale | — | [OpenAPI 3.0](https://axonaut.com/api/v2/doc.json) ✓ (136 op.) | webhooks | 3 : MK PD ZP | 549 | très fort | C4 |
+| 106 | VosFactures | Facturation, devis, facturation électronique | — | — | webhooks | 2 : MK PD |  | très fort | C4 |
+| 107 | Evoliz | Facturation, devis, facturation électronique | — | à confirmer | à vérifier | 1 : ZP | 1186 | très fort | C4 |
+| 108 | Abby | Facturation, devis, facturation électronique | — | à vérifier | — | 1 : MK |  | très fort | C4 |
+| 109 | Tiime | Comptabilité, trésorerie, dépenses | — | à vérifier | à vérifier | 1 : MK |  | très fort | C4 |
+| 110 | Docoon | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
+| 111 | Esker | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
+| 112 | Generix (Invoice Services) | Facturation, devis, facturation électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
+| 113 | Iopole | Facturation, devis, facturation électronique | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C4 |
+| 114 | iPaidThat | Comptabilité, trésorerie, dépenses | à vérifier | à vérifier | — | 0 : — |  | très fort | C4 |
+| 115 | Libeo | Facturation, devis, facturation électronique | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C4 |
+| 116 | Silae | Paie, RH, temps, recrutement | OAuth2 | à confirmer | — | 0 : — |  | très fort | C5 |
+| 117 | Factorial | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | [OpenAPI 3.1](https://api.factorialhr.com/oas) ✓ (615 op.) | webhooks | 3 : MK NG ZP | 1937 | très fort | C5 |
+| 118 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | à confirmer | webhooks | 0 : — |  | très fort | C5 |
+| 119 | Combo (ex-Snapshift) | Paie, RH, temps, recrutement | clé | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
+| 120 | Edenred (Ticket Restaurant) | Paie, RH, temps, recrutement | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
+| 121 | Expensya | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
+| 122 | N2F | Comptabilité, trésorerie, dépenses | clé | à vérifier | — | 0 : — |  | très fort | C5 |
+| 123 | Skello | Paie, RH, temps, recrutement | clé | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
+| 124 | Swile | Paie, RH, temps, recrutement | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 |
+| 125 | URSSAF (API Tierce déclaration, API Tiers de prestation) | Administration, données publiques, entreprises | OAuth2 client_credentials | Swagger sur le portail (non vérifié) ; copies publiques partielles (Pajemploi 12 op., Tiers de prestation 3 op.) | — | 0 : — |  | très fort | C5 |
+| 126 | API DSN (net-entreprises, MSA) | Administration, données publiques, entreprises | identifiants du déclarant ou du concentrateur → jeton DSNLogin | guide PDF v6.9 (pas de description lisible par machine) | — | 0 : — |  | très fort | C5 (plan propre) |
+| 127 | API DPAE (URSSAF) | Administration, données publiques, entreprises | identifiants du déclarant → jeton (modèle de l'API DSN) | Swagger sur le portail URSSAF (non vérifié) | — | 0 : — |  | très fort | C5 (plan propre) |
+| 128 | Taleez | Paie, RH, temps, recrutement | clé composée (clé publique et clé secrète) | [OpenAPI 3.1](https://api.taleez.com/openapi.json) ✓ (41 op.) | à vérifier | 0 : — |  | très fort | C5 |
+| 129 | HelloAsso | Paiement, encaissement | — | Swagger publié (à confirmer) | notifications | 2 : MK ZP | 717 | très fort | C6 |
+| 130 | SumUp | Paiement, encaissement | — | [OpenAPI 3.0.3](https://developer.sumup.com/openapi.json) ✓ (48 op., Apache 2.0) | webhooks | 1 : PD |  | très fort | C6 |
+| 131 | Bridge (Bankin') | Banque, agrégation bancaire | — | blocs OpenAPI 3.1 de la référence readme.io ✓ (44 op.) | webhooks signés | 1 : PD |  | très fort | C6 |
+| 132 | Mangopay | Paiement, encaissement | — | à confirmer | notifications (GET sans signature) | 1 : MK |  | très fort | C6 |
+| 133 | Spendesk | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | webhooks | 1 : NG |  | très fort | C6 |
+| 134 | Alma | Paiement, encaissement | clé | à confirmer | webhooks | 0 : — |  | très fort | C6 |
+| 135 | Fintecture | Paiement, encaissement | OAuth2 client_credentials + signature HTTP | à confirmer | webhooks signés | 0 : — |  | très fort | C6 |
+| 136 | HiPay | Paiement, encaissement | Basic | à confirmer | notifications signées (SHA) | 0 : — |  | très fort | C6 |
+| 137 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | à confirmer | notifications | 0 : — |  | très fort | C6 |
+| 138 | Lyra / PayZen / Systempay | Paiement, encaissement | Basic | à confirmer | IPN signée (HMAC-SHA256) | 0 : — |  | très fort | C6 |
+| 139 | PayPlug | Paiement, encaissement | clé (Bearer) | à confirmer | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | C6 |
+| 140 | Powens (Budget Insight) | Banque, agrégation bancaire | jeton | à confirmer | webhooks | 0 : — |  | très fort | C6 |
+| 141 | Shine | Banque, agrégation bancaire | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
+| 142 | Stancer | Paiement, encaissement | clé (Basic) | à confirmer | à vérifier | 0 : — |  | très fort | C6 |
+| 143 | Swan | Banque, agrégation bancaire | OAuth2 (client_credentials et utilisateur) | GraphQL (schéma par introspection) | webhooks | 0 : — |  | très fort | C6 |
+| 144 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials | à confirmer | webhooks signés | 0 : — |  | très fort | C6 |
+| 145 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
+| 146 | Monext (Payline) | Paiement, encaissement | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
+| 147 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
+| 148 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
+| 149 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C7 (écrit à la main, plan propre) |
+| 150 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C7 (portail inaccessible ; Sage 50 et 100 sans API publique) |
+| 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C7 (écrit à la main : aucune description) |
+| 152 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI par groupe de ressources (684 groupes, ≈ 2 370 chemins) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C7 (plus de 3 000 opérations : périmètre [scope]) |
+| 153 | Dolibarr | ERP, gestion commerciale | — | Swagger intégré à chaque instance (/api/index.php/explorer) | déclencheurs (modules) | 2 : MK PD |  | très fort | C7 |
+| 154 | Fieldwire | BTP, chantier, terrain | — | à confirmer | webhooks | 1 : MK |  | très fort | C7 |
+| 155 | Divalto | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | C7 |
+| 156 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | à confirmer | — | 0 : — |  | très fort | C7 |
+| 157 | Finalcad | BTP, chantier, terrain | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
+| 158 | PlanRadar | BTP, chantier, terrain | clé | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 |
+| 159 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | — | 0 : — |  | très fort | C7 |
+| 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | à vérifier | — | 0 : — |  | très fort | C7 |
+| 161 | Archireport | BTP, chantier, terrain | à vérifier | non vérifié (documentation non trouvée) | à vérifier | 0 : — |  | très fort | C7 |
+| 162 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials | OpenAPI publiée (à confirmer) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C7 bis |
+| 163 | Weezevent | Événements, webinaires, billetterie | — | à confirmer | webhooks | 1 : ZP | 1322 | très fort | C7 bis |
+| 164 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API (à confirmer) | — | 1 : MK |  | très fort | C7 bis |
+| 165 | PrestaShop | Commerce en ligne, caisse, places de marché | — | webservice XML (pas d'OpenAPI) | modules | 1 : MK |  | très fort | C7 bis |
+| 166 | WiziShop | Commerce en ligne, caisse, places de marché | — | à vérifier | — | 1 : MK |  | très fort | C7 bis |
+| 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 bis |
+| 168 | Boxtal | Transport, expédition, flotte | OAuth2 / clé | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
+| 169 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
+| 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
+| 171 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | SOAP et REST (à confirmer) | — | 0 : — |  | très fort | C7 bis |
+| 172 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | à vérifier | — | 0 : — |  | très fort | C7 bis |
+| 173 | Chronopost | Transport, expédition, flotte | compte (webservice) | SOAP | — | 0 : — |  | très fort | C7 bis |
+| 174 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 bis |
+| 175 | Zelty | Commerce en ligne, caisse, places de marché | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 bis |
+| 176 | Zenchef | Agenda, rendez-vous, réservation | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 bis |
+| 177 | Ringover | Téléphonie, SMS, centre d'appels | clé/jeton | OpenAPI (à confirmer) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C7 ter |
+| 178 | Pappers | Administration, données publiques, entreprises | — | à confirmer | — | 2 : MK ZP | 2728 | très fort | C7 ter |
+| 179 | Sarbacane | Marketing, e-mailing, SMS | — | à confirmer | webhooks | 1 : ZP | 1644 | très fort | C7 ter |
+| 180 | Plezi | Marketing, e-mailing, SMS | — | à vérifier | webhooks | 1 : ZP | 1855 | très fort | C7 ter |
+| 181 | Diabolocom | Téléphonie, SMS, centre d'appels | — | à vérifier | webhooks | 1 : MK |  | très fort | C7 ter |
+| 182 | Societe.com | Administration, données publiques, entreprises | — | à vérifier | — | 1 : MK |  | très fort | C7 ter |
+| 183 | Didomi | Marketing, e-mailing, SMS | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 ter |
+| 184 | Docage | Signature électronique | clé | à confirmer | webhooks | 0 : — |  | très fort | C7 ter |
+| 185 | iAdvize | Support client | OAuth2 | GraphQL et REST (à confirmer) | webhooks | 0 : — |  | très fort | C7 ter |
+| 186 | Lex Persona | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 ter |
+| 187 | Oodrive Sign | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 ter |
+| 188 | Universign | Signature électronique | Basic / jeton | à confirmer | webhooks | 0 : — |  | très fort | C7 ter |
+| 189 | Axeptio | Marketing, e-mailing, SMS | à vérifier | à vérifier | webhooks | 0 : — |  | très fort | C7 ter |
+| 190 | Contralia (Docapost) | Signature électronique | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C7 ter |
+| 191 | Kaspr | CRM, ventes, prospection | clé | à vérifier | — | 0 : — |  | très fort | C7 ter |
+| 192 | IONOS | Développement, hébergement, supervision | — | OpenAPI (à confirmer) | — | 1 : MK |  | très fort | C7 quater |
+| 193 | Gandi | Développement, hébergement, supervision | jeton (PAT) | OpenAPI publiée | webhooks | 0 : — |  | très fort | C7 quater |
+| 194 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI (à confirmer) | — | 0 : — |  | très fort | C7 quater |
+| 195 | OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | schémas JSON (v1) et OpenAPI (v2) | — | 0 : — |  | très fort | C7 quater |
+| 196 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | OpenAPI publiée par produit | — | 0 : — |  | très fort | C7 quater |
+| 197 | Telegram | Messagerie, chat, visio | clé/jeton | [APIs.guru : telegram.org](https://api.apis.guru/v2/specs/telegram.org/5.0.0/openapi.json) | jeton partagé (secret_token) | 6 : AP MK N8 NG PD ZP | 57 | fort | C8 |
+| 198 | Airtable | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | par base (métadonnées) | X-Airtable-Content-MAC (hmac-sha256=) | 6 : AP MK N8 NG PD ZP | 28 | fort | C8 |
+| 199 | Mailchimp | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | à confirmer | sans signature (secret dans l'adresse) | 6 : AP MK N8 NG PD ZP | 19 | fort | C8 |
+| 200 | Trello | Projets, tâches, temps | Basic / OAuth1 / clé/jeton | [swagger](https://developer.atlassian.com/cloud/trello/swagger.v3.json) | X-Trello-Webhook (HMAC-SHA1 corps + adresse) | 6 : AP MK N8 NG PD ZP | 29 | fort | C8 |
+| 201 | ClickUp | Projets, tâches, temps | OAuth2 / clé/jeton | [APIs.guru : clickup.com](https://api.apis.guru/v2/specs/clickup.com/1.0.0/openapi.json) | décl. N8, AP 30, PD 7 | 6 : AP MK N8 NG PD ZP | 45 | fort | C8 |
+| 202 | Discord | Messagerie, chat, visio | OAuth2 / clé/jeton | — | Ed25519 (interactions) | 6 : AP MK N8 NG PD ZP | 55 | fort | C8 |
+| 203 | QuickBooks | Comptabilité, trésorerie, dépenses | OAuth2 | — | intuit-signature (HMAC-SHA256 Base64) | 6 : AP MK N8 NG PD ZP | 59 | fort | C8 (intuit) |
+| 204 | Calendly | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | à confirmer | Calendly-Webhook-Signature (t=, v1=) | 6 : AP MK N8 NG PD ZP | 25 | fort | C8 |
+| 205 | Typeform | Formulaires, sondages | OAuth2 / clé/jeton | — | Typeform-Signature (sha256= Base64) | 6 : AP MK N8 NG PD ZP | 27 | fort | C8 |
+| 206 | Asana | Projets, tâches, temps | OAuth2 / clé/jeton | [Asana/openapi](https://github.com/Asana/openapi) | X-Hook-Secret (poignée de main) + X-Hook-Signature | 6 : AP MK N8 NG PD ZP | 36 | fort | C8 |
+| 207 | monday.com | Projets, tâches, temps | OAuth2 / clé/jeton | GraphQL (introspection) | décl. AP 2, PD 10 | 6 : AP MK N8 NG PD ZP | 34 | fort | C8 |
+| 208 | Zoom | Messagerie, chat, visio | OAuth2 / OAuth2 client_credentials / clé/jeton | [APIs.guru : zoom.us](https://api.apis.guru/v2/specs/zoom.us/2.0.0/openapi.json) | x-zm-signature (v0) + défi endpoint.url_validation | 6 : AP MK N8 NG PD ZP | 43 | fort | C8 |
+| 209 | Todoist | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. AP 1, PD 8 | 6 : AP MK N8 NG PD ZP | 77 | fort | C8 |
+| 210 | Webflow | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : webflow.com](https://api.apis.guru/v2/specs/webflow.com/2023-03-01T164537Z/openapi.json) | décl. N8, AP 1, PD 8 | 6 : AP MK N8 NG PD ZP | 35 | fort | C8 |
+| 211 | ActiveCampaign | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | décl. N8, AP 13, PD 18 | 6 : AP MK N8 NG PD ZP | 46 | fort | C8 |
+| 212 | Jotform | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 32 | fort | C8 |
+| 213 | LinkedIn | Réseaux sociaux, publicité | OAuth2 | — | décl. PD 1 | 6 : AP MK N8 NG PD ZP | 114 | fort | C9 |
+| 214 | Twilio | Téléphonie, SMS, centre d'appels | Basic / clé/jeton | [twilio-oai](https://github.com/twilio/twilio-oai) | X-Twilio-Signature (HMAC-SHA1 Base64 adresse + paramètres) | 6 : AP MK N8 NG PD ZP | 70 | fort | C9 |
+| 215 | Zendesk | Support client | Basic / OAuth2 / clé/jeton / personnalisée | [oas.yaml](https://developer.zendesk.com/zendesk/oas.yaml) | X-Zendesk-Webhook-Signature (Base64, horodaté) | 6 : AP MK N8 NG PD ZP | 90 | fort | C9 |
+| 216 | Acuity Scheduling | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | — | décl. N8, AP 2, PD 3 | 6 : AP MK N8 NG PD ZP | 66 | fort | C9 |
+| 217 | MailerLite | Marketing, e-mailing, SMS | clé/jeton | — | décl. N8, AP 4, PD 3 | 6 : AP MK N8 NG PD ZP | 62 | fort | C9 |
+| 218 | WooCommerce | Commerce en ligne, caisse, places de marché | Basic / clé/jeton / personnalisée | — | X-WC-Webhook-Signature (Base64) | 6 : AP MK N8 NG PD ZP | 85 | fort | C9 |
+| 219 | Zoho CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 3, PD 9 | 6 : AP MK N8 NG PD ZP | 75 | fort | C9 (zoho) |
+| 220 | Freshdesk | Support client | Basic / clé/jeton / personnalisée | — | décl. PD 4 | 6 : AP MK N8 NG PD ZP | 181 | fort | C9 |
+| 221 | Zoho Books | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 4 | 5 : AP MK NG PD ZP | 244 | fort | C9 (zoho) |
+| 222 | Zoho Mail | Messagerie, chat, visio | OAuth2 | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 178 | fort | C9 (zoho) |
+| 223 | Zoho Desk | Support client | OAuth2 | — | décl. PD 12 | 5 : AP MK NG PD ZP | 320 | fort | C9 (zoho) |
+| 224 | Zoho Invoice | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 398 | fort | C9 (zoho) |
+| 225 | Zoho Campaigns | Marketing, e-mailing, SMS | OAuth2 | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 272 | fort | C9 (zoho) |
+| 226 | Zoho Calendar | Agenda, rendez-vous, réservation | — | — | décl. PD 2 | 4 : MK NG PD ZP | 563 | fort | C9 (zoho) |
+| 227 | Zoho Recruit | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 4 : MK NG PD ZP | 632 | fort | C9 (zoho) |
+| 228 | Zoho Inventory | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 4 : MK NG PD ZP | 866 | fort | C9 (zoho) |
+| 229 | Zoho People | Paie, RH, temps, recrutement | — | — | — | 4 : MK NG PD ZP | 1259 | fort | C9 (zoho) |
+| 230 | Zoho Forms | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 175 | moyen | C9 (zoho) |
+| 231 | Zoho Sheet | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 293 | moyen | C9 (zoho) |
+| 232 | Zoho Bookings | Agenda, rendez-vous, réservation | OAuth2 | — | — | 3 : AP PD ZP | 394 | moyen | C9 (zoho) |
+| 233 | Zoho Sign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 511 | moyen | C9 (zoho) |
+| 234 | Zoho Cliq | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 542 | moyen | C9 (zoho) |
+| 235 | Zoho WorkDrive | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 685 | moyen | C9 (zoho) |
+| 236 | Zoho Projects | Projets, tâches, temps | — | — | décl. PD 6 | 3 : MK PD ZP | 783 | moyen | C9 (zoho) |
+| 237 | Zoho Analytics | Analytique, BI | — | — | — | 3 : MK PD ZP | 1013 | moyen | C9 (zoho) |
+| 238 | Zoho Notebook | Fichiers, documents, GED | — | — | décl. PD 3 | 3 : MK PD ZP | 2085 | moyen | C9 (zoho) |
+| 239 | Zoho Survey | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1021 | moyen | C9 (zoho) |
+| 240 | Zoho Meeting | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 1898 | moyen | C9 (zoho) |
+| 241 | Zoho Writer | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2548 | moyen | C9 (zoho) |
+| 242 | zoho-bigin | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : NG PD |  | moyen | C9 (zoho) |
+| 243 | Zoho SalesIQ | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C9 (zoho) |
+| 244 | Zoho Creator | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 497 | faible | C9 (zoho) |
+| 245 | Linear | Projets, tâches, temps | OAuth2 / clé/jeton | GraphQL (introspection) | Linear-Signature (HMAC-SHA256 hex) | 6 : AP MK N8 NG PD ZP | 144 | fort | C10 |
+| 246 | Intercom | Support client | OAuth2 / clé/jeton / personnalisée | [Intercom-OpenAPI](https://github.com/intercom/Intercom-OpenAPI) | X-Hub-Signature (sha1=) | 6 : AP MK N8 NG PD ZP | 115 | fort | C10 |
+| 247 | BambooHR | Paie, RH, temps, recrutement | Basic / OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 236 | fort | C10 |
+| 248 | SendGrid | Marketing, e-mailing, SMS | clé/jeton / personnalisée | [sendgrid-oai](https://github.com/twilio/sendgrid-oai) | ECDSA P-256 (vérification absente de lyxal_crypto) | 6 : AP MK N8 NG PD ZP | 174 | fort | C10 |
+| 249 | SurveyMonkey | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. N8, AP 1, PD 3 | 6 : AP MK N8 NG PD ZP | 162 | fort | C10 |
+| 250 | Harvest | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. PD 2 | 6 : AP MK N8 NG PD ZP | 312 | fort | C10 |
+| 251 | Box | Fichiers, documents, GED | OAuth2 | [box-openapi](https://github.com/box/box-openapi) | deux clés HMAC-SHA256 (primaire, secondaire) | 6 : AP MK N8 NG PD ZP | 245 | fort | C10 |
+| 252 | Mailgun | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | HMAC-SHA256 (horodatage + jeton dans le corps) | 6 : AP MK N8 NG PD ZP | 261 | fort | C10 |
+| 253 | Chargebee | Comptabilité, trésorerie, dépenses | Basic / clé/jeton / personnalisée | — | décl. N8, AP 8, PD 20 | 6 : AP MK N8 NG PD ZP | 223 | fort | C10 |
+| 254 | Bitly | Réseaux sociaux, publicité | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 234 | fort | C10 |
+| 255 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | C10 |
+| 256 | Lemlist | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | C10 |
+| 257 | Copper | CRM, ventes, prospection | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 11, PD 3 | 6 : AP MK N8 NG PD ZP | 277 | fort | C10 |
+| 258 | Mailjet | Marketing, e-mailing, SMS | Basic / clé/jeton | — | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | C10 |
+| 259 | Databricks | Analytique, BI | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. N8 | 6 : AP MK N8 NG PD ZP | 739 | fort | C10 |
+| 260 | Freshservice | Support client | Basic / clé/jeton / personnalisée | — | décl. AP 8, PD 4 | 6 : AP MK N8 NG PD ZP | 503 | fort | C11 |
+| 261 | PostHog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 537 | fort | C11 |
+| 262 | Hunter | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 765 | fort | C11 |
+| 263 | Mattermost | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. PD 1 | 6 : AP MK N8 NG PD ZP | 825 | fort | C11 |
+| 264 | Okta | Identité, sécurité | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. AP 1, PD 1 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 946 | fort | C11 |
+| 265 | Baserow | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. AP 7, PD 1 | 6 : AP MK N8 NG PD ZP | 1023 | fort | C11 |
+| 266 | Discourse | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 5, PD 3 | 6 : AP MK N8 NG PD ZP | 1177 | fort | C11 |
+| 267 | Grist | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 1480 | fort | C11 |
+| 268 | Figma | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. N8, AP 5, PD 1 | 6 : AP MK N8 NG PD ZP | 1643 | fort | C11 |
+| 269 | Pipedrive | CRM, ventes, prospection | OAuth2 / clé/jeton | [openapi](https://developers.pipedrive.com/docs/api/v1) | Basic sur l'adresse | 5 : AP N8 NG PD ZP | 47 | fort | C11 |
+| 270 | NocoDB | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2292 | fort | C11 |
+| 271 | Tally | Formulaires, sondages | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 63 | fort | C11 |
+| 272 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | C11 (salesforce) |
+| 273 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) | signature (à confirmer) | 5 : AP MK NG PD ZP | 64 | fort | C11 |
+| 274 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. AP 1, PD 1 ; webhooks (NG) | 5 : AP MK NG PD ZP | 76 | fort | C11 |
+| 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
+| 276 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 6, PD 5 | 5 : AP MK NG PD ZP | 103 | fort | C12 |
+| 277 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | C12 |
+| 278 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | C12 |
+| 279 | Constant Contact | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 5 : AP MK NG PD ZP | 98 | fort | C12 |
+| 280 | WordPress | Sites web, CMS | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 5 : AP MK N8 NG ZP | 111 | fort | C12 |
+| 281 | Netlify | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : netlify.com](https://api.apis.guru/v2/specs/netlify.com/2.15.0/swagger.json) | décl. N8, AP 4, PD 4 | 5 : AP MK N8 PD ZP | 95 | fort | C12 |
+| 282 | Eventbrite | Événements, webinaires, billetterie | OAuth2 / clé/jeton | — | décl. N8, PD 7 | 5 : MK N8 NG PD ZP | 113 | fort | C12 |
+| 283 | RingCentral | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. AP 3, PD 10 | 5 : AP MK NG PD ZP | 123 | fort | C12 |
+| 284 | PDF.co | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 148 | fort | C12 |
+| 285 | beehiiv | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4 | 5 : AP MK NG PD ZP | 130 | fort | C12 |
+| 286 | Cal.com | Agenda, rendez-vous, réservation | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 ; webhooks (NG) | 5 : AP MK NG PD ZP | 145 | fort | C12 |
+| 287 | TickTick | Projets, tâches, temps | OAuth2 | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 143 | fort | C12 |
+| 288 | Attio | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 5, PD 10 ; webhooks (NG) | 5 : AP MK NG PD ZP | 167 | fort | C12 |
+| 289 | Wufoo | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 2, PD 1 | 5 : AP MK N8 PD ZP | 154 | fort | C12 |
+| 290 | Clockify | Projets, tâches, temps | clé/jeton | — | décl. N8, AP 3 | 5 : AP MK N8 PD ZP | 246 | fort | C13 |
+| 291 | Apify | Analytique, BI | clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 5 : AP MK NG PD ZP | 270 | fort | C13 |
+| 292 | PayPal | Paiement, encaissement | OAuth2 / clé/jeton | — | vérification par l'API ou certificat (à étudier) | 5 : MK N8 NG PD ZP | 169 | fort | C13 |
+| 293 | GetResponse | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, PD 4 | 5 : AP MK N8 PD ZP | 217 | fort | C13 |
+| 294 | Gumroad | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. N8, PD 4 | 5 : MK N8 NG PD ZP | 195 | fort | C13 |
+| 295 | Formstack | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. N8, AP 2, PD 2 | 5 : AP MK N8 PD ZP | 214 | fort | C13 |
+| 296 | EmailOctopus | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 5, PD 3 | 5 : AP MK NG PD ZP | 216 | fort | C13 |
+| 297 | Help Scout | Support client | OAuth2 | — | décl. N8, AP 4, PD 7 | 5 : AP MK N8 PD ZP | 289 | fort | C13 |
+| 298 | Vimeo | Messagerie, chat, visio | Basic / OAuth2 | [APIs.guru : vimeo.com](https://api.apis.guru/v2/specs/vimeo.com/3.4/openapi.json) | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 251 | fort | C13 |
+| 299 | Streak | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 11, PD 11 ; webhooks (NG) | 5 : AP MK NG PD ZP | 271 | fort | C13 |
+| 300 | SignNow | Signature électronique | OAuth2 / personnalisée | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 257 | fort | C13 |
+| 301 | CloudConvert | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 309 | fort | C13 |
+| 302 | Omnisend | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 5 : AP MK NG PD ZP | 319 | fort | C13 |
+| 303 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | C13 |
+| 304 | VideoAsk | Formulaires, sondages | OAuth2 | — | décl. AP 4, PD 3 ; webhooks (NG) | 5 : AP MK NG PD ZP | 315 | fort | C13 |
+| 305 | Teamwork | Projets, tâches, temps | OAuth2 / personnalisée | — | décl. AP 7, PD 5 | 5 : AP MK NG PD ZP | 359 | fort | C14 |
+| 306 | NetSuite | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes / jeton (TBA) / personnalisée | — | — | 5 : AP MK NG PD ZP | 356 | fort | C14 |
+| 307 | BigCommerce | Commerce en ligne, caisse, places de marché | OAuth2 / personnalisée | — | décl. AP 11, PD 3 | 5 : AP MK NG PD ZP | 383 | fort | C14 |
+| 308 | YouCanBookMe | CRM, ventes, prospection | Basic / aucune / clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 334 | fort | C14 |
+| 309 | Resend | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 384 | fort | C14 |
+| 310 | PDFMonkey | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 367 | fort | C14 |
+| 311 | Demio | Événements, webinaires, billetterie | Basic / clé/jeton | — | décl. PD 1 | 5 : MK N8 NG PD ZP | 375 | fort | C14 |
+| 312 | Aircall | Téléphonie, SMS, centre d'appels | Basic / OAuth2 | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 402 | fort | C14 |
+| 313 | Wrike | Projets, tâches, temps | OAuth2 | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 453 | fort | C14 |
+| 314 | Canva | Fichiers, documents, GED | OAuth2 / clé/jeton | — | — | 5 : AP MK NG PD ZP | 413 | fort | C14 |
+| 315 | Ashby | Paie, RH, temps, recrutement | Basic / personnalisée | — | — | 5 : AP MK NG PD ZP | 478 | fort | C14 |
+| 316 | ZeroBounce | Marketing, e-mailing, SMS | clé/jeton | — | — | 5 : AP MK NG PD ZP | 467 | fort | C14 |
+| 317 | Productboard | Projets, tâches, temps | OAuth2 / clé/jeton | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 489 | fort | C14 |
+| 318 | Cloudinary | Fichiers, documents, GED | Basic / personnalisée | — | décl. AP 2 | 5 : AP MK NG PD ZP | 526 | fort | C14 |
+| 319 | Gorgias | Commerce en ligne, caisse, places de marché | Basic / OAuth2 / personnalisée | — | décl. PD 6 | 5 : AP MK NG PD ZP | 744 | fort | C14 |
+| 320 | Telnyx | Téléphonie, SMS, centre d'appels | clé/jeton | [APIs.guru : telnyx.com](https://api.apis.guru/v2/specs/telnyx.com/2.0.0/openapi.json) | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 593 | fort | C15 |
+| 321 | Parseur | Fichiers, documents, GED | clé/jeton | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 508 | fort | C15 |
+| 322 | Zendesk Sell | CRM, ventes, prospection | OAuth2 / personnalisée | — | décl. AP 8, PD 3 | 5 : AP MK NG PD ZP | 566 | fort | C15 |
+| 323 | Gong | Messagerie, chat, visio | Basic / OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 5 : MK N8 NG PD ZP | 622 | fort | C15 |
+| 324 | Affinity | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8 ; webhooks (NG) | 5 : MK N8 NG PD ZP | 558 | fort | C15 |
+| 325 | Sendy | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | — | 5 : AP MK N8 PD ZP | 623 | fort | C15 |
+| 326 | Missive | CRM, ventes, prospection | clé/jeton | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 662 | fort | C15 |
+| 327 | Crisp | Support client | Basic / personnalisée | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 647 | fort | C15 |
+| 328 | Agile CRM | CRM, ventes, prospection | Basic / clé/jeton | — | décl. PD 3 | 5 : MK N8 NG PD ZP | 799 | fort | C15 |
+| 329 | NeverBounce | CRM, ventes, prospection | clé/jeton | — | — | 5 : AP MK NG PD ZP | 609 | fort | C15 |
+| 330 | FreeAgent | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 645 | fort | C15 |
+| 331 | Invoice Ninja | Comptabilité, trésorerie, dépenses | clé/jeton / personnalisée | — | décl. N8 | 5 : AP MK N8 PD ZP | 611 | fort | C15 |
+| 332 | Beamer | Projets, tâches, temps | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 665 | fort | C15 |
+| 333 | Wistia | Messagerie, chat, visio | clé/jeton | — | décl. AP 2, PD 4 | 5 : AP MK NG PD ZP | 688 | fort | C15 |
+| 334 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | C15 |
+| 335 | Mautic | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 4, PD 3 | 5 : AP MK N8 PD ZP | 886 | fort | C16 |
+| 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | C16 |
+| 337 | Canny | Support client | clé/jeton | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 1001 | fort | C16 |
+| 338 | Tapfiliate | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 5 : AP MK N8 PD ZP | 1082 | fort | C16 |
+| 339 | Readwise | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 1076 | fort | C16 |
+| 340 | Kustomer | Support client | clé/jeton | — | décl. PD 5 | 5 : AP MK NG PD ZP | 1315 | fort | C16 |
+| 341 | Mixpanel | Réseaux sociaux, publicité | Basic / clé/jeton | — | — | 5 : AP MK NG PD ZP | 1135 | fort | C16 |
+| 342 | PhantomBuster | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK N8 PD ZP | 1170 | fort | C16 |
+| 343 | ServiceNow | Projets, tâches, temps | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes / personnalisée | — | décl. AP 3 | 5 : AP MK N8 NG ZP | 1141 | fort | C16 |
+| 344 | Onfleet | Projets, tâches, temps | clé/jeton | — | décl. N8, AP 18, PD 14 | 5 : AP MK N8 PD ZP | 1222 | fort | C16 |
+| 345 | Datadog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. PD 1 | 5 : AP MK NG PD ZP | 1467 | fort | C16 |
+| 346 | Tableau | Analytique, BI | deux étapes / personnalisée | — | décl. AP 9, PD 2 | 5 : AP MK NG PD ZP | 1298 | fort | C16 |
+| 347 | Salesloft | CRM, ventes, prospection | OAuth2 / clé/jeton | [APIs.guru : salesloft.com](https://api.apis.guru/v2/specs/salesloft.com/v2/openapi.json) | décl. PD 3 | 5 : AP MK NG PD ZP | 1424 | fort | C16 |
+| 348 | Elastic Email | Messagerie, chat, visio | clé/jeton | — | décl. PD 4 | 5 : AP MK NG PD ZP | 1873 | fort | C16 |
+| 349 | Everhour | Projets, tâches, temps | clé/jeton | — | décl. PD 3 | 5 : AP MK NG PD ZP | 1709 | fort | C16 |
+| 350 | Clearout | CRM, ventes, prospection | clé/jeton / personnalisée | — | — | 5 : AP MK NG PD ZP | 2002 | fort | C17 |
+| 351 | Vero | Messagerie, chat, visio | clé/jeton | — | décl. AP 11 | 5 : AP MK N8 PD ZP | 2067 | fort | C17 |
+| 352 | Sage Intacct | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes | — | décl. AP 5 | 5 : AP MK NG PD ZP | 2544 | fort | C17 |
+| 353 | Gravity Forms | Formulaires, sondages | personnalisée | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 33 | fort | C17 |
+| 354 | Square | Paiement, encaissement | OAuth2 | [APIs.guru : squareup.com](https://api.apis.guru/v2/specs/squareup.com/2.0/openapi.json) | HMAC-SHA256 (adresse + corps) | 4 : AP MK PD ZP | 74 | fort | C17 |
+| 355 | Manychat | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 4 : AP MK PD ZP | 94 | fort | C17 |
+| 356 | Circle | CRM, ventes, prospection | clé/jeton | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 97 | fort | C17 |
+| 357 | Supabase | Fichiers, documents, GED | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 2 | 5 : AP MK N8 NG PD |  | fort | C17 |
+| 358 | Close | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 | 4 : AP NG PD ZP | 105 | fort | C17 |
+| 359 | Postmark | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : postmarkapp.com:account](https://api.apis.guru/v2/specs/postmarkapp.com/account/0.9.0/swagger.json) | décl. N8, PD 4 | 5 : AP MK N8 NG PD |  | fort | C17 |
+| 360 | CallRail | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 118 | fort | C17 |
+| 361 | Confluence | Fichiers, documents, GED | Basic / OAuth2 / personnalisée | [swagger-v3](https://developer.atlassian.com/cloud/confluence/swagger.v3.json) | décl. AP 5, PD 3 | 5 : AP MK N8 NG PD |  | fort | C17 (atlassian) |
+| 362 | Metabase | Analytique, BI | clé/jeton / personnalisée | — | — | 5 : AP MK N8 NG PD |  | fort | C17 (meta) |
+| 363 | Facebook Pages | Réseaux sociaux, publicité | OAuth2 | — | — | 4 : AP MK PD ZP | 60 | moyen | C17 (meta) |
+| 364 | Facebook Lead Ads | Réseaux sociaux, publicité | OAuth2 | — | X-Hub-Signature-256 + défi GET | 3 : MK N8 ZP | 14 | moyen | C17 (meta) |
+| 365 | Instagram for Business | Réseaux sociaux, publicité | OAuth2 | [APIs.guru : instagram.com](https://api.apis.guru/v2/specs/instagram.com/1.0.0/swagger.json) | — | 3 : AP MK ZP | 80 | moyen | C17 (meta) |
+| 366 | Facebook Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 41 | moyen | C17 (meta) |
+| 367 | Jira | Projets, tâches, temps | Basic / OAuth2 / clé/jeton | [swagger-v3](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json) | décl. N8, PD 4 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | C17 (atlassian) |
+| 368 | Jira Data Center | Projets, tâches, temps | Basic / OAuth2 / clé/jeton / personnalisée | — | décl. AP 3 | 3 : AP NG PD |  | moyen | C17 (atlassian) |
+| 369 | Facebook | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. N8 | 3 : MK N8 NG |  | moyen | C17 (meta) |
+| 370 | Facebook Messenger | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 150 | moyen | C17 (meta) |
+| 371 | Facebook Custom Audiences | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 164 | moyen | C17 (meta) |
+| 372 | Jira Service Management | Support client | Basic / personnalisée | [APIs.guru : atlassian.com:jira](https://api.apis.guru/v2/specs/atlassian.com/jira/1001.0.0-SNAPSHOT/openapi.json) | décl. AP 1 | 2 : AP ZP | 282 | moyen | C17 (atlassian) |
+| 373 | Metaview | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : NG ZP | 878 | moyen | C17 (meta) |
+| 374 | confluence-data-center | Projets, tâches, temps | — | — | décl. PD 4 | 2 : NG PD |  | moyen | C17 (atlassian) |
+| 375 | Bitbucket | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : bitbucket.org](https://api.apis.guru/v2/specs/bitbucket.org/2.0/openapi.json) | décl. N8, PD 11 | 4 : MK N8 NG PD |  | faible | C17 (atlassian) |
+| 376 | OpsGenie | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 971 | faible | C17 (atlassian) |
+| 377 | Statuspage | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C17 (atlassian) |
+| 378 | Facebook Graph Api | Autre | OAuth2 / clé/jeton | — | — | 2 : N8 PD |  | faible | C17 (meta) |
+| 379 | Segment | Analytique, BI | OAuth2 / clé/jeton | — | décl. PD 1 | 5 : AP MK N8 NG PD |  | fort | C18 |
+| 380 | Paddle | Paiement, encaissement | clé/jeton | — | décl. AP 5 | 5 : AP MK N8 NG PD |  | fort | C18 |
+| 381 | TidyCal | Agenda, rendez-vous, réservation | clé/jeton | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 151 | fort | C18 |
+| 382 | ShipStation | Commerce en ligne, caisse, places de marché | Basic / clé/jeton | [APIs.guru : shipstation.com](https://api.apis.guru/v2/specs/shipstation.com/1.0.0/openapi.json) | décl. PD 2 ; webhooks (NG) | 4 : MK NG PD ZP | 187 | fort | C18 |
+| 383 | Connecteam | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 201 | fort | C18 |
+| 384 | Campaign Monitor | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4, PD 3 | 4 : AP MK PD ZP | 206 | fort | C18 |
+| 385 | OnceHub | CRM, ventes, prospection | clé/jeton | — | décl. AP 9, PD 13 | 4 : AP MK PD ZP | 194 | fort | C18 |
+| 386 | Instantly | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 208 | fort | C18 |
+| 387 | Kommo | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 4 : AP MK PD ZP | 198 | fort | C18 |
+| 388 | Paperform | Formulaires, sondages | clé/jeton | — | décl. AP 2, PD 3 | 4 : AP MK PD ZP | 232 | fort | C18 |
+| 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | C18 |
+| 390 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | C18 |
+| 391 | Dialpad | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 247 | fort | C18 |
+| 392 | Amazon S3 | Fichiers, documents, GED | OIDC / clé/jeton / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 4 : AP MK N8 ZP | 262 | fort | C18 (aws) |
+| 393 | Amazon SES | Messagerie, chat, visio | personnalisée | Smithy (aws/api-models-aws) | — | 4 : AP MK PD ZP | 830 | fort | C18 (aws) |
+| 394 | Amazon SNS | Messagerie, chat, visio | personnalisée | Smithy (aws/api-models-aws) | — | 3 : AP MK ZP | 931 | moyen | C18 (aws) |
+| 395 | Amazon Redshift | Analytique, BI | OIDC / personnalisée | Smithy (aws/api-models-aws) | décl. AP 2 | 3 : AP MK ZP | 1272 | moyen | C18 (aws) |
+| 396 | Amazon Seller Central | Commerce en ligne, caisse, places de marché | — | Smithy (aws/api-models-aws) | — | 2 : MK ZP | 553 | moyen | C18 (aws) |
+| 397 | aws | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | Smithy (aws/api-models-aws) | décl. PD 11 | 2 : NG PD |  | moyen | C18 (aws) |
+| 398 | amazon-selling-partner | Commerce en ligne, caisse, places de marché | OAuth2 | Smithy (aws/api-models-aws) | décl. PD 2 | 2 : NG PD |  | moyen | C18 (aws) |
+| 399 | amazon | Commerce en ligne, caisse, places de marché | OAuth2 | Smithy (aws/api-models-aws) | — | 2 : NG PD |  | moyen | C18 (aws) |
+| 400 | Aws Iam | Identité, sécurité | Basic | Smithy (aws/api-models-aws) | — | 2 : N8 NG |  | moyen | C18 (aws) |
+| 401 | AWS Lambda | Autre | OIDC / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 3 : AP N8 ZP | 546 | faible | C18 (aws) |
+| 402 | Amazon SQS | Développement, hébergement, supervision | personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 3 : AP MK ZP | 1194 | faible | C18 (aws) |
+| 403 | Amazon Bedrock | IA | — | Smithy (aws/api-models-aws) | — | 2 : MK ZP | 2237 | faible | C18 (aws) |
+| 404 | Aws Textract | Autre | OIDC / personnalisée | Smithy (aws/api-models-aws) | — | 2 : AP N8 |  | faible | C18 (aws) |
+| 405 | Clay | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 1 | 4 : AP MK NG ZP | 267 | fort | C19 |
+| 406 | JustCall | Téléphonie, SMS, centre d'appels | Basic | — | décl. PD 2 | 4 : MK NG PD ZP | 286 | fort | C19 |
+| 407 | Drip | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 10, PD 4 | 4 : AP MK PD ZP | 322 | fort | C19 |
+| 408 | Holded | Comptabilité, trésorerie, dépenses | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 305 | fort | C19 |
+| 409 | Front | Support client | OAuth2 / clé/jeton | — | décl. AP 5 | 4 : AP MK NG ZP | 278 | fort | C19 |
+| 410 | Respond.io | CRM, ventes, prospection | personnalisée | — | décl. AP 7 | 4 : AP MK PD ZP | 279 | fort | C19 |
+| 411 | Mandrill | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : mandrillapp.com](https://api.apis.guru/v2/specs/mandrillapp.com/1.0/swagger.json) | — | 4 : N8 NG PD ZP | 350 | fort | C19 |
+| 412 | Booqable | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 360 | fort | C19 |
+| 413 | SimplyBook.me | Agenda, rendez-vous, réservation | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 358 | fort | C19 |
+| 414 | SignRequest | Signature électronique | clé/jeton | — | — | 4 : AP MK PD ZP | 373 | fort | C19 |
+| 415 | Knack | Fichiers, documents, GED | personnalisée | — | décl. PD 1 | 4 : AP MK PD ZP | 397 | fort | C19 |
+| 416 | Salesmsg | Téléphonie, SMS, centre d'appels | OAuth2 / deux étapes | — | décl. PD 2 | 4 : MK NG PD ZP | 411 | fort | C19 |
+| 417 | Moneybird | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 1 | 4 : MK NG PD ZP | 429 | fort | C19 |
+| 418 | Insightly | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 3, PD 3 | 4 : AP NG PD ZP | 409 | fort | C19 |
+| 419 | Formsite | CRM, ventes, prospection | — | — | décl. AP 1 | 4 : AP MK PD ZP | 390 | fort | C19 |
+| 420 | Uscreen | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5 | 4 : AP MK PD ZP | 423 | fort | C20 |
+| 421 | Heartbeat | Messagerie, chat, visio | clé/jeton | — | décl. AP 5, PD 3 | 4 : AP MK PD ZP | 451 | fort | C20 |
+| 422 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | C20 |
+| 423 | Better Proposals | Facturation, devis, facturation électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 416 | fort | C20 |
+| 424 | Judge.me | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 437 | fort | C20 |
+| 425 | SendFox | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : AP MK PD ZP | 443 | fort | C20 |
+| 426 | Qwilr | Facturation, devis, facturation électronique | clé/jeton | — | décl. AP 7 | 4 : AP MK PD ZP | 445 | fort | C20 |
+| 427 | bexio | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 7 | 4 : AP MK PD ZP | 459 | fort | C20 |
+| 428 | Softr | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 4 : AP MK PD ZP | 570 | fort | C20 |
+| 429 | Short.io | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | décl. AP 1 | 4 : AP MK NG ZP | 463 | fort | C20 |
+| 430 | Recharge | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 557 | fort | C20 |
+| 431 | HeyReach | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 480 | fort | C20 |
+| 432 | 2Chat | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 529 | fort | C20 |
+| 433 | Formstack Documents | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 535 | fort | C20 |
+| 434 | Personio | Paie, RH, temps, recrutement | OAuth2 client_credentials | [APIs.guru : personio.de:authentication](https://api.apis.guru/v2/specs/personio.de/authentication/1.0/openapi.json) | décl. PD 1 | 4 : MK NG PD ZP | 552 | fort | C20 |
+| 435 | Basin | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 528 | fort | C21 |
+| 436 | Bluesky | Messagerie, chat, visio | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 633 | fort | C21 |
+| 437 | Lemon Squeezy | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 16, PD 3 | 4 : AP MK PD ZP | 569 | fort | C21 |
+| 438 | Moxie | CRM, ventes, prospection | personnalisée | — | décl. AP 32, PD 2 | 4 : AP MK PD ZP | 592 | fort | C21 |
+| 439 | Cloudbeds | CRM, ventes, prospection | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 547 | fort | C21 |
+| 440 | HTML/CSS to Image | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 585 | fort | C21 |
+| 441 | Docparser | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 606 | fort | C21 |
+| 442 | Finmo | CRM, ventes, prospection | Basic | — | — | 4 : MK NG PD ZP | 571 | fort | C21 |
+| 443 | Folk | CRM, ventes, prospection | clé/jeton | — | décl. AP 8 ; webhooks (NG) | 4 : AP MK NG ZP | 590 | fort | C21 |
+| 444 | CleverReach | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 642 | fort | C21 |
+| 445 | Tremendous | Paiement, encaissement | OAuth2 | — | — | 4 : MK NG PD ZP | 660 | fort | C21 |
+| 446 | Salesmate | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 648 | fort | C21 |
+| 447 | SendPulse | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 3 | 4 : AP MK PD ZP | 641 | fort | C21 |
+| 448 | Deputy | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 696 | fort | C21 |
+| 449 | BoldSign | Signature électronique | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 698 | fort | C21 |
+| 450 | Recruit CRM | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 678 | fort | C22 |
+| 451 | Dropbox Sign | Signature électronique | OAuth2 | — | — | 4 : MK NG PD ZP | 691 | fort | C22 |
+| 452 | Splitwise | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | décl. AP 1 | 4 : AP MK NG ZP | 670 | fort | C22 |
+| 453 | Fortnox | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 4 : MK NG PD ZP | 996 | fort | C22 |
+| 454 | Attentive | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 697 | fort | C22 |
+| 455 | Greenhouse | Paie, RH, temps, recrutement | Basic / OAuth2 | — | décl. AP 6, PD 3 | 4 : AP NG PD ZP | 822 | fort | C22 |
+| 456 | Float | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 873 | fort | C22 |
+| 457 | Quentn | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 798 | fort | C22 |
+| 458 | Recurly | Paiement, encaissement | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 748 | fort | C22 |
+| 459 | Docupilot | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 772 | fort | C22 |
+| 460 | DocuSeal | Signature électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 756 | fort | C22 |
+| 461 | Moosend | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 803 | fort | C22 |
+| 462 | Quaderno | Comptabilité, trésorerie, dépenses | personnalisée | — | décl. PD 2 | 4 : AP MK PD ZP | 845 | fort | C22 |
+| 463 | PDF4me | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 846 | fort | C22 |
+| 464 | Mem | Messagerie, chat, visio | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 833 | fort | C22 |
+| 465 | RocketReach | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 829 | fort | C23 |
+| 466 | Upsales | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1697 | fort | C23 |
+| 467 | Smoove | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4, PD 3 | 4 : AP MK PD ZP | 900 | fort | C23 |
+| 468 | SavvyCal | CRM, ventes, prospection | OAuth2 / personnalisée | — | décl. AP 3, PD 1 | 4 : AP MK PD ZP | 821 | fort | C23 |
+| 469 | CloudTalk | Téléphonie, SMS, centre d'appels | Basic | — | — | 4 : MK NG PD ZP | 857 | fort | C23 |
+| 470 | MailerSend | Messagerie, chat, visio | clé/jeton | — | décl. PD 8 | 4 : MK NG PD ZP | 890 | fort | C23 |
+| 471 | Acumbamail | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 3 | 4 : AP MK PD ZP | 974 | fort | C23 |
+| 472 | VBOUT | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 1041 | fort | C23 |
+| 473 | Outseta | CRM, ventes, prospection | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 942 | fort | C23 |
+| 474 | La Growth Machine | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 926 | fort | C23 |
+| 475 | Pylon | Support client | clé/jeton | — | — | 4 : AP MK NG ZP | 933 | fort | C23 |
+| 476 | Zulip | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK N8 PD ZP | 976 | fort | C23 |
+| 477 | Egnyte | Fichiers, documents, GED | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1025 | fort | C23 |
+| 478 | Placid | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 989 | fort | C23 |
+| 479 | Waitwhile | Paie, RH, temps, recrutement | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 1233 | fort | C23 |
+| 480 | Brilliant Directories | CRM, ventes, prospection | clé/jeton / personnalisée | — | — | 4 : AP NG PD ZP | 1026 | fort | C24 |
+| 481 | Leadfeeder | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 1009 | fort | C24 |
+| 482 | Breezy HR | Paie, RH, temps, recrutement | deux étapes | — | — | 4 : MK NG PD ZP | 1035 | fort | C24 |
+| 483 | Hubstaff | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1071 | fort | C24 |
+| 484 | APITemplate.io | Fichiers, documents, GED | personnalisée | — | — | 4 : AP MK PD ZP | 1102 | fort | C24 |
+| 485 | Lob | Marketing, e-mailing, SMS | Basic | — | — | 4 : MK NG PD ZP | 1119 | fort | C24 |
+| 486 | Pushcut | Messagerie, chat, visio | clé/jeton | — | décl. N8, PD 1 | 4 : MK N8 PD ZP | 1139 | fort | C24 |
+| 487 | Typefully | Messagerie, chat, visio | clé/jeton | — | décl. AP 1, PD 2 | 4 : AP NG PD ZP | 1127 | fort | C24 |
+| 488 | ActiveTrail | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1050 | fort | C24 |
+| 489 | SuperSaaS | Agenda, rendez-vous, réservation | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1054 | fort | C24 |
+| 490 | Deel | Paie, RH, temps, recrutement | OAuth2 | — | — | 4 : MK NG PD ZP | 1562 | fort | C24 |
+| 491 | Outreach | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 1132 | fort | C24 |
+| 492 | Clearbit | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK N8 PD ZP | 1202 | fort | C24 |
+| 493 | Nifty | Paie, RH, temps, recrutement | OAuth2 | — | décl. AP 3, PD 2 | 4 : AP MK PD ZP | 1273 | fort | C24 |
+| 494 | Braintree | Paiement, encaissement | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1152 | fort | C24 |
+| 495 | Documint | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 1184 | fort | C25 |
+| 496 | ClickMeeting | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1147 | fort | C25 |
+| 497 | Ecologi | Paiement, encaissement | clé/jeton | — | — | 4 : MK NG PD ZP | 1187 | fort | C25 |
+| 498 | Twist | Messagerie, chat, visio | OAuth2 | — | décl. PD 7 | 4 : MK N8 PD ZP | 1293 | fort | C25 |
+| 499 | Hive | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1242 | fort | C25 |
+| 500 | Accelo | Facturation, devis, facturation électronique | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1415 | fort | C25 |
+| 501 | Bland AI | Support client | clé/jeton | — | — | 4 : AP NG PD ZP | 1309 | fort | C25 |
+| 502 | Brex | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 1776 | fort | C25 |
+| 503 | MessageBird | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 1380 | fort | C25 |
+| 504 | FullEnrich | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1402 | fort | C25 |
+| 505 | Callingly | CRM, ventes, prospection | clé/jeton | — | décl. PD 4 | 4 : MK NG PD ZP | 1427 | fort | C25 |
+| 506 | Kickbox | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1423 | fort | C25 |
+| 507 | CommCare | Formulaires, sondages | Basic | — | — | 4 : MK NG PD ZP | 1395 | fort | C25 |
+| 508 | Shipday | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 4 : MK NG PD ZP | 1435 | fort | C25 |
+| 509 | Files.com | Fichiers, documents, GED | clé/jeton | [APIs.guru : files.com](https://api.apis.guru/v2/specs/files.com/0.0.1/openapi.json) | — | 4 : MK NG PD ZP | 1434 | fort | C25 |
+| 510 | Descript | Messagerie, chat, visio | clé/jeton | — | décl. AP 1 | 4 : AP MK PD ZP | 1510 | fort | C26 |
+| 511 | Documentero | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 1569 | fort | C26 |
+| 512 | Kizeo Forms | Formulaires, sondages | clé/jeton | — | décl. AP 6, PD 2 | 4 : AP MK PD ZP | 1722 | fort | C26 |
+| 513 | Flexmail | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1842 | fort | C26 |
+| 514 | Drift | Support client | OAuth2 / clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 1810 | fort | C26 |
+| 515 | Refiner | Formulaires, sondages | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 1823 | fort | C26 |
+| 516 | Feathery | Formulaires, sondages | OAuth2 client_credentials / clé/jeton | — | décl. AP 3 | 4 : AP NG PD ZP | 1733 | fort | C26 |
+| 517 | Klenty | CRM, ventes, prospection | personnalisée | — | décl. PD 2 | 4 : AP MK PD ZP | 1849 | fort | C26 |
+| 518 | Expensify | Comptabilité, trésorerie, dépenses | Basic | — | — | 4 : MK NG PD ZP | 1957 | fort | C26 |
+| 519 | Emailable | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1825 | fort | C26 |
+| 520 | numverify | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 1775 | fort | C26 |
+| 521 | Mailercloud | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 1875 | fort | C26 |
+| 522 | remove.bg | Fichiers, documents, GED | clé/jeton | [APIs.guru : remove.bg](https://api.apis.guru/v2/specs/remove.bg/1.0.0/openapi.json) | — | 4 : MK NG PD ZP | 1819 | fort | C26 |
+| 523 | DocuGenerate | Fichiers, documents, GED | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 2031 | fort | C26 |
+| 524 | LiveSwitch | Messagerie, chat, visio | OAuth2 | — | — | 4 : MK NG PD ZP | 1914 | fort | C26 |
+| 525 | Thankster | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 1803 | fort | C27 |
+| 526 | People Data Labs | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 1910 | fort | C27 |
+| 527 | Uploadcare | Fichiers, documents, GED | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 1907 | fort | C27 |
+| 528 | QuickChart | Fichiers, documents, GED | — | [APIs.guru : quickchart.io](https://api.apis.guru/v2/specs/quickchart.io/1.0.0/openapi.json) | — | 4 : MK N8 PD ZP | 1905 | fort | C27 |
+| 529 | Detrack | Agenda, rendez-vous, réservation | clé/jeton | — | — | 4 : MK NG PD ZP | 1918 | fort | C27 |
+| 530 | Linkly | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 2171 | fort | C27 |
+| 531 | E-goi | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK N8 PD ZP | 1992 | fort | C27 |
+| 532 | MillionVerifier | Messagerie, chat, visio | clé/jeton | — | — | 4 : AP MK NG ZP | 1995 | fort | C27 |
+| 533 | Bouncer | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 2078 | fort | C27 |
+| 534 | KrispCall | Téléphonie, SMS, centre d'appels | personnalisée | — | décl. AP 5, PD 4 | 4 : AP MK PD ZP | 2196 | fort | C27 |
+| 535 | Templated | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2182 | fort | C27 |
+| 536 | Plivo | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 2233 | fort | C27 |
+| 537 | Dub | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 4 : AP MK PD ZP | 2201 | fort | C27 |
+| 538 | DocsAutomator | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2253 | fort | C27 |
+| 539 | Endorsal | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2301 | fort | C27 |
+| 540 | Sellercloud | Commerce en ligne, caisse, places de marché | deux étapes | — | décl. PD 2 | 4 : MK NG PD ZP | 2535 | fort | C28 |
+| 541 | Drupal | Commerce en ligne, caisse, places de marché | deux étapes / personnalisée | — | décl. AP 3 | 4 : AP MK NG ZP | 2252 | fort | C28 |
+| 542 | BigMailer | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2408 | fort | C28 |
+| 543 | CoinGecko | Commerce en ligne, caisse, places de marché | — | — | — | 4 : MK N8 PD ZP | 2771 | fort | C28 |
+| 544 | EspoCRM | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2594 | fort | C28 |
+| 545 | OpnForm | Formulaires, sondages | personnalisée | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 2516 | fort | C28 |
+| 546 | Prospeo | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK NG PD ZP | 2790 | fort | C28 |
+| 547 | Document360 | Support client | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 2821 | fort | C28 |
+| 548 | Abyssale | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 2781 | fort | C28 |
+| 549 | Documenso | Signature électronique | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2816 | fort | C28 |
+| 550 | BoloForms | Signature électronique | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2877 | fort | C28 |
+| 551 | Enginemailer | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 2748 | fort | C28 |
+| 552 | Pushinator | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK NG PD ZP | 2789 | fort | C28 |
+| 553 | Smaily | Marketing, e-mailing, SMS | personnalisée | — | — | 4 : AP MK PD ZP | 2895 | fort | C28 |
+| 554 | UpLead | CRM, ventes, prospection | clé/jeton | — | — | 4 : MK N8 PD ZP | 2873 | fort | C28 |
+| 555 | Lever | Paie, RH, temps, recrutement | Basic / OAuth2 / personnalisée | — | — | 4 : AP MK NG PD |  | fort | C29 |
+| 556 | Wealthbox | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 4, PD 9 | 4 : AP MK NG PD |  | fort | C29 |
+| 557 | Raindrop | Fichiers, documents, GED | OAuth2 | — | décl. PD 2 | 4 : AP N8 NG PD |  | fort | C29 |
+| 558 | Wise | Banque, agrégation bancaire | clé/jeton | — | décl. N8, PD 3 | 4 : MK N8 NG PD |  | fort | C29 |
+| 559 | Reply.io | CRM, ventes, prospection | clé/jeton | — | décl. PD 8 | 4 : AP MK NG PD |  | fort | C29 |
+| 560 | Freshsales | CRM, ventes, prospection | Basic / clé/jeton | — | décl. AP 5 | 4 : AP MK NG PD |  | fort | C29 |
+| 561 | Lokalise | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 4 : AP MK NG PD |  | fort | C29 |
+| 562 | PredictLeads | CRM, ventes, prospection | Basic / personnalisée | — | décl. PD 4 | 4 : AP MK NG PD |  | fort | C29 |
+| 563 | ConvertAPI | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK NG PD |  | fort | C29 |
+| 564 | Formbricks | Formulaires, sondages | clé/jeton / personnalisée | — | décl. AP 3, PD 1 | 4 : AP MK NG PD |  | fort | C29 |
+| 565 | Carbone | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK NG PD |  | fort | C29 |
+| 566 | Emelia | CRM, ventes, prospection | clé/jeton | — | décl. N8 | 4 : MK N8 NG PD |  | fort | C29 |
+| 567 | Matrix | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 4 : AP MK N8 PD |  | fort | C29 |
+| 568 | Zuora | Paiement, encaissement | OAuth2 client_credentials / personnalisée | — | — | 4 : AP MK NG PD |  | fort | C29 |
+| 569 | GoCardless | Paiement, encaissement | — | — | Webhook-Signature (HMAC-SHA256 hex) | 2 : MK ZP | 302 | fort | C29 |
+| 570 | PagerDuty | Développement, hébergement, supervision | OAuth2 / clé/jeton | [api-schema](https://github.com/PagerDuty/api-schema) | décl. AP 3, PD 2 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 275 | moyen | C30 |
+| 571 | Pushover | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 176 | moyen | C30 |
+| 572 | GitLab | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : gitlab.com](https://api.apis.guru/v2/specs/gitlab.com/v3/swagger.json) | décl. N8, AP 1, PD 10 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 485 | moyen | C30 |
+| 573 | Quickbase | Développement, hébergement, supervision | clé/jeton / personnalisée | — | décl. AP 2, PD 1 | 6 : AP MK N8 NG PD ZP | 422 | moyen | C30 |
+| 574 | Bubble | Développement, hébergement, supervision | clé/jeton | — | — | 6 : AP MK N8 NG PD ZP | 479 | moyen | C30 |
+| 575 | Bannerbear | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 777 | moyen | C30 |
+| 576 | OpenAI | Développement, hébergement, supervision | clé/jeton | [APIs.guru : openai.com](https://api.apis.guru/v2/specs/openai.com/1.2.0/openapi.json) | décl. PD 4 | 5 : AP MK NG PD ZP | 48 | moyen | C30 |
+| 577 | Contentful | Développement, hébergement, supervision | OAuth2 / clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 1828 | moyen | C30 |
+| 578 | Mistral AI | IA | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2023 | moyen | C30 |
+| 579 | DeepL | IA | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 2918 | moyen | C30 |
+| 580 | Anthropic Claude | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 89 | moyen | C30 |
+| 581 | Razorpay | Paiement, encaissement | Basic / personnalisée | — | — | 5 : AP MK NG PD ZP | 368 | moyen | C30 |
+| 582 | Retell AI | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 3, PD 1 | 5 : AP MK NG PD ZP | 378 | moyen | C30 |
+| 583 | OpenRouter | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 712 | moyen | C30 |
+| 584 | Pushbullet | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. AP 1 | 5 : AP MK N8 PD ZP | 473 | moyen | C30 |
+| 585 | ElevenLabs | IA | clé/jeton / personnalisée | [APIs.guru : elevenlabs.io](https://api.apis.guru/v2/specs/elevenlabs.io/1.0/openapi.json) | décl. PD 1 | 5 : AP MK NG PD ZP | 689 | moyen | C31 |
+| 586 | Browse AI | Développement, hébergement, supervision | clé/jeton | — | décl. AP 2, PD 2 | 5 : AP MK NG PD ZP | 502 | moyen | C31 |
+| 587 | AssemblyAI | IA | clé/jeton | — | décl. PD 1 | 5 : AP MK NG PD ZP | 701 | moyen | C31 |
+| 588 | Firecrawl | Développement, hébergement, supervision | clé/jeton | — | — | 5 : AP MK NG PD ZP | 870 | moyen | C31 |
+| 589 | Vapi | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 5 : AP MK NG PD ZP | 936 | moyen | C31 |
+| 590 | HeyGen | IA | OAuth2 / clé/jeton | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 1047 | moyen | C31 |
+| 591 | Airparser | Développement, hébergement, supervision | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 1205 | moyen | C31 |
+| 592 | Gamma | Fichiers, documents, GED | clé/jeton / personnalisée | — | — | 5 : AP MK NG PD ZP | 1204 | moyen | C31 |
+| 593 | Deepgram | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1493 | moyen | C31 |
+| 594 | DeepSeek | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1413 | moyen | C31 |
+| 595 | Supadata | Fichiers, documents, GED | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1630 | moyen | C31 |
+| 596 | Fireberry | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 1831 | moyen | C31 |
+| 597 | Tavily | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 1765 | moyen | C31 |
+| 598 | Exa | IA | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 2069 | moyen | C31 |
+| 599 | 0CodeKit | ERP, gestion commerciale | clé/jeton | — | — | 5 : AP MK NG PD ZP | 2593 | moyen | C31 |
+| 600 | Gladia | IA | clé/jeton | — | — | 5 : AP MK NG PD ZP | 2792 | moyen | C32 |
+| 601 | Follow Up Boss | CRM, ventes, prospection | OAuth2 | — | — | 4 : MK NG PD ZP | 73 | moyen | C32 |
+| 602 | ServiceM8 | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 5 | 4 : MK NG PD ZP | 182 | moyen | C32 |
+| 603 | Strava | Réseaux sociaux, publicité | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 86 | moyen | C32 |
+| 604 | Buffer | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. AP 3 | 4 : AP MK NG ZP | 88 | moyen | C32 |
+| 605 | ThriveCart | Paiement, encaissement | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 93 | moyen | C32 |
+| 606 | Systeme.io | Sites web, CMS | clé/jeton | — | décl. AP 6 | 4 : AP MK PD ZP | 124 | moyen | C32 |
+| 607 | Granola | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 2 ; webhooks (NG) | 4 : AP NG PD ZP | 131 | moyen | C32 |
+| 608 | Airtop | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 5 : AP MK N8 NG PD |  | moyen | C32 |
+| 609 | Housecall Pro | CRM, ventes, prospection | clé/jeton | — | — | 4 : AP MK PD ZP | 134 | moyen | C32 |
+| 610 | Keap | CRM, ventes, prospection | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 149 | moyen | C32 |
+| 611 | Motion | Projets, tâches, temps | clé/jeton | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 180 | moyen | C32 |
+| 612 | Podio | Projets, tâches, temps | OAuth2 | — | décl. AP 6, PD 7 | 4 : AP MK PD ZP | 211 | moyen | C32 |
+| 613 | JobNimbus | CRM, ventes, prospection | clé/jeton | — | décl. PD 7 | 4 : MK NG PD ZP | 200 | moyen | C32 |
+| 614 | Apollo | Analytique, BI | OAuth2 / clé/jeton | — | — | 4 : AP MK NG ZP | 184 | moyen | C32 |
+| 615 | Bloomerang | Paiement, encaissement | clé/jeton | — | décl. PD 3 | 4 : AP MK PD ZP | 215 | moyen | C33 |
+| 616 | CompanyCam | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 6 | 4 : MK NG PD ZP | 199 | moyen | C33 |
+| 617 | WhatConverts | CRM, ventes, prospection | personnalisée | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 207 | moyen | C33 |
+| 618 | Luma | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 240 | moyen | C33 |
+| 619 | Ghost | Sites web, CMS | JWT / clé/jeton | — | — | 4 : MK N8 NG ZP | 225 | moyen | C33 |
+| 620 | FreshBooks | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. PD 1 | 4 : MK NG PD ZP | 324 | moyen | C33 |
+| 621 | Tumblr | Réseaux sociaux, publicité | OAuth2 | — | — | 4 : MK NG PD ZP | 335 | moyen | C33 |
+| 622 | MeisterTask | Projets, tâches, temps | OAuth2 | — | décl. AP 9, PD 4 | 4 : AP MK PD ZP | 493 | moyen | C33 |
+| 623 | GIPHY | Réseaux sociaux, publicité | clé/jeton | [APIs.guru : giphy.com](https://api.apis.guru/v2/specs/giphy.com/1.0/openapi.json) | — | 4 : MK NG PD ZP | 439 | moyen | C33 |
+| 624 | SEMrush | Analytique, BI | clé/jeton | — | — | 4 : MK NG PD ZP | 450 | moyen | C33 |
+| 625 | Pendo | Analytique, BI | OAuth2 client_credentials / clé/jeton | [APIs.guru : pendo.io](https://api.apis.guru/v2/specs/pendo.io/1.0.0/swagger.json) | — | 4 : AP NG PD ZP | 650 | moyen | C33 |
+| 626 | SmartSuite | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 709 | moyen | C33 |
+| 627 | Shortcut | Projets, tâches, temps | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 831 | moyen | C33 |
+| 628 | Ninox | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 4 : AP MK PD ZP | 849 | moyen | C33 |
+| 629 | Guru | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 985 | moyen | C33 |
+| 630 | ChartMogul | Réseaux sociaux, publicité | Basic | — | — | 4 : MK NG PD ZP | 1369 | moyen | C34 |
+| 631 | Dovetail | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 982 | moyen | C34 |
+| 632 | Databox | Analytique, BI | clé/jeton | — | — | 4 : MK NG PD ZP | 1069 | moyen | C34 |
+| 633 | Amazing Marvin | Projets, tâches, temps | clé/jeton | — | — | 4 : MK NG PD ZP | 1257 | moyen | C34 |
+| 634 | Beeminder | Projets, tâches, temps | OAuth2 / clé/jeton | — | — | 4 : MK N8 PD ZP | 1319 | moyen | C34 |
+| 635 | Hootsuite | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 2, PD 1 | 4 : AP MK PD ZP | 1465 | moyen | C34 |
+| 636 | Sea Table | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. N8, PD 2 | 4 : MK N8 PD ZP | 1481 | moyen | C34 |
+| 637 | BugHerd | Projets, tâches, temps | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1565 | moyen | C34 |
+| 638 | Taskade | Projets, tâches, temps | clé/jeton | — | décl. AP 6, PD 1 | 4 : AP MK PD ZP | 1623 | moyen | C34 |
+| 639 | Eventzilla | Événements, webinaires, billetterie | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 2076 | moyen | C34 |
+| 640 | Stackby | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 4 : MK N8 PD ZP | 2492 | moyen | C34 |
+| 641 | DigitalOcean | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : digitalocean.com](https://api.apis.guru/v2/specs/digitalocean.com/2.0/openapi.json) | — | 4 : AP NG PD ZP | 2762 | moyen | C34 |
+| 642 | Aha! | Projets, tâches, temps | OAuth2 | — | — | 4 : MK NG PD ZP | 2618 | moyen | C34 |
+| 643 | Favro | Projets, tâches, temps | Basic | — | — | 4 : MK NG PD ZP | 2772 | moyen | C34 |
+| 644 | Flodesk | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 51 | moyen | C34 |
+| 645 | Kit | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG ZP | 58 | moyen | C35 |
+| 646 | Wix | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 3 : MK NG ZP | 67 | moyen | C35 |
+| 647 | Jobber | CRM, ventes, prospection | OAuth2 | — | — ; webhooks (NG) | 3 : MK NG ZP | 91 | moyen | C35 |
+| 648 | WPForms | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 106 | moyen | C35 |
+| 649 | Coda | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 1 | 4 : AP N8 NG PD |  | moyen | C35 |
+| 650 | Cognito Forms | Formulaires, sondages | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 117 | moyen | C35 |
+| 651 | Unbounce | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 138 | moyen | C35 |
+| 652 | Wave | Comptabilité, trésorerie, dépenses | — | — | décl. PD 2 | 3 : MK PD ZP | 139 | moyen | C35 |
+| 653 | ClickSend SMS | Téléphonie, SMS, centre d'appels | Basic | [APIs.guru : clicksend.com](https://api.apis.guru/v2/specs/clicksend.com/1.0.0/openapi.json) | décl. AP 1 | 3 : AP MK ZP | 133 | moyen | C35 |
+| 654 | Whop | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 158 | moyen | C35 |
+| 655 | Fillout Forms | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 137 | moyen | C35 |
+| 656 | UptimeRobot | Analytique, BI | clé/jeton | — | — | 4 : AP N8 NG PD |  | moyen | C35 |
+| 657 | Lofty | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP MK ZP | 141 | moyen | C35 |
+| 658 | SerpApi | Analytique, BI | clé/jeton | — | — | 4 : AP MK NG PD |  | moyen | C35 |
+| 659 | Clio | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 157 | moyen | C35 |
+| 660 | NASA | Analytique, BI | clé/jeton | [APIs.guru : nasa.gov:apod](https://api.apis.guru/v2/specs/nasa.gov/apod/1.0.0/openapi.json) | — | 4 : MK N8 NG PD |  | moyen | C36 |
+| 661 | Basecamp | Projets, tâches, temps | OAuth2 | — | décl. PD 6 | 3 : NG PD ZP | 179 | moyen | C36 |
+| 662 | Chatwork | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 170 | moyen | C36 |
+| 663 | Evernote | Fichiers, documents, GED | — | — | décl. PD 3 | 3 : MK PD ZP | 202 | moyen | C36 |
+| 664 | ServiceTitan | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 171 | moyen | C36 |
+| 665 | Givebutter | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 191 | moyen | C36 |
+| 666 | AWeber | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 203 | moyen | C36 |
+| 667 | Formidable Forms | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 185 | moyen | C36 |
+| 668 | ClickFunnels | Messagerie, chat, visio | personnalisée | — | décl. AP 8, PD 3 | 3 : AP PD ZP | 196 | moyen | C36 |
+| 669 | AgencyZoom | CRM, ventes, prospection | deux étapes | — | — | 3 : MK NG ZP | 190 | moyen | C36 |
+| 670 | LearnWorlds | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 205 | moyen | C36 |
+| 671 | Ecwid | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 3 : MK PD ZP | 220 | moyen | C36 |
+| 672 | Pipefy | Projets, tâches, temps | — | — | décl. PD 7 | 3 : MK PD ZP | 304 | moyen | C36 |
+| 673 | Instapaper | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 222 | moyen | C36 |
+| 674 | Ticket Tailor | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 230 | moyen | C36 |
+| 675 | Teamleader Focus | Facturation, devis, facturation électronique | OAuth2 | — | décl. PD 7 | 3 : NG PD ZP | 337 | moyen | C37 |
+| 676 | SamCart | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 235 | moyen | C37 |
+| 677 | Toggl Track | Projets, tâches, temps | Basic / clé/jeton / personnalisée | — | décl. AP 7 | 3 : AP NG ZP | 242 | moyen | C37 |
+| 678 | Bigin by Zoho CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 9 | 3 : AP MK ZP | 248 | moyen | C37 |
+| 679 | Digistore24 | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 260 | moyen | C37 |
+| 680 | SimpleTexting | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 255 | moyen | C37 |
+| 681 | Hyros | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 268 | moyen | C37 |
+| 682 | Kartra | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 264 | moyen | C37 |
+| 683 | Ontraport | Marketing, e-mailing, SMS | — | — | décl. PD 5 | 3 : MK PD ZP | 284 | moyen | C37 |
+| 684 | Lawmatics | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 291 | moyen | C37 |
+| 685 | Sender | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7, PD 3 | 3 : AP PD ZP | 321 | moyen | C37 |
+| 686 | Textmagic | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 288 | moyen | C37 |
+| 687 | Payhip | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 317 | moyen | C37 |
+| 688 | tawk.to | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 300 | moyen | C37 |
+| 689 | Salla | Commerce en ligne, caisse, places de marché | OAuth2 | — | décl. AP 14 | 3 : AP MK ZP | 313 | moyen | C37 |
+| 690 | Capsule CRM | CRM, ventes, prospection | OAuth2 | — | décl. AP 4 | 3 : AP MK ZP | 314 | moyen | C38 |
+| 691 | Marketo | Marketing, e-mailing, SMS | OAuth2 client_credentials | — | — | 3 : NG PD ZP | 316 | moyen | C38 |
+| 692 | Paystack | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 560 | moyen | C38 |
+| 693 | WebinarGeek | Messagerie, chat, visio | — | — | décl. PD 5 | 3 : MK PD ZP | 323 | moyen | C38 |
+| 694 | MyCase | CRM, ventes, prospection | OAuth2 | — | décl. AP 5 | 3 : AP MK ZP | 329 | moyen | C38 |
+| 695 | Nutshell | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 484 | moyen | C38 |
+| 696 | Read AI | Messagerie, chat, visio | OAuth2 | — | — | 3 : NG PD ZP | 343 | moyen | C38 |
+| 697 | Jibble | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 391 | moyen | C38 |
+| 698 | Hostaway | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 370 | moyen | C38 |
+| 699 | KlickTipp | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG ZP | 338 | moyen | C38 |
+| 700 | SureCart | Commerce en ligne, caisse, places de marché | — | — | décl. PD 53 | 3 : MK PD ZP | 893 | moyen | C38 |
+| 701 | Lodgify | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 3 : MK PD ZP | 340 | moyen | C38 |
+| 702 | Memberstack | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 365 | moyen | C38 |
+| 703 | MOCO | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 362 | moyen | C38 |
+| 704 | Donorbox | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 347 | moyen | C38 |
+| 705 | Streamtime | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 386 | moyen | C39 |
+| 706 | TeamUp | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 371 | moyen | C39 |
+| 707 | SignWell | Signature électronique | — | — | — | 3 : MK PD ZP | 361 | moyen | C39 |
+| 708 | Humanitix | Événements, webinaires, billetterie | — | — | décl. PD 3 | 3 : MK PD ZP | 385 | moyen | C39 |
+| 709 | Less Annoying CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 3 : MK PD ZP | 468 | moyen | C39 |
+| 710 | Livestorm | Événements, webinaires, billetterie | — | — | décl. PD 4 | 3 : MK PD ZP | 433 | moyen | C39 |
+| 711 | Simpro | Projets, tâches, temps | OAuth2 | — | — | 3 : MK NG ZP | 372 | moyen | C39 |
+| 712 | Grain | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. PD 9 | 3 : NG PD ZP | 454 | moyen | C39 |
+| 713 | Process Street | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 403 | moyen | C39 |
+| 714 | Recruitee | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 426 | moyen | C39 |
+| 715 | Loops | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : AP MK ZP | 395 | moyen | C39 |
+| 716 | Workiz | Agenda, rendez-vous, réservation | — | — | décl. PD 2 | 3 : MK PD ZP | 418 | moyen | C39 |
+| 717 | Bonjoro | Support client | personnalisée | — | — | 3 : AP MK ZP | 404 | moyen | C39 |
+| 718 | Go To Webinar | Messagerie, chat, visio | OAuth2 | — | — | 3 : MK N8 ZP | 407 | moyen | C39 |
+| 719 | LiveChat | Support client | — | — | — | 3 : MK PD ZP | 412 | moyen | C39 |
+| 720 | Revolut Business | Banque, agrégation bancaire | OAuth2 | — | — | 3 : MK NG ZP | 417 | moyen | C40 |
+| 721 | Metricool | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 448 | moyen | C40 |
+| 722 | Podium | Messagerie, chat, visio | OAuth2 | — | — | 3 : MK NG ZP | 452 | moyen | C40 |
+| 723 | pdfFiller | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 519 | moyen | C40 |
+| 724 | GoCanvas | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 498 | moyen | C40 |
+| 725 | Hospitable | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 461 | moyen | C40 |
+| 726 | Patreon | Paiement, encaissement | — | — | décl. PD 4 | 3 : MK PD ZP | 464 | moyen | C40 |
+| 727 | NationBuilder | CRM, ventes, prospection | OAuth2 | — | — | 3 : NG PD ZP | 564 | moyen | C40 |
+| 728 | Loyverse | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 505 | moyen | C40 |
+| 729 | SharpSpring | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 481 | moyen | C40 |
+| 730 | Cloze | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 514 | moyen | C40 |
+| 731 | Outgrow | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 494 | moyen | C40 |
+| 732 | Better Stack | Analytique, BI | clé/jeton | — | — | 3 : NG PD ZP | 517 | moyen | C40 |
+| 733 | thanks.io | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 620 | moyen | C40 |
+| 734 | Hibob | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 496 | moyen | C40 |
+| 735 | SMSAPI | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 551 | moyen | C41 |
+| 736 | Vitally | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 533 | moyen | C41 |
+| 737 | OnePageCRM | CRM, ventes, prospection | — | — | décl. PD 2 | 3 : MK PD ZP | 604 | moyen | C41 |
+| 738 | Clientify | CRM, ventes, prospection | — | — | décl. PD 2 | 3 : MK PD ZP | 559 | moyen | C41 |
+| 739 | Dext | Comptabilité, trésorerie, dépenses | — | — | décl. PD 1 | 3 : MK PD ZP | 534 | moyen | C41 |
+| 740 | Qualtrics | Support client | OAuth2 | [APIs.guru : qualtrics.com](https://api.apis.guru/v2/specs/qualtrics.com/0.2/openapi.json) | — | 3 : MK NG ZP | 522 | moyen | C41 |
+| 741 | Alegra | Comptabilité, trésorerie, dépenses | — | — | décl. PD 3 | 3 : MK PD ZP | 652 | moyen | C41 |
+| 742 | Iterable | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK N8 ZP | 524 | moyen | C41 |
+| 743 | AddEvent | Événements, webinaires, billetterie | clé/jeton | — | décl. AP 2, PD 2 | 3 : AP PD ZP | 578 | moyen | C41 |
+| 744 | Crunchbase | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 562 | moyen | C41 |
+| 745 | Landbot | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 595 | moyen | C41 |
+| 746 | Printavo | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 624 | moyen | C41 |
+| 747 | MaintainX | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 615 | moyen | C41 |
+| 748 | SlickText | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 653 | moyen | C41 |
+| 749 | JobAdder | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 580 | moyen | C41 |
+| 750 | Hotjar | Analytique, BI | — | — | — | 3 : MK PD ZP | 591 | moyen | C42 |
+| 751 | Fatture in Cloud | Comptabilité, trésorerie, dépenses | — | — | — | 3 : MK PD ZP | 600 | moyen | C42 |
+| 752 | Ko-fi | Paiement, encaissement | clé/jeton | — | décl. AP 4 | 3 : AP MK ZP | 613 | moyen | C42 |
+| 753 | RegFox | Événements, webinaires, billetterie | — | — | décl. PD 3 | 3 : MK PD ZP | 630 | moyen | C42 |
+| 754 | Timely | Bureautique, notes, tableurs, bases | OAuth2 | — | — | 3 : MK NG ZP | 631 | moyen | C42 |
+| 755 | FunnelCockpit | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 643 | moyen | C42 |
+| 756 | Kudosity | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 3 | 3 : AP PD ZP | 644 | moyen | C42 |
+| 757 | Sakari SMS | Téléphonie, SMS, centre d'appels | — | [APIs.guru : sakari.io](https://api.apis.guru/v2/specs/sakari.io/1.0.1/openapi.json) | — | 3 : MK PD ZP | 646 | moyen | C42 |
+| 758 | Pumble | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 703 | moyen | C42 |
+| 759 | Laposta | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 3 : NG PD ZP | 722 | moyen | C42 |
+| 760 | Rentman | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 720 | moyen | C42 |
+| 761 | Miro | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 686 | moyen | C42 |
+| 762 | Encharge | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 750 | moyen | C42 |
+| 763 | Action Network | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 690 | moyen | C42 |
+| 764 | RepairShopr | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 775 | moyen | C42 |
+| 765 | Inoreader | Sites web, CMS | — | — | décl. PD 4 | 3 : MK PD ZP | 725 | moyen | C43 |
+| 766 | Recruiterflow | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : NG PD ZP | 927 | moyen | C43 |
+| 767 | Handwrytten | Marketing, e-mailing, SMS | — | [APIs.guru : handwrytten.com](https://api.apis.guru/v2/specs/handwrytten.com/1.0.0/swagger.json) | — | 3 : MK PD ZP | 705 | moyen | C43 |
+| 768 | Slybroadcast | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 754 | moyen | C43 |
+| 769 | Salesflare | CRM, ventes, prospection | — | — | décl. PD 5 | 3 : MK PD ZP | 1040 | moyen | C43 |
+| 770 | Content Snare | Formulaires, sondages | — | — | décl. PD 3 | 3 : MK PD ZP | 764 | moyen | C43 |
+| 771 | Syncro | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 742 | moyen | C43 |
+| 772 | Rebrandly | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 779 | moyen | C43 |
+| 773 | Appcues | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 747 | moyen | C43 |
+| 774 | RescueTime | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 753 | moyen | C43 |
+| 775 | Arlo | Événements, webinaires, billetterie | — | — | — | 3 : MK PD ZP | 915 | moyen | C43 |
+| 776 | Teamwork Desk | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 997 | moyen | C43 |
+| 777 | FacturaDirecta | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 3 : NG PD ZP | 787 | moyen | C43 |
+| 778 | Donately | Paiement, encaissement | Basic | — | décl. PD 3 | 3 : NG PD ZP | 937 | moyen | C43 |
+| 779 | Contacts+ | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 795 | moyen | C43 |
+| 780 | GetAccept | Signature électronique | — | — | décl. PD 2 | 3 : MK PD ZP | 880 | moyen | C44 |
+| 781 | WildApricot | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 864 | moyen | C44 |
+| 782 | SuiteDash | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 871 | moyen | C44 |
+| 783 | StealthSeminar | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 852 | moyen | C44 |
+| 784 | Transistor.fm | Messagerie, chat, visio | — | — | décl. PD 1 | 3 : MK PD ZP | 872 | moyen | C44 |
+| 785 | Textline | Support client | — | — | — | 3 : MK PD ZP | 903 | moyen | C44 |
+| 786 | Survicate | Support client | — | — | — | 3 : MK PD ZP | 986 | moyen | C44 |
+| 787 | EasyCSV | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 862 | moyen | C44 |
+| 788 | SurveySparrow | Formulaires, sondages | — | — | décl. PD 4 | 3 : MK PD ZP | 957 | moyen | C44 |
+| 789 | Wachete | Fichiers, documents, GED | — | — | décl. PD 1 | 3 : MK PD ZP | 917 | moyen | C44 |
+| 790 | BaseLinker | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 977 | moyen | C44 |
+| 791 | Teamtailor | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 895 | moyen | C44 |
+| 792 | Creatomate | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG ZP | 907 | moyen | C44 |
+| 793 | Moonclerk | Paiement, encaissement | clé/jeton | — | décl. AP 5 | 3 : AP PD ZP | 909 | moyen | C44 |
+| 794 | Big Cartel | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 924 | moyen | C44 |
+| 795 | Cliengo | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 929 | moyen | C45 |
+| 796 | Userflow | Support client | — | — | décl. PD 3 | 3 : MK PD ZP | 948 | moyen | C45 |
+| 797 | PreciseFP | CRM, ventes, prospection | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 944 | moyen | C45 |
+| 798 | Memberful | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 3 : MK PD ZP | 951 | moyen | C45 |
+| 799 | ZoomInfo | CRM, ventes, prospection | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 961 | moyen | C45 |
+| 800 | Jumpseller | Commerce en ligne, caisse, places de marché | — | [APIs.guru : jumpseller.com](https://api.apis.guru/v2/specs/jumpseller.com/1.0.0/openapi.json) | décl. PD 2 | 3 : MK PD ZP | 1032 | moyen | C45 |
+| 801 | Exact Online | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 3 : MK NG ZP | 978 | moyen | C45 |
+| 802 | Ironclad | Fichiers, documents, GED | OAuth2 / OAuth2 client_credentials | — | décl. PD 3 | 3 : NG PD ZP | 1267 | moyen | C45 |
+| 803 | Mailbox Power | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 994 | moyen | C45 |
+| 804 | Swoogo | Événements, webinaires, billetterie | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 993 | moyen | C45 |
+| 805 | AidaForm | Formulaires, sondages | — | — | décl. PD 2 | 3 : MK PD ZP | 1028 | moyen | C45 |
+| 806 | Manatal | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 1017 | moyen | C45 |
+| 807 | Infinity | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 1062 | moyen | C45 |
+| 808 | Vtiger CRM | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 1024 | moyen | C45 |
+| 809 | Pointerpro | Formulaires, sondages | — | — | — | 3 : MK PD ZP | 1031 | moyen | C45 |
+| 810 | PhoneBurner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1094 | moyen | C46 |
+| 811 | Zenkit | Projets, tâches, temps | — | — | décl. PD 4 | 3 : MK PD ZP | 1159 | moyen | C46 |
+| 812 | Looker | Analytique, BI | OAuth2 / deux étapes | [APIs.guru : google.com](https://api.apis.guru/v2/specs/google.com/v3/openapi.json) | — | 3 : NG PD ZP | 1042 | moyen | C46 |
+| 813 | Contactout | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 1201 | moyen | C46 |
+| 814 | QuickEmailVerification | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1072 | moyen | C46 |
+| 815 | Agendor | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 1195 | moyen | C46 |
+| 816 | Order Desk | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 1160 | moyen | C46 |
+| 817 | Trafft | Agenda, rendez-vous, réservation | OAuth2 client_credentials | — | — | 3 : MK NG ZP | 1078 | moyen | C46 |
+| 818 | SatisMeter | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1123 | moyen | C46 |
+| 819 | Freedcamp | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 1189 | moyen | C46 |
+| 820 | Simplesat | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1108 | moyen | C46 |
+| 821 | Corsizio | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 1128 | moyen | C46 |
+| 822 | Flock | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1200 | moyen | C46 |
+| 823 | ClassMarker | Formulaires, sondages | Basic | — | — | 3 : NG PD ZP | 1148 | moyen | C46 |
+| 824 | Cyberimpact | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 1155 | moyen | C46 |
+| 825 | SolarWinds Service Desk | Support client | — | — | — | 3 : MK PD ZP | 1151 | moyen | C47 |
+| 826 | Sage Accounting | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 8 | 3 : AP PD ZP | 1165 | moyen | C47 |
+| 827 | Nimble | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 1232 | moyen | C47 |
+| 828 | Parsio | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG ZP | 1173 | moyen | C47 |
+| 829 | Bettermode | Réseaux sociaux, publicité | personnalisée | — | décl. AP 3 | 3 : AP MK ZP | 1192 | moyen | C47 |
+| 830 | Postscript | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 3 : MK NG ZP | 1182 | moyen | C47 |
+| 831 | Formcarry | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 1197 | moyen | C47 |
+| 832 | Easyship | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 1253 | moyen | C47 |
+| 833 | Formaloo | Formulaires, sondages | — | — | décl. PD 4 | 3 : MK PD ZP | 1252 | moyen | C47 |
+| 834 | AroFlo | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 1212 | moyen | C47 |
+| 835 | T2M URL Shortener | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1223 | moyen | C47 |
+| 836 | Fomo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 1241 | moyen | C47 |
+| 837 | ArcSite | Facturation, devis, facturation électronique | clé/jeton | — | — | 3 : MK NG ZP | 1231 | moyen | C47 |
+| 838 | Invision Community | Sites web, CMS | — | — | décl. PD 3 | 3 : MK PD ZP | 1394 | moyen | C47 |
+| 839 | Invoiced | Comptabilité, trésorerie, dépenses | — | — | décl. PD 3 | 3 : MK PD ZP | 1421 | moyen | C47 |
+| 840 | Ascora | ERP, gestion commerciale | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1332 | moyen | C48 |
+| 841 | Referral Factory | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1246 | moyen | C48 |
+| 842 | Paymo | Commerce en ligne, caisse, places de marché | — | — | décl. PD 5 | 3 : MK PD ZP | 1420 | moyen | C48 |
+| 843 | Twenty | CRM, ventes, prospection | personnalisée | — | décl. AP 2, PD 1 | 3 : AP PD ZP | 1316 | moyen | C48 |
+| 844 | Fibery | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 1438 | moyen | C48 |
+| 845 | seven | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 1, PD 2 | 3 : AP PD ZP | 1452 | moyen | C48 |
+| 846 | Orderspace | Commerce en ligne, caisse, places de marché | — | — | décl. PD 8 | 3 : MK PD ZP | 1522 | moyen | C48 |
+| 847 | Phaxio | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1307 | moyen | C48 |
+| 848 | Placetel | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1289 | moyen | C48 |
+| 849 | Vision6 | Marketing, e-mailing, SMS | — | — | décl. PD 6 | 3 : MK PD ZP | 1494 | moyen | C48 |
+| 850 | awork | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 1363 | moyen | C48 |
+| 851 | WaiverFile | Formulaires, sondages | — | — | décl. PD 3 | 3 : MK PD ZP | 1473 | moyen | C48 |
+| 852 | Clerk | Identité, sécurité | clé/jeton | — | — | 3 : NG PD ZP | 1498 | moyen | C48 |
+| 853 | FlippingBook | Fichiers, documents, GED | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 1428 | moyen | C48 |
+| 854 | eTermin | Agenda, rendez-vous, réservation | Basic | — | — | 3 : NG PD ZP | 1377 | moyen | C48 |
+| 855 | Retently | Support client | — | — | décl. PD 2 | 3 : MK PD ZP | 1412 | moyen | C49 |
+| 856 | Signaturit | Signature électronique | — | — | décl. PD 1 | 3 : MK PD ZP | 1501 | moyen | C49 |
+| 857 | ChargeOver | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 1338 | moyen | C49 |
+| 858 | Reamaze | Support client | — | — | — | 3 : MK PD ZP | 1334 | moyen | C49 |
+| 859 | Stannp | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 1443 | moyen | C49 |
+| 860 | Signable | Signature électronique | — | — | — | 3 : MK PD ZP | 1346 | moyen | C49 |
+| 861 | Robly | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 3 : MK PD ZP | 1458 | moyen | C49 |
+| 862 | Dixa | Support client | clé/jeton | — | décl. PD 5 | 3 : NG PD ZP | 1827 | moyen | C49 |
+| 863 | Clarify | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 1378 | moyen | C49 |
+| 864 | Chatra | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1397 | moyen | C49 |
+| 865 | Typebot | Formulaires, sondages | — | — | décl. PD 1 | 3 : MK PD ZP | 1416 | moyen | C49 |
+| 866 | SMS Alert | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1489 | moyen | C49 |
+| 867 | Hiver | Support client | — | — | — | 3 : MK PD ZP | 1544 | moyen | C49 |
+| 868 | Mailmodo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 1547 | moyen | C49 |
+| 869 | SendOwl | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 3 : MK PD ZP | 1446 | moyen | C49 |
+| 870 | Trainual | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 1450 | moyen | C50 |
+| 871 | iLovePDF | Fichiers, documents, GED | — | — | décl. PD 1 | 3 : MK PD ZP | 1484 | moyen | C50 |
+| 872 | Resource Guru | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 3 : MK PD ZP | 1656 | moyen | C50 |
+| 873 | DataForSEO | Analytique, BI | — | — | — | 3 : MK PD ZP | 2970 | moyen | C50 |
+| 874 | Kanban Tool | Projets, tâches, temps | — | — | décl. PD 12 | 3 : MK PD ZP | 1839 | moyen | C50 |
+| 875 | eSputnik | Marketing, e-mailing, SMS | Basic | — | décl. PD 2 | 3 : NG PD ZP | 1589 | moyen | C50 |
+| 876 | Gist | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 1700 | moyen | C50 |
+| 877 | Airmeet | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1577 | moyen | C50 |
+| 878 | Avaza | Projets, tâches, temps | — | [APIs.guru : avaza.com](https://api.apis.guru/v2/specs/avaza.com/v1/swagger.json) | — | 3 : MK PD ZP | 1511 | moyen | C50 |
+| 879 | Avochato | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 1505 | moyen | C50 |
+| 880 | Updown.io | Analytique, BI | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1512 | moyen | C50 |
+| 881 | Timing | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 1639 | moyen | C50 |
+| 882 | Clicksign | Facturation, devis, facturation électronique | — | — | — | 3 : MK PD ZP | 1542 | moyen | C50 |
+| 883 | Sendlane | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1567 | moyen | C50 |
+| 884 | Buttondown | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 3 | 3 : AP MK ZP | 1571 | moyen | C50 |
+| 885 | Dux-Soup | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1675 | moyen | C51 |
+| 886 | SegMetrics | Analytique, BI | — | — | — | 3 : MK PD ZP | 1652 | moyen | C51 |
+| 887 | Quipu | Comptabilité, trésorerie, dépenses | — | — | — | 3 : MK PD ZP | 1738 | moyen | C51 |
+| 888 | ProdPad | Projets, tâches, temps | — | — | décl. PD 11 | 3 : MK PD ZP | 2295 | moyen | C51 |
+| 889 | CallPage | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 1669 | moyen | C51 |
+| 890 | DialMyCalls | Téléphonie, SMS, centre d'appels | Basic | — | — | 3 : NG PD ZP | 1632 | moyen | C51 |
+| 891 | Infobip | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 3 : MK PD ZP | 1785 | moyen | C51 |
+| 892 | Loop Returns | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 1742 | moyen | C51 |
+| 893 | Billit | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 3 : MK NG ZP | 1658 | moyen | C51 |
+| 894 | Cardly | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 1832 | moyen | C51 |
+| 895 | HTML to Image | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 1790 | moyen | C51 |
+| 896 | Amplemarket | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG ZP | 1711 | moyen | C51 |
+| 897 | HeySummit | Événements, webinaires, billetterie | — | — | décl. PD 2 | 3 : MK PD ZP | 1731 | moyen | C51 |
+| 898 | Ryver | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1712 | moyen | C51 |
+| 899 | Tookan | Agenda, rendez-vous, réservation | — | — | — | 3 : MK PD ZP | 1854 | moyen | C51 |
+| 900 | Hubflo | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 1737 | moyen | C52 |
+| 901 | Aimfox | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 1762 | moyen | C52 |
+| 902 | Blink | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 1876 | moyen | C52 |
+| 903 | CodeREADr | Événements, webinaires, billetterie | — | — | décl. PD 1 | 3 : MK PD ZP | 1884 | moyen | C52 |
+| 904 | timetonic | Bureautique, notes, tableurs, bases | — | — | décl. PD 4 | 3 : MK PD ZP | 1953 | moyen | C52 |
+| 905 | Pinboard | Bureautique, notes, tableurs, bases | — | — | — | 3 : MK PD ZP | 1856 | moyen | C52 |
+| 906 | KanbanFlow | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 1888 | moyen | C52 |
+| 907 | EmailListVerify | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1892 | moyen | C52 |
+| 908 | Viral Loops | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1929 | moyen | C52 |
+| 909 | Webling | CRM, ventes, prospection | personnalisée | — | décl. AP 2 | 3 : AP PD ZP | 1865 | moyen | C52 |
+| 910 | SignalWire | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 3 : MK PD ZP | 1933 | moyen | C52 |
+| 911 | User.com | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1902 | moyen | C52 |
+| 912 | Userlist | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 1999 | moyen | C52 |
+| 913 | Geckoboard | Analytique, BI | — | — | — | 3 : MK PD ZP | 2050 | moyen | C52 |
+| 914 | intelliHR | Paie, RH, temps, recrutement | — | — | décl. PD 3 | 3 : MK PD ZP | 2060 | moyen | C52 |
+| 915 | Disqus | Support client | clé/jeton | — | — | 3 : MK N8 ZP | 1952 | moyen | C53 |
+| 916 | JOIN | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 1972 | moyen | C53 |
+| 917 | LiveAgent | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 2293 | moyen | C53 |
+| 918 | CentralStationCRM | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 2065 | moyen | C53 |
+| 919 | ReferralHero | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2064 | moyen | C53 |
+| 920 | Wiza | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2053 | moyen | C53 |
+| 921 | Billsby | Paiement, encaissement | — | — | décl. PD 3 | 3 : MK PD ZP | 2113 | moyen | C53 |
+| 922 | TrackingTime | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2128 | moyen | C53 |
+| 923 | Instamojo | Paiement, encaissement | — | — | — | 3 : MK PD ZP | 2006 | moyen | C53 |
+| 924 | TextIt | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 3 : MK PD ZP | 2018 | moyen | C53 |
+| 925 | Slite | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP PD ZP | 2103 | moyen | C53 |
+| 926 | HitPay | Paiement, encaissement | OAuth2 | — | — | 3 : MK NG ZP | 2040 | moyen | C53 |
+| 927 | MailerCheck | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP MK ZP | 2092 | moyen | C53 |
+| 928 | Postalytics | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2187 | moyen | C53 |
+| 929 | Focuster | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2115 | moyen | C53 |
+| 930 | Frill | Paie, RH, temps, recrutement | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 2125 | moyen | C54 |
+| 931 | RenderForm | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 3 : MK PD ZP | 2245 | moyen | C54 |
+| 932 | ClearoutPhone | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 3 : AP MK ZP | 2141 | moyen | C54 |
+| 933 | SMS Partner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2138 | moyen | C54 |
+| 934 | CalendarHero | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2203 | moyen | C54 |
+| 935 | SparkPost | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 2238 | moyen | C54 |
+| 936 | Lnk.Bio | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 2257 | moyen | C54 |
+| 937 | Air | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 2200 | moyen | C54 |
+| 938 | Common Ninja | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2247 | moyen | C54 |
+| 939 | Transcript Downloader | Bureautique, notes, tableurs, bases | — | — | — | 3 : MK PD ZP | 2283 | moyen | C54 |
+| 940 | BulkGate | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2319 | moyen | C54 |
+| 941 | change.photos | Fichiers, documents, GED | — | — | — | 3 : MK PD ZP | 2297 | moyen | C54 |
+| 942 | PDF-API.io | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : NG PD ZP | 2447 | moyen | C54 |
+| 943 | CloudCart | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 3 : NG PD ZP | 2307 | moyen | C54 |
+| 944 | Siteglide | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2331 | moyen | C54 |
+| 945 | ChMeetings | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2420 | moyen | C55 |
+| 946 | TaxJar | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 2425 | moyen | C55 |
+| 947 | timeBuzzer | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 2584 | moyen | C55 |
+| 948 | Appointo | Agenda, rendez-vous, réservation | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2371 | moyen | C55 |
+| 949 | FeedBlitz | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 2358 | moyen | C55 |
+| 950 | Salesforge | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 2376 | moyen | C55 |
+| 951 | Wishpond | Sites web, CMS | — | — | — | 3 : MK PD ZP | 2369 | moyen | C55 |
+| 952 | AnnounceKit | Projets, tâches, temps | — | — | décl. PD 3 | 3 : MK PD ZP | 2484 | moyen | C55 |
+| 953 | SendX | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 2539 | moyen | C55 |
+| 954 | UpViral | Réseaux sociaux, publicité | — | — | — | 3 : MK PD ZP | 2464 | moyen | C55 |
+| 955 | TalentHR | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 3 : MK PD ZP | 2887 | moyen | C55 |
+| 956 | TimeCamp | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 2554 | moyen | C55 |
+| 957 | Taiga | Projets, tâches, temps | clé/jeton | — | décl. N8, PD 8 | 3 : N8 PD ZP | 2905 | moyen | C55 |
+| 958 | LeadConnector | Marketing, e-mailing, SMS | OAuth2 | — | décl. AP 4 | 2 : AP ZP | 22 | moyen | C55 |
+| 959 | Octopush SMS | Téléphonie, SMS, centre d'appels | personnalisée | — | — | 3 : AP PD ZP | 2563 | moyen | C55 |
+| 960 | SMS Everyone | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2588 | moyen | C56 |
+| 961 | Celoxis | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2494 | moyen | C56 |
+| 962 | Myphoner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2510 | moyen | C56 |
+| 963 | Zonka Feedback | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 2636 | moyen | C56 |
+| 964 | GetScreenshot | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 2644 | moyen | C56 |
+| 965 | Veriphone | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 2608 | moyen | C56 |
+| 966 | Edusign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 2881 | moyen | C56 |
+| 967 | Helpwise | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 3 : MK PD ZP | 2793 | moyen | C56 |
+| 968 | Transloadit | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 2765 | moyen | C56 |
+| 969 | PhotoRoom | Fichiers, documents, GED | personnalisée | — | — | 3 : AP MK ZP | 2609 | moyen | C56 |
+| 970 | DocsBot AI | Support client | clé/jeton | — | — | 3 : NG PD ZP | 2744 | moyen | C56 |
+| 971 | FinalScout | CRM, ventes, prospection | clé/jeton | — | — | 3 : NG PD ZP | 2743 | moyen | C56 |
+| 972 | Runn | Agenda, rendez-vous, réservation | — | — | — | 3 : MK PD ZP | 2703 | moyen | C56 |
+| 973 | Tidely | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : AP MK ZP | 2723 | moyen | C56 |
+| 974 | ProAbono | Paiement, encaissement | — | — | décl. PD 3 | 3 : MK PD ZP | 2863 | moyen | C56 |
+| 975 | Unisender | Marketing, e-mailing, SMS | — | — | décl. PD 4 | 3 : MK PD ZP | 2777 | moyen | C57 |
+| 976 | Selzy | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 2946 | moyen | C57 |
+| 977 | Blue | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2785 | moyen | C57 |
+| 978 | BoxHero | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 2807 | moyen | C57 |
+| 979 | Reachinbox | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7 | 3 : AP MK ZP | 2724 | moyen | C57 |
+| 980 | Tolstoy | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 2803 | moyen | C57 |
+| 981 | Uspacy | CRM, ventes, prospection | — | — | — | 3 : MK PD ZP | 2727 | moyen | C57 |
+| 982 | AcyMailing | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 2971 | moyen | C57 |
+| 983 | GupShup | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 2908 | moyen | C57 |
+| 984 | Autopilot | Agenda, rendez-vous, réservation | clé/jeton | — | décl. N8 | 3 : MK N8 ZP | 2825 | moyen | C57 |
+| 985 | Curated | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 4 | 3 : NG PD ZP | 2979 | moyen | C57 |
+| 986 | Workast | Projets, tâches, temps | — | — | décl. PD 1 | 3 : MK PD ZP | 2990 | moyen | C57 |
+| 987 | People HR | Paie, RH, temps, recrutement | — | — | — | 3 : MK PD ZP | 2999 | moyen | C57 |
+| 988 | Zigpoll | Formulaires, sondages | clé/jeton | — | — | 3 : MK NG ZP | 2952 | moyen | C57 |
+| 989 | Kajabi | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 65 | moyen | C57 |
+| 990 | Quo | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 83 | moyen | C58 |
+| 991 | LinkedIn Ads | Réseaux sociaux, publicité | — | — | décl. PD 2 | 2 : PD ZP | 99 | moyen | C58 |
+| 992 | Enrich Layer | CRM, ventes, prospection | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C58 |
+| 993 | Lusha | Analytique, BI | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C58 |
+| 994 | Mastodon | Messagerie, chat, visio | personnalisée | — | décl. AP 4, PD 4 | 3 : AP MK PD |  | moyen | C58 |
+| 995 | Form Io | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 2 | 3 : AP N8 PD |  | moyen | C58 |
+| 996 | OpenPhone | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5, PD 4 | 3 : AP MK PD |  | moyen | C58 |
+| 997 | e-conomic | Comptabilité, trésorerie, dépenses | Basic | — | — | 3 : MK NG PD |  | moyen | C58 |
+| 998 | Returnless | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 4 | 3 : MK NG PD |  | moyen | C58 |
+| 999 | Toggl | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. N8, PD 4 | 3 : MK N8 PD |  | moyen | C58 |
+| 1000 | Unleashed Software | ERP, gestion commerciale | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C58 |
+| 1001 | LinkedIn Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 120 | moyen | C58 |
+| 1002 | Mindbody | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C58 |
+| 1003 | Mural | Bureautique, notes, tableurs, bases | OAuth2 | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C58 |
+| 1004 | Amplitude | Analytique, BI | Basic / OAuth2 | — | — | 3 : MK NG PD |  | moyen | C58 |
+| 1005 | OneNote | Fichiers, documents, GED | — | — | — | 3 : MK NG PD |  | moyen | C59 |
+| 1006 | Workday | Paie, RH, temps, recrutement | Basic / OAuth2 / deux étapes / personnalisée | — | décl. AP 14, PD 1 | 3 : AP NG PD |  | moyen | C59 |
+| 1007 | SendIt | Messagerie, chat, visio | clé/jeton | — | décl. AP 3, PD 3 | 3 : AP MK PD |  | moyen | C59 |
+| 1008 | Aidbase | Support client | clé/jeton | — | décl. AP 8, PD 3 | 3 : AP MK PD |  | moyen | C59 |
+| 1009 | Sentry | Analytique, BI | OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 3 : MK NG PD |  | moyen | C59 |
+| 1010 | Sperse | Paiement, encaissement | personnalisée | — | décl. AP 3, PD 2 | 3 : AP MK PD |  | moyen | C59 |
+| 1011 | ChargeKeep | Paiement, encaissement | personnalisée | — | décl. AP 3, PD 2 | 3 : AP MK PD |  | moyen | C59 |
+| 1012 | Convert Kit | Marketing, e-mailing, SMS | clé/jeton | — | décl. N8, AP 12, PD 3 | 3 : AP N8 PD |  | moyen | C59 |
+| 1013 | Dappier | Analytique, BI | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C59 |
+| 1014 | Findymail | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C59 |
+| 1015 | High Level | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. PD 2 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | C59 |
+| 1016 | Mixmax | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 3 : AP MK PD |  | moyen | C59 |
+| 1017 | Navan | ERP, gestion commerciale | OAuth2 client_credentials | — | — | 3 : MK NG PD |  | moyen | C59 |
+| 1018 | Splunk | Analytique, BI | clé/jeton | — | décl. PD 3 | 3 : N8 NG PD |  | moyen | C59 |
+| 1019 | Upgrade.chat | CRM, ventes, prospection | personnalisée | — | décl. AP 3, PD 4 | 3 : AP MK PD |  | moyen | C59 |
+| 1020 | Adyen | Paiement, encaissement | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C60 |
+| 1021 | All-Images.ai | Fichiers, documents, GED | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C60 |
+| 1022 | Altoviz | Comptabilité, trésorerie, dépenses | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C60 |
+| 1023 | Clientary | Facturation, devis, facturation électronique | Basic | — | décl. PD 9 | 3 : MK NG PD |  | moyen | C60 |
+| 1024 | Dify | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C60 |
+| 1025 | Rocketchat | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 3 : MK N8 PD |  | moyen | C60 |
+| 1026 | Trust | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 1, PD 1 | 3 : AP MK PD |  | moyen | C60 |
+| 1027 | Twitter | Messagerie, chat, visio | OAuth1 / OAuth2 / OAuth2 client_credentials / personnalisée | [APIs.guru : twitter.com:current](https://api.apis.guru/v2/specs/twitter.com/current/2.61/openapi.json) | — | 3 : AP N8 NG |  | moyen | C60 |
+| 1028 | kvCORE | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 135 | moyen | C60 |
+| 1029 | BotPenguin | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
+| 1030 | Breeze | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C60 |
+| 1031 | Bright Data | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C60 |
+| 1032 | Checkvist | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
+| 1033 | Cloudpress | Sites web, CMS | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C60 |
+| 1034 | Cody | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C60 |
+| 1035 | CoinMarketCap | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C61 |
+| 1036 | Filestack | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C61 |
+| 1037 | GettyImages | Fichiers, documents, GED | OAuth2 | [APIs.guru : gettyimages.com](https://api.apis.guru/v2/specs/gettyimages.com/3/openapi.json) | décl. PD 3 | 3 : MK NG PD |  | moyen | C61 |
+| 1038 | Printful | Commerce en ligne, caisse, places de marché | OAuth2 | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C61 |
+| 1039 | Profit Well | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C61 |
+| 1040 | Rippling | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
+| 1041 | Squarespace | Sites web, CMS | OAuth2 | — | décl. PD 5 | 3 : MK NG PD |  | moyen | C61 |
+| 1042 | Ahrefs | Analytique, BI | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C61 |
+| 1043 | BigML | Analytique, BI | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C61 |
+| 1044 | Chat Data | Messagerie, chat, visio | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C61 |
+| 1045 | Cuttly | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
+| 1046 | Gem | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
+| 1047 | Icypeas | CRM, ventes, prospection | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
+| 1048 | LastPass | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 1 | 3 : MK NG PD |  | moyen | C61 |
+| 1049 | Next Cloud | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | — | décl. PD 1 | 3 : MK N8 PD |  | moyen | C61 |
+| 1050 | Pivotal Tracker | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C62 |
+| 1051 | Retable | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C62 |
+| 1052 | Shotstack | Messagerie, chat, visio | clé/jeton | [APIs.guru : shotstack.io](https://api.apis.guru/v2/specs/shotstack.io/v1/openapi.json) | décl. PD 1 | 3 : MK NG PD |  | moyen | C62 |
+| 1053 | UniOne | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1054 | Affinda | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C62 |
+| 1055 | Anymail Finder | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1056 | BotStar | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C62 |
+| 1057 | Campaign Cleaner | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1058 | Diffbot | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1059 | eSignatures.io | Fichiers, documents, GED | Basic | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1060 | FraudLabs Pro | Commerce en ligne, caisse, places de marché | clé/jeton | [APIs.guru : fraudlabspro.com:fraud-detection](https://api.apis.guru/v2/specs/fraudlabspro.com/fraud-detection/1.1/openapi.json) | décl. PD 1 | 3 : MK NG PD |  | moyen | C62 |
+| 1061 | Mocean | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 3 : MK N8 PD |  | moyen | C62 |
+| 1062 | New Relic | Analytique, BI | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C62 |
+| 1063 | Shorten.Rest | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : shorten.rest](https://api.apis.guru/v2/specs/shorten.rest/1.0.0/openapi.json) | — | 3 : MK NG PD |  | moyen | C62 |
+| 1064 | SMTP2GO | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C62 |
+| 1065 | ClickFunnels Classic | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 142 | moyen | C63 |
+| 1066 | Bandwidth | Messagerie, chat, visio | OAuth2 client_credentials | — | décl. PD 2 | 3 : MK NG PD |  | moyen | C63 |
+| 1067 | Dhl | ERP, gestion commerciale | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C63 |
+| 1068 | ntfy | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 1 | 3 : AP NG PD |  | moyen | C63 |
+| 1069 | Poper | Sites web, CMS | — | — | décl. AP 1, PD 1 | 3 : AP MK PD |  | moyen | C63 |
+| 1070 | Short Menu | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1071 | Wappalyzer | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1072 | apaleo | ERP, gestion commerciale | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1073 | Benchmark Email | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1074 | BetterContact | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1075 | Bidsketch | CRM, ventes, prospection | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1076 | Bika.ai | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | — | 3 : AP NG PD |  | moyen | C63 |
+| 1077 | Bill | Paiement, encaissement | personnalisée | — | — | 3 : MK NG PD |  | moyen | C63 |
+| 1078 | Billplz | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C63 |
+| 1079 | Bird | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 3 : AP MK NG |  | moyen | C63 |
+| 1080 | bitwarden | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C64 |
+| 1081 | Braze | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1082 | Chartly | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP NG PD |  | moyen | C64 |
+| 1083 | Chatwoot | Support client | personnalisée | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C64 |
+| 1084 | Checkout.com | Paiement, encaissement | OAuth2 client_credentials / clé/jeton | — | décl. AP 2 | 3 : AP NG PD |  | moyen | C64 |
+| 1085 | Clockodo | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 2 | 3 : AP MK PD |  | moyen | C64 |
+| 1086 | Cloudflare | Sites web, CMS | OAuth2 / clé/jeton | — | — | 3 : MK N8 NG |  | moyen | C64 |
+| 1087 | Datagma | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1088 | DataRobot | Analytique, BI | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1089 | EasyPost | Commerce en ligne, caisse, places de marché | Basic | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1090 | ERPNext | ERP, gestion commerciale | Basic / clé/jeton | — | — | 3 : N8 NG PD |  | moyen | C64 |
+| 1091 | FaceUp | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 3 | 3 : MK NG PD |  | moyen | C64 |
+| 1092 | Feedier | Support client | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1093 | Fiserv | Banque, agrégation bancaire | OAuth2 client_credentials / clé/jeton | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1094 | Gusto | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C64 |
+| 1095 | Instasent | Messagerie, chat, visio | personnalisée | — | — | 3 : AP MK PD |  | moyen | C65 |
+| 1096 | JumpCloud | Identité, sécurité | clé/jeton / personnalisée | — | décl. AP 1 | 3 : AP NG PD |  | moyen | C65 |
+| 1097 | JustInvoice | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
+| 1098 | KnowBe4 | Support client | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1099 | Lattice | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1100 | Maileroo | Messagerie, chat, visio | personnalisée | — | — | 3 : AP MK PD |  | moyen | C65 |
+| 1101 | Mailtrap | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1102 | Outline | Fichiers, documents, GED | OAuth2 | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1103 | Paylocity | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1104 | PDF Vector | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C65 |
+| 1105 | Postiz | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 1 | 3 : AP MK PD |  | moyen | C65 |
+| 1106 | ProvenExpert | Formulaires, sondages | Basic / personnalisée | — | — | 3 : AP MK NG |  | moyen | C65 |
+| 1107 | Runway | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
+| 1108 | Socialkit | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C65 |
+| 1109 | StackExchange | Support client | OAuth2 | [APIs.guru : stackexchange.com](https://api.apis.guru/v2/specs/stackexchange.com/2.0/openapi.json) | décl. PD 3 | 3 : MK NG PD |  | moyen | C65 |
+| 1110 | UProc | Analytique, BI | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
+| 1111 | VLM Run | Fichiers, documents, GED | clé/jeton | — | — | 3 : AP MK PD |  | moyen | C66 |
+| 1112 | Vonage | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
+| 1113 | VTEX | Commerce en ligne, caisse, places de marché | clé/jeton / personnalisée | — | — | 3 : AP MK NG |  | moyen | C66 |
+| 1114 | WebinarJam | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG PD |  | moyen | C66 |
+| 1115 | Yourls | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
+| 1116 | Zammad | Support client | clé/jeton | — | — | 3 : MK N8 PD |  | moyen | C66 |
+| 1117 | Perspective | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 173 | moyen | C66 |
+| 1118 | Ninja Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 183 | moyen | C66 |
+| 1119 | PostgreSQL | Bureautique, notes, tableurs, bases | — | — | décl. PD 5 | 2 : PD ZP | 227 | moyen | C66 |
+| 1120 | JobTread | Projets, tâches, temps | — | — | — | 2 : MK ZP | 197 | moyen | C66 |
+| 1121 | Setmore Appointments | Agenda, rendez-vous, réservation | — | — | décl. PD 1 | 2 : PD ZP | 219 | moyen | C66 |
+| 1122 | Luxury Presence | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 209 | moyen | C66 |
+| 1123 | iClosed | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 210 | moyen | C66 |
+| 1124 | MailerLite Classic | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 218 | moyen | C66 |
+| 1125 | Plug & Pay | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 226 | moyen | C67 |
+| 1126 | Planning Center | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 243 | moyen | C67 |
+| 1127 | BookingKoala | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 239 | moyen | C67 |
+| 1128 | Little Green Light | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 310 | moyen | C67 |
+| 1129 | Boulevard | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 280 | moyen | C67 |
+| 1130 | Acculynx | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 281 | moyen | C67 |
+| 1131 | MemberPress | Sites web, CMS | — | — | — | 2 : MK ZP | 283 | moyen | C67 |
+| 1132 | OneSignal | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 290 | moyen | C67 |
+| 1133 | Redtail CRM | CRM, ventes, prospection | deux étapes | — | — | 2 : NG ZP | 292 | moyen | C67 |
+| 1134 | ablefy | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 294 | moyen | C67 |
+| 1135 | Lexware Office | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 295 | moyen | C67 |
+| 1136 | Superchat | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 308 | moyen | C67 |
+| 1137 | Duda | Sites web, CMS | — | — | — | 2 : MK ZP | 311 | moyen | C67 |
+| 1138 | Quotient | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 325 | moyen | C67 |
+| 1139 | Feedly | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 328 | moyen | C67 |
+| 1140 | Interact | Formulaires, sondages | — | — | — | 2 : MK ZP | 330 | moyen | C68 |
+| 1141 | FareHarbor | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 331 | moyen | C68 |
+| 1142 | Tidio | Support client | — | — | — | 2 : MK ZP | 352 | moyen | C68 |
+| 1143 | SOLAPI | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 355 | moyen | C68 |
+| 1144 | TikTok Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 363 | moyen | C68 |
+| 1145 | Mews | Projets, tâches, temps | — | — | décl. PD 9 | 2 : PD ZP | 579 | moyen | C68 |
+| 1146 | Popl | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 387 | moyen | C68 |
+| 1147 | Raindrop.io | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 392 | moyen | C68 |
+| 1148 | EZ Texting | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 396 | moyen | C68 |
+| 1149 | Credit Repair Cloud | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 432 | moyen | C68 |
+| 1150 | Sierra Interactive | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 405 | moyen | C68 |
+| 1151 | Smith.ai | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 415 | moyen | C68 |
+| 1152 | CINC | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 460 | moyen | C68 |
+| 1153 | Formspark | Formulaires, sondages | — | — | décl. AP 1 | 2 : AP ZP | 425 | moyen | C68 |
+| 1154 | Instapage | Formulaires, sondages | — | — | — | 2 : MK ZP | 427 | moyen | C68 |
+| 1155 | TimelinesAI | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 7 | 2 : AP ZP | 428 | moyen | C69 |
+| 1156 | Toodledo | Projets, tâches, temps | — | — | — | 2 : MK ZP | 434 | moyen | C69 |
+| 1157 | Membership.io | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 435 | moyen | C69 |
+| 1158 | Autotask | CRM, ventes, prospection | clé/jeton | — | — ; webhooks (NG) | 2 : NG ZP | 438 | moyen | C69 |
+| 1159 | 123FormBuilder | Formulaires, sondages | — | — | — | 2 : MK ZP | 442 | moyen | C69 |
+| 1160 | Workflowy | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 486 | moyen | C69 |
+| 1161 | Real Geeks | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 470 | moyen | C69 |
+| 1162 | Guesty | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 471 | moyen | C69 |
+| 1163 | CallTrackingMetrics | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 475 | moyen | C69 |
+| 1164 | Book Like A Boss | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 482 | moyen | C69 |
+| 1165 | Zenoti | Marketing, e-mailing, SMS | — | [APIs.guru : zenoti.com](https://api.apis.guru/v2/specs/zenoti.com/1.0.0/openapi.json) | — | 2 : MK ZP | 491 | moyen | C69 |
+| 1166 | Youform | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 495 | moyen | C69 |
+| 1167 | Aryeo | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 506 | moyen | C69 |
+| 1168 | Frame.io V4 | Fichiers, documents, GED | — | [APIs.guru : adobe.com:aem](https://api.apis.guru/v2/specs/adobe.com/aem/3.7.1-pre.0/openapi.json) | — | 2 : MK ZP | 512 | moyen | C69 |
+| 1169 | OrbisX | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 525 | moyen | C69 |
+| 1170 | Daylite | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 527 | moyen | C70 |
+| 1171 | Mercury | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 2 : NG ZP | 536 | moyen | C70 |
+| 1172 | Birdeye | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 538 | moyen | C70 |
+| 1173 | involve.me | Formulaires, sondages | — | — | — | 2 : MK ZP | 539 | moyen | C70 |
+| 1174 | Karbon | Projets, tâches, temps | — | — | — | 2 : PD ZP | 540 | moyen | C70 |
+| 1175 | Raisely | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 577 | moyen | C70 |
+| 1176 | Leadinfo | Analytique, BI | — | — | — | 2 : MK ZP | 561 | moyen | C70 |
+| 1177 | Launch27 | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 638 | moyen | C70 |
+| 1178 | Ninety | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 3 | 2 : AP ZP | 567 | moyen | C70 |
+| 1179 | Trengo | Support client | — | — | décl. PD 10 | 2 : PD ZP | 1122 | moyen | C70 |
+| 1180 | Uplisting | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 2 : PD ZP | 599 | moyen | C70 |
+| 1181 | Dotdigital | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 572 | moyen | C70 |
+| 1182 | CraftMyPDF.com | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 583 | moyen | C70 |
+| 1183 | Canopy | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 589 | moyen | C70 |
+| 1184 | vCita | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 597 | moyen | C70 |
+| 1185 | iHomefinder | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 608 | moyen | C71 |
+| 1186 | Landingi | Sites web, CMS | — | — | — | 2 : MK ZP | 618 | moyen | C71 |
+| 1187 | Anchor | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 626 | moyen | C71 |
+| 1188 | Woodpecker.co | Marketing, e-mailing, SMS | — | — | décl. PD 12 | 2 : PD ZP | 704 | moyen | C71 |
+| 1189 | Poptin | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 659 | moyen | C71 |
+| 1190 | Rex | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 805 | moyen | C71 |
+| 1191 | BotConversa | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 729 | moyen | C71 |
+| 1192 | Beacon | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 692 | moyen | C71 |
+| 1193 | LassoCRM | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 695 | moyen | C71 |
+| 1194 | Productive.io | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 838 | moyen | C71 |
+| 1195 | NetHunt CRM | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 824 | moyen | C71 |
+| 1196 | FastField Mobile Forms | Formulaires, sondages | — | — | — | 2 : PD ZP | 730 | moyen | C71 |
+| 1197 | Chili Piper | CRM, ventes, prospection | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 735 | moyen | C71 |
+| 1198 | LeadSquared | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 736 | moyen | C71 |
+| 1199 | Scoro | Projets, tâches, temps | — | — | — | 2 : PD ZP | 749 | moyen | C71 |
+| 1200 | Customer Fields | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : PD ZP | 820 | moyen | C72 |
+| 1201 | Checkfront | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 758 | moyen | C72 |
+| 1202 | FieldPulse | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 755 | moyen | C72 |
+| 1203 | Homeworks | CRM, ventes, prospection | OAuth2 | — | — | 2 : NG ZP | 760 | moyen | C72 |
+| 1204 | Heymarket SMS | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 770 | moyen | C72 |
+| 1205 | Senja | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 2 : AP ZP | 768 | moyen | C72 |
+| 1206 | Arbox | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 771 | moyen | C72 |
+| 1207 | YNAB | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 774 | moyen | C72 |
+| 1208 | Pipeline CRM | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG ZP | 793 | moyen | C72 |
+| 1209 | BookFunnel | Sites web, CMS | — | — | — | 2 : MK ZP | 797 | moyen | C72 |
+| 1210 | iContact | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 875 | moyen | C72 |
+| 1211 | Reply | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 809 | moyen | C72 |
+| 1212 | ShareFile | Fichiers, documents, GED | OAuth2 | — | — | 2 : NG ZP | 808 | moyen | C72 |
+| 1213 | Project Broadcast | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 887 | moyen | C72 |
+| 1214 | eWebinar | Événements, webinaires, billetterie | — | — | décl. PD 2 | 2 : PD ZP | 812 | moyen | C72 |
+| 1215 | Rocketlane | Projets, tâches, temps | clé/jeton | — | — | 2 : NG ZP | 810 | moyen | C73 |
+| 1216 | Sortlist | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 813 | moyen | C73 |
+| 1217 | Appointlet | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 817 | moyen | C73 |
+| 1218 | Bokun | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 826 | moyen | C73 |
+| 1219 | Buy Me a Coffee | Sites web, CMS | — | — | décl. PD 3 | 2 : PD ZP | 836 | moyen | C73 |
+| 1220 | Alchemer | Formulaires, sondages | — | — | — | 2 : PD ZP | 842 | moyen | C73 |
+| 1221 | WaiverForever | Fichiers, documents, GED | — | — | décl. PD 1 | 2 : PD ZP | 881 | moyen | C73 |
+| 1222 | Reflect | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 935 | moyen | C73 |
+| 1223 | Bluedot | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 860 | moyen | C73 |
+| 1224 | PartnerStack | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 865 | moyen | C73 |
+| 1225 | Emma | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 867 | moyen | C73 |
+| 1226 | Beekeeper | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : PD ZP | 962 | moyen | C73 |
+| 1227 | Chargify | Paiement, encaissement | — | — | décl. PD 3 | 2 : PD ZP | 980 | moyen | C73 |
+| 1228 | Event Tickets | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 879 | moyen | C73 |
+| 1229 | WebinarFuel | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 930 | moyen | C73 |
+| 1230 | Nextdoor | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1006 | moyen | C74 |
+| 1231 | Xodo Sign | Signature électronique | — | — | — | 2 : MK ZP | 911 | moyen | C74 |
+| 1232 | Mobile Text Alerts | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 921 | moyen | C74 |
+| 1233 | Livespace | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 923 | moyen | C74 |
+| 1234 | BigMarker | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 940 | moyen | C74 |
+| 1235 | Opinion Stage | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 963 | moyen | C74 |
+| 1236 | WS Form | Formulaires, sondages | — | — | — | 2 : MK ZP | 953 | moyen | C74 |
+| 1237 | Wayfront | Projets, tâches, temps | personnalisée | — | — | 2 : AP ZP | 964 | moyen | C74 |
+| 1238 | AppSheet | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 969 | moyen | C74 |
+| 1239 | Steady | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 968 | moyen | C74 |
+| 1240 | SOS Inventory | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 975 | moyen | C74 |
+| 1241 | Kixie | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 983 | moyen | C74 |
+| 1242 | Referral Rock | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 979 | moyen | C74 |
+| 1243 | LEAP (Legal) | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1061 | moyen | C74 |
+| 1244 | Adobe Acrobat Sign | Signature électronique | — | [APIs.guru : adobe.com:aem](https://api.apis.guru/v2/specs/adobe.com/aem/3.7.1-pre.0/openapi.json) | — | 2 : MK ZP | 1004 | moyen | C74 |
+| 1245 | RunSignup | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1019 | moyen | C75 |
+| 1246 | AskNicely | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1080 | moyen | C75 |
+| 1247 | GatherUp | Formulaires, sondages | — | — | décl. PD 3 | 2 : PD ZP | 1051 | moyen | C75 |
+| 1248 | Payfunnels | Paiement, encaissement | — | — | — | 2 : MK ZP | 1027 | moyen | C75 |
+| 1249 | Enormail | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1034 | moyen | C75 |
+| 1250 | Simpletix | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 1039 | moyen | C75 |
+| 1251 | BatchDialer | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1043 | moyen | C75 |
+| 1252 | The Events Calendar | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1045 | moyen | C75 |
+| 1253 | Referrizer | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : PD ZP | 1131 | moyen | C75 |
+| 1254 | EasyBroker | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 1193 | moyen | C75 |
+| 1255 | Wootric | Formulaires, sondages | OAuth2 | — | — | 2 : AP ZP | 1049 | moyen | C75 |
+| 1256 | Zadarma | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1055 | moyen | C75 |
+| 1257 | Cometly | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1074 | moyen | C75 |
+| 1258 | Simplicate | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1066 | moyen | C75 |
+| 1259 | Wisepops | Formulaires, sondages | — | — | décl. PD 3 | 2 : PD ZP | 1085 | moyen | C75 |
+| 1260 | UpKeep | Projets, tâches, temps | — | — | décl. PD 7 | 2 : PD ZP | 1407 | moyen | C76 |
+| 1261 | RepairDesk | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1079 | moyen | C76 |
+| 1262 | Starshipit | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1171 | moyen | C76 |
+| 1263 | Giftbit | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 1096 | moyen | C76 |
+| 1264 | Spotio | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1098 | moyen | C76 |
+| 1265 | Responder Live (רב מסר) | Sites web, CMS | — | — | — | 2 : MK ZP | 1105 | moyen | C76 |
+| 1266 | Shift4Shop | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1103 | moyen | C76 |
+| 1267 | Glean | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : NG ZP | 1112 | moyen | C76 |
+| 1268 | PagePixels Screenshots | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1110 | moyen | C76 |
+| 1269 | Element451 | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1116 | moyen | C76 |
+| 1270 | FireText | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1120 | moyen | C76 |
+| 1271 | Forminit | Formulaires, sondages | — | — | — | 2 : MK ZP | 1125 | moyen | C76 |
+| 1272 | Oneflow | Signature électronique | — | — | — | 2 : PD ZP | 1129 | moyen | C76 |
+| 1273 | Xola | Commerce en ligne, caisse, places de marché | — | — | décl. PD 9 | 2 : PD ZP | 1270 | moyen | C76 |
+| 1274 | SmartEmailing | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1133 | moyen | C76 |
+| 1275 | GivingFuel | Paiement, encaissement | — | — | — | 2 : PD ZP | 1137 | moyen | C77 |
+| 1276 | Vybit Notifications | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1150 | moyen | C77 |
+| 1277 | incident.io | Projets, tâches, temps | clé/jeton | — | — | 2 : NG ZP | 1167 | moyen | C77 |
+| 1278 | Timely Time Tracking | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1166 | moyen | C77 |
+| 1279 | VoiceDrop | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1169 | moyen | C77 |
+| 1280 | ArtiBot.ai | Support client | — | — | — | 2 : MK ZP | 1180 | moyen | C77 |
+| 1281 | WorkflowMax | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1245 | moyen | C77 |
+| 1282 | Amilia | Commerce en ligne, caisse, places de marché | — | — | décl. PD 4 | 2 : PD ZP | 1227 | moyen | C77 |
+| 1283 | Phone.com | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1185 | moyen | C77 |
+| 1284 | Product Fruits | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1203 | moyen | C77 |
+| 1285 | SleekFlow | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1207 | moyen | C77 |
+| 1286 | Roam Research | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 1418 | moyen | C77 |
+| 1287 | Snov.io | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1219 | moyen | C77 |
+| 1288 | Vincere | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : NG ZP | 1221 | moyen | C77 |
+| 1289 | MRPeasy | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1230 | moyen | C77 |
+| 1290 | Formcrafts | Formulaires, sondages | — | — | — | 2 : MK ZP | 1235 | moyen | C78 |
+| 1291 | Fattura24 | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1248 | moyen | C78 |
+| 1292 | Plumsail Documents | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1256 | moyen | C78 |
+| 1293 | Push by Techulus | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG ZP | 1251 | moyen | C78 |
+| 1294 | Bookeo | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1268 | moyen | C78 |
+| 1295 | Gift Up! | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1266 | moyen | C78 |
+| 1296 | Halo Service Solutions | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1264 | moyen | C78 |
+| 1297 | Trustmary | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1276 | moyen | C78 |
+| 1298 | ISN | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1287 | moyen | C78 |
+| 1299 | PDF Export | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1285 | moyen | C78 |
+| 1300 | Convenia | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 2 : PD ZP | 1396 | moyen | C78 |
+| 1301 | Veeqo | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1297 | moyen | C78 |
+| 1302 | Sympla | Événements, webinaires, billetterie | — | — | décl. PD 3 | 2 : PD ZP | 1320 | moyen | C78 |
+| 1303 | PeopleForce | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1310 | moyen | C78 |
+| 1304 | SMSFactor | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1324 | moyen | C78 |
+| 1305 | Vidalytics | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1328 | moyen | C79 |
+| 1306 | Dispatch | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1405 | moyen | C79 |
+| 1307 | Groove | Support client | — | — | — | 2 : MK ZP | 1337 | moyen | C79 |
+| 1308 | mallabe Currencies | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1341 | moyen | C79 |
+| 1309 | DNSFilter | Identité, sécurité | — | — | décl. PD 2 | 2 : PD ZP | 1387 | moyen | C79 |
+| 1310 | Bind ERP | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1349 | moyen | C79 |
+| 1311 | Any.do Workspace | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1357 | moyen | C79 |
+| 1312 | InforUMobile | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1360 | moyen | C79 |
+| 1313 | Morgen | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1372 | moyen | C79 |
+| 1314 | SocialBee | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1356 | moyen | C79 |
+| 1315 | Senta | Comptabilité, trésorerie, dépenses | — | — | décl. PD 2 | 2 : PD ZP | 1422 | moyen | C79 |
+| 1316 | RentCast | Analytique, BI | — | — | — | 2 : PD ZP | 1459 | moyen | C79 |
+| 1317 | Small Improvements | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 1464 | moyen | C79 |
+| 1318 | Chorus by ZoomInfo | Analytique, BI | clé/jeton | — | — | 2 : NG ZP | 1382 | moyen | C79 |
+| 1319 | Loopy Loyalty | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1375 | moyen | C79 |
+| 1320 | Roam | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG ZP | 1373 | moyen | C80 |
+| 1321 | shopVOX | Comptabilité, trésorerie, dépenses | deux étapes | — | — | 2 : NG ZP | 1381 | moyen | C80 |
+| 1322 | Hireflix | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1385 | moyen | C80 |
+| 1323 | Userback | Support client | — | — | — | 2 : MK ZP | 1393 | moyen | C80 |
+| 1324 | Visma eAccounting | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1388 | moyen | C80 |
+| 1325 | Badger Maps | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1581 | moyen | C80 |
+| 1326 | BenchmarkONE | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1557 | moyen | C80 |
+| 1327 | PayKickstart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1399 | moyen | C80 |
+| 1328 | Pike13 | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1410 | moyen | C80 |
+| 1329 | Dreamdata | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1582 | moyen | C80 |
+| 1330 | HappyForms | Formulaires, sondages | — | — | — | 2 : MK ZP | 1425 | moyen | C80 |
+| 1331 | IPQualityScore | Identité, sécurité | — | [APIs.guru : ipqualityscore.com](https://api.apis.guru/v2/specs/ipqualityscore.com/1.0.0/openapi.json) | — | 2 : MK ZP | 1430 | moyen | C80 |
+| 1332 | VaultRE | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1419 | moyen | C80 |
+| 1333 | BirdSend | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1442 | moyen | C80 |
+| 1334 | Force24 | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1451 | moyen | C80 |
+| 1335 | JVZoo | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : PD ZP | 1457 | moyen | C81 |
+| 1336 | PayPro | Paiement, encaissement | — | — | — | 2 : PD ZP | 1466 | moyen | C81 |
+| 1337 | YoPrint | Transport, expédition, flotte | — | — | — | 2 : PD ZP | 1456 | moyen | C81 |
+| 1338 | WorkRamp | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG ZP | 1482 | moyen | C81 |
+| 1339 | FastBill | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1503 | moyen | C81 |
+| 1340 | Gripp | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1504 | moyen | C81 |
+| 1341 | Onoff Business | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1496 | moyen | C81 |
+| 1342 | Refersion | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1596 | moyen | C81 |
+| 1343 | Award Force | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1520 | moyen | C81 |
+| 1344 | Flickr | Fichiers, documents, GED | — | [APIs.guru : flickr.com](https://api.apis.guru/v2/specs/flickr.com/1.0.0/openapi.json) | — | 2 : MK ZP | 1527 | moyen | C81 |
+| 1345 | Funnelforms Legacy | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1538 | moyen | C81 |
+| 1346 | Real Phone Validation | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1536 | moyen | C81 |
+| 1347 | Riddle Quiz Maker | Formulaires, sondages | — | — | — | 2 : PD ZP | 1519 | moyen | C81 |
+| 1348 | Chatfuel | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1554 | moyen | C81 |
+| 1349 | Vista Social | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1551 | moyen | C81 |
+| 1350 | AttractWell | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1814 | moyen | C82 |
+| 1351 | Perfex CRM | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1563 | moyen | C82 |
+| 1352 | Stibee | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1558 | moyen | C82 |
+| 1353 | HigherGov | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1572 | moyen | C82 |
+| 1354 | Device Magic | Formulaires, sondages | — | — | — | 2 : PD ZP | 1588 | moyen | C82 |
+| 1355 | Nusii Proposals | Facturation, devis, facturation électronique | — | — | — | 2 : PD ZP | 1602 | moyen | C82 |
+| 1356 | RoundPie | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 1595 | moyen | C82 |
+| 1357 | Polar | Commerce en ligne, caisse, places de marché | — | — | décl. PD 5 | 2 : PD ZP | 1761 | moyen | C82 |
+| 1358 | EARLY | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 1606 | moyen | C82 |
+| 1359 | Easy2 | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1619 | moyen | C82 |
+| 1360 | Snapchat Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1607 | moyen | C82 |
+| 1361 | SproutVideo | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1616 | moyen | C82 |
+| 1362 | ClubPlanner | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1628 | moyen | C82 |
+| 1363 | SetSmart | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1646 | moyen | C82 |
+| 1364 | Planyo Online Booking | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1787 | moyen | C82 |
+| 1365 | Dex | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1768 | moyen | C83 |
+| 1366 | AdRoll | Réseaux sociaux, publicité | — | — | — | 2 : PD ZP | 1713 | moyen | C83 |
+| 1367 | Callbell | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1653 | moyen | C83 |
+| 1368 | Moskit | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 1678 | moyen | C83 |
+| 1369 | Plutio | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1649 | moyen | C83 |
+| 1370 | Social Snowball | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1671 | moyen | C83 |
+| 1371 | Wisernotify | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1660 | moyen | C83 |
+| 1372 | Plecto | Analytique, BI | — | — | — | 2 : PD ZP | 1753 | moyen | C83 |
+| 1373 | Habitify | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 1720 | moyen | C83 |
+| 1374 | CallFire | Téléphonie, SMS, centre d'appels | — | [APIs.guru : callfire.com](https://api.apis.guru/v2/specs/callfire.com/V2/openapi.json) | — | 2 : PD ZP | 1699 | moyen | C83 |
+| 1375 | Custify | Analytique, BI | — | — | — | 2 : MK ZP | 1690 | moyen | C83 |
+| 1376 | Doppler | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG ZP | 1701 | moyen | C83 |
+| 1377 | Socket | Comptabilité, trésorerie, dépenses | — | — | — | 2 : PD ZP | 1688 | moyen | C83 |
+| 1378 | Zernio | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 1695 | moyen | C83 |
+| 1379 | Goody | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : PD ZP | 1843 | moyen | C83 |
+| 1380 | Workbooks CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 2 : PD ZP | 1846 | moyen | C84 |
+| 1381 | LeadDyno | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 1893 | moyen | C84 |
+| 1382 | cituro | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 1706 | moyen | C84 |
+| 1383 | Mailshake | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1705 | moyen | C84 |
+| 1384 | TestGorilla | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1727 | moyen | C84 |
+| 1385 | TrackVia | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 1717 | moyen | C84 |
+| 1386 | Umso | Sites web, CMS | — | — | — | 2 : MK ZP | 1718 | moyen | C84 |
+| 1387 | Niceboard | Sites web, CMS | — | — | décl. PD 3 | 2 : PD ZP | 1797 | moyen | C84 |
+| 1388 | Hover | Projets, tâches, temps | OAuth2 | — | — | 2 : NG ZP | 1750 | moyen | C84 |
+| 1389 | Phone Validator | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 1749 | moyen | C84 |
+| 1390 | Roll | Projets, tâches, temps | — | — | décl. PD 4 | 2 : PD ZP | 2111 | moyen | C84 |
+| 1391 | TicketSource | Événements, webinaires, billetterie | — | — | — | 2 : PD ZP | 1940 | moyen | C84 |
+| 1392 | Katana | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 1763 | moyen | C84 |
+| 1393 | MEETOVO | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1771 | moyen | C84 |
+| 1394 | Popupsmart | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : PD ZP | 1769 | moyen | C84 |
+| 1395 | When I Work | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1754 | moyen | C85 |
+| 1396 | Wicked Reports | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 1757 | moyen | C85 |
+| 1397 | Fulcrum | Formulaires, sondages | — | — | — | 2 : MK ZP | 1780 | moyen | C85 |
+| 1398 | NeetoCal | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1788 | moyen | C85 |
+| 1399 | Padlet | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1774 | moyen | C85 |
+| 1400 | CATS | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 2026 | moyen | C85 |
+| 1401 | Businessmap | Projets, tâches, temps | — | — | — | 2 : MK ZP | 1808 | moyen | C85 |
+| 1402 | mfr - field service management | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 1820 | moyen | C85 |
+| 1403 | HelloLeads | CRM, ventes, prospection | — | — | décl. PD 1 | 2 : PD ZP | 1880 | moyen | C85 |
+| 1404 | SMSGlobal | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1840 | moyen | C85 |
+| 1405 | TIMIFY | Agenda, rendez-vous, réservation | deux étapes | — | — | 2 : NG ZP | 1829 | moyen | C85 |
+| 1406 | Totango | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1830 | moyen | C85 |
+| 1407 | VoIPstudio | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. AP 7 | 2 : AP ZP | 1838 | moyen | C85 |
+| 1408 | Memento Database | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : PD ZP | 1939 | moyen | C85 |
+| 1409 | Allo | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1857 | moyen | C85 |
+| 1410 | inMobile - SMS gateway | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 1850 | moyen | C86 |
+| 1411 | Solve CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 2 : PD ZP | 1901 | moyen | C86 |
+| 1412 | Boomerangme | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1871 | moyen | C86 |
+| 1413 | 46elks | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 1942 | moyen | C86 |
+| 1414 | Storeganise | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 1974 | moyen | C86 |
+| 1415 | GoFormz | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 1984 | moyen | C86 |
+| 1416 | Brillium | Paie, RH, temps, recrutement | — | — | décl. PD 5 | 2 : PD ZP | 2062 | moyen | C86 |
+| 1417 | mallabe Images | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 1894 | moyen | C86 |
+| 1418 | Voodoo SMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 1895 | moyen | C86 |
+| 1419 | CS-Cart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 1949 | moyen | C86 |
+| 1420 | Humanity | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 1931 | moyen | C86 |
+| 1421 | JivoChat | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1951 | moyen | C86 |
+| 1422 | QuickFile | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 1944 | moyen | C86 |
+| 1423 | Relatel | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 1928 | moyen | C86 |
+| 1424 | Sage Sales Management | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1947 | moyen | C86 |
+| 1425 | Schedule It | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 1948 | moyen | C87 |
+| 1426 | Street.co.uk | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 1921 | moyen | C87 |
+| 1427 | GoSquared | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : PD ZP | 2020 | moyen | C87 |
+| 1428 | TeamGantt | Projets, tâches, temps | — | — | décl. PD 1 | 2 : PD ZP | 2063 | moyen | C87 |
+| 1429 | ActiveDEMAND | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 1967 | moyen | C87 |
+| 1430 | Social Intents | Support client | — | — | décl. PD 2 | 2 : PD ZP | 1962 | moyen | C87 |
+| 1431 | Woobox | Formulaires, sondages | — | — | — | 2 : MK ZP | 1966 | moyen | C87 |
+| 1432 | SwagUp | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 1983 | moyen | C87 |
+| 1433 | Proposify | Facturation, devis, facturation électronique | — | — | — | 2 : PD ZP | 1994 | moyen | C87 |
+| 1434 | Rize | Projets, tâches, temps | — | — | — | 2 : PD ZP | 1997 | moyen | C87 |
+| 1435 | Veriff | Identité, sécurité | — | — | — | 2 : PD ZP | 1985 | moyen | C87 |
+| 1436 | AITable.ai | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 2146 | moyen | C87 |
+| 1437 | NiftyImages | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2068 | moyen | C87 |
+| 1438 | DropInBlog | Sites web, CMS | — | — | décl. PD 1 | 2 : PD ZP | 2106 | moyen | C87 |
+| 1439 | BoldDesk | Support client | — | — | — | 2 : MK ZP | 2027 | moyen | C87 |
+| 1440 | GatewayAPI SMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2041 | moyen | C88 |
+| 1441 | Instabot: Chatbot Platform | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2038 | moyen | C88 |
+| 1442 | inwink | Événements, webinaires, billetterie | — | — | — | 2 : MK ZP | 2030 | moyen | C88 |
+| 1443 | Meetime | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2047 | moyen | C88 |
+| 1444 | PlatoForms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2024 | moyen | C88 |
+| 1445 | Anvil | Signature électronique | Basic | — | — | 2 : NG ZP | 2091 | moyen | C88 |
+| 1446 | Appointedd | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 2 : PD ZP | 2084 | moyen | C88 |
+| 1447 | LeadMetrics | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 2086 | moyen | C88 |
+| 1448 | Nozbe | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2070 | moyen | C88 |
+| 1449 | SerwerSMS | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2073 | moyen | C88 |
+| 1450 | Toky | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2066 | moyen | C88 |
+| 1451 | Uniqode | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2094 | moyen | C88 |
+| 1452 | DeBounce | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2107 | moyen | C88 |
+| 1453 | FileInvite | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2129 | moyen | C88 |
+| 1454 | FluidForms | Formulaires, sondages | — | — | — | 2 : PD ZP | 2098 | moyen | C88 |
+| 1455 | Gmelius | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2124 | moyen | C89 |
+| 1456 | Maileon | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2127 | moyen | C89 |
+| 1457 | Olark | Support client | — | — | — | 2 : MK ZP | 2101 | moyen | C89 |
+| 1458 | VideoGen | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2118 | moyen | C89 |
+| 1459 | Overloop | CRM, ventes, prospection | — | — | décl. PD 13 | 2 : PD ZP | 2830 | moyen | C89 |
+| 1460 | RiskAdvisor | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : PD ZP | 2225 | moyen | C89 |
+| 1461 | Chaport | Support client | — | — | — | 2 : PD ZP | 2143 | moyen | C89 |
+| 1462 | WhatChimp | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2147 | moyen | C89 |
+| 1463 | SuperPhone | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 2258 | moyen | C89 |
+| 1464 | Clientjoy | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2174 | moyen | C89 |
+| 1465 | Flashyapp | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2164 | moyen | C89 |
+| 1466 | ikas | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : PD ZP | 2173 | moyen | C89 |
+| 1467 | Nicereply | Formulaires, sondages | — | — | décl. PD 7 | 2 : PD ZP | 2157 | moyen | C89 |
+| 1468 | Pinpoint | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 2185 | moyen | C89 |
+| 1469 | vPlan | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2176 | moyen | C89 |
+| 1470 | WANotifier | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2178 | moyen | C90 |
+| 1471 | MailWizz | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : PD ZP | 2380 | moyen | C90 |
+| 1472 | HelpCrunch | Support client | — | — | décl. PD 3 | 2 : PD ZP | 2270 | moyen | C90 |
+| 1473 | 7shifts | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 2246 | moyen | C90 |
+| 1474 | Contractbook | Signature électronique | — | — | — | 2 : MK ZP | 2239 | moyen | C90 |
+| 1475 | Crmble | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2229 | moyen | C90 |
+| 1476 | Dubb | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2249 | moyen | C90 |
+| 1477 | Gallabox | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2202 | moyen | C90 |
+| 1478 | Membrain | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2213 | moyen | C90 |
+| 1479 | SimplyMeet.me | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 2204 | moyen | C90 |
+| 1480 | Yay! Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2254 | moyen | C90 |
+| 1481 | Outscraper | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : PD ZP | 2324 | moyen | C90 |
+| 1482 | Iterate | Formulaires, sondages | — | — | décl. PD 2 | 2 : PD ZP | 2288 | moyen | C90 |
+| 1483 | Mamo Business | Paiement, encaissement | — | — | décl. PD 2 | 2 : PD ZP | 2272 | moyen | C90 |
+| 1484 | 800.com | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2287 | moyen | C90 |
+| 1485 | Digital Influencers | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2286 | moyen | C91 |
+| 1486 | Jiminny | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG ZP | 2274 | moyen | C91 |
+| 1487 | LiveWebinar | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2263 | moyen | C91 |
+| 1488 | Partnero | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2271 | moyen | C91 |
+| 1489 | TRAFFIT | Paie, RH, temps, recrutement | — | — | — | 2 : PD ZP | 2268 | moyen | C91 |
+| 1490 | Esendex | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2375 | moyen | C91 |
+| 1491 | CleverTap | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2501 | moyen | C91 |
+| 1492 | Quill Forms | Formulaires, sondages | — | — | — | 2 : MK ZP | 2323 | moyen | C91 |
+| 1493 | Swipe One | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2322 | moyen | C91 |
+| 1494 | Noticeable | Projets, tâches, temps | — | — | décl. PD 5 | 2 : PD ZP | 2526 | moyen | C91 |
+| 1495 | HelpSpot | Support client | — | — | décl. PD 2 | 2 : PD ZP | 2705 | moyen | C91 |
+| 1496 | Workamajig | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 2495 | moyen | C91 |
+| 1497 | Verifalia | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2463 | moyen | C91 |
+| 1498 | Byteplant Phone Validator | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2383 | moyen | C91 |
+| 1499 | Fliki | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2364 | moyen | C91 |
+| 1500 | Manifestly Checklists | Projets, tâches, temps | — | — | — | 2 : PD ZP | 2363 | moyen | C92 |
+| 1501 | ManyContacts | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2389 | moyen | C92 |
+| 1502 | Qobrix | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2374 | moyen | C92 |
+| 1503 | TidyHQ | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2393 | moyen | C92 |
+| 1504 | Ziflow | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2398 | moyen | C92 |
+| 1505 | airfocus | Projets, tâches, temps | — | — | décl. PD 3 | 2 : PD ZP | 2570 | moyen | C92 |
+| 1506 | Swell | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2589 | moyen | C92 |
+| 1507 | Auphonic | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2424 | moyen | C92 |
+| 1508 | Builderall Mailingboss | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2422 | moyen | C92 |
+| 1509 | Clickatell | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2416 | moyen | C92 |
+| 1510 | Clust | Fichiers, documents, GED | — | — | — | 2 : MK ZP | 2432 | moyen | C92 |
+| 1511 | WHMCS | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2451 | moyen | C92 |
+| 1512 | Trestle | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 2597 | moyen | C92 |
+| 1513 | Moaform | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 2465 | moyen | C92 |
+| 1514 | Smstools | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2721 | moyen | C92 |
+| 1515 | Reform | Formulaires, sondages | — | — | — | 2 : PD ZP | 2581 | moyen | C93 |
+| 1516 | Apex27 | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 2528 | moyen | C93 |
+| 1517 | Byteplant Address Validator | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2468 | moyen | C93 |
+| 1518 | Convo | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2524 | moyen | C93 |
+| 1519 | EnforcedFlow | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2537 | moyen | C93 |
+| 1520 | Fax Plus | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2498 | moyen | C93 |
+| 1521 | Filestage | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 2504 | moyen | C93 |
+| 1522 | FreeScout | Support client | — | — | — | 2 : MK ZP | 2482 | moyen | C93 |
+| 1523 | Gather | Messagerie, chat, visio | — | — | — | 2 : PD ZP | 2536 | moyen | C93 |
+| 1524 | HireTrack NX | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2478 | moyen | C93 |
+| 1525 | Notifications for Mercado Pago | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2477 | moyen | C93 |
+| 1526 | SHOPLINE | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 2506 | moyen | C93 |
+| 1527 | Firmao | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : PD ZP | 2678 | moyen | C93 |
+| 1528 | KickoffLabs | Formulaires, sondages | — | — | — | 2 : PD ZP | 2658 | moyen | C93 |
+| 1529 | Cloud BOT | ERP, gestion commerciale | — | — | — | 2 : MK ZP | 2601 | moyen | C93 |
+| 1530 | e-Boekhouden.nl | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2542 | moyen | C94 |
+| 1531 | Formlets | Formulaires, sondages | — | — | — | 2 : MK ZP | 2575 | moyen | C94 |
+| 1532 | Listrak | CRM, ventes, prospection | OAuth2 client_credentials | — | — | 2 : NG ZP | 2567 | moyen | C94 |
+| 1533 | Mindee OCR | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2566 | moyen | C94 |
+| 1534 | MyTime | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2545 | moyen | C94 |
+| 1535 | Occasion | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2578 | moyen | C94 |
+| 1536 | SUMIT | Projets, tâches, temps | — | — | — | 2 : MK ZP | 2579 | moyen | C94 |
+| 1537 | Mojo Helpdesk | Support client | — | — | décl. PD 4 | 2 : PD ZP | 2673 | moyen | C94 |
+| 1538 | ProcessPlan | Projets, tâches, temps | — | — | décl. PD 1 | 2 : PD ZP | 2706 | moyen | C94 |
+| 1539 | EditionGuard | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 2651 | moyen | C94 |
+| 1540 | GetMyInvoices | Comptabilité, trésorerie, dépenses | — | — | — | 2 : MK ZP | 2615 | moyen | C94 |
+| 1541 | Inbox | Messagerie, chat, visio | Basic | — | décl. AP 6 | 2 : AP ZP | 2629 | moyen | C94 |
+| 1542 | Ometria | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2660 | moyen | C94 |
+| 1543 | Pleo | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | — | 2 : NG ZP | 2634 | moyen | C94 |
+| 1544 | Valuecase | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 2640 | moyen | C94 |
+| 1545 | Print Autopilot | Transport, expédition, flotte | — | — | — | 2 : PD ZP | 2686 | moyen | C95 |
+| 1546 | SurveyCTO | Formulaires, sondages | — | — | décl. PD 1 | 2 : PD ZP | 2694 | moyen | C95 |
+| 1547 | Chargeblast | Paiement, encaissement | — | — | décl. PD 1 | 2 : PD ZP | 2669 | moyen | C95 |
+| 1548 | Dash | Fichiers, documents, GED | OAuth2 | — | — | 2 : NG ZP | 2696 | moyen | C95 |
+| 1549 | Joblogic | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2675 | moyen | C95 |
+| 1550 | Kayako | Support client | — | — | — | 2 : MK ZP | 2691 | moyen | C95 |
+| 1551 | Quizell | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP ZP | 2716 | moyen | C95 |
+| 1552 | Papersign | Signature électronique | — | — | décl. PD 3 | 2 : PD ZP | 2922 | moyen | C95 |
+| 1553 | allmysms | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2755 | moyen | C95 |
+| 1554 | Amplifier | Commerce en ligne, caisse, places de marché | — | — | — | 2 : PD ZP | 2798 | moyen | C95 |
+| 1555 | CalendarLink | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 2726 | moyen | C95 |
+| 1556 | CallHub | Téléphonie, SMS, centre d'appels | — | — | décl. PD 1 | 2 : PD ZP | 2778 | moyen | C95 |
+| 1557 | EventSquare | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK ZP | 2742 | moyen | C95 |
+| 1558 | Let's Calendar | Messagerie, chat, visio | personnalisée | — | décl. AP 1 | 2 : AP ZP | 2737 | moyen | C95 |
+| 1559 | Magentrix | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2799 | moyen | C95 |
+| 1560 | PlanOK GCI | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 2782 | moyen | C96 |
+| 1561 | Spoke Phone | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 2740 | moyen | C96 |
+| 1562 | Cliento | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2987 | moyen | C96 |
+| 1563 | Craftboxx | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : PD ZP | 2934 | moyen | C96 |
+| 1564 | DropFunnels | Sites web, CMS | — | — | — | 2 : MK ZP | 2842 | moyen | C96 |
+| 1565 | Formdesk | Formulaires, sondages | — | — | — | 2 : PD ZP | 2861 | moyen | C96 |
+| 1566 | Netgsm | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2867 | moyen | C96 |
+| 1567 | Notify | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 2833 | moyen | C96 |
+| 1568 | Prospero | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 2838 | moyen | C96 |
+| 1569 | Pulseem | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2822 | moyen | C96 |
+| 1570 | SMS.dk | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2890 | moyen | C96 |
+| 1571 | smsmode | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 2884 | moyen | C96 |
+| 1572 | Truss | Fichiers, documents, GED | — | — | — | 2 : PD ZP | 2901 | moyen | C96 |
+| 1573 | Fullstory | Analytique, BI | — | — | décl. PD 5 | 2 : PD ZP | 2919 | moyen | C96 |
+| 1574 | Vida | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 2932 | moyen | C96 |
+| 1575 | BrandMentions | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2912 | moyen | C97 |
+| 1576 | Formitable | CRM, ventes, prospection | clé/jeton | — | décl. AP 16 | 2 : AP ZP | 2924 | moyen | C97 |
+| 1577 | Parallel | Formulaires, sondages | clé/jeton | — | — | 2 : AP ZP | 2925 | moyen | C97 |
+| 1578 | Pembee | Agenda, rendez-vous, réservation | — | — | — | 2 : PD ZP | 2930 | moyen | C97 |
+| 1579 | Salescaptain | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG ZP | 2994 | moyen | C97 |
+| 1580 | SmartReach | Marketing, e-mailing, SMS | — | — | — | 2 : PD ZP | 2928 | moyen | C97 |
+| 1581 | Stylish Cost Calculator | Sites web, CMS | — | — | — | 2 : MK ZP | 2947 | moyen | C97 |
+| 1582 | Tanda | Paie, RH, temps, recrutement | — | — | — | 2 : MK ZP | 2966 | moyen | C97 |
+| 1583 | Picqer (debesis) | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C97 |
+| 1584 | connectwise-psa | Support client | Basic | — | décl. PD 3 ; webhooks (NG) | 2 : NG PD |  | moyen | C97 |
+| 1585 | ramp | Banque, agrégation bancaire | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C97 |
+| 1586 | rydoo | Comptabilité, trésorerie, dépenses | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C97 |
+| 1587 | snipe-it | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C97 |
+| 1588 | amara | Messagerie, chat, visio | clé/jeton | — | décl. PD 6 | 2 : NG PD |  | moyen | C97 |
+| 1589 | fireflies | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C97 |
+| 1590 | LinkupAPI | CRM, ventes, prospection | clé/jeton | — | décl. AP 2 | 2 : AP PD |  | moyen | C98 |
+| 1591 | bol-com | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C98 |
+| 1592 | Rendex | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | moyen | C98 |
+| 1593 | WhoisFreaks | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C98 |
+| 1594 | Freshchat | Messagerie, chat, visio | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C98 |
+| 1595 | hex | Analytique, BI | OAuth2 / clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
+| 1596 | sevDesk | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C98 |
+| 1597 | shopware | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C98 |
+| 1598 | AmeriCommerce | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C98 |
+| 1599 | OnlineCheckWriter | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C98 |
+| 1600 | slab | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
+| 1601 | Bonusly | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C98 |
+| 1602 | smugmug | Fichiers, documents, GED | OAuth1 | — | — | 2 : NG PD |  | moyen | C98 |
+| 1603 | loops-so | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C98 |
+| 1604 | QR Api | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C98 |
+| 1605 | Redmine | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C99 |
+| 1606 | Xquik | Analytique, BI | clé/jeton | — | — | 2 : AP PD |  | moyen | C99 |
+| 1607 | agiled | Facturation, devis, facturation électronique | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C99 |
+| 1608 | contentstack | Sites web, CMS | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C99 |
+| 1609 | DataForB2B | CRM, ventes, prospection | clé/jeton | — | — | 2 : AP PD |  | moyen | C99 |
+| 1610 | Freshmarketer | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C99 |
+| 1611 | Fynk | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1612 | klazify | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C99 |
+| 1613 | langfuse | Analytique, BI | Basic | — | décl. PD 2 | 2 : NG PD |  | moyen | C99 |
+| 1614 | Payrexx | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1615 | Ultramsg | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1616 | WICS | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1617 | Zixflow | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1618 | Blogger | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C99 |
+| 1619 | commerce-tools | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C99 |
+| 1620 | Insighto.ai | Messagerie, chat, visio | clé/jeton | — | décl. AP 3, PD 1 | 2 : AP PD |  | moyen | C100 |
+| 1621 | Klipy | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
+| 1622 | Merge | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1623 | Nexweave | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1624 | PicDefense | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1625 | The Official Board | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1626 | Barcode Lookup | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
+| 1627 | Baremetrics | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | — | 2 : AP PD |  | moyen | C100 |
+| 1628 | Blotato | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1629 | Botcake | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1630 | chattermill | Support client | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C100 |
+| 1631 | clicksend | Messagerie, chat, visio | Basic | [APIs.guru : clicksend.com](https://api.apis.guru/v2/specs/clicksend.com/1.0.0/openapi.json) | décl. PD 3 | 2 : NG PD |  | moyen | C100 |
+| 1632 | ClickTime | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C100 |
+| 1633 | CompanyHub | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C100 |
+| 1634 | craftmypdf | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C100 |
+| 1635 | doppler-marketing-automation | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
+| 1636 | DotSimple | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C101 |
+| 1637 | elevio | Support client | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C101 |
+| 1638 | elorus | Comptabilité, trésorerie, dépenses | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
+| 1639 | Engage | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C101 |
+| 1640 | filepost | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C101 |
+| 1641 | Frame | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 3, PD 4 | 2 : AP PD |  | moyen | C101 |
+| 1642 | gtmetrix | Analytique, BI | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C101 |
+| 1643 | Heyy | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C101 |
+| 1644 | Letmepost | Marketing, e-mailing, SMS | personnalisée | — | décl. AP 2, PD 1 | 2 : AP PD |  | moyen | C101 |
+| 1645 | listmonk | Marketing, e-mailing, SMS | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C101 |
+| 1646 | MailBluster | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C101 |
+| 1647 | Mumble | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C101 |
+| 1648 | onelogin | Identité, sécurité | OAuth2 client_credentials | — | décl. PD 3 | 2 : NG PD |  | moyen | C101 |
+| 1649 | Orbit | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C101 |
+| 1650 | Orshot | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1651 | Papyrs | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1652 | Post Grid | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1653 | Printify | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C102 |
+| 1654 | Remote Retrieval | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1655 | RichPanel | Support client | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C102 |
+| 1656 | sendSMS | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1657 | TemplateDocs | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C102 |
+| 1658 | wakatime | Analytique, BI | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C102 |
+| 1659 | adrapid | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C102 |
+| 1660 | AfterShip | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C102 |
+| 1661 | algodocs | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C102 |
+| 1662 | asin-data-api | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
+| 1663 | ayrshare | Réseaux sociaux, publicité | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
+| 1664 | beaconchain | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C102 |
+| 1665 | campayn | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C103 |
+| 1666 | cincopa | Messagerie, chat, visio | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C103 |
+| 1667 | CommPeak | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1668 | dailybot | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C103 |
+| 1669 | Decision Journal | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C103 |
+| 1670 | DocuMerge | Fichiers, documents, GED | clé/jeton | — | décl. AP 2, PD 2 | 2 : AP PD |  | moyen | C103 |
+| 1671 | Fakturoid | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C103 |
+| 1672 | finnhub | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C103 |
+| 1673 | Flutterwave | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C103 |
+| 1674 | GPT-trainer | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1675 | Habitica | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1676 | KiyOh | Support client | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1677 | NewsMAN | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1678 | Néctar CRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C103 |
+| 1679 | Omise | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C103 |
+| 1680 | PDF Munk | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C104 |
+| 1681 | PHP Point of Sale | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C104 |
+| 1682 | plain | Support client | clé/jeton | — | décl. PD 11 | 2 : NG PD |  | moyen | C104 |
+| 1683 | Pointagram | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C104 |
+| 1684 | PolyDoc | Fichiers, documents, GED | personnalisée | — | — | 2 : AP PD |  | moyen | C104 |
+| 1685 | Snipcart | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C104 |
+| 1686 | Surveybot | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C104 |
+| 1687 | TMetric | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C104 |
+| 1688 | Trint | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C104 |
+| 1689 | V7 Go | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C104 |
+| 1690 | wordpress-com | Sites web, CMS | OAuth2 | — | décl. PD 3 | 2 : NG PD |  | moyen | C104 |
+| 1691 | Yelp | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C104 |
+| 1692 | adyntel | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C104 |
+| 1693 | agility-cms | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C104 |
+| 1694 | Beebole | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : AP PD |  | moyen | C104 |
+| 1695 | builtwith | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
+| 1696 | chaser | Comptabilité, trésorerie, dépenses | Basic | — | — | 2 : NG PD |  | moyen | C105 |
+| 1697 | Chatforma | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C105 |
+| 1698 | ChatPDF | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C105 |
+| 1699 | countdown-api | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
+| 1700 | CrowdPower | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C105 |
+| 1701 | currencyscoop | Paiement, encaissement | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C105 |
+| 1702 | desktime | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG PD |  | moyen | C105 |
+| 1703 | discogs | Commerce en ligne, caisse, places de marché | OAuth1 / clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
+| 1704 | dock-certs | Identité, sécurité | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C105 |
+| 1705 | Dynalist | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C105 |
+| 1706 | envoy | Bureautique, notes, tableurs, bases | OAuth2 | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
+| 1707 | fidel-api | Paiement, encaissement | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C105 |
+| 1708 | GetProspect | CRM, ventes, prospection | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C105 |
+| 1709 | Interseller | Paie, RH, temps, recrutement | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C105 |
+| 1710 | Letterdrop | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C106 |
+| 1711 | Loopify | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C106 |
+| 1712 | MonkeyLearn | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C106 |
+| 1713 | namely | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C106 |
+| 1714 | PDF-app.net | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C106 |
+| 1715 | PersistIQ | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
+| 1716 | polygon | Banque, agrégation bancaire | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | moyen | C106 |
+| 1717 | Poof | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
+| 1718 | Proofly | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
+| 1719 | Proxycurl | CRM, ventes, prospection | clé/jeton | — | — | 2 : AP PD |  | moyen | C106 |
+| 1720 | RepliQ | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C106 |
+| 1721 | sanity | Sites web, CMS | OAuth2 | — | décl. PD 1 | 2 : NG PD |  | moyen | C106 |
+| 1722 | Shipcloud | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C106 |
+| 1723 | Shiphero | ERP, gestion commerciale | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C106 |
+| 1724 | spotlightr | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C106 |
+| 1725 | Status Hero | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
+| 1726 | TinyPNG | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C107 |
+| 1727 | tinyurl | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C107 |
+| 1728 | Unsplash | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C107 |
+| 1729 | VivoMeetings | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C107 |
+| 1730 | Voluum | Marketing, e-mailing, SMS | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C107 |
+| 1731 | Workiom | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C107 |
+| 1732 | xendit | Paiement, encaissement | Basic | — | décl. PD 1 | 2 : NG PD |  | moyen | C107 |
+| 1733 | Z-API | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C107 |
+| 1734 | Zamzar | Fichiers, documents, GED | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
+| 1735 | Zenventory | ERP, gestion commerciale | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C107 |
+| 1736 | Flowlu | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 2 : AP MK |  | moyen | C107 |
+| 1737 | Reoon Email Verifier | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C107 |
+| 1738 | btcpay-server | Paiement, encaissement | clé/jeton | — | — | 2 : NG PD |  | moyen | C107 |
+| 1739 | callerapi | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C107 |
+| 1740 | ChatBot | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
+| 1741 | Coinbase | Commerce en ligne, caisse, places de marché | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
+| 1742 | daffy | Paiement, encaissement | OAuth2 | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
+| 1743 | docmosis | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
+| 1744 | docsumo | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
+| 1745 | docupost | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
+| 1746 | dynapictures | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C108 |
+| 1747 | Expedy | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C108 |
+| 1748 | faktoora | Facturation, devis, facturation électronique | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
+| 1749 | feedbin | Bureautique, notes, tableurs, bases | Basic | — | décl. PD 3 | 2 : NG PD |  | moyen | C108 |
+| 1750 | flexisign | Juridique | clé/jeton | — | — | 2 : NG PD |  | moyen | C108 |
+| 1751 | Foursquare | Voyage, mobilité | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C108 |
+| 1752 | IFTTT | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C108 |
+| 1753 | Joomla | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C108 |
+| 1754 | JW Player | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C108 |
+| 1755 | kwtSMS | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1756 | Pdfless | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1757 | Pdforge | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1758 | PingBell | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1759 | QuestionPro | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C109 |
+| 1760 | sendspark | Messagerie, chat, visio | Basic | — | — | 2 : NG PD |  | moyen | C109 |
+| 1761 | siteleaf | Sites web, CMS | Basic | — | décl. PD 4 | 2 : NG PD |  | moyen | C109 |
+| 1762 | Snappy | Marketing, e-mailing, SMS | — | — | décl. PD 4 | 2 : MK PD |  | moyen | C109 |
+| 1763 | SnatchBot | Messagerie, chat, visio | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C109 |
+| 1764 | SupportBee | Support client | — | — | décl. PD 4 | 2 : MK PD |  | moyen | C109 |
+| 1765 | TemplateFox | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1766 | theMarketer | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1767 | autobound | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C109 |
+| 1768 | Brosix | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C109 |
+| 1769 | byteforms | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C109 |
+| 1770 | Cliniko | CRM, ventes, prospection | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C110 |
+| 1771 | Cyfe | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C110 |
+| 1772 | Delighted | Support client | — | — | — | 2 : MK PD |  | moyen | C110 |
+| 1773 | DitLead | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
+| 1774 | Drimify | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
+| 1775 | eventee | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C110 |
+| 1776 | fillout | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. PD 1 ; webhooks (NG) | 2 : NG PD |  | moyen | C110 |
+| 1777 | finmei | Facturation, devis, facturation électronique | clé/jeton | — | — | 2 : NG PD |  | moyen | C110 |
+| 1778 | firefish | CRM, ventes, prospection | OAuth2 client_credentials | — | décl. PD 2 | 2 : NG PD |  | moyen | C110 |
+| 1779 | GrowSurf | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C110 |
+| 1780 | HTML 2 PDF | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C110 |
+| 1781 | ImgBB | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C110 |
+| 1782 | IP2WHOIS | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C110 |
+| 1783 | listclean | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C110 |
+| 1784 | Melo | Analytique, BI | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C110 |
+| 1785 | Notiff | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C111 |
+| 1786 | Pdfcrowd | Fichiers, documents, GED | Basic | — | — | 2 : AP PD |  | moyen | C111 |
+| 1787 | Product Hunt | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C111 |
+| 1788 | Screenshotbase | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C111 |
+| 1789 | Sessions | Bureautique, notes, tableurs, bases | — | — | décl. PD 2 | 2 : MK PD |  | moyen | C111 |
+| 1790 | Shoprocket | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C111 |
+| 1791 | statuscake | Analytique, BI | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | moyen | C111 |
+| 1792 | TopMessage | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C111 |
+| 1793 | VIES API | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C111 |
+| 1794 | WeSupply | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C111 |
+| 1795 | 8x8 | Messagerie, chat, visio | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C111 |
+| 1796 | Adobe Commerce | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C111 |
+| 1797 | adp | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C111 |
+| 1798 | ADP Workforce Now | Paie, RH, temps, recrutement | — | — | — | 2 : MK NG |  | moyen | C111 |
+| 1799 | adtraction | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C111 |
+| 1800 | aeroleads | CRM, ventes, prospection | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
+| 1801 | AI Chatbot Hub | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
+| 1802 | aimtell | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
+| 1803 | AITable | Bureautique, notes, tableurs, bases | personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C112 |
+| 1804 | Alai | Fichiers, documents, GED | personnalisée | — | — | 2 : AP MK |  | moyen | C112 |
+| 1805 | ambee | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
+| 1806 | api2pdf | Bureautique, notes, tableurs, bases | clé/jeton | [APIs.guru : api2pdf.com](https://api.apis.guru/v2/specs/api2pdf.com/1.0.0/openapi.json) | — | 2 : NG PD |  | moyen | C112 |
+| 1807 | Arpoone | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
+| 1808 | Aspire | CRM, ventes, prospection | deux étapes | — | — | 2 : MK NG |  | moyen | C112 |
+| 1809 | ASPSMS | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C112 |
+| 1810 | Auth0 | Identité, sécurité | OAuth2 / OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C112 |
+| 1811 | Automizy | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C112 |
+| 1812 | Axiom | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C112 |
+| 1813 | benzinga | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C112 |
+| 1814 | Binance | Commerce en ligne, caisse, places de marché | — | — | — | 2 : AP MK |  | moyen | C112 |
+| 1815 | Blackbaud | CRM, ventes, prospection | Basic / OAuth2 | — | — | 2 : AP NG |  | moyen | C113 |
+| 1816 | Bling | CRM, ventes, prospection | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
+| 1817 | BoondManager | ERP, gestion commerciale | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
+| 1818 | Breathe HR | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C113 |
+| 1819 | builder-io | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
+| 1820 | Bullhorn API | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C113 |
+| 1821 | cabinpanda | Formulaires, sondages | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
+| 1822 | CallHippo | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C113 |
+| 1823 | castingwords | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
+| 1824 | Charlie HR | Paie, RH, temps, recrutement | Basic | — | — | 2 : MK NG |  | moyen | C113 |
+| 1825 | ChatNode | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C113 |
+| 1826 | Cin7 Core | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C113 |
+| 1827 | CommerceHQ | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C113 |
+| 1828 | contentdrips | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
+| 1829 | conversion-tools | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C113 |
+| 1830 | Copicake | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
+| 1831 | Coupa | Comptabilité, trésorerie, dépenses | personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C114 |
+| 1832 | crustdata | CRM, ventes, prospection | OAuth2 / clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
+| 1833 | D4Sign | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
+| 1834 | daily | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
+| 1835 | Daktela | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C114 |
+| 1836 | datascope | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C114 |
+| 1837 | Dayforce | Paie, RH, temps, recrutement | deux étapes | — | — | 2 : MK NG |  | moyen | C114 |
+| 1838 | Deftform | Formulaires, sondages | clé/jeton | — | décl. AP 1 | 2 : AP MK |  | moyen | C114 |
+| 1839 | Demodesk | Messagerie, chat, visio | clé/jeton | — | — | 2 : MK NG |  | moyen | C114 |
+| 1840 | DigitalPilot | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C114 |
+| 1841 | docraptor | Bureautique, notes, tableurs, bases | Basic | — | — | 2 : NG PD |  | moyen | C114 |
+| 1842 | DocsGenFlow | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C114 |
+| 1843 | DocuWare | Fichiers, documents, GED | deux étapes | — | — | 2 : MK NG |  | moyen | C114 |
+| 1844 | Dokan | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C114 |
+| 1845 | domo | Bureautique, notes, tableurs, bases | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C115 |
+| 1846 | draftable | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
+| 1847 | Dribbble | Marketing, e-mailing, SMS | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C115 |
+| 1848 | dripcel | Messagerie, chat, visio | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
+| 1849 | Dynamic Mockups | Marketing, e-mailing, SMS | clé/jeton | — | — | 2 : MK NG |  | moyen | C115 |
+| 1850 | dynatrace-api | Analytique, BI | OAuth2 client_credentials / clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
+| 1851 | eagle-doc | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C115 |
+| 1852 | Emailchaser | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C115 |
+| 1853 | Emarsys | Analytique, BI | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C115 |
+| 1854 | Employment Hero | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
+| 1855 | EngageBay | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C115 |
+| 1856 | Etsy | Commerce en ligne, caisse, places de marché | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
+| 1857 | EverWebinar | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C115 |
+| 1858 | eWay-CRM | CRM, ventes, prospection | OAuth2 | — | — | 2 : MK NG |  | moyen | C115 |
+| 1859 | Extensiv | Commerce en ligne, caisse, places de marché | Basic | — | — | 2 : MK NG |  | moyen | C115 |
+| 1860 | fashn | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
+| 1861 | FeedHive | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C116 |
+| 1862 | financial-modeling-prep | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
+| 1863 | finlight | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
+| 1864 | fivetran | Analytique, BI | Basic | — | — | 2 : NG PD |  | moyen | C116 |
+| 1865 | flotiq | Sites web, CMS | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
+| 1866 | FLOWii | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C116 |
+| 1867 | fluxguard | Analytique, BI | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | moyen | C116 |
+| 1868 | Form.taxi | Formulaires, sondages | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C116 |
+| 1869 | FormCan | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C116 |
+| 1870 | Formspree | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C116 |
+| 1871 | Freepik | Fichiers, documents, GED | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
+| 1872 | Freshteam | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C116 |
+| 1873 | Global Exchange Rates | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C116 |
+| 1874 | hailey-hr | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : NG PD |  | moyen | C116 |
+| 1875 | Halo PSA | Support client | OAuth2 client_credentials / clé/jeton | — | — ; webhooks (NG) | 2 : N8 NG |  | moyen | C117 |
+| 1876 | Happyfox Chat | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1877 | Hiveage | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1878 | honeyhive | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
+| 1879 | imgix | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
+| 1880 | Imgur | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1881 | Invoicing.plus | Commerce en ligne, caisse, places de marché | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1882 | iplocate | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C117 |
+| 1883 | JobVite | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C117 |
+| 1884 | Kissflow | Bureautique, notes, tableurs, bases | personnalisée | — | — | 2 : AP MK |  | moyen | C117 |
+| 1885 | knocommerce | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | décl. PD 1 | 2 : NG PD |  | moyen | C117 |
+| 1886 | Kraken.io | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1887 | Line | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 2 : MK N8 |  | moyen | C117 |
+| 1888 | LionDesk | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C117 |
+| 1889 | loyaltylion | Commerce en ligne, caisse, places de marché | OAuth2 | — | — | 2 : NG PD |  | moyen | C117 |
+| 1890 | lucid | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
+| 1891 | Magileads | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
+| 1892 | Mailrelay | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
+| 1893 | Maxio | Paiement, encaissement | Basic | — | — | 2 : MK NG |  | moyen | C118 |
+| 1894 | Medium | Sites web, CMS | OAuth2 / clé/jeton | — | — | 2 : MK N8 |  | moyen | C118 |
+| 1895 | Meetgeek | Messagerie, chat, visio | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | moyen | C118 |
+| 1896 | mezmo | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
+| 1897 | minerstat | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C118 |
+| 1898 | Moon Invoice | Commerce en ligne, caisse, places de marché | personnalisée | — | — | 2 : AP MK |  | moyen | C118 |
+| 1899 | Mumara | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C118 |
+| 1900 | Nuelink | Fichiers, documents, GED | clé/jeton / personnalisée | — | décl. AP 1 | 2 : AP MK |  | moyen | C118 |
+| 1901 | Nvoip | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C118 |
+| 1902 | Ocean.io | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C118 |
+| 1903 | Open Weather Map | Voyage, mobilité | clé/jeton | — | — | 2 : MK N8 |  | moyen | C118 |
+| 1904 | Oracle Fusion Cloud ERP | Comptabilité, trésorerie, dépenses | personnalisée | — | — | 2 : AP MK |  | moyen | C118 |
+| 1905 | ory | Identité, sécurité | OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C119 |
+| 1906 | Oyster | Paie, RH, temps, recrutement | — | — | décl. PD 3 | 2 : MK PD |  | moyen | C119 |
+| 1907 | Parser Expert | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C119 |
+| 1908 | Pastebin | Fichiers, documents, GED | personnalisée | — | — | 2 : AP MK |  | moyen | C119 |
+| 1909 | Paychex | Paie, RH, temps, recrutement | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C119 |
+| 1910 | Paycor | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C119 |
+| 1911 | perigon | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C119 |
+| 1912 | Pigment | Analytique, BI | clé/jeton | — | — | 2 : MK NG |  | moyen | C119 |
+| 1913 | pinata | Fichiers, documents, GED | clé/jeton | — | — | 2 : NG PD |  | moyen | C119 |
+| 1914 | pingone | Identité, sécurité | OAuth2 / OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C119 |
+| 1915 | Pipeliner CRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C119 |
+| 1916 | Planday | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C119 |
+| 1917 | Platformly | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C119 |
+| 1918 | Pocket | Bureautique, notes, tableurs, bases | clé/jeton | — | — | 2 : MK NG |  | moyen | C119 |
+| 1919 | ProxiedMail | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C119 |
+| 1920 | PushEngage | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1921 | RD Station CRM | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1922 | RelationCity | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1923 | Reportei | Analytique, BI | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1924 | Ringg AI | Messagerie, chat, visio | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1925 | Robocorp | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1926 | Roller | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | — | — | 2 : MK NG |  | moyen | C120 |
+| 1927 | SalesBlink | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1928 | SAP Ariba | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials / personnalisée | — | — | 2 : AP NG |  | moyen | C120 |
+| 1929 | sap-s-4hana-cloud | ERP, gestion commerciale | Basic / OAuth2 client_credentials | — | — | 2 : NG PD |  | moyen | C120 |
+| 1930 | Savvy Folders | Formulaires, sondages | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1931 | Seamless AI | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C120 |
+| 1932 | SeekTable | Analytique, BI | clé/jeton | — | décl. AP 2 | 2 : AP MK |  | moyen | C120 |
+| 1933 | SEEN | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1934 | Sendle | Voyage, mobilité | — | — | — | 2 : MK PD |  | moyen | C120 |
+| 1935 | Sendr | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 4 | 2 : AP MK |  | moyen | C121 |
+| 1936 | ShipBob | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
+| 1937 | ShortPen | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C121 |
+| 1938 | Simvoly | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C121 |
+| 1939 | SlideSpeak | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 2 : AP MK |  | moyen | C121 |
+| 1940 | Smart Lead AI | Messagerie, chat, visio | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
+| 1941 | SmartLead | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | moyen | C121 |
+| 1942 | SmartRecruiters | Paie, RH, temps, recrutement | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
+| 1943 | Sonar | Support client | — | — | — | 2 : MK PD |  | moyen | C121 |
+| 1944 | Stay AI | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
+| 1945 | StealthGPT | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C121 |
+| 1946 | StoreLeads | Commerce en ligne, caisse, places de marché | clé/jeton | — | — | 2 : MK NG |  | moyen | C121 |
+| 1947 | SugarCRM | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C121 |
+| 1948 | Superhuman | Messagerie, chat, visio | OAuth2 | — | — | 2 : MK NG |  | moyen | C121 |
+| 1949 | SurveyTale | Formulaires, sondages | clé/jeton | — | décl. AP 3 | 2 : AP MK |  | moyen | C121 |
+| 1950 | swiDOC | Fichiers, documents, GED | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1951 | Tarvent | Formulaires, sondages | personnalisée | — | décl. AP 17 | 2 : AP MK |  | moyen | C122 |
+| 1952 | Teamleader | CRM, ventes, prospection | OAuth2 | — | décl. AP 5 | 2 : AP MK |  | moyen | C122 |
+| 1953 | TeamViewer | Support client | OAuth2 | — | — | 2 : MK NG |  | moyen | C122 |
+| 1954 | TeamWave | CRM, ventes, prospection | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1955 | textrazor | Analytique, BI | clé/jeton | — | — | 2 : NG PD |  | moyen | C122 |
+| 1956 | Tilda | Sites web, CMS | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1957 | Time Doctor | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1958 | Toast | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 2 : MK NG |  | moyen | C122 |
+| 1959 | Trackabi | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1960 | Trakstar Hire | Paie, RH, temps, recrutement | Basic | — | — | 2 : MK NG |  | moyen | C122 |
+| 1961 | Tripletex | Comptabilité, trésorerie, dépenses | deux étapes | — | — | 2 : MK NG |  | moyen | C122 |
+| 1962 | TSheets | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : MK NG |  | moyen | C122 |
+| 1963 | Tuesday | Paie, RH, temps, recrutement | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1964 | Turtlink | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C122 |
+| 1965 | Twin Web Agent | Messagerie, chat, visio | clé/jeton | — | — | 2 : AP MK |  | moyen | C123 |
+| 1966 | UiPath | ERP, gestion commerciale | — | — | — | 2 : MK PD |  | moyen | C123 |
+| 1967 | Unipile | CRM, ventes, prospection | clé/jeton | — | — | 2 : MK NG |  | moyen | C123 |
+| 1968 | Vend | ERP, gestion commerciale | — | — | décl. PD 1 | 2 : MK PD |  | moyen | C123 |
+| 1969 | Webex | Messagerie, chat, visio | OAuth2 | — | — | 2 : MK NG |  | moyen | C123 |
+| 1970 | Weekdone | Paie, RH, temps, recrutement | OAuth2 | — | décl. AP 2 | 2 : AP MK |  | moyen | C123 |
+| 1971 | Woodpecker | CRM, ventes, prospection | clé/jeton | — | décl. AP 20 | 2 : AP MK |  | moyen | C123 |
+| 1972 | Workstack | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C123 |
+| 1973 | Writesonic | Fichiers, documents, GED | clé/jeton | — | — | 2 : AP PD |  | moyen | C123 |
+| 1974 | Yodiz | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK PD |  | moyen | C123 |
+| 1975 | yotpo | Commerce en ligne, caisse, places de marché | deux étapes | — | — | 2 : NG PD |  | moyen | C123 |
+| 1976 | Zagomail | Marketing, e-mailing, SMS | — | — | — | 2 : MK PD |  | moyen | C123 |
+| 1977 | Zapier | ERP, gestion commerciale | OAuth2 / clé/jeton | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK NG |  | moyen | C123 |
+| 1978 | Spotify | Autre | OAuth2 / OAuth2 client_credentials | [APIs.guru : spotify.com](https://api.apis.guru/v2/specs/spotify.com/1.0.0/openapi.json) | décl. AP 4, PD 4 | 6 : AP MK N8 NG PD ZP | 333 | faible | C123 |
+| 1979 | Reddit | Réseaux sociaux, publicité | OAuth2 | — | décl. PD 7 | 6 : AP MK N8 NG PD ZP | 1853 | faible | C123 |
+| 1980 | Twitch | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 1, PD 8 | 5 : AP MK NG PD ZP | 348 | faible | C124 |
+| 1981 | tl;dv | IA | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 160 | faible | C124 |
+| 1982 | Kintone | Développement, hébergement, supervision | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 364 | faible | C124 |
+| 1983 | Adalo | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 401 | faible | C124 |
+| 1984 | Perplexity | Développement, hébergement, supervision | clé/jeton | — | — | 4 : N8 NG PD ZP | 449 | faible | C124 |
+| 1985 | Certifier | Formation, éducation | clé/jeton | — | — | 4 : MK NG PD ZP | 466 | faible | C124 |
+| 1986 | TalentLMS | Formation, éducation | clé/jeton | — | — | 4 : MK NG PD ZP | 474 | faible | C124 |
+| 1987 | Fellow | IA | clé/jeton | — | — | 4 : MK NG PD ZP | 500 | faible | C124 |
+| 1988 | Glide | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK PD ZP | 603 | faible | C124 |
+| 1989 | PrintNode | Objets connectés | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 684 | faible | C124 |
+| 1990 | Chatbase | IA | clé/jeton | — | — | 4 : AP MK PD ZP | 850 | faible | C124 |
+| 1991 | Avoma | IA | clé/jeton | — | décl. AP 4 | 4 : AP MK NG ZP | 1077 | faible | C124 |
+| 1992 | Dust | IA | personnalisée | — | — | 4 : AP MK PD ZP | 1281 | faible | C124 |
+| 1993 | ScreenshotOne | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK NG PD ZP | 1366 | faible | C124 |
+| 1994 | Browserless | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 4 : AP NG PD ZP | 1879 | faible | C124 |
+| 1995 | Cursor | Développement, hébergement, supervision | clé/jeton | — | décl. AP 5 | 4 : AP NG PD ZP | 2377 | faible | C125 |
+| 1996 | Jenkins | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 4 : MK N8 PD ZP | 2165 | faible | C125 |
+| 1997 | ZenRows | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK NG PD ZP | 2266 | faible | C125 |
+| 1998 | AirOps | IA | clé/jeton | — | — | 4 : AP MK PD ZP | 2396 | faible | C125 |
+| 1999 | Pinecone | IA | personnalisée | [APIs.guru : pinecone.io](https://api.apis.guru/v2/specs/pinecone.io/20230401.1/openapi.json) | — | 4 : AP MK PD ZP | 2617 | faible | C125 |
+| 2000 | MindStudio | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK PD ZP | 2670 | faible | C125 |
+| 2001 | WebScraping.AI | IA | clé/jeton | [APIs.guru : webscraping.ai](https://api.apis.guru/v2/specs/webscraping.ai/2.0.7/openapi.json) | — | 4 : AP NG PD ZP | 2993 | faible | C125 |
+| 2002 | Thinkific | Formation, éducation | — | — | décl. PD 4 | 3 : MK PD ZP | 112 | faible | C125 |
+| 2003 | Algolia | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2004 | Eden AI | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2005 | AltText.ai | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2006 | Linkup | IA | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2007 | Brandfetch | Développement, hébergement, supervision | clé/jeton | — | — | 4 : MK N8 NG PD |  | faible | C125 |
+| 2008 | CometAPI | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C125 |
+| 2009 | Extracta.ai | IA | clé/jeton | — | décl. AP 2 | 4 : AP MK NG PD |  | faible | C125 |
+| 2010 | Gender API | Développement, hébergement, supervision | clé/jeton | — | — | 4 : AP MK NG PD |  | faible | C126 |
+| 2011 | Jina Ai | IA | clé/jeton | — | — | 4 : AP MK N8 PD |  | faible | C126 |
+| 2012 | Mindee | IA | clé/jeton | — | — | 4 : AP MK N8 PD |  | faible | C126 |
+| 2013 | Teachable | Formation, éducation | — | — | — | 3 : MK PD ZP | 163 | faible | C126 |
+| 2014 | Fireflies.ai | IA | clé/jeton | — | décl. AP 2 | 3 : AP MK ZP | 155 | faible | C126 |
+| 2015 | Hotmart | Formation, éducation | — | — | — | 3 : MK PD ZP | 273 | faible | C126 |
+| 2016 | LearnDash | Formation, éducation | — | — | — | 3 : MK PD ZP | 266 | faible | C126 |
+| 2017 | Groq | IA | clé/jeton | — | — | 3 : AP MK ZP | 663 | faible | C126 |
+| 2018 | Memberspot | Formation, éducation | — | — | — | 3 : MK PD ZP | 414 | faible | C126 |
+| 2019 | Simplero | Formation, éducation | — | — | décl. PD 3 | 3 : MK PD ZP | 543 | faible | C126 |
+| 2020 | Circleback | IA | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 594 | faible | C126 |
+| 2021 | Zenler | Formation, éducation | — | — | décl. PD 6 | 3 : MK PD ZP | 700 | faible | C126 |
+| 2022 | MemberVault | Formation, éducation | — | — | — | 3 : MK PD ZP | 675 | faible | C126 |
+| 2023 | Hedy | IA | personnalisée | — | décl. AP 5 | 3 : AP PD ZP | 1005 | faible | C126 |
+| 2024 | Adafruit IO | Objets connectés | clé/jeton | [APIs.guru : adafruit.com](https://api.apis.guru/v2/specs/adafruit.com/2.0.0/swagger.json) | — | 3 : NG PD ZP | 906 | faible | C126 |
+| 2025 | Caspio | Développement, hébergement, supervision | — | — | décl. PD 3 | 3 : MK PD ZP | 966 | faible | C127 |
+| 2026 | Ragic | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 998 | faible | C127 |
+| 2027 | Moodle | Formation, éducation | — | — | — | 3 : MK PD ZP | 2001 | faible | C127 |
+| 2028 | Castmagic | IA | — | — | — | 3 : MK PD ZP | 1461 | faible | C127 |
+| 2029 | HappyScribe | IA | — | — | décl. PD 1 | 3 : MK PD ZP | 1535 | faible | C127 |
+| 2030 | Samsara | Objets connectés | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 1679 | faible | C127 |
+| 2031 | Whatsable | Autre | clé/jeton | — | — | 3 : AP PD ZP | 1514 | faible | C127 |
+| 2032 | IP2Location IO | Autre | clé/jeton | [APIs.guru : ip2location.io](https://api.apis.guru/v2/specs/ip2location.io/1.0/openapi.json) | — | 3 : NG PD ZP | 1723 | faible | C127 |
+| 2033 | CustomGPT.ai | IA | clé/jeton | — | — | 3 : MK NG ZP | 1721 | faible | C127 |
+| 2034 | Pingdom | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 2265 | faible | C127 |
+| 2035 | TRIGGERcmd | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2194 | faible | C127 |
+| 2036 | Leexi | IA | Basic | — | décl. AP 1, PD 1 | 3 : AP PD ZP | 2356 | faible | C127 |
+| 2037 | Skyvern | IA | clé/jeton | — | décl. PD 1 | 3 : AP PD ZP | 2458 | faible | C127 |
+| 2038 | currencyapi | Autre | clé/jeton | — | — | 3 : NG PD ZP | 2338 | faible | C127 |
+| 2039 | Synthesia | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 2532 | faible | C127 |
+| 2040 | Botsonic | IA | — | — | — | 3 : MK PD ZP | 2668 | faible | C128 |
+| 2041 | Scraptio | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2758 | faible | C128 |
+| 2042 | HasData | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 2747 | faible | C128 |
+| 2043 | Wonderchat | IA | clé/jeton | — | décl. AP 1 | 3 : AP PD ZP | 2852 | faible | C128 |
+| 2044 | Msg91 | Autre | clé/jeton | — | — | 3 : N8 PD ZP | 2949 | faible | C128 |
+| 2045 | Copy.ai | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK ZP | 2886 | faible | C128 |
+| 2046 | Rootly | Développement, hébergement, supervision | clé/jeton | — | — | 3 : NG PD ZP | 2975 | faible | C128 |
+| 2047 | Skool | Formation, éducation | — | — | — | 2 : MK ZP | 81 | faible | C128 |
+| 2048 | APIVerve | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
+| 2049 | Grafana | Développement, hébergement, supervision | clé/jeton | — | — | 3 : N8 NG PD |  | faible | C128 |
+| 2050 | Hugging Face | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C128 |
+| 2051 | ParseHub | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
+| 2052 | JoggAI | IA | clé/jeton | — | décl. AP 2, PD 1 | 3 : AP MK PD |  | faible | C128 |
+| 2053 | Qdrant | Développement, hébergement, supervision | personnalisée | — | — | 3 : AP MK PD |  | faible | C128 |
+| 2054 | xAI | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C128 |
+| 2055 | AltTextify | IA | clé/jeton | — | décl. PD 1 | 3 : AP MK PD |  | faible | C129 |
+| 2056 | Mailcheck | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C129 |
+| 2057 | Replicate | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2058 | Scrapeless | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
+| 2059 | Circle Ci | Développement, hébergement, supervision | clé/jeton | [APIs.guru : circleci.com](https://api.apis.guru/v2/specs/circleci.com/v1/openapi.json) | décl. PD 2 | 3 : N8 NG PD |  | faible | C129 |
+| 2060 | Claid.AI | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2061 | Coassemble | Formation, éducation | clé/jeton | — | décl. PD 2 | 3 : MK NG PD |  | faible | C129 |
+| 2062 | Easy-Peasy.AI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
+| 2063 | Fal.ai | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2064 | OpenGraph.io | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2065 | ScrapeGraphAI | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C129 |
+| 2066 | ScrapFly | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2067 | Botpress | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 3 : MK NG PD |  | faible | C129 |
+| 2068 | Rev AI | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2069 | AltTextLab | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C129 |
+| 2070 | BurstyAI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
+| 2071 | MailboxValidator | Développement, hébergement, supervision | clé/jeton | [APIs.guru : mailboxvalidator.com:checker](https://api.apis.guru/v2/specs/mailboxvalidator.com/checker/1.0.0/openapi.json) | — | 3 : MK NG PD |  | faible | C130 |
+| 2072 | AgentX | IA | clé/jeton | — | décl. AP 2 | 3 : AP MK PD |  | faible | C130 |
+| 2073 | AI/ML API | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2074 | AnyDB | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2075 | Apiframe | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2076 | Bolt IoT | Objets connectés | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2077 | BrowserAct | IA | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2078 | Captain-data | Développement, hébergement, supervision | personnalisée | — | — | 3 : AP MK PD |  | faible | C130 |
+| 2079 | Chatsistant | IA | clé/jeton | — | décl. AP 1 | 3 : AP MK PD |  | faible | C130 |
+| 2080 | Clarifai | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
+| 2081 | Cohere | Développement, hébergement, supervision | clé/jeton | — | — | 3 : AP MK NG |  | faible | C130 |
+| 2082 | Currents | Autre | clé/jeton | — | décl. N8 | 3 : N8 NG PD |  | faible | C130 |
+| 2083 | Data24-7 | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C130 |
+| 2084 | Dumpling AI | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C130 |
+| 2085 | Gotify | Autre | clé/jeton / personnalisée | — | — | 3 : AP N8 PD |  | faible | C131 |
+| 2086 | Hacker News | Autre | — | — | décl. PD 2 | 3 : AP N8 PD |  | faible | C131 |
+| 2087 | Home Assistant | Objets connectés | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C131 |
+| 2088 | Marketstack | Autre | clé/jeton | — | — | 3 : N8 NG PD |  | faible | C131 |
+| 2089 | Nanonets | Développement, hébergement, supervision | Basic | — | — | 3 : MK NG PD |  | faible | C131 |
+| 2090 | Olostep | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C131 |
+| 2091 | ScrapingBee | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK NG PD |  | faible | C131 |
+| 2092 | Signl4 | Développement, hébergement, supervision | clé/jeton | — | — | 3 : MK N8 PD |  | faible | C131 |
+| 2093 | SwarmNode | IA | clé/jeton | — | — | 3 : AP MK PD |  | faible | C131 |
+| 2094 | Human in the Loop | IA | — | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK ZP | 177 | faible | C131 |
+| 2095 | Wati | Autre | — | — | décl. PD 2 | 2 : PD ZP | 336 | faible | C131 |
+| 2096 | Runkeeper | Autre | — | — | — | 2 : MK ZP | 408 | faible | C131 |
+| 2097 | Sendblue | IA | — | — | décl. PD 2 | 2 : PD ZP | 446 | faible | C131 |
+| 2098 | Base44 | IA | personnalisée | — | décl. AP 1 | 2 : AP ZP | 441 | faible | C131 |
+| 2099 | LearningSuite | Formation, éducation | — | — | — | 2 : MK ZP | 504 | faible | C131 |
+| 2100 | Opus Clip | IA | — | — | — | 2 : MK ZP | 610 | faible | C132 |
+| 2101 | Ortto | Autre | — | — | décl. PD 1 | 2 : PD ZP | 682 | faible | C132 |
+| 2102 | Atera | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 635 | faible | C132 |
+| 2103 | ProveSource | Autre | — | — | — | 2 : PD ZP | 658 | faible | C132 |
+| 2104 | Zip Archive API | Autre | — | — | — | 2 : PD ZP | 706 | faible | C132 |
+| 2105 | WebinarKit | Autre | — | — | décl. PD 1 | 2 : PD ZP | 840 | faible | C132 |
+| 2106 | Grok by xAI | IA | clé/jeton | — | — | 2 : AP ZP | 884 | faible | C132 |
+| 2107 | Bloom Growth | Autre | — | — | décl. PD 3 | 2 : PD ZP | 874 | faible | C132 |
+| 2108 | Luxafor | Objets connectés | — | — | — | 2 : MK ZP | 847 | faible | C132 |
+| 2109 | Smiirl | Autre | — | — | — | 2 : PD ZP | 901 | faible | C132 |
+| 2110 | MCP Client by Zapier | IA | — | [APIs.guru : zapier.com:nla](https://api.apis.guru/v2/specs/zapier.com/nla/1.0.0/openapi.json) | — | 2 : MK ZP | 854 | faible | C132 |
+| 2111 | Teachery | Formation, éducation | — | — | — | 2 : MK ZP | 856 | faible | C132 |
+| 2112 | Xperiencify | Formation, éducation | — | — | décl. PD 1 | 2 : PD ZP | 943 | faible | C132 |
+| 2113 | Transkriptor | IA | — | — | — | 2 : MK ZP | 882 | faible | C132 |
+| 2114 | Teachworks | Formation, éducation | — | — | — | 2 : MK ZP | 897 | faible | C132 |
+| 2115 | leadPops | Autre | — | — | — | 2 : PD ZP | 990 | faible | C133 |
+| 2116 | Reclaim AI | IA | — | — | — | 2 : MK ZP | 1010 | faible | C133 |
+| 2117 | Relevance AI | IA | — | — | — | 2 : PD ZP | 1158 | faible | C133 |
+| 2118 | GoodBarber | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1181 | faible | C133 |
+| 2119 | SchoolMaker | Formation, éducation | — | — | — | 2 : MK ZP | 1191 | faible | C133 |
+| 2120 | Keygen | Autre | — | — | — | 2 : PD ZP | 1198 | faible | C133 |
+| 2121 | Manus | IA | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 1313 | faible | C133 |
+| 2122 | Rev | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1283 | faible | C133 |
+| 2123 | magicplan | IA | — | — | — | 2 : MK ZP | 1218 | faible | C133 |
+| 2124 | Visualping | IA | — | — | décl. PD 3 | 2 : PD ZP | 1358 | faible | C133 |
+| 2125 | Sonix | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1353 | faible | C133 |
+| 2126 | FreshLearn | Formation, éducation | — | — | — | 2 : PD ZP | 1321 | faible | C133 |
+| 2127 | Vestaboard | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1370 | faible | C133 |
+| 2128 | TOPdesk | Autre | — | — | décl. PD 7 | 2 : PD ZP | 1861 | faible | C133 |
+| 2129 | DealMachine | Autre | — | — | décl. PD 1 | 2 : PD ZP | 1448 | faible | C133 |
+| 2130 | LightSpeed VT | Formation, éducation | — | — | décl. PD 1 | 2 : PD ZP | 1432 | faible | C134 |
+| 2131 | Mentortools | Formation, éducation | — | — | — | 2 : MK ZP | 1318 | faible | C134 |
+| 2132 | LaunchDarkly | Autre | — | [APIs.guru : launchdarkly.com](https://api.apis.guru/v2/specs/launchdarkly.com/5.3.0/swagger.json) | décl. PD 3 | 2 : PD ZP | 1642 | faible | C134 |
+| 2133 | Noloco | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1532 | faible | C134 |
+| 2134 | Heyzine | Autre | — | — | — | 2 : PD ZP | 1573 | faible | C134 |
+| 2135 | KingSumo | Autre | — | — | — | 2 : PD ZP | 1681 | faible | C134 |
+| 2136 | Nudgify | Autre | — | — | — | 2 : PD ZP | 1674 | faible | C134 |
+| 2137 | Chatling | IA | clé/jeton | — | décl. AP 2 | 2 : AP ZP | 1617 | faible | C134 |
+| 2138 | Meetgeek.ai | IA | — | — | — | 2 : MK ZP | 1636 | faible | C134 |
+| 2139 | Wbiztool | Autre | — | — | — | 2 : PD ZP | 1637 | faible | C134 |
+| 2140 | Gleap | Autre | — | — | décl. PD 2 | 2 : PD ZP | 1759 | faible | C134 |
+| 2141 | Site24x7 | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 1863 | faible | C134 |
+| 2142 | IP2Location | Autre | — | [APIs.guru : ip2location.com:geolocation](https://api.apis.guru/v2/specs/ip2location.com/geolocation/1.0/openapi.json) | — | 2 : PD ZP | 1896 | faible | C134 |
+| 2143 | Sendoso | Autre | — | — | décl. PD 2 | 2 : PD ZP | 2379 | faible | C134 |
+| 2144 | Rise | Formation, éducation | — | — | — | 2 : PD ZP | 2010 | faible | C134 |
+| 2145 | Pickaxe | IA | — | — | — | 2 : MK ZP | 1979 | faible | C135 |
+| 2146 | Passcreator | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2007 | faible | C135 |
+| 2147 | LIME Go | Autre | — | — | — | 2 : PD ZP | 2056 | faible | C135 |
+| 2148 | Orca Scan | Autre | — | — | décl. PD 2 | 2 : PD ZP | 2180 | faible | C135 |
+| 2149 | OCR Web Service | Autre | — | — | — | 2 : PD ZP | 2097 | faible | C135 |
+| 2150 | Motive | Objets connectés | — | — | décl. PD 2 | 2 : PD ZP | 2214 | faible | C135 |
+| 2151 | Urlbox | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2159 | faible | C135 |
+| 2152 | Remote | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2330 | faible | C135 |
+| 2153 | AEvent | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2221 | faible | C135 |
+| 2154 | SalesHandy | IA | — | — | — | 2 : MK ZP | 2260 | faible | C135 |
+| 2155 | Pitchlane | Autre | — | — | décl. PD 3 | 2 : PD ZP | 2399 | faible | C135 |
+| 2156 | Alpaca | Autre | — | — | — | 2 : PD ZP | 2622 | faible | C135 |
+| 2157 | Grade.us | Autre | — | — | — | 2 : PD ZP | 2390 | faible | C135 |
+| 2158 | Switchy.io | IA | — | — | — | 2 : MK ZP | 2402 | faible | C135 |
+| 2159 | Teach 'n Go | Formation, éducation | — | — | décl. PD 2 | 2 : PD ZP | 2496 | faible | C135 |
+| 2160 | LifterLMS | Formation, éducation | — | — | — | 2 : PD ZP | 2418 | faible | C136 |
+| 2161 | Tadabase | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2404 | faible | C136 |
+| 2162 | Abstract | Autre | — | [APIs.guru : abstractapi.com:geolocation](https://api.apis.guru/v2/specs/abstractapi.com/geolocation/1.0.0/openapi.json) | — | 2 : PD ZP | 2475 | faible | C136 |
+| 2163 | Planpoint | Autre | — | — | — | 2 : PD ZP | 2515 | faible | C136 |
+| 2164 | Screenshot API | Autre | — | — | — | 2 : PD ZP | 2513 | faible | C136 |
+| 2165 | TellScale | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2474 | faible | C136 |
+| 2166 | SourceForge | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2604 | faible | C136 |
+| 2167 | Hippo Video | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2692 | faible | C136 |
+| 2168 | Flenski | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2595 | faible | C136 |
+| 2169 | Flixcheck | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2557 | faible | C136 |
+| 2170 | Action1 | Autre | — | — | — | 2 : PD ZP | 2648 | faible | C136 |
+| 2171 | Leverly | Autre | — | — | — | 2 : PD ZP | 2620 | faible | C136 |
+| 2172 | SpamCheck.ai | Autre | — | — | — | 2 : PD ZP | 2764 | faible | C136 |
+| 2173 | AISA - AI Sales Assistant | IA | — | — | — | 2 : MK ZP | 2757 | faible | C136 |
+| 2174 | Devolens | Autre | — | — | — | 2 : PD ZP | 2783 | faible | C136 |
+| 2175 | Mini Course Generator | Formation, éducation | — | — | — | 2 : MK ZP | 2811 | faible | C137 |
+| 2176 | Retriever | Autre | — | — | décl. PD 1 | 2 : PD ZP | 2846 | faible | C137 |
+| 2177 | HR Partner | Autre | — | — | — | 2 : PD ZP | 2856 | faible | C137 |
+| 2178 | Orsay | Développement, hébergement, supervision | — | — | — | 2 : MK ZP | 2834 | faible | C137 |
+| 2179 | Uteach | Formation, éducation | — | — | — | 2 : MK ZP | 2964 | faible | C137 |
+| 2180 | Pubrio | Autre | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C137 |
+| 2181 | browser-use | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
+| 2182 | buildkite | Développement, hébergement, supervision | clé/jeton / deux étapes | — | — | 2 : NG PD |  | faible | C137 |
+| 2183 | drata | Développement, hébergement, supervision | clé/jeton | — | décl. PD 8 | 2 : NG PD |  | faible | C137 |
+| 2184 | devin | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
+| 2185 | pCloud | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C137 |
+| 2186 | Rhombus | Objets connectés | — | — | décl. PD 7 | 2 : MK PD |  | faible | C137 |
+| 2187 | Elastic Security | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C137 |
+| 2188 | FogBugz | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C137 |
+| 2189 | ollama | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C137 |
+| 2190 | Zep | IA | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
+| 2191 | chatbotkit | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
+| 2192 | Crowdin | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
+| 2193 | expofp | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
+| 2194 | anchor-browser | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
+| 2195 | control-d | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
+| 2196 | DigitalOcean Spaces | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C138 |
+| 2197 | Keboola | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
+| 2198 | Qualiobee | Formation, éducation | — | — | décl. PD 3 | 2 : MK PD |  | faible | C138 |
+| 2199 | Runware | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C138 |
+| 2200 | accuweather | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C138 |
+| 2201 | Custom JS | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
+| 2202 | GoDaddy | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C138 |
+| 2203 | Issue Badge | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C138 |
+| 2204 | Leonardo.Ai | IA | — | — | — | 2 : MK PD |  | faible | C138 |
+| 2205 | Oxylabs | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C139 |
+| 2206 | postman | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
+| 2207 | svix | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
+| 2208 | Xata | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C139 |
+| 2209 | 1CRM | Formation, éducation | — | — | — | 2 : MK PD |  | faible | C139 |
+| 2210 | cloudflare-browser-rendering | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
+| 2211 | codacy | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
+| 2212 | CustomGPT | IA | clé/jeton | — | décl. AP 1, PD 2 | 2 : AP PD |  | faible | C139 |
+| 2213 | eodhd-apis | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C139 |
+| 2214 | ESPY | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C139 |
+| 2215 | FaunaDB | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C139 |
+| 2216 | filetopdf-dev | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
+| 2217 | finage | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
+| 2218 | hookdeck | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C139 |
+| 2219 | klipfolio | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C139 |
+| 2220 | Lighthouse | Développement, hébergement, supervision | — | — | décl. PD 4 | 2 : MK PD |  | faible | C140 |
+| 2221 | llmwhisperer | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2222 | ngrok | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2223 | openweather-api | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2224 | Overledger | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C140 |
+| 2225 | roboflow | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2226 | Supabase Management | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C140 |
+| 2227 | addressfinder | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2228 | addresszen | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2229 | api-ninjas | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2230 | astica-ai | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2231 | autom | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2232 | big-data-cloud | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C140 |
+| 2233 | Bot9 | IA | — | — | — | 2 : MK PD |  | faible | C140 |
+| 2234 | browserbase | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C140 |
+| 2235 | bugsnag | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C141 |
+| 2236 | Chaindesk | IA | clé/jeton | — | décl. PD 1 | 2 : AP PD |  | faible | C141 |
+| 2237 | Cisco Webex | Autre | OAuth2 | — | décl. N8, PD 1 | 2 : N8 PD |  | faible | C141 |
+| 2238 | Cloudmersive | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C141 |
+| 2239 | code-climate | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2240 | codemagic | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2241 | coinmarketcal | Autre | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C141 |
+| 2242 | evenium | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C141 |
+| 2243 | featherless | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2244 | geoapify | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2245 | ideal-postcodes | Autre | clé/jeton | [APIs.guru : ideal-postcodes.co.uk](https://api.apis.guru/v2/specs/ideal-postcodes.co.uk/3.7.0/openapi.json) | — | 2 : NG PD |  | faible | C141 |
+| 2246 | jigsawstack | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2247 | parsera | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C141 |
+| 2248 | Peaka | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C141 |
+| 2249 | Pexels | IA | — | — | décl. PD 2 | 2 : MK PD |  | faible | C141 |
+| 2250 | Philips Hue | Autre | OAuth2 | — | décl. PD 3 | 2 : N8 PD |  | faible | C142 |
+| 2251 | piloterr | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
+| 2252 | rollbar | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
+| 2253 | serply | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
+| 2254 | Strale | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C142 |
+| 2255 | terraform | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C142 |
+| 2256 | the-odds-api | Autre | clé/jeton | — | décl. PD 2 | 2 : NG PD |  | faible | C142 |
+| 2257 | tomtom | Autre | clé/jeton | [APIs.guru : tomtom.com:maps](https://api.apis.guru/v2/specs/tomtom.com/maps/1.0.0/openapi.json) | — | 2 : NG PD |  | faible | C142 |
+| 2258 | Tuya | Objets connectés | — | — | décl. PD 1 | 2 : MK PD |  | faible | C142 |
+| 2259 | Undetectable AI | IA | — | — | — | 2 : MK PD |  | faible | C142 |
+| 2260 | Perplexity AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C142 |
+| 2261 | bugbug | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C142 |
+| 2262 | capturekit | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C142 |
+| 2263 | Chatfly | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C142 |
+| 2264 | Confection | Développement, hébergement, supervision | — | — | décl. PD 3 | 2 : MK PD |  | faible | C142 |
+| 2265 | csvbox | Développement, hébergement, supervision | Basic | — | décl. PD 2 | 2 : NG PD |  | faible | C143 |
+| 2266 | DocumentPro | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C143 |
+| 2267 | Genderize | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C143 |
+| 2268 | geokeo | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2269 | groqcloud | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2270 | NioLeads | Développement, hébergement, supervision | — | — | décl. PD 1 | 2 : MK PD |  | faible | C143 |
+| 2271 | ocrspace | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2272 | ScrapeNinja | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C143 |
+| 2273 | SiteSpeakAI | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C143 |
+| 2274 | aivoov | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2275 | apexverify | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2276 | BippyBox | Objets connectés | — | — | — | 2 : MK PD |  | faible | C143 |
+| 2277 | Brave Search | Autre | clé/jeton | — | — | 2 : AP PD |  | faible | C143 |
+| 2278 | ChainAware.AI | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C143 |
+| 2279 | crawlbase | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C143 |
+| 2280 | e2b | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
+| 2281 | honeybadger | Développement, hébergement, supervision | Basic | — | — | 2 : NG PD |  | faible | C144 |
+| 2282 | IdentityCheck | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2283 | IP2Proxy | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2284 | ipstack | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
+| 2285 | Llama AI | IA | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2286 | mails.so | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2287 | Muna | IA | clé/jeton | — | — | 2 : AP PD |  | faible | C144 |
+| 2288 | Needle | IA | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2289 | Orimon | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C144 |
+| 2290 | phrase | Développement, hébergement, supervision | clé/jeton | — | décl. PD 3 | 2 : NG PD |  | faible | C144 |
+| 2291 | Reverse Contact | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2292 | scrapingant | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C144 |
+| 2293 | Temi | Autre | — | — | décl. PD 1 | 2 : MK PD |  | faible | C144 |
+| 2294 | Verifi.Email | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C144 |
+| 2295 | Adobe Workfront | Développement, hébergement, supervision | OAuth2 | — | — | 2 : MK NG |  | faible | C145 |
+| 2296 | agentql | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2297 | agenty | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2298 | alchemy | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C145 |
+| 2299 | alpha-vantage | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2300 | ambient-weather | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2301 | API Labz | IA | — | — | — | 2 : MK PD |  | faible | C145 |
+| 2302 | api-bible | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2303 | api-sports | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2304 | apiflash | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2305 | apilio | Autre | Basic | — | — | 2 : NG PD |  | faible | C145 |
+| 2306 | apipie-ai | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C145 |
+| 2307 | appveyor | Développement, hébergement, supervision | clé/jeton | [APIs.guru : appveyor.com](https://api.apis.guru/v2/specs/appveyor.com/1.0.0/swagger.json) | — | 2 : NG PD |  | faible | C145 |
+| 2308 | Autocalls | Autre | clé/jeton | — | décl. AP 3 | 2 : AP PD |  | faible | C145 |
+| 2309 | Backblaze | Autre | personnalisée | — | décl. AP 1 | 2 : AP PD |  | faible | C145 |
+| 2310 | Backendless | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
+| 2311 | bart | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
+| 2312 | battle-net | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C146 |
+| 2313 | bookingmood | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
+| 2314 | Brand.dev | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
+| 2315 | Bumpups | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C146 |
+| 2316 | Camb.AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C146 |
+| 2317 | Canvas LMS | Formation, éducation | OAuth2 | — | — | 2 : MK NG |  | faible | C146 |
+| 2318 | census-bureau | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
+| 2319 | Cflow | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
+| 2320 | ChatSonic | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C146 |
+| 2321 | Chess.com | Autre | — | — | — | 2 : AP MK |  | faible | C146 |
+| 2322 | Cockpit | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C146 |
+| 2323 | coinranking | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C146 |
+| 2324 | college-football-data | Autre | clé/jeton | [APIs.guru : collegefootballdata.com](https://api.apis.guru/v2/specs/collegefootballdata.com/4.4.12/openapi.json) | — | 2 : NG PD |  | faible | C146 |
+| 2325 | configcat | Développement, hébergement, supervision | Basic | [APIs.guru : configcat.com](https://api.apis.guru/v2/specs/configcat.com/v1/openapi.json) | — | 2 : NG PD |  | faible | C147 |
+| 2326 | conveyor | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
+| 2327 | corrently | Autre | clé/jeton | [APIs.guru : corrently.io](https://api.apis.guru/v2/specs/corrently.io/2.0.0/openapi.json) | — | 2 : NG PD |  | faible | C147 |
+| 2328 | Cortex | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C147 |
+| 2329 | cronly | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
+| 2330 | dadata-ru | Autre | Basic | — | — | 2 : NG PD |  | faible | C147 |
+| 2331 | Denser.ai | IA | personnalisée | — | — | 2 : AP MK |  | faible | C147 |
+| 2332 | DeutschlandGPT | IA | — | — | — | 2 : MK PD |  | faible | C147 |
+| 2333 | digicert | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
+| 2334 | drchrono | Autre | OAuth2 | [APIs.guru : drchrono.com](https://api.apis.guru/v2/specs/drchrono.com/v4 (Hunt Valley)/openapi.json) | — | 2 : NG PD |  | faible | C147 |
+| 2335 | dungeon-fighter-online | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
+| 2336 | Echowin | IA | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C147 |
+| 2337 | enigma | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C147 |
+| 2338 | epic-games | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C147 |
+| 2339 | exist | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C147 |
+| 2340 | felt | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2341 | filescan | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2342 | financial-data | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2343 | Fingertip | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C148 |
+| 2344 | Fish Audio | IA | clé/jeton | — | — | 2 : MK NG |  | faible | C148 |
+| 2345 | fleetbase | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2346 | Freshping | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C148 |
+| 2347 | geocodio | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2348 | Gitea | Autre | OAuth2 | — | décl. AP 4 | 2 : AP PD |  | faible | C148 |
+| 2349 | globalping | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C148 |
+| 2350 | graphhopper | Autre | clé/jeton | [APIs.guru : graphhopper.com](https://api.apis.guru/v2/specs/graphhopper.com/1.0.0/openapi.json) | — | 2 : NG PD |  | faible | C148 |
+| 2351 | Greip | Autre | clé/jeton | — | décl. AP 5 | 2 : AP PD |  | faible | C148 |
+| 2352 | heap | Autre | deux étapes | — | — | 2 : NG PD |  | faible | C148 |
+| 2353 | here | Autre | clé/jeton | — | décl. PD 1 | 2 : NG PD |  | faible | C148 |
+| 2354 | Humantic Ai | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C148 |
+| 2355 | huntress | Autre | Basic | — | — | 2 : NG PD |  | faible | C149 |
+| 2356 | hyperbrowser | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
+| 2357 | Hystruct | IA | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C149 |
+| 2358 | Instabase | IA | personnalisée | — | décl. AP 1 | 2 : AP MK |  | faible | C149 |
+| 2359 | InstaCharts | IA | OAuth2 | — | — | 2 : AP MK |  | faible | C149 |
+| 2360 | IPGeolocation.io | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C149 |
+| 2361 | Ko Bo Toolbox | Autre | clé/jeton | — | décl. N8 | 2 : N8 PD |  | faible | C149 |
+| 2362 | Levity | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C149 |
+| 2363 | LIFX | Objets connectés | — | — | — | 2 : MK PD |  | faible | C149 |
+| 2364 | LiveSession | IA | clé/jeton | — | décl. AP 1, PD 1 | 2 : AP PD |  | faible | C149 |
+| 2365 | logo-dev | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
+| 2366 | LogSnag | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C149 |
+| 2367 | Loqate | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C149 |
+| 2368 | mailboxlayer | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C149 |
+| 2369 | Make | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C149 |
+| 2370 | Minimax | Développement, hébergement, supervision | clé/jeton | — | — | 2 : MK NG |  | faible | C150 |
+| 2371 | Misp | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
+| 2372 | Monica Crm | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
+| 2373 | Murf AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C150 |
+| 2374 | mx-toolbox | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C150 |
+| 2375 | nele.ai | IA | — | — | — | 2 : MK PD |  | faible | C150 |
+| 2376 | nextdns | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C150 |
+| 2377 | Octave | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
+| 2378 | OneSimpleApi | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
+| 2379 | Open Thesaurus | Autre | — | — | — | 2 : N8 PD |  | faible | C150 |
+| 2380 | opencage | Autre | clé/jeton | [APIs.guru : opencagedata.com](https://api.apis.guru/v2/specs/opencagedata.com/1/swagger.json) | — | 2 : NG PD |  | faible | C150 |
+| 2381 | osu | Autre | OAuth2 | — | — | 2 : NG PD |  | faible | C150 |
+| 2382 | Oura | Autre | OAuth2 / clé/jeton | — | — | 2 : N8 NG |  | faible | C150 |
+| 2383 | PDF API Hub | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C150 |
+| 2384 | Peekalink | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C150 |
+| 2385 | Peliqan | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C151 |
+| 2386 | Personal AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C151 |
+| 2387 | Pod AI | IA | — | — | — | 2 : MK PD |  | faible | C151 |
+| 2388 | Post Bin | Autre | — | — | — | 2 : N8 PD |  | faible | C151 |
+| 2389 | Predis.ai | Autre | clé/jeton | — | décl. AP 1 | 2 : AP PD |  | faible | C151 |
+| 2390 | Productify.ai | IA | — | — | — | 2 : MK PD |  | faible | C151 |
+| 2391 | PromptHub | Autre | clé/jeton | — | — | 2 : AP PD |  | faible | C151 |
+| 2392 | PromptLayer | IA | — | — | — | 2 : MK PD |  | faible | C151 |
+| 2393 | QuintaDB | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C151 |
+| 2394 | radar | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
+| 2395 | rapidapi | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
+| 2396 | rawg-video-games-database | Autre | clé/jeton | [APIs.guru : rawg.io](https://api.apis.guru/v2/specs/rawg.io/v1.0/openapi.json) | — | 2 : NG PD |  | faible | C151 |
+| 2397 | Recall.ai | Développement, hébergement, supervision | clé/jeton / personnalisée | — | — | 2 : AP NG |  | faible | C151 |
+| 2398 | render | Développement, hébergement, supervision | clé/jeton | — | — | 2 : NG PD |  | faible | C151 |
+| 2399 | Roe AI | IA | personnalisée | — | — | 2 : AP MK |  | faible | C151 |
+| 2400 | Rudderstack | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C152 |
+| 2401 | Rundeck | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2402 | Security Scorecard | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2403 | Setmore | IA | deux étapes | — | — | 2 : MK NG |  | faible | C152 |
+| 2404 | SmartThings | Objets connectés | — | — | — | 2 : MK PD |  | faible | C152 |
+| 2405 | Stability AI | IA | personnalisée | — | — | 2 : AP MK |  | faible | C152 |
+| 2406 | Storyblok | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2407 | Strapi | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2408 | tailscale | Développement, hébergement, supervision | clé/jeton / deux étapes | — | — | 2 : NG PD |  | faible | C152 |
+| 2409 | TextCortex AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C152 |
+| 2410 | The Hive | Autre | clé/jeton | — | décl. N8 | 2 : N8 PD |  | faible | C152 |
+| 2411 | Travis Ci | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2412 | Twake | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C152 |
+| 2413 | twelve-data | Autre | clé/jeton | — | — | 2 : NG PD |  | faible | C152 |
+| 2414 | Upload to URL | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C152 |
+| 2415 | Vadoo AI | IA | clé/jeton | — | — | 2 : AP MK |  | faible | C153 |
+| 2416 | Vercel | Développement, hébergement, supervision | OAuth2 / clé/jeton / personnalisée | [APIs.guru : vercel.com](https://api.apis.guru/v2/specs/vercel.com/0.0.1/openapi.json) | — | 2 : AP NG |  | faible | C153 |
+| 2417 | VirusTotal | Développement, hébergement, supervision | — | — | — | 2 : MK PD |  | faible | C153 |
+| 2418 | watsonx.ai | IA | — | — | — | 2 : MK PD |  | faible | C153 |
+| 2419 | Wekan | Autre | clé/jeton | — | — | 2 : N8 PD |  | faible | C153 |
+| 2420 | YouTrack | Développement, hébergement, supervision | personnalisée | — | décl. AP 2 | 2 : AP MK |  | faible | C153 |
+| 2421 | Zeplin | Autre | clé/jeton | — | décl. AP 2 | 2 : AP PD |  | faible | C153 |
+| 2422 | Portail public de facturation (annuaire) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) | OpenAPI 1.11.0 publiée (20 op.) | — | 0 : — |  | très fort | hors cible (plateformes agréées habilitées) |
+| 2423 | Indy | Comptabilité, trésorerie, dépenses | — | — | — | 1 : ZP | 2523 | très fort | sans API publique |
+| 2424 | API Entreprise | Administration, données publiques, entreprises | jeton (habilitation) | [OpenAPI 3.0.1](https://entreprise.api.gouv.fr/open-api-without-deprecated-paths.yml) ✓ (47 op.) | — | 0 : — |  | très fort | hors cible (administrations et leurs éditeurs) |
+| 2425 | API Particulier | Administration, données publiques, entreprises | jeton (habilitation) | [OpenAPI 3.0](https://particulier.api.gouv.fr/open-api-without-deprecated-paths.yml) ✓ (43 op., AGPL-3.0) | — | 0 : — |  | très fort | hors cible (administrations) |
+| 2426 | EBICS (banques françaises) | Banque, agrégation bancaire | certificats X.509 (protocole EBICS) | protocole XML, hors HTTP REST | — | 0 : — |  | très fort | hors modèle (signatures EBICS absentes de lyxal_crypto) |
+| 2427 | ACD Groupe | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2428 | Alan | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2429 | Archipad | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2430 | Batappli | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2431 | Batiprix | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2432 | Doctolib | Santé | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2433 | Dougs | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2434 | Eurecia | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2435 | Extrabat | BTP, chantier, terrain | clé (sur demande) | — | — | 0 : — |  | très fort | sans API publique |
+| 2436 | Fygr | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2437 | Graneet | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2438 | HelloWork | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2439 | Henrri | Facturation, devis, facturation électronique | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2440 | Infogreffe | Administration, données publiques, entreprises | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2441 | Legalstart | Juridique | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2442 | Maiia | Santé | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2443 | Malt | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2444 | Mooncard | Comptabilité, trésorerie, dépenses | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2445 | Obat | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2446 | Onaya | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2447 | OpenPaye | Paie, RH, temps, recrutement | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2448 | Planity | Agenda, rendez-vous, réservation | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2449 | Sage Batigest | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2450 | Tolteck | BTP, chantier, terrain | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2451 | WaveSoft | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2452 | Zervant | Facturation, devis, facturation électronique | — | — | — | 0 : — |  | très fort | sans API publique |
+| 2453 | EDI Douane par API (DGDDI) | Administration, données publiques, entreprises | OAuth2 (compte API, certification de la solution) | contrats de service PDF, messages XML | appels de la Douane vers l'opérateur | 0 : — |  | très fort | plan propre (certification de la Douane) |
+| 2454 | API DSP2 des banques | Banque, agrégation bancaire | OAuth2 et certificats eIDAS (agrément ACPR) | selon la banque | — | 0 : — |  | très fort | hors cible (agrément AISP ou PISP) |
+| 2455 | FranceConnect, ProConnect | Identité, sécurité | OpenID Connect (habilitation DataPass) | découverte OpenID Connect | — | 0 : — |  | très fort | hors cible (fournisseur d'identité de lyxal_auth) |
+| 2456 | API réservées aux administrations (Impôt particulier, R2P, FICOBA, SFiP, CNAM, Ingres, API DECP) | Administration, données publiques, entreprises | habilitation DataPass ou convention | Swagger publiés (`betagouv/api_gouv_swaggers`) | — | 0 : — |  | très fort | hors cible (administrations) |
 
 ## Annexe : services présents dans une seule plateforme
 

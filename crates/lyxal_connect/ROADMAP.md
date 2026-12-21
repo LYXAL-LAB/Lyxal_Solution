@@ -138,33 +138,109 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 ## Lots C
 
-153 lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
-« Lot ») : C1 à C7 services français (facturation électronique et Chorus Pro, paie, compta,
-signature, banque, logistique, BTP, administration) ; C7 à C29 intérêt fort ; C30 à C122 moyen ;
-C123 à C153 faible ; puis la longue traîne à la demande. Lot C1 réalisé en partie (README,
-« Connecteurs du lot C1 ») ; reste du lot C1 :
+Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
+« Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 à C7 quater programme
+France ci-dessous ; C8 à C29 intérêt fort ; C30 à C122 moyen ; C123 à C153 faible ; puis la longue
+traîne à la demande. Compléments du lot C1 :
 
-* **Sellsy** (OpenAPI v2, 449 opérations, sans licence : `[source] download`) : OAuth 2.0 avec
-  PKCE (`login.sellsy.com`) et `client_credentials` des clients personnels, « qui suis-je »
-  propre ; à faire au lot suivant.
-* **Procore** (description par groupe de ressources : 684 groupes, ≈ 2 370 chemins, plus de
-  3 000 opérations) : PR propre avec un périmètre `[scope]` et la réunion des descriptions.
-* **Chorus Pro** et **annuaire du portail public de facturation** : Swagger servis par PISTE
-  seulement ; il faut un compte PISTE et un compte technique Chorus Pro de qualification.
-* **Plateformes agréées** (norme AFNOR XP Z12-013) : texte de la norme (payant) nécessaire pour
-  un connecteur générique.
-* **Cegid**, **EBP** : portails développeurs sur inscription (description non publique) ;
-  **Sage** (France) : portail inaccessible (403), Sage 50 et Sage 100 sans API publique.
-* **Odoo** : JSON-RPC et API JSON-2 sans description OpenAPI (modèles propres à chaque base) :
-  connecteur écrit à la main, dans un plan propre.
-* **noCRM.io** : documentation HTML seulement, aucune description lisible par machine.
-* Compléments des connecteurs faits : PayFit (OAuth 2.0 des partenaires, webhooks Svix : schéma
-  de signature à ajouter à la vérification `hmac`, `id.horodatage.corps` et secret `whsec_`) ;
-  Lucca (environnements `ilucca-test.net` et `ilucca-demo.net` : contrôle de l'en-tête à étendre aux hôtes de deux étiquettes ; comptes `.ch` et bacs à sable, webhooks, interrogation des collaborateurs par
-  `lastUpdatedAt`, envoi de fichier `multipart/form-data`) ; Yousign (abonnement de webhook
-  tenu en Rust et réception `X-Yousign-Signature-256`, envois `multipart/form-data` de
-  documents, de cachets et d'archives) ; INSEE Sirene (API V4, officielle à la mi-2027 ;
-  pagination par curseur à fin égale).
+* PayFit : OAuth 2.0 des partenaires, webhooks Svix (schéma de signature à ajouter à la
+  vérification `hmac` : `id.horodatage.corps` et secret `whsec_`).
+* Lucca : environnements `ilucca-test.net` et `ilucca-demo.net` (contrôle de l'en-tête à étendre
+  aux hôtes de deux étiquettes), comptes `.ch` et bacs à sable, webhooks, interrogation des
+  collaborateurs par `lastUpdatedAt`, envoi de fichier `multipart/form-data`.
+* Yousign : abonnement de webhook tenu en Rust et réception `X-Yousign-Signature-256`, envois
+  `multipart/form-data` de documents, de cachets et d'archives.
+* INSEE Sirene : API V4 (officielle à la mi-2027), pagination par curseur à fin égale.
+
+### Programme France
+
+Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
+connecteurs par conditions d'accès, puis par domaine, et sont faits dans l'ordre ci-dessous. Les
+besoins marqués **CTO** demandent une décision avant la PR du lot ; « à demander » liste ce que
+l'entreprise qui utilise Lyxal obtient elle-même, une fois, avant les essais réels (délais
+d'instruction non publiés sauf mention contraire).
+
+1. **C2 — administrations ouvertes, sans compte** : Recherche d'entreprises, API Géo,
+   Géoplateforme (géocodage de la BAN, autocomplétion, recherche), API Carto et Cadastre, Jours
+   fériés, portails Opendatasoft publics (BODACC, BOAMP, BALO, annuaire de l'administration,
+   open.urssaf.fr, data.economie.gouv.fr, info-financiere.gouv.fr : une description commune,
+   « Copyright Opendatasoft », non recopiée, `[source] download`, une adresse de base par
+   portail), jeux data-fair de l'ADEME (RGE, DPE) et de La Poste (codes postaux), Mon entreprise,
+   RNB, Gels des avoirs, Sitadel. Prérequis : aucun. Génération : moyen `none`, adresses de base
+   en étiquette ou par opération (déjà offertes) ; descriptions sans licence téléchargées.
+   À demander : rien.
+2. **C3 — comptes gratuits** : Légifrance et Judilibre (PISTE, OAuth 2.0 `client_credentials`),
+   INSEE (Melodi, séries, métadonnées ; Sirene du lot C1), Météo-France, France Travail
+   (francetravail.io), La bonne alternance, BDNB, Webstat, La Poste (Okapi, clé `X-Okapi-Key` ;
+   Colissimo), INPI RNE. Génération : rien de neuf, sauf **INPI** (jeton de session obtenu par
+   identifiant et mot de passe, `POST /api/sso/login` : nouveau moyen « session », **CTO**) ;
+   Météo-France : mode exact de la clé à confirmer à l'ouverture du compte. À demander : comptes
+   PISTE, INSEE, Météo-France, France Travail, La bonne alternance, La Poste et INPI (libre
+   service, immédiat), habilitation de l'API Offres d'emploi de France Travail (usage instruit),
+   accès API du RNE à l'INPI.
+3. **C4 — facturation électronique** (réception obligatoire au 2026-09-01, émission des PME au
+   2027-09-01) : connecteur générique des plateformes agréées selon XP Z12-013 (document
+   téléchargeable gratuitement chez l'AFNOR d'après impots.gouv.fr ; forme des fichiers associés
+   non vérifiée, compte AFNOR nécessaire), Chorus Pro (factures aux entités publiques), Sellsy,
+   Axonaut, VosFactures, Evoliz, Abby, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo.
+   Prérequis : lecture de XP Z12-013 (compte AFNOR gratuit), choix d'un ordre des éditeurs
+   plateformes agréées selon les clients. Génération : **Chorus Pro** exige un jeton PISTE et
+   l'en-tête `cpro-account` (identifiant et mot de passe du compte technique en base64) : moyen
+   combiné OAuth 2.0 et seconde clé, **CTO** ; Sellsy : OAuth 2.0 PKCE et `client_credentials`,
+   « qui suis-je » propre. À demander : contrat de l'entreprise avec **sa** plateforme agréée
+   (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement API
+   déclaré dans Chorus Pro et compte technique (qualification puis production). L'annuaire du
+   PPF reste hors cible (réservé aux plateformes agréées) : il est lu par la plateforme agréée.
+4. **C5 — social et paie** : URSSAF Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et
+   Tiers de prestation (avance immédiate), Silae, Factorial, Welcome to the Jungle, Combo,
+   Edenred, Expensya, N2F, Skello, Swile, Taleez. Prérequis : habilitation URSSAF (souscription
+   sur `portailapi.urssaf.fr`, `habilitation-api@urssaf.fr`, CGU de l'API ; OAuth 2.0
+   `client_credentials`, déjà offert). À demander : souscription aux API URSSAF par l'entreprise
+   ou le tiers déclarant ; accès partenaires des éditeurs (Silae, Edenred, Swile).
+   **API DSN et API DPAE** (net-entreprises, MSA, URSSAF ; retours Agirc-Arrco, prévoyance,
+   CNAM) : plan propre. Elles sont en HTTP (guide v6.9), mais demandent un jeton de session
+   obtenu par un corps XML (`POST /authentifier/1.0/`, en-tête `Authorization: DSNLogin
+   jeton=…`), un dépôt en corps `text/plain` compressé gzip, un port 8443 et des retours suivis
+   par interrogation : nouveau moyen « session » et corps compressé, **CTO** ; la production du
+   fichier DSN (norme NEODeS) est un moteur de paie, décision de produit **CTO** (Lyxal dépose
+   des fichiers produits ailleurs, ou produit la DSN). À demander : inscription de l'entreprise
+   au service DSN de net-entreprises ; pour un dépôt par Lyxal en concentrateur : signature de
+   la charte des concentrateurs et inscription au GIP-MDS, essais sur
+   `test-services.net-entreprises.fr`.
+5. **C6 — banque et paiement** : HelloAsso, SumUp, Bridge, Powens, Mangopay, Spendesk, Alma,
+   Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine, Stancer, Swan,
+   Treezor, Agicap, Monext. Les comptes bancaires passent par un agrégateur agréé (Bridge,
+   Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats eIDAS).
+   À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai gratuit),
+   comptes marchands des prestataires de paiement.
+6. **C7 — BTP, ERP, comptabilité** : Procore (plus de 3 000 opérations : PR propre, périmètre
+   `[scope]` et réunion des 684 descriptions par groupe), Cegid, EBP et EBP Bâtiment, Sage
+   (France), Dolibarr, Divalto, Fieldwire, Finalcad, PlanRadar, Inqom, MyUnisoft, Archireport,
+   Odoo (JSON-RPC et JSON-2 sans OpenAPI : écrit à la main, plan propre), noCRM.io (HTML
+   seulement : écrit à la main). Batappli, Obat, Tolteck, Graneet, Onaya et Extrabat : aucune
+   documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient. À demander :
+   inscription de Lyxal aux portails partenaires de Cegid, EBP et Sage (descriptions non
+   publiques ; portail de Sage en 403 depuis l'environnement).
+7. **C7 bis — commerce et logistique** : Sendcloud, Boxtal, Mondial Relay, Chronopost, Mirakl,
+   Cdiscount, PrestaShop, WiziShop, Ankorstore, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
+   Zenchef, Weezevent. À demander : comptes marchands ou vendeurs.
+8. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : Universign, Docage, Lex
+   Persona, Oodrive Sign, Contralia, Ringover, Diabolocom, iAdvize, Sarbacane, Plezi, Didomi,
+   Axeptio, Pappers, Societe.com, Kaspr. À demander : comptes et clés des éditeurs.
+9. **C7 quater — hébergeurs français** : OVHcloud (signature propre des requêtes, à étudier), Scaleway,
+   Gandi, Infomaniak, IONOS ; à articuler avec `lyxal_infra` (DNS déjà piloté chez Scaleway).
+
+Hors programme :
+
+* **EDI Douane par API** (Delta H7, Delta IE, Gamma 2, ANTES) : plan propre ; OAuth 2.0 et
+  messages XML, rappels vers l'opérateur, et **certification de la solution logicielle** par le
+  service de certification de la Douane, demandée par l'éditeur (Lyxal).
+* **EBICS** : hors modèle (signatures et chiffrement XML, certificats X.509 absents de
+  `lyxal_crypto`) ; besoin cryptographique à porter au **CTO** seulement sur demande d'un client.
+* **Hors cible** : API Entreprise (administrations et éditeurs de logiciels pour les
+  administrations), API Particulier et API réservées aux administrations, Chorus Pro G2B,
+  annuaire du PPF, API DSP2 des banques ; FranceConnect et ProConnect relèvent de `lyxal_auth`
+  (fournisseurs d'identité, habilitation DataPass), pas d'un connecteur.
 
 ## Étape finale — essais réels
 
@@ -182,14 +258,22 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * Vérification `ecdsa_p256` des webhooks (SendGrid) et HMAC-SHA512 (Paystack) : attendent
   `lyxal_crypto` (plan §10.4, lots C10 et C38).
 * Débit des webhooks partagé entre les nœuds.
-* OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; protocoles hors HTTP
-  (EBICS, DSN) dans un plan propre.
+* OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; EBICS hors HTTP
+  (programme France, « Hors programme »).
 * Écran de la console et éditeur de connecteurs (charte §15).
 * Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google),
   avec `act_as` (plan §15 point 6) : avec les lots suivants du catalogue (décision du CTO du
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Programme France (revue du 2026-12-21, lots C2 à C7 quater) : ordre et taille variable des lots
+  (bis, ter, quater plutôt qu'une renumérotation des lots C8 à C18 du plan) ; nouveau moyen
+  d'authentification « session » (jeton obtenu par identifiant et mot de passe : INPI RNE, API
+  DSN et DPAE) ; moyen combiné OAuth 2.0 et seconde clé en en-tête (Chorus Pro, `cpro-account`) ;
+  corps de requête compressé gzip (dépôt DSN) ; décision de produit sur la DSN (dépôt de fichiers
+  produits ailleurs ou moteur de paie) et sur l'inscription de Lyxal en concentrateur ; demande
+  de certification EDI Douane ; EBICS laissé hors modèle (besoins `lyxal_crypto`).
 
 * Décisions prises en PR B2, absentes du plan (README, « Décisions prises en PR B2 ») : HubSpot
   non recopiée (aucune licence) et périmètre de 107 API (1 184 opérations au lieu de 1 454),
