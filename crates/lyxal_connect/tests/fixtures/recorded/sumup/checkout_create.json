@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "checkout_reference": "f00a8f74-b05d-4605-bd73-2a901bae5802",
+    "amount": 10.1,
+    "currency": "EUR",
+    "merchant_code": "MH4H92C7",
+    "description": "Purchase",
+    "valid_until": "2030-12-31T23:59:59Z",
+    "redirect_url": "https://sumup.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0.1/checkouts",
+    "query": {},
+    "body_json": {
+      "checkout_reference": "f00a8f74-b05d-4605-bd73-2a901bae5802",
+      "amount": 10.1,
+      "currency": "EUR",
+      "merchant_code": "MH4H92C7",
+      "description": "Purchase",
+      "valid_until": "2030-12-31T23:59:59Z",
+      "redirect_url": "https://sumup.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "checkout_reference": "8ea25ec3-3293-40e9-a165-6d7f3b3073c5",
+      "amount": 10.1,
+      "currency": "EUR",
+      "merchant_code": "MH4H92C7",
+      "merchant_country": "DE",
+      "description": "My Checkout",
+      "return_url": "http://example.com",
+      "id": "88fcf8de-304d-4820-8f1c-ec880290eb92",
+      "status": "PENDING",
+      "date": "2020-02-29T10:56:56+00:00",
+      "valid_until": "2030-12-31T23:59:59Z",
+      "customer_id": "831ff8d4cd5958ab5670",
+      "mandate": {
+        "type": "recurrent",
+        "status": "active",
+        "merchant_code": "MH4H92C7"
+      },
+      "transactions": [
+        {
+          "id": "410fc44a-5956-44e1-b5cc-19c6f8d727a4",
+          "transaction_code": "TEENSK4W2K",
+          "amount": 10.1,
+          "currency": "EUR",
+          "timestamp": "2020-02-29T10:56:56.876Z",
+          "status": "SUCCESSFUL",
+          "payment_type": "ECOM",
+          "installments_count": 1,
+          "merchant_code": "MH4H92C7",
+          "vat_amount": 6,
+          "tip_amount": 3,
+          "entry_mode": "CUSTOMER_ENTRY",
+          "auth_code": "012345"
+        }
+      ]
+    }
+  },
+  "output": {
+    "checkout_reference": "8ea25ec3-3293-40e9-a165-6d7f3b3073c5",
+    "amount": 10.1,
+    "currency": "EUR",
+    "merchant_code": "MH4H92C7",
+    "merchant_country": "DE",
+    "description": "My Checkout",
+    "return_url": "http://example.com",
+    "id": "88fcf8de-304d-4820-8f1c-ec880290eb92",
+    "status": "PENDING",
+    "date": "2020-02-29T10:56:56+00:00",
+    "valid_until": "2030-12-31T23:59:59Z",
+    "customer_id": "831ff8d4cd5958ab5670",
+    "mandate": {
+      "type": "recurrent",
+      "status": "active",
+      "merchant_code": "MH4H92C7"
+    },
+    "transactions": [
+      {
+        "id": "410fc44a-5956-44e1-b5cc-19c6f8d727a4",
+        "transaction_code": "TEENSK4W2K",
+        "amount": 10.1,
+        "currency": "EUR",
+        "timestamp": "2020-02-29T10:56:56.876Z",
+        "status": "SUCCESSFUL",
+        "payment_type": "ECOM",
+        "installments_count": 1,
+        "merchant_code": "MH4H92C7",
+        "vat_amount": 6,
+        "tip_amount": 3,
+        "entry_mode": "CUSTOMER_ENTRY",
+        "auth_code": "012345"
+      }
+    ]
+  }
+}

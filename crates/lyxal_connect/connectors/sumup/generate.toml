@@ -1,0 +1,259 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur sumup (lot C6 ; plan
+# §8.1 undecies). API REST de SumUp (encaissement : paiements en ligne par « checkout », paiements
+# sur lecteur de carte, clients et moyens de paiement enregistrés, transactions, remboursements,
+# versements, reçus, ventes, membres et rôles d'un compte marchand), générée depuis la description
+# OpenAPI 3.0 publiée par SumUp, puis relue (plan §6.3).
+#
+# Licence Apache 2.0 (déclarée par la description) : description recopiée sans modification dans
+# crates/lyxal_connect/specs/sumup/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/sumup
+# (scripts/connect/spec_watch.py --fetch compare la description publiée à celle du dépôt).
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue (code du compte
+# marchand écarté des noms : reader_list et non merchant_reader_list ; checkout_deactivate et
+# customer_payment_instrument_deactivate, que SumUp désactive et ne supprime pas).
+
+[connector]
+id = "sumup"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://developer.sumup.com/api"
+
+[source]
+path = "../../specs/sumup/openapi.json"
+url = "https://developer.sumup.com/openapi.json (version 1.0.0, téléchargée le 2026-12-22, recopiée sans modification)"
+download = "https://developer.sumup.com/openapi.json"
+license = "Apache 2.0 (info.license de la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/sumup/LICENSE"
+
+[services.map]
+Checkouts = "checkouts"
+Customers = "customers"
+Transactions = "transactions"
+Payouts = "payouts"
+Receipts = "receipts"
+Readers = "readers"
+ReaderCheckouts = "readers"
+ReaderSettings = "readers"
+Memberships = "members"
+Members = "members"
+Roles = "roles"
+Merchants = "merchants"
+Sales = "sales"
+Tokens = "merchants"
+
+[services.labels.checkouts]
+fr = "Paiements en ligne (checkouts)"
+en = "Checkouts"
+
+[services.labels.customers]
+fr = "Clients et moyens de paiement enregistrés"
+en = "Customers and saved payment instruments"
+
+[services.labels.transactions]
+fr = "Transactions et remboursements"
+en = "Transactions and refunds"
+
+[services.labels.payouts]
+fr = "Versements"
+en = "Payouts"
+
+[services.labels.receipts]
+fr = "Reçus"
+en = "Receipts"
+
+[services.labels.readers]
+fr = "Lecteurs de carte et paiements sur lecteur"
+en = "Card readers and reader checkouts"
+
+[services.labels.members]
+fr = "Membres et appartenances"
+en = "Members and memberships"
+
+[services.labels.roles]
+fr = "Rôles"
+en = "Roles"
+
+[services.labels.merchants]
+fr = "Comptes marchands"
+en = "Merchants"
+
+[services.labels.sales]
+fr = "Ventes"
+en = "Sales"
+
+[exclude]
+"PUT /v0.1/checkouts/{checkout_id}" = "traitement d'un paiement avec les données de la carte (numéro, cryptogramme) dans le corps : données de carte jamais reçues ni transmises par Lyxal (PCI DSS) ; le payeur règle par le widget ou la page de paiement de SumUp"
+"PUT /v0.2/checkouts/{checkout_id}/apple-pay-session" = "session Apple Pay demandée par le navigateur du payeur pendant le paiement, jamais par un serveur tiers"
+"POST /v0.1/merchants/{merchant_code}/tokens" = "la réponse porte un jeton d'accès du compte marchand (une opération ne rend jamais de secret)"
+
+# Clé d'API du compte marchand (Dashboard SumUp, sup_sk_…) en Bearer, ou OAuth 2.0 par code
+# (application enregistrée dans le Dashboard) : identifiants du client dans le corps de la demande
+# de jeton (documentation OAuth 2.0), PKCE non documenté, jeton d'accès d'une heure renouvelé par
+# le jeton de renouvellement (qui peut changer à chaque renouvellement). Aucune portée par
+# défaut : SumUp accorde alors transactions.history, user.app-settings et user.profile_readonly ;
+# les portées payments et payment_instruments demandent une vérification manuelle de SumUp.
+# Connexion d'application client_credentials (documentée, sans accès aux données d'un marchand)
+# non offerte : la description ne la déclare pas.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.sumup.com/authorize", token_url = "https://api.sumup.com/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [] },
+]
+
+# Erreurs : deux formes selon l'âge de l'opération ({ error_code, message } ou Problem Details
+# RFC 9457 { type, title, status }) : classées par le code HTTP
+[errors]
+style = "http_status"
+
+# Ventes : suite par pagination_token rendu par la réponse. Transactions : suite par les liens
+# links[rel=next].href (paramètres de requête seuls, oldest_ref ou newest_ref), qu'aucun style
+# déclaré ne lit : entrées oldest_ref, oldest_time, newest_ref et newest_time laissées à l'appelant
+[pagination.operations]
+sale_list = { style = "cursor_param", param = "pagination_token", next = "/pagination_token" }
+transaction_list = { style = "none" }
+payment_method_list = { style = "none" }
+merchant_person_list = { style = "none" }
+reader_list = { style = "none" }
+role_list = { style = "none" }
+
+# Recherche de ventes : lecture par POST ; réponse rendue entière (lignes et jeton de suite, à
+# renvoyer dans le corps)
+[effects]
+"POST /v1.0/merchants/{merchant_code}/sales/search" = "read"
+
+[output.operations]
+sale_search = {}
+
+# format=csv des versements : réponse en texte, non reprise (JSON seul)
+# If-Modified-Since de la lecture d'un lecteur : non repris (une réponse 304 sans corps n'est pas
+# une lecture réussie pour l'appelant)
+[inputs]
+query_omitted = ["format"]
+headers_omitted = ["If-Modified-Since"]
+
+# Écritures sensibles ajoutées à celles que le générateur reconnaît (remboursement,
+# désactivations et suppressions) : paiement lancé sur un lecteur de carte, membres et rôles
+# (droits d'accès au compte marchand, mot de passe d'un utilisateur géré)
+[writes]
+sensitive = [
+    "reader_checkout_create",
+    "reader_go_checkout_create",
+    "member_create",
+    "member_update",
+    "role_create",
+    "role_update",
+]
+
+# Essai : appartenances de l'utilisateur du jeton (aucune entrée exigée ; portée
+# user.profile_readonly accordée par défaut). Pas de « qui suis-je » : la description ne décrit
+# pas d'opération qui rende le compte du jeton
+[test]
+operation = "membership_list"
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description sur un domaine réel, numéro de téléphone et numéro fiscal d'exemple :
+# valeurs fictives ; jeton de pagination d'exemple remplacé par « jeton-exemple »
+[cases.replace]
+"66bcbtzelrubzeuzruzgu76678trncH" = "jeton-exemple"
+"boaty.mcboatface@sumup.com" = "membre@exemple.test"
+"example@sumup.com" = "membre@exemple.test"
+"+491635559723" = "+33199000000"
+"423.378.593-47" = "000.000.000-00"
+
+[labels_fr]
+checkout_create = "Créer un paiement en ligne (checkout)"
+checkout_deactivate = "Désactiver un paiement en ligne (checkout)"
+checkout_get = "Lire un paiement en ligne (checkout)"
+checkout_list = "Lister les paiements en ligne (checkouts) par référence"
+checkout_update = "Modifier un paiement en ligne (checkout)"
+customer_create = "Créer un client"
+customer_get = "Lire un client"
+customer_payment_instrument_deactivate = "Désactiver un moyen de paiement enregistré d'un client"
+customer_payment_instrument_list = "Lister les moyens de paiement enregistrés d'un client"
+customer_update = "Modifier un client"
+member_create = "Créer un membre d'un compte marchand"
+member_delete = "Supprimer un membre d'un compte marchand"
+member_get = "Lire un membre d'un compte marchand"
+member_list = "Lister les membres d'un compte marchand"
+member_update = "Modifier un membre d'un compte marchand"
+membership_list = "Lister les appartenances de l'utilisateur"
+merchant_get = "Lire un compte marchand"
+merchant_person_get = "Lire une personne liée à un compte marchand"
+merchant_person_list = "Lister les personnes liées à un compte marchand"
+payment_method_list = "Lister les moyens de paiement disponibles d'un compte marchand"
+payout_list = "Lister les versements d'un compte marchand"
+reader_checkout_create = "Lancer un paiement sur un lecteur de carte"
+reader_checkout_get = "Lire un paiement lancé sur un lecteur de carte"
+reader_checkout_terminate = "Interrompre le paiement en cours sur un lecteur de carte"
+reader_create = "Associer un lecteur de carte à un compte marchand"
+reader_delete = "Supprimer un lecteur de carte"
+reader_get = "Lire un lecteur de carte"
+reader_go_checkout_create = "Lancer un paiement sur un terminal SumUp Go"
+reader_list = "Lister les lecteurs de carte d'un compte marchand"
+reader_setting_get = "Lire les réglages d'un lecteur de carte"
+reader_setting_update = "Modifier les réglages d'un lecteur de carte"
+reader_status_get = "Lire l'état d'un lecteur de carte"
+reader_update = "Modifier un lecteur de carte"
+receipt_get = "Lire le reçu d'une transaction"
+role_create = "Créer un rôle"
+role_delete = "Supprimer un rôle"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles d'un compte marchand"
+role_update = "Modifier un rôle"
+sale_get = "Lire une vente"
+sale_list = "Lister les ventes d'un compte marchand"
+sale_search = "Rechercher des ventes"
+transaction_get = "Lire une transaction"
+transaction_list = "Lister les transactions d'un compte marchand"
+transaction_refund = "Rembourser une transaction"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v0.1/checkouts/{checkout_id}" = "checkout_deactivate"
+"DELETE /v0.1/customers/{customer_id}/payment-instruments/{token}" = "customer_payment_instrument_deactivate"
+"DELETE /v0.1/merchants/{merchant_code}/members/{member_id}" = "member_delete"
+"DELETE /v0.1/merchants/{merchant_code}/readers/{reader_id}" = "reader_delete"
+"DELETE /v0.1/merchants/{merchant_code}/roles/{role_id}" = "role_delete"
+"GET /v0.1/checkouts" = "checkout_list"
+"GET /v0.1/checkouts/{checkout_id}" = "checkout_get"
+"GET /v0.1/customers/{customer_id}" = "customer_get"
+"GET /v0.1/customers/{customer_id}/payment-instruments" = "customer_payment_instrument_list"
+"GET /v0.1/memberships" = "membership_list"
+"GET /v0.1/merchants/{merchant_code}/members" = "member_list"
+"GET /v0.1/merchants/{merchant_code}/members/{member_id}" = "member_get"
+"GET /v0.1/merchants/{merchant_code}/payment-methods" = "payment_method_list"
+"GET /v0.1/merchants/{merchant_code}/readers" = "reader_list"
+"GET /v0.1/merchants/{merchant_code}/readers/{reader_id}" = "reader_get"
+"GET /v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout/{checkout_id}" = "reader_checkout_get"
+"GET /v0.1/merchants/{merchant_code}/readers/{reader_id}/settings" = "reader_setting_get"
+"GET /v0.1/merchants/{merchant_code}/readers/{reader_id}/status" = "reader_status_get"
+"GET /v0.1/merchants/{merchant_code}/roles" = "role_list"
+"GET /v0.1/merchants/{merchant_code}/roles/{role_id}" = "role_get"
+"GET /v1.0/merchants/{merchant_code}/payouts" = "payout_list"
+"GET /v1.0/merchants/{merchant_code}/sales" = "sale_list"
+"GET /v1.0/merchants/{merchant_code}/sales/{sale_id}" = "sale_get"
+"GET /v1.1/receipts/{transaction_id}" = "receipt_get"
+"GET /v1/merchants/{merchant_code}" = "merchant_get"
+"GET /v1/merchants/{merchant_code}/persons" = "merchant_person_list"
+"GET /v1/merchants/{merchant_code}/persons/{person_id}" = "merchant_person_get"
+"GET /v2.1/merchants/{merchant_code}/transactions" = "transaction_get"
+"GET /v2.1/merchants/{merchant_code}/transactions/history" = "transaction_list"
+"PATCH /v0.1/checkouts/{checkout_id}" = "checkout_update"
+"PATCH /v0.1/merchants/{merchant_code}/readers/{reader_id}" = "reader_update"
+"PATCH /v0.1/merchants/{merchant_code}/readers/{reader_id}/settings" = "reader_setting_update"
+"PATCH /v0.1/merchants/{merchant_code}/roles/{role_id}" = "role_update"
+"POST /v0.1/checkouts" = "checkout_create"
+"POST /v0.1/customers" = "customer_create"
+"POST /v0.1/merchants/{merchant_code}/members" = "member_create"
+"POST /v0.1/merchants/{merchant_code}/readers" = "reader_create"
+"POST /v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout" = "reader_checkout_create"
+"POST /v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate" = "reader_checkout_terminate"
+"POST /v0.1/merchants/{merchant_code}/roles" = "role_create"
+"POST /v0/merchants/{merchant_code}/readers/{reader_id}/go-checkout" = "reader_go_checkout_create"
+"POST /v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds" = "transaction_refund"
+"POST /v1.0/merchants/{merchant_code}/sales/search" = "sale_search"
+"PUT /v0.1/customers/{customer_id}" = "customer_update"
+"PUT /v0.1/merchants/{merchant_code}/members/{member_id}" = "member_update"

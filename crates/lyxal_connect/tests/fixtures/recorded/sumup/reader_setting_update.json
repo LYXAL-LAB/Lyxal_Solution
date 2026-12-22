@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "merchant_code": "MC0X0ABC",
+    "reader_id": "rdr_3MSAFM23CK82VSTT4BN6RWSQ65",
+    "menu_lock": {
+      "enabled": true,
+      "passcode": "1234"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v0.1/merchants/MC0X0ABC/readers/rdr_3MSAFM23CK82VSTT4BN6RWSQ65/settings",
+    "query": {},
+    "body_json": {
+      "menu_lock": {
+        "enabled": true,
+        "passcode": "1234"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "menu_lock": {
+          "enabled": true,
+          "passcode": "1234"
+        },
+        "status": "applied"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "menu_lock": {
+        "enabled": true,
+        "passcode": "1234"
+      },
+      "status": "applied"
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:invoice:read"
+  ],
+  "input": {
+    "company_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/companies/exemple/invoices",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amountDue": 2,
+          "analyticalSplits": [
+            {
+              "analyticalProperties": [],
+              "costCenter": {
+                "id": "exemple",
+                "name": "exemple"
+              },
+              "percentage": 25
+            }
+          ],
+          "costCenter": {
+            "id": "exemple",
+            "name": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "currency": "EUR",
+          "description": "exemple",
+          "dispute": {
+            "disputedAt": "2026-01-15T10:00:00Z",
+            "disputedBy": "exemple",
+            "reason": "exemple",
+            "reasonCode": "exemple"
+          },
+          "dueDate": "2026-01-15",
+          "expenseCategories": [
+            {
+              "id": "exemple",
+              "name": "exemple"
+            }
+          ],
+          "grossAmount": 2,
+          "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+          "invoiceNumber": "FA17273",
+          "issueDate": "2026-01-15",
+          "netAmount": 2,
+          "paymentStatus": "unpaid",
+          "purchaseOrders": [
+            {
+              "id": "exemple"
+            }
+          ],
+          "stage": "pendingApproval",
+          "supplier": {
+            "id": "exemple",
+            "name": "exemple"
+          },
+          "taxAmount": 2,
+          "type": "invoice",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "hasNextPage": true,
+          "limit": 1,
+          "nextCursor": "exemple",
+          "nextUrl": "https://exemple.test/a"
+        }
+      }
+    }
+  },
+  "output": {
+    "invoices": [
+      {
+        "amountDue": 2,
+        "analyticalSplits": [
+          {
+            "analyticalProperties": [],
+            "costCenter": {
+              "id": "exemple",
+              "name": "exemple"
+            },
+            "percentage": 25
+          }
+        ],
+        "costCenter": {
+          "id": "exemple",
+          "name": "exemple"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currency": "EUR",
+        "description": "exemple",
+        "dispute": {
+          "disputedAt": "2026-01-15T10:00:00Z",
+          "disputedBy": "exemple",
+          "reason": "exemple",
+          "reasonCode": "exemple"
+        },
+        "dueDate": "2026-01-15",
+        "expenseCategories": [
+          {
+            "id": "exemple",
+            "name": "exemple"
+          }
+        ],
+        "grossAmount": 2,
+        "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+        "invoiceNumber": "FA17273",
+        "issueDate": "2026-01-15",
+        "netAmount": 2,
+        "paymentStatus": "unpaid",
+        "purchaseOrders": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "stage": "pendingApproval",
+        "supplier": {
+          "id": "exemple",
+          "name": "exemple"
+        },
+        "taxAmount": 2,
+        "type": "invoice",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

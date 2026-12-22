@@ -1,0 +1,530 @@
+{
+  "operations": [
+    {
+      "id": "webhook_instance_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:webhooks:read"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks (version 1)",
+        "en": "Get all webhook instances ordered by creation date."
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "live_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "experimental",
+          "webhooks"
+        ],
+        "query": {
+          "enabled": "input.enabled",
+          "isDeleted": "input.is_deleted",
+          "liveMode": "input.live_mode"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_instance_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:webhooks:read"
+      ],
+      "labels": {
+        "fr": "Lire un webhook (version 1)",
+        "en": "Get a webhook instance by id."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "experimental",
+          "webhooks",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_instance_update",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks:write"
+      ],
+      "labels": {
+        "fr": "Modifier un webhook (version 1)",
+        "en": "Update a webhook instance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "experimental",
+          "webhooks",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_instance_delete",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook (version 1)",
+        "en": "Delete a webhook instance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "experimental",
+          "webhooks",
+          "input.id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:webhooks-v2:read"
+      ],
+      "labels": {
+        "fr": "Lister les abonnements de webhook",
+        "en": "List webhook subscriptions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:webhooks-v2:read"
+      ],
+      "labels": {
+        "fr": "Lire un abonnement de webhook",
+        "en": "Get a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks-v2:write"
+      ],
+      "labels": {
+        "fr": "Modifier un abonnement de webhook",
+        "en": "Update a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "payables.created",
+                          "payables.prepared",
+                          "settlements.created"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "callbackUrl": "input.callback_url",
+            "eventTypes": "input.event_types"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks-v2:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Delete a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_disable",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks-v2:write"
+      ],
+      "labels": {
+        "fr": "Désactiver un abonnement de webhook",
+        "en": "Disable a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "disable"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_enable",
+      "effect": "write",
+      "scopes": [
+        "experimental:webhooks-v2:write"
+      ],
+      "labels": {
+        "fr": "Réactiver un abonnement de webhook",
+        "en": "Re-enable a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "enable"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

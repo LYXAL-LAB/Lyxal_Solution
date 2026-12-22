@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:external-reference:write"
+  ],
+  "input": {
+    "references": [
+      {
+        "entityId": "exemple",
+        "entityType": "supplier",
+        "externalId": "exemple",
+        "provider": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/experimental/external-references",
+    "query": {},
+    "body_json": {
+      "references": [
+        {
+          "entityId": "exemple",
+          "entityType": "supplier",
+          "externalId": "exemple",
+          "provider": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "entityId": "exemple",
+          "entityType": "exemple",
+          "externalId": "exemple",
+          "outcome": "exported",
+          "reason": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "entityId": "exemple",
+        "entityType": "exemple",
+        "externalId": "exemple",
+        "outcome": "exported",
+        "reason": "exemple"
+      }
+    ]
+  }
+}

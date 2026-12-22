@@ -1,0 +1,303 @@
+{
+  "operations": [
+    {
+      "id": "card_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:card:read"
+      ],
+      "labels": {
+        "fr": "Lister les cartes",
+        "en": "Get Cards"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "single_purchase",
+                    "subscription",
+                    "physical",
+                    "multi_use"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "cards"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "type": "input.type",
+          "status": "input.status",
+          "userId": "input.user_id",
+          "createdAfter": "input.created_after",
+          "createdBefore": "input.created_before"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "card_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:card:read"
+      ],
+      "labels": {
+        "fr": "Lire une carte",
+        "en": "Get a Card"
+      },
+      "input": {
+        "fields": {
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "cards",
+          "input.card_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "card_blocking_history_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:card:read"
+      ],
+      "labels": {
+        "fr": "Lire l'historique des blocages d'une carte",
+        "en": "Get a Card Blocking History"
+      },
+      "input": {
+        "fields": {
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "cards",
+          "input.card_id",
+          "blocking-history"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "blocking_history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "card_order_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:card:read"
+      ],
+      "labels": {
+        "fr": "Lire la commande d'une carte",
+        "en": "Get a Card Order"
+      },
+      "input": {
+        "fields": {
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "cards",
+          "input.card_id",
+          "order"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

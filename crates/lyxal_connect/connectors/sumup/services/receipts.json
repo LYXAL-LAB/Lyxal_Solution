@@ -1,0 +1,63 @@
+{
+  "operations": [
+    {
+      "id": "receipt_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le reçu d'une transaction",
+        "en": "Retrieve receipt details"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tx_event_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.1",
+          "receipts",
+          "input.transaction_id"
+        ],
+        "query": {
+          "mid": "input.mid",
+          "tx_event_id": "input.tx_event_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

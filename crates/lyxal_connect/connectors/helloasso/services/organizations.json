@@ -1,0 +1,62 @@
+{
+  "operations": [
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les données publiques d'une association",
+        "en": "Get Organization details"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les associations de l'utilisateur du jeton",
+        "en": "Get my organizations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "me",
+          "organizations"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

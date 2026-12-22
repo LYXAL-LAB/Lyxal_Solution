@@ -1,0 +1,334 @@
+{
+  "operations": [
+    {
+      "id": "sale_list",
+      "effect": "read",
+      "scopes": [
+        "sales.read"
+      ],
+      "labels": {
+        "fr": "Lister les ventes d'un compte marchand",
+        "en": "List sales"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagination_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagination_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 25
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "merchants",
+          "input.merchant_code",
+          "sales"
+        ],
+        "query": {
+          "pagination_token": "input.pagination_token",
+          "pagination_limit": "input.pagination_limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "pagination_token",
+        "next": "/pagination_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "sales"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_search",
+      "effect": "read",
+      "scopes": [
+        "sales.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des ventes",
+        "en": "Search sales"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "sale_statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "CLOSED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "PAID",
+                          "CHARGED_BACK"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sales_channels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "POS",
+                          "ONLINE_PAYMENTS",
+                          "KIOSK",
+                          "ONLINE_STORE",
+                          "SOLO",
+                          "ORDER_AND_PAY",
+                          "INVOICE",
+                          "BOOKINGS",
+                          "ORDER_AGGREGATOR",
+                          "SUBSCRIPTIONS",
+                          "UNKNOWN"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "pagination_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagination_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 25
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "merchants",
+          "input.merchant_code",
+          "sales",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "sale_statuses": "input.sale_statuses",
+            "payment_statuses": "input.payment_statuses",
+            "sales_channels": "input.sales_channels",
+            "pagination_token": "input.pagination_token",
+            "pagination_limit": "input.pagination_limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_get",
+      "effect": "read",
+      "scopes": [
+        "sales.read"
+      ],
+      "labels": {
+        "fr": "Lire une vente",
+        "en": "Get a sale"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "required": true
+          },
+          "sale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "merchants",
+          "input.merchant_code",
+          "sales",
+          "input.sale_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

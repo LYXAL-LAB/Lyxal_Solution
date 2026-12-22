@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "merchant_code": "MK10CL2A",
+    "reader_id": "rdr_3MSAFM23CK82VSTT4BN6RWSQ65",
+    "client_transaction_id": "19e12390-72cf-4f9f-80b5-b0c8a67fa43f",
+    "tip_amount": 200,
+    "total_amount": {
+      "currency": "MXN",
+      "value": 1000
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v0/merchants/MK10CL2A/readers/rdr_3MSAFM23CK82VSTT4BN6RWSQ65/go-checkout",
+    "query": {},
+    "body_json": {
+      "client_transaction_id": "19e12390-72cf-4f9f-80b5-b0c8a67fa43f",
+      "tip_amount": 200,
+      "total_amount": {
+        "currency": "MXN",
+        "value": 1000
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "client_transaction_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "transaction_code": "TEENSK4W2K"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "client_transaction_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "transaction_code": "TEENSK4W2K"
+    }
+  }
+}

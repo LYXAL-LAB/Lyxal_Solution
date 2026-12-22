@@ -1,0 +1,993 @@
+{
+  "operations": [
+    {
+      "id": "item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un article vendu",
+        "en": "Get the detail of an item contained in an order"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items",
+          "input.item_id"
+        ],
+        "query": {
+          "withDetails": "input.with_details"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une commande",
+        "en": "Get detailed information about a specific order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with_form_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "check_payments_refund_eligibility": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orders",
+          "input.order_id"
+        ],
+        "query": {
+          "withFormData": "input.with_form_data",
+          "checkPaymentsRefundEligibility": "input.check_payments_refund_eligibility"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler les échéances à venir d'une commande",
+        "en": "Cancels future payments for an order, no refunds will be given."
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orders",
+          "input.order_id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles vendus par un formulaire",
+        "en": "Get a list of items \"sold\" in a form"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CrowdFunding",
+                    "Membership",
+                    "Event",
+                    "Donation",
+                    "PaymentForm",
+                    "Checkout",
+                    "Shop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tier_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Donation",
+                          "Payment",
+                          "Registration",
+                          "Membership",
+                          "MonthlyDonation",
+                          "MonthlyPayment",
+                          "OfflineDonation",
+                          "Contribution",
+                          "Bonus",
+                          "Product",
+                          "Insurance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "item_states": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Waiting",
+                          "Processed",
+                          "Registered",
+                          "Deleted",
+                          "Unknown",
+                          "Canceled",
+                          "Refused",
+                          "Abandoned"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tier_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Date",
+                    "UpdateDate",
+                    "CreationDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "forms",
+          "input.form_type",
+          "input.form_slug",
+          "items"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "tierTypes": "input.tier_types",
+          "itemStates": "input.item_states",
+          "tierName": "input.tier_name",
+          "withDetails": "input.with_details",
+          "sortOrder": "input.sort_order",
+          "sortField": "input.sort_field"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes d'un formulaire",
+        "en": "Get form orders"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CrowdFunding",
+                    "Membership",
+                    "Event",
+                    "Donation",
+                    "PaymentForm",
+                    "Checkout",
+                    "Shop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "forms",
+          "input.form_type",
+          "input.form_slug",
+          "orders"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "withDetails": "input.with_details",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles vendus par une association",
+        "en": "Get a list of items sold by an organization"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tier_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Donation",
+                          "Payment",
+                          "Registration",
+                          "Membership",
+                          "MonthlyDonation",
+                          "MonthlyPayment",
+                          "OfflineDonation",
+                          "Contribution",
+                          "Bonus",
+                          "Product",
+                          "Insurance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "item_states": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Waiting",
+                          "Processed",
+                          "Registered",
+                          "Deleted",
+                          "Unknown",
+                          "Canceled",
+                          "Refused",
+                          "Abandoned"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tier_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Date",
+                    "UpdateDate",
+                    "CreationDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "items"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "tierTypes": "input.tier_types",
+          "itemStates": "input.item_states",
+          "tierName": "input.tier_name",
+          "withDetails": "input.with_details",
+          "sortOrder": "input.sort_order",
+          "sortField": "input.sort_field"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes d'une association",
+        "en": "Get a list of orders within a specific organization"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "form_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "CrowdFunding",
+                          "Membership",
+                          "Event",
+                          "Donation",
+                          "PaymentForm",
+                          "Checkout",
+                          "Shop"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "with_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "orders"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "formTypes": "input.form_types",
+          "withDetails": "input.with_details",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

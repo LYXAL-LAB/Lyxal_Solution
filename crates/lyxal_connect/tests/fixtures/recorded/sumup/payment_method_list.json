@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "merchant_code": "MH4H92C7",
+    "amount": 9.99,
+    "currency": "EUR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v0.1/merchants/MH4H92C7/payment-methods",
+    "query": {
+      "amount": "9.99",
+      "currency": "EUR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "available_payment_methods": [
+        {
+          "id": "apple_pay"
+        },
+        {
+          "id": "blik"
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_methods": [
+      {
+        "id": "apple_pay"
+      },
+      {
+        "id": "blik"
+      }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "operations": [
+    {
+      "id": "merchant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte marchand",
+        "en": "Get Merchant"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "merchants",
+          "input.merchant_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merchant_person_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes liées à un compte marchand",
+        "en": "List Persons"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "merchants",
+          "input.merchant_code",
+          "persons"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "persons"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merchant_person_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personne liée à un compte marchand",
+        "en": "Get Person"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "person_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "merchants",
+          "input.merchant_code",
+          "persons",
+          "input.person_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "operations": [
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette interne",
+        "en": "Get Internal Tag Detail"
+      },
+      "input": {
+        "fields": {
+          "tag_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_amount": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_name"
+        ],
+        "query": {
+          "withCount": "input.with_count",
+          "withAmount": "input.with_amount"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_legal_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formes juridiques d'entreprise",
+        "en": "Get company legal status list"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "values",
+          "company-legal-status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_activity_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'activité d'un type de formulaire",
+        "en": "Get all activity types for a form type"
+      },
+      "input": {
+        "fields": {
+          "form_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CrowdFunding",
+                    "Membership",
+                    "Event",
+                    "Donation",
+                    "PaymentForm",
+                    "Checkout",
+                    "Shop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "values",
+          "form",
+          "input.form_type",
+          "types"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organization_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'associations du Journal officiel",
+        "en": "Get list of JO categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "values",
+          "organization",
+          "categories"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "public_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes publiques",
+        "en": "Get list of public tags"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "values",
+          "tags"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:supplier:manage"
+  ],
+  "input": {
+    "is_archived": false
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/experimental/suppliers/status",
+    "query": {},
+    "body_json": {
+      "isArchived": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

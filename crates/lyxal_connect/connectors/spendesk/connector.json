@@ -1,0 +1,150 @@
+{
+  "id": "spendesk",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.spendesk.name",
+    "description": "connect.spendesk.description"
+  },
+  "categories": [
+    "accounting",
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.spendesk.com/reference",
+  "hosts": {
+    "exact": [
+      "public-api.spendesk.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://public-api.spendesk.com",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://public-api.spendesk.com/v1/auth/token",
+      "client_auth": "client_secret_basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://public-api.spendesk.com/v1/oauth2/authorize",
+      "token_url": "https://public-api.spendesk.com/v1/oauth2/token/create",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "wallet-summary:read"
+      ],
+      "keep_alive_days": 15
+    }
+  ],
+  "rate_limit": {
+    "per_second": 15,
+    "burst": 50,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "wallet_summary_get"
+  },
+  "services": [
+    {
+      "id": "accounting_exports",
+      "labels": {
+        "fr": "Exports comptables et références externes",
+        "en": "Accounting exports and external references"
+      }
+    },
+    {
+      "id": "analytical",
+      "labels": {
+        "fr": "Axes analytiques et centres de coûts",
+        "en": "Analytical fields and cost centers"
+      }
+    },
+    {
+      "id": "cards",
+      "labels": {
+        "fr": "Cartes",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "chart_of_accounts",
+      "labels": {
+        "fr": "Plan comptable",
+        "en": "Chart of accounts"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats",
+        "en": "Contracts"
+      }
+    },
+    {
+      "id": "expense_categories",
+      "labels": {
+        "fr": "Catégories de dépense",
+        "en": "Expense categories"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures et factures reçues à traiter",
+        "en": "Invoices and intakes"
+      }
+    },
+    {
+      "id": "payables",
+      "labels": {
+        "fr": "Pièces de dépense",
+        "en": "Payables"
+      }
+    },
+    {
+      "id": "purchase_orders",
+      "labels": {
+        "fr": "Bons de commande",
+        "en": "Purchase orders"
+      }
+    },
+    {
+      "id": "requests",
+      "labels": {
+        "fr": "Demandes et opérations par carte",
+        "en": "Requests and transactions"
+      }
+    },
+    {
+      "id": "settlements",
+      "labels": {
+        "fr": "Règlements et portefeuille",
+        "en": "Settlements and wallet"
+      }
+    },
+    {
+      "id": "suppliers",
+      "labels": {
+        "fr": "Fournisseurs",
+        "en": "Suppliers"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Sociétés et utilisateurs",
+        "en": "Companies and users"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

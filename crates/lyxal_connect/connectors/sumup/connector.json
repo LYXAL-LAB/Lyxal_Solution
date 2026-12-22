@@ -1,0 +1,134 @@
+{
+  "id": "sumup",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.sumup.name",
+    "description": "connect.sumup.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.sumup.com/api",
+  "hosts": {
+    "exact": [
+      "api.sumup.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.sumup.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://api.sumup.com/authorize",
+      "token_url": "https://api.sumup.com/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [],
+      "offered_scopes": [
+        "checkouts.read",
+        "checkouts.write",
+        "customers.read",
+        "customers.write",
+        "members.read",
+        "members.write",
+        "merchants.read",
+        "payment_instruments",
+        "payments",
+        "payouts.read",
+        "receipts.read",
+        "refunds.write",
+        "roles.read",
+        "roles.write",
+        "terminals.read",
+        "terminals.write",
+        "transactions.history",
+        "transactions.read",
+        "user.profile",
+        "user.profile_readonly",
+        "user.subaccounts"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "membership_list"
+  },
+  "services": [
+    {
+      "id": "checkouts",
+      "labels": {
+        "fr": "Paiements en ligne (checkouts)",
+        "en": "Checkouts"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients et moyens de paiement enregistrés",
+        "en": "Customers and saved payment instruments"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions et remboursements",
+        "en": "Transactions and refunds"
+      }
+    },
+    {
+      "id": "payouts",
+      "labels": {
+        "fr": "Versements",
+        "en": "Payouts"
+      }
+    },
+    {
+      "id": "receipts",
+      "labels": {
+        "fr": "Reçus",
+        "en": "Receipts"
+      }
+    },
+    {
+      "id": "readers",
+      "labels": {
+        "fr": "Lecteurs de carte et paiements sur lecteur",
+        "en": "Card readers and reader checkouts"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres et appartenances",
+        "en": "Members and memberships"
+      }
+    },
+    {
+      "id": "roles",
+      "labels": {
+        "fr": "Rôles",
+        "en": "Roles"
+      }
+    },
+    {
+      "id": "merchants",
+      "labels": {
+        "fr": "Comptes marchands",
+        "en": "Merchants"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Ventes",
+        "en": "Sales"
+      }
+    }
+  ]
+}

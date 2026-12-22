@@ -1,0 +1,210 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur helloasso (lot C6 ; plan
+# §8.1 undecies). API v5 de HelloAsso (paiements des associations : formulaires de don, d'adhésion,
+# de billetterie et de boutique, commandes, articles vendus, paiements, paiement Checkout,
+# annuaire, versements), générée depuis la description OpenAPI 3.0 servie par HelloAsso, puis
+# relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/helloasso --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Périmètre : production (api.helloasso.com). Le bac à sable est un autre domaine
+# (api.helloasso-sandbox.com, auth.helloasso-sandbox.com) : reporté (ROADMAP).
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue (association du
+# chemin écartée des noms : payment_list et non organization_payment_list ; listes d'un
+# formulaire en form_…_list ; recherches de l'annuaire en directory_…_search).
+
+[connector]
+id = "helloasso"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://dev.helloasso.com/"
+
+[source]
+url = "https://api.helloasso.com/v5/swagger/public/swagger.json (version « public », téléchargée le 2026-12-22, non recopiée)"
+download = "https://api.helloasso.com/v5/swagger/public/swagger.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Checkout intents management" = "checkout"
+Directory = "directory"
+Forms = "forms"
+"Orders - Items" = "orders"
+"Organization cash-out management" = "payments"
+"Organization visualisation" = "organizations"
+"Partner management" = "partners"
+"Payments management" = "payments"
+Tags = "values"
+Users = "organizations"
+"Values definitions" = "values"
+
+[services.labels.checkout]
+fr = "Paiement Checkout"
+en = "Checkout"
+
+[services.labels.directory]
+fr = "Annuaire"
+en = "Directory"
+
+[services.labels.forms]
+fr = "Formulaires"
+en = "Forms"
+
+[services.labels.orders]
+fr = "Commandes et articles vendus"
+en = "Orders and items"
+
+[services.labels.payments]
+fr = "Paiements et versements"
+en = "Payments and cash-outs"
+
+[services.labels.organizations]
+fr = "Associations"
+en = "Organizations"
+
+[services.labels.partners]
+fr = "Partenaire"
+en = "Partner"
+
+[services.labels.values]
+fr = "Référentiels et étiquettes"
+en = "Reference values and tags"
+
+[exclude]
+"POST /payments/{paymentId}/refund" = "remboursement protégé par une authentification forte : jetons de la personne (x-mfa-access-authorization, code reçu par SMS, mot de passe) à passer en en-tête, hors du connecteur ; le remboursement se fait dans l'espace d'administration de HelloAsso"
+"GET /partners/me" = "la réponse porte les clés de signature des notifications du partenaire (signatureKey ; une opération ne rend jamais de secret)"
+"PUT /partners/me/api-notifications" = "la réponse porte la clé de signature des notifications (signatureKey ; une opération ne rend jamais de secret)"
+"PUT /partners/me/api-notifications/organizations/{organizationSlug}" = "la réponse porte la clé de signature des notifications (signatureKey ; une opération ne rend jamais de secret)"
+
+# Clé d'API d'une association (espace d'administration, « Intégrations et API ») ou d'un
+# partenaire : connexion d'application client_credentials, identifiants dans le corps de la
+# demande de jeton ; jeton d'accès de 30 minutes. Partenaire agissant pour une association :
+# mire d'autorisation (OAuth 2.0 par code, PKCE S256 exigé), jeton au rôle OrganizationAdmin sur
+# l'association liée, dont le nom standardisé (organization_slug) est rendu par le point de
+# jeton ; jeton de renouvellement de 30 jours (renouvellement de fond). Aucune portée : les
+# privilèges (AccessPublicData, AccessTransactions, Checkout, RefundManagement,
+# FormAdministration, FormOpenDirectory) sont attribués à la clé par HelloAsso.
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.helloasso.com/oauth2/token", client_auth = "client_secret_post" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.helloasso.com/authorize", token_url = "https://api.helloasso.com/oauth2/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], token_fields = { account_id = "/organization_slug", account_label = "/organization_slug" }, keep_alive_days = 15 },
+]
+
+# Erreurs : codes HTTP (la description ne décrit que les statuts 401 et 403, sans corps)
+[errors]
+style = "http_status"
+
+# Listes { data, pagination } : page pageIndex comptée depuis 1 (20 éléments par défaut), page
+# suivante tant que la page est pleine ou, sans taille demandée, jusqu'à une page vide. Le jeton
+# continuationToken, que HelloAsso rend encore sur la dernière page (la fin est une page vide),
+# reste une entrée. Annuaire et associations d'un partenaire : jeton seul, réponse rendue entière
+# (data et pagination.continuationToken), suite laissée à l'appelant
+[pagination]
+default = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
+
+[output.operations]
+directory_form_search = {}
+directory_organization_search = {}
+partner_organization_list = {}
+# Articles vendus : réponse sans schéma dans la description ; forme { data, pagination } donnée
+# par la documentation (page « Pagination »)
+form_item_list = { pointer = "/data", key = "items" }
+item_list = { pointer = "/data", key = "items" }
+
+[pagination.operations]
+form_item_list = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
+item_list = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
+directory_form_search = { style = "none" }
+directory_organization_search = { style = "none" }
+partner_organization_list = { style = "none" }
+
+# Recherches de l'annuaire : lectures par POST (filtres dans le corps)
+[effects]
+"POST /directory/forms" = "read"
+"POST /directory/organizations" = "read"
+
+# Écriture sensible ajoutée à celles que le générateur reconnaît (suppressions) : annulation
+# des échéances à venir d'une commande (aucun remboursement)
+[writes]
+sensitive = ["order_cancel"]
+
+# Essai : catégories d'associations du Journal officiel (référentiel, aucune entrée ni privilège
+# exigé). Pas de « qui suis-je » : le nom de l'association liée est rendu par le point de jeton
+# (mire d'autorisation) ; une clé d'association n'a pas d'opération qui la désigne
+[test]
+operation = "organization_category_list"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+[labels_fr]
+cash_out_export_get = "Lire le détail d'un versement à une association"
+checkout_intent_create = "Créer une intention de paiement Checkout"
+checkout_intent_get = "Lire une intention de paiement Checkout et sa commande"
+company_legal_status_list = "Lister les formes juridiques d'entreprise"
+directory_form_search = "Rechercher des formulaires dans l'annuaire"
+directory_organization_search = "Rechercher des associations dans l'annuaire"
+form_activity_type_list = "Lister les types d'activité d'un type de formulaire"
+form_get = "Lire les données publiques d'un formulaire"
+form_item_list = "Lister les articles vendus par un formulaire"
+form_list = "Lister les formulaires d'une association"
+form_order_list = "Lister les commandes d'un formulaire"
+form_payment_list = "Lister les paiements d'un formulaire"
+form_quick_create = "Créer un formulaire simplifié"
+form_state_update = "Modifier l'état d'un formulaire"
+form_stats_get = "Lire les statistiques d'un formulaire"
+form_type_list = "Lister les types de formulaire utilisés par une association"
+item_get = "Lire un article vendu"
+item_list = "Lister les articles vendus par une association"
+order_cancel = "Annuler les échéances à venir d'une commande"
+order_get = "Lire une commande"
+order_list = "Lister les commandes d'une association"
+organization_category_list = "Lister les catégories d'associations du Journal officiel"
+organization_get = "Lire les données publiques d'une association"
+partner_api_client_update = "Modifier le domaine de redirection du partenaire"
+partner_notification_delete = "Supprimer l'adresse de notification principale du partenaire"
+partner_organization_list = "Lister les associations liées au partenaire"
+partner_organization_notification_delete = "Supprimer l'adresse de notification du partenaire pour une association"
+payment_get = "Lire un paiement"
+payment_list = "Lister les paiements reçus par une association"
+public_tag_list = "Lister les étiquettes publiques"
+tag_get = "Lire une étiquette interne"
+user_organization_list = "Lister les associations de l'utilisateur du jeton"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /partners/me/api-notifications" = "partner_notification_delete"
+"DELETE /partners/me/api-notifications/organizations/{organizationSlug}" = "partner_organization_notification_delete"
+"GET /items/{itemId}" = "item_get"
+"GET /orders/{orderId}" = "order_get"
+"GET /organizations/{organizationSlug}" = "organization_get"
+"GET /organizations/{organizationSlug}/cash-out/{cashOutId}/export" = "cash_out_export_get"
+"GET /organizations/{organizationSlug}/checkout-intents/{checkoutIntentId}" = "checkout_intent_get"
+"GET /organizations/{organizationSlug}/formTypes" = "form_type_list"
+"GET /organizations/{organizationSlug}/forms" = "form_list"
+"GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/items" = "form_item_list"
+"GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/orders" = "form_order_list"
+"GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/payments" = "form_payment_list"
+"GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/public" = "form_get"
+"GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/stats" = "form_stats_get"
+"GET /organizations/{organizationSlug}/items" = "item_list"
+"GET /organizations/{organizationSlug}/orders" = "order_list"
+"GET /organizations/{organizationSlug}/payments" = "payment_list"
+"GET /partners/me/organizations" = "partner_organization_list"
+"GET /payments/{paymentId}" = "payment_get"
+"GET /tags/{tagName}" = "tag_get"
+"GET /users/me/organizations" = "user_organization_list"
+"GET /values/company-legal-status" = "company_legal_status_list"
+"GET /values/form/{formType}/types" = "form_activity_type_list"
+"GET /values/organization/categories" = "organization_category_list"
+"GET /values/tags" = "public_tag_list"
+"POST /directory/forms" = "directory_form_search"
+"POST /directory/organizations" = "directory_organization_search"
+"POST /orders/{orderId}/cancel" = "order_cancel"
+"POST /organizations/{organizationSlug}/checkout-intents" = "checkout_intent_create"
+"POST /organizations/{organizationSlug}/forms/{formType}/action/quick-create" = "form_quick_create"
+"PUT /organizations/{organizationSlug}/forms/{formType}/{formSlug}/state" = "form_state_update"
+"PUT /partners/me/api-clients" = "partner_api_client_update"

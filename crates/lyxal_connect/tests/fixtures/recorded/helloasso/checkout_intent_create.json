@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_slug": "exemple",
+    "total_amount": 1,
+    "initial_amount": 1,
+    "item_name": "exemple",
+    "back_url": "exemple",
+    "error_url": "exemple",
+    "return_url": "exemple",
+    "contains_donation": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v5/organizations/exemple/checkout-intents",
+    "query": {},
+    "body_json": {
+      "totalAmount": 1,
+      "initialAmount": 1,
+      "itemName": "exemple",
+      "backUrl": "exemple",
+      "errorUrl": "exemple",
+      "returnUrl": "exemple",
+      "containsDonation": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "redirectUrl": "exemple"
+    }
+  },
+  "output": {
+    "id": 1,
+    "redirectUrl": "exemple"
+  }
+}

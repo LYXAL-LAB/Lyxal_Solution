@@ -1271,6 +1271,79 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C6 : banque et paiement
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c6`, groupe propre) ; données et opérations déclarées
+jouées par `tests/connectors/<id>.test.surql`. Libellés français et anglais écrits à la relecture
+(glossaire, section `[encaissement]`) ; noms et descriptions dans `seeds/connect_i18n.surql`. La
+description de SumUp, sous licence Apache 2.0, est recopiée avec sa licence (`specs/sumup/`) ;
+celles de HelloAsso et de Spendesk ne portent pas de licence et ne sont pas recopiées
+(`[source] download` et empreinte dans `coverage.md`). Chaque connecteur a une opération d'essai
+appelable sans entrée ; aucun n'a de « qui suis-je ». Aucun moyen d'authentification, format
+déclaré ni réglage du générateur nouveau.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `sumup` | OpenAPI 3.0.3 de l'API de SumUp (`developer.sumup.com/openapi.json`, version 1.0.0, Apache 2.0, recopiée) | clé d'API du compte marchand en `Bearer`, ou OAuth 2.0 par code (`api.sumup.com/authorize` et `/token`, identifiants du client dans le corps, sans PKCE, jeton d'une heure et jeton de renouvellement) | 45 dans 10 services (paiements en ligne, clients et moyens de paiement enregistrés, transactions et remboursements, versements, reçus, lecteurs de carte, membres, rôles, compte marchand, ventes) ; 3 exclues (traitement d'un paiement par les données de la carte, session Apple Pay, création d'un jeton d'accès du marchand) | Catégorie `payment` ; erreurs par code HTTP (deux formes de corps selon l'âge du point d'accès) ; ventes par le jeton `pagination_token` (`cursor_param`), appartenances par `offset` ; historique des transactions sans pagination déclarée (suite donnée par `links`, en paramètres : `oldest_ref` et `newest_ref` restent des entrées) ; recherche des ventes en `POST` reprise comme une lecture ; portées déclarées en alternatives : aucune exigée, toutes offertes à l'autorisation ; remboursement, paiement sur lecteur, désactivations, membres et rôles sensibles ; essai `membership_list` ; adresses, téléphone et numéro fiscal d'exemple remplacés |
+| `helloasso` | OpenAPI 3.0.1 de l'API v5 (`api.helloasso.com/v5/swagger/public/swagger.json`) | connexion d'application `client_credentials` (clé d'API d'une association ou d'un partenaire, identifiants dans le corps, jeton de 30 minutes), ou OAuth 2.0 par code avec PKCE S256 pour un partenaire (mire `auth.helloasso.com/authorize`, association liée lue dans `organization_slug` de la réponse du point de jeton) | 32 dans 8 services (paiement Checkout, annuaire, formulaires, commandes et articles vendus, paiements et versements, associations, partenaire, référentiels) ; 4 exclues (remboursement protégé par une authentification forte, 3 opérations dont la réponse porte la clé de signature des notifications) | Catégorie `payment` ; adresse `https://api.helloasso.com/v5` ; listes `{ data, pagination }` par pages `pageIndex` comptées depuis 1 (`page_number`) ; annuaire et associations d'un partenaire rendus entiers (jeton `continuationToken` laissé à l'appelant) ; recherches de l'annuaire en `POST` reprises comme des lectures ; aucune portée (privilèges attribués à la clé par HelloAsso) ; annulation des échéances d'une commande sensible ; essai `organization_category_list` |
+| `spendesk` | OpenAPI 3.1 de l'API publique (`developer.spendesk.com/openapi/spendesk-public-api.json`, version 1.0) | clé d'API d'un client en connexion d'application `client_credentials` (identifiants en Basic au point `/v1/auth/token`, jeton d'une heure), ou OAuth 2.0 par code avec PKCE S256 pour un partenaire (`/v1/oauth2/authorize`, `/v1/oauth2/token/create`, jeton de renouvellement d'environ 30 jours remplacé à chaque usage) | 107 dans 14 services (pièces de dépense, règlements et portefeuille, fournisseurs, factures, bons de commande, contrats, cartes, demandes et opérations par carte, plan comptable, axes analytiques et centres de coûts, catégories de dépense, exports comptables, sociétés et utilisateurs, webhooks) ; 17 exclues (points de jeton et d'autorisation, enregistrement d'un client OAuth, serveur MCP, 2 créations de webhook qui rendent leur secret, 4 opérations des téléversements par adresse signée, 2 dépréciées) | Catégories `accounting` et `payment` ; portées de la description exigées par opération, `wallet-summary:read` demandée par défaut ; en-tête `X-Company-Id` en entrée facultative (jeton d'organisation) ; listes de la version 2 par curseur (`cursor_param` avec `has_more`, `body_cursor` pour la recherche des pièces de dépense) ; listes de la version 1 **sans pagination déclarée**, réponse rendue entière (`data` et `meta.pagination.total` : une page après la dernière rend `404`) ; recherches en `POST` reprises comme des lectures ; débit de 15 appels par seconde par connexion (1 000 par minute documentés) ; journal en CSV rendu en texte ; suppressions, écritures des pièces de dépense, invitation et rôle d'un utilisateur, règlements marqués exportés sensibles ; essai `wallet_summary_get` |
+
+L'API de Spendesk ne déplace pas d'argent (elle lit les dépenses et tient leur comptabilité). Les
+opérations qui en déplacent sont marquées sensibles : remboursement et paiement sur lecteur de
+SumUp, annulation des échéances d'une commande de HelloAsso (le remboursement de HelloAsso est
+exclu).
+
+Points **à confirmer aux essais réels** : SumUp — fin de la liste des ventes (jeton
+`pagination_token` absent sur la dernière page), portées accordées à une application (`payments`
+et `payment_instruments` après vérification par SumUp), corps des erreurs, débit (non publié) ;
+HelloAsso — renouvellement du jeton d'une clé d'association (HelloAsso demande d'user du jeton de
+renouvellement plutôt que de redemander un jeton par les identifiants ; limites du point de
+jeton : 10 appels par 10 secondes, 20 par 10 minutes, 50 par heure), page `pageIndex` suivie
+jusqu'à une page vide, forme des listes d'articles vendus (réponse sans schéma), privilèges de la
+clé par opération, débit ; Spendesk — corps de la demande de jeton de la clé d'API (la
+description ne déclare qu'un corps JSON facultatif), séparateur des portées, portées accordées à
+la clé ou à l'application, `hasNextPage` et `nextCursor` des listes de la version 2.
+
+Services prévus au lot C6 **reportés** (ROADMAP, « Compléments du lot C6 ») : Bridge (en-têtes
+`Client-Id` et `Client-Secret` joints à un jeton d'utilisateur obtenu par appel : moyen combiné),
+Fintecture (signature HTTP de chaque requête), Alma (en-tête `Authorization: Alma-Auth <clé>` à
+préfixe propre, description publique de trois opérations), Treezor (certificat client TLS), Swan
+(schéma GraphQL public sous licence MIT, non relu à ce lot), Powens, Mangopay, Stancer, PayPlug,
+Lemonway, HiPay, Lyra (PayZen, Systempay), Monext, Shine et Agicap (aucune description lisible
+par machine servie sans compte).
+
+## Décisions prises au lot C6, absentes du plan (validées par le CTO le 2026-12-22, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre | Trois connecteurs livrés sur dix-huit services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire |
+| SumUp, source | Description sous licence Apache 2.0 : recopiée non modifiée avec sa licence (`specs/sumup/openapi.json`, `LICENSE`) |
+| SumUp, données de carte | `PUT /v0.1/checkouts/{checkout_id}` (traitement d'un paiement) exclue : son corps porte le numéro, la date et le cryptogramme de la carte, que Lyxal ne voit jamais (PCI DSS) ; le paiement se fait par la page hébergée de SumUp ou sur un lecteur |
+| SumUp, secrets | Création d'un jeton d'accès du marchand exclue (une opération ne rend jamais de secret) ; session Apple Pay exclue (jouée par le navigateur du payeur) |
+| SumUp, moyens | Clé d'API et OAuth 2.0 par code, les deux moyens de la description ; la connexion d'application `client_credentials`, documentée mais absente de la description, n'est pas offerte |
+| SumUp, portées | Chaque opération déclare des exigences alternatives (clé d'API sans portée, ou portée OAuth) : aucune portée n'est exigée à l'appel, toutes sont offertes à l'autorisation, aucune par défaut (SumUp accorde `payments` et `payment_instruments` après vérification) |
+| SumUp, transactions | Aucun style de pagination ne lit `links[rel=next].href` (des paramètres, non une adresse) : historique sans pagination déclarée, références de reprise en entrées |
+| SumUp, entrées écartées | `format=csv` des versements et l'en-tête `If-Modified-Since` ne sont pas repris (`[inputs] query_omitted`, `headers_omitted`) : réponses JSON seulement |
+| HelloAsso, remboursement | `POST /payments/{paymentId}/refund` exclue : HelloAsso la protège par une authentification forte de la personne (jetons `x-mfa-*` en en-têtes), hors d'un connecteur (précédent : sessions d'authentification forte de Qonto) |
+| HelloAsso, secrets | `GET /partners/me` et les deux `PUT` des adresses de notification exclues : leurs réponses portent `signatureKey` ; les suppressions sont gardées (sensibles). Réception des notifications (signature HMAC-SHA256 dans `x-ha-signature`) reportée |
+| HelloAsso, pagination | Par numéro de page (`pageIndex`) : le jeton `continuationToken` est encore rendu sur la dernière page (la fin est une page vide), ce que `cursor_param` suivrait sans fin ; il reste une entrée. Les trois listes à jeton seul (annuaire, associations d'un partenaire) sont rendues entières, suite laissée à l'appelant |
+| HelloAsso, articles vendus | Les deux listes d'articles n'ont pas de schéma de réponse : sortie `/data` et pagination écrites d'après la documentation (`[output.operations]`), à confirmer |
+| HelloAsso, bac à sable | Autre domaine (`api.helloasso-sandbox.com`), qu'une étiquette d'adresse n'exprime pas (label entier sous un suffixe fixe) : reporté |
+| Spendesk, moyens | La clé d'API d'un client est une connexion d'application (`client_credentials`, identifiants en Basic) ; OAuth 2.0 par code pour un partenaire. Les points de jeton, d'autorisation et d'enregistrement d'un client sont exclus des opérations |
+| Spendesk, pagination de la version 1 | Une page demandée après la dernière rend `404` et la fin ne se lit que dans `meta.pagination.total`, qu'aucun style ne lit : quinze listes sans pagination déclarée, réponse entière (`[output.operations]`), numéro de page laissé à l'appelant, plutôt qu'une erreur une fois sur trente. Un style nouveau serait un format déclaré : noté à la ROADMAP |
+| Spendesk, périmètre | Serveur MCP exclu (autre protocole) ; téléversements par adresse signée exclus avec la création d'une facture reçue, qui en dépend (précédent d'Abby) ; créations de webhook exclues (elles rendent le secret de signature), lectures, modifications et suppressions gardées ; opérations dites expérimentales gardées, leur préfixe écarté des noms ; environnement de démonstration (autre hôte) reporté |
+| Spendesk, adresses courtes | Les lectures qui rendent une adresse de téléchargement à durée courte (justificatifs, document d'un bon de commande, fichier d'un contrat) sont gardées : c'est la réponse normale de l'API, à ne pas conserver |
+| Spendesk, dates des règlements | `clearedFrom` et `clearedTo` admettent une date ou une date et heure : textes sans format (`[inputs] plain`) |
+| Exemples de la description | Exemples contraires au type déclaré corrigés dans les cas (`[cases.input]`), jamais dans le contrôle des entrées : Spendesk donne le corps entier en exemple du tableau qu'il contient (état comptable des pièces de dépense, état des règlements). Adresses de courriel sur un domaine réel, numéro de téléphone, numéro fiscal et jeton de pagination d'exemple de SumUp remplacés (`[cases.replace]`) ; identifiants de marchand, de lecteur et de transaction d'exemple gardés (valeurs publiques de la documentation, sans donnée personnelle) |
+| Noms | Tables `[names]` écrites à la relecture dès la première génération : les noms sont stables à partir de `0.1.0` |
+| Catégories | Aucune catégorie nouvelle : `payment`, et `accounting` pour Spendesk |
+| Glossaire | Section `[encaissement]` ajoutée à `scripts/connect/glossaire.toml` |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification, format déclaré, réglage du générateur, table, fonction publique ni code d'erreur nouveau |
+
 ## Connecteurs du lot C5 : social et paie
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,

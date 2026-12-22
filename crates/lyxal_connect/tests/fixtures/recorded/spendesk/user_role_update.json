@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:user:role:manage"
+  ],
+  "input": {
+    "user_id": "exemple",
+    "current_roles": [
+      "requester"
+    ],
+    "role": "requester"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/users/exemple/role",
+    "query": {},
+    "body_json": {
+      "currentRoles": [
+        "requester"
+      ],
+      "role": "requester"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "exemple",
+        "roles": [
+          "requester"
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "exemple",
+      "roles": [
+        "requester"
+      ]
+    }
+  }
+}

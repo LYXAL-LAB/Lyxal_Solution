@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:accounting-export:write"
+  ],
+  "input": {
+    "items": [
+      {
+        "entityType": "payable",
+        "externalReference": {
+          "id": "48213",
+          "provider": "pennylane"
+        },
+        "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+        "status": "exported"
+      },
+      {
+        "entityType": "settlement",
+        "error": {
+          "data": {
+            "journal": "BQ1"
+          },
+          "message": "The bank journal is closed for this period."
+        },
+        "id": "d7b2b353-abcd-4199-ace4-708f28e13ab3",
+        "status": "failed"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/experimental/export-results",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "entityType": "payable",
+          "externalReference": {
+            "id": "48213",
+            "provider": "pennylane"
+          },
+          "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+          "status": "exported"
+        },
+        {
+          "entityType": "settlement",
+          "error": {
+            "data": {
+              "journal": "BQ1"
+            },
+            "message": "The bank journal is closed for this period."
+          },
+          "id": "d7b2b353-abcd-4199-ace4-708f28e13ab3",
+          "status": "failed"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

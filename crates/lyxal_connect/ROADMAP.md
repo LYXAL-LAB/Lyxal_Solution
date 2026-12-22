@@ -142,7 +142,8 @@ Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inven
 « Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
 « Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C4
 réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en partie (README,
-« Connecteurs du lot C5 ») ; C3 bis et C6 à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+« Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C3 bis et C7 à C7 quater
+programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -294,6 +295,52 @@ Compléments du lot C5 :
   (`developers.expensya.com` injoignable le 2026-12-22 ; `api.n2f.com` répond 403).
 * API DSN et API DPAE : plan propre (moyen « session », corps compressé), inchangé.
 
+Compléments du lot C6 :
+
+* SumUp : réception des webhooks (changement d'état d'un paiement en ligne, sans signature :
+  l'objet est relu par l'API ; changement d'état d'un paiement sur lecteur) ; pagination de
+  l'historique des transactions (`links[rel=next].href` en paramètres : aucun style déclaré) ;
+  connexion d'application `client_credentials` (documentée, absente de la description) ;
+  « qui suis-je » (profil du marchand du jeton) ; export CSV des versements ; fin de la liste
+  des ventes, portées accordées et débit à confirmer aux essais réels.
+* HelloAsso : réception des notifications (signature HMAC-SHA256 hexadécimale du corps dans
+  `x-ha-signature`, clé `signatureKey` réservée aux partenaires : point d'arrivée à secret saisi ;
+  3 opérations qui rendent cette clé exclues d'ici là) ; remboursement (authentification forte
+  de la personne) ; bac à sable (`api.helloasso-sandbox.com`, autre domaine) ; suite des listes
+  de l'annuaire par `continuationToken` (fin = page vide : style à décider) ; renouvellement du
+  jeton d'une clé d'association par le jeton de renouvellement (limites du point de jeton) et
+  forme des listes d'articles vendus à confirmer aux essais réels.
+* Spendesk : pagination des listes de la version 1 (fin lue dans `meta.pagination.total`, `404`
+  après la dernière page : style à décider, quinze listes rendues entières d'ici là) ;
+  téléversements par adresse signée (justificatifs, factures reçues : 4 opérations) ; réception
+  des webhooks (secret rendu à la création : abonnement tenu en Rust, 2 créations exclues d'ici
+  là) ; environnement de démonstration (`public-api.demo.spendesk.com`, autre hôte) ;
+  « qui suis-je » (nom du portefeuille) ; interrogation des factures et des contrats par date
+  de modification ; corps de la demande de jeton de la clé d'API et séparateur des portées à
+  confirmer aux essais réels.
+* Bridge (reporté) : description publique lisible (blocs OpenAPI de la référence), mais chaque
+  appel porte les en-têtes `Client-Id` et `Client-Secret` **et**, pour les données d'un
+  utilisateur, un jeton obtenu par `POST …/authorization/token` : moyen combiné (clé composée et
+  jeton par appel de connexion), soumis au CTO avec le moyen « session ».
+* Fintecture (reporté) : connexion d'application et **signature HTTP de chaque requête** par la
+  clé privée de l'application (en-têtes `Signature`, `Digest`) : signature propre de requête,
+  besoin de `lyxal_outbound` et de `lyxal_crypto`, soumis au CTO.
+* Alma (reporté) : en-tête `Authorization: Alma-Auth <clé>`, préfixe propre que ni `bearer` ni
+  `api_key_header` ne posent ; les descriptions publiques (blocs de la référence) ne couvrent
+  que trois opérations.
+* Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
+  `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
+* Swan (reporté) : schéma GraphQL public (dépôt `swan-io/swan-partner-frontend`, licence MIT),
+  moyens existants (connexion d'application et code sur `oauth.swan.io`), environnement
+  `sandbox-partner` ou `live-partner` en segment de chemin ; mutations à réponses en union et
+  opérations sensibles soumises au consentement de l'utilisateur par redirection : relecture à
+  faire dans un lot propre (chaîne G2).
+* Powens, Mangopay (`docs.mangopay.com` : description refusée sans compte, 401), Stancer
+  (`api.stancer.com/v2/openapi.json` : 401), PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay),
+  Monext, Shine, Agicap (reportés) : aucune description lisible par machine servie sans compte
+  aux adresses sondées le 2026-12-22 (documentation HTML seule ; `developer.agicap.com` et
+  `docs.monext.fr` injoignables, la référence « Monext Retail » étant en HTML).
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -341,12 +388,13 @@ d'instruction non publiés sauf mention contraire).
    au service DSN de net-entreprises ; pour un dépôt par Lyxal en concentrateur : signature de
    la charte des concentrateurs et inscription au GIP-MDS, essais sur
    `test-services.net-entreprises.fr`.
-4. **C6 — banque et paiement** : HelloAsso, SumUp, Bridge, Powens, Mangopay, Spendesk, Alma,
-   Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine, Stancer, Swan,
-   Treezor, Agicap, Monext. Les comptes bancaires passent par un agrégateur agréé (Bridge,
-   Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats eIDAS).
-   À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai gratuit),
-   comptes marchands des prestataires de paiement.
+4. **C6 — banque et paiement** : réalisé en partie (README, « Connecteurs du lot C6 » : SumUp,
+   HelloAsso, Spendesk). Reste, listé ci-dessus (« Compléments du lot C6 ») : Bridge, Powens,
+   Mangopay, Alma, Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
+   Stancer, Swan, Treezor, Agicap, Monext. Les comptes bancaires passent par un agrégateur agréé
+   (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
+   eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
+   gratuit), comptes marchands des prestataires de paiement.
 5. **C7 — BTP, ERP, comptabilité** : Procore (plus de 3 000 opérations : PR propre, périmètre
    `[scope]` et réunion des 684 descriptions par groupe), Cegid, EBP et EBP Bâtiment, Sage
    (France), Dolibarr, Divalto, Fieldwire, Finalcad, PlanRadar, Inqom, MyUnisoft, Archireport,
@@ -401,6 +449,18 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C6, absentes du plan (README, « Décisions prises au lot C6 ») : trois
+  connecteurs livrés sur dix-huit services visés, les autres reportés avec leur raison ; SumUp :
+  traitement d'un paiement par les données de la carte exclu (PCI DSS), portées en alternatives
+  offertes sans être exigées ; HelloAsso : remboursement à authentification forte exclu,
+  pagination par numéro de page plutôt que par le jeton rendu sans fin ; Spendesk : listes de la
+  version 1 rendues entières faute de style lisant le total. Besoins relevés, **non réalisés** :
+  moyen combiné de Bridge (clé composée et jeton d'utilisateur par appel de connexion, voisin du
+  moyen « session ») ; signature HTTP des requêtes de Fintecture (`lyxal_outbound`,
+  `lyxal_crypto`) ; préfixe propre de l'en-tête `Authorization` d'Alma (`Alma-Auth`) ; certificat
+  client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
+  jeton de HelloAsso (formats déclarés) ; vérification `x-ha-signature` de HelloAsso (à
+  rapprocher du schéma `hmac` paramétré de la PR A4).
 * Décisions prises au lot C5, absentes du plan (README, « Décisions prises au lot C5 ») : trois
   connecteurs livrés sur treize services visés, les autres reportés avec leur raison ; réglage
   nouveau du générateur `[inputs.body_patterns]`, valeurs admises déclarées sur un tableau lues
