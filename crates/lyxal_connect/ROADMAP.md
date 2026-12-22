@@ -452,7 +452,7 @@ Hors programme :
   annuaire du PPF, API DSP2 des banques ; FranceConnect et ProConnect relèvent de `lyxal_auth`
   (fournisseurs d'identité, habilitation DataPass), pas d'un connecteur.
 
-## Lot M — moyens d'authentification manquants (plan soumis au CTO, non validé)
+## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. Rien n'est
 commencé ; l'ordre et le contenu attendent la validation du plan.
@@ -501,7 +501,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* **Lot M, moyens d'authentification manquants** (plan §17, soumis, non validé) : décisions
+* **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
   du jeton pour Alma, signature de Fintecture par la signature RSA existante de `lyxal_crypto`,

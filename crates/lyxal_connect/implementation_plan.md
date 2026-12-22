@@ -17,7 +17,7 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
 >
-> **Lot M — moyens d'authentification manquants (§17) : soumis au CTO, non validé.** Les
+> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.** Les
 > décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
@@ -2292,7 +2292,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
 | V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
-| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **soumis au CTO, non validé** | petites à moyennes |
+| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **validé en partie le 2026-12-22 (délégation) : M3 et groupe B en attente** | petites à moyennes |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 
 Ordre de grandeur : socle et chaîne ≈ 3 mois ; lot B et V1 ≈ 1 mois ; lots C à deux par semaine
@@ -2371,7 +2371,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
   services nommés seulement.
 * Windmill et Airbyte non inventoriés.
 
-## 17. Lot M — moyens d'authentification manquants (soumis au CTO, non validé)
+## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
 > **État : plan soumis, aucune décision prise.** Rien de ce paragraphe n'est validé : les
 > décisions proposées **L47** à **L53** et les points du §17.13 attendent le CTO. Aucun code n'est
@@ -2781,6 +2781,8 @@ produit) restent à écrire après M1.
 
 ### 17.13. Décisions à prendre par le CTO
 
+> **État.** PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.
+
 1. **Faire le lot M dans l'ordre M1, M2, F1, M3, F2** — *Recommandé : oui.* Les deux premières
    PR ouvrent les services français les plus demandés (Evoliz, INPI, Chorus Pro) sans toucher à
    la cryptographie.
@@ -2861,7 +2863,8 @@ produit) restent à écrire après M1.
   **signalé, non implémenté**.
 * [ ] **Zéro dette** : contrats remplacés sans alias (§17.11) ; `ROADMAP.md` tenue ; ce
   paragraphe retiré une fois exécuté.
-* [ ] **Validation CTO** : **non obtenue** — décisions L47 à L53 et points du §17.13 en attente.
+* [ ] **Validation CTO** : obtenue le 2026-12-22 (délégation) pour M1, CM1, M2, CM2, F1 et F2 ;
+  **non obtenue** pour M3 (L50), le certificat client TLS (L52) et OAuth 1.0a (L53).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
