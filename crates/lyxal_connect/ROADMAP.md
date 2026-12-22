@@ -263,7 +263,9 @@ Compléments du lot C5 :
   `portailapi.urssaf.fr` (injoignable le 2026-12-22) à un compte habilité ; aucune copie publique.
 * Urssaf, Tiers de prestation : adresse de l'API (hôte du point de jeton et chemin
   `x-basePathProxy` réunis), identifiants du client dans le corps de la demande de jeton et
-  réponse de la recherche sans critère à confirmer aux essais réels ; bac à sable (étiquette
+  réponse de la recherche sans critère à confirmer aux essais réels (une recherche refusée
+  rend-elle un 4xx, ou un 200 dont `errors` est seul rempli ? dans le second cas l'essai de
+  connexion réussirait à tort : fonction propre à écrire alors) ; bac à sable (étiquette
   d'adresse `environment`) quand son adresse sera lue sur le portail ; suivi des demandes de
   paiement par interrogation ; débit non documenté.
 * Factorial : réception des webhooks (secret `challenge` renvoyé dans l'en-tête
