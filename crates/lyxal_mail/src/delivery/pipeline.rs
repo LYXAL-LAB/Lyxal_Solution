@@ -451,10 +451,18 @@ impl DeliveryPipeline {
             spam: stored_result(judgement),
             tls: message.tls,
         };
-        // Une copie par organisation : en-têtes `X-Spam-*` reçus retirés, les nôtres ajoutés
-        // (décision J9) ; message hors du champ de l'analyse : copie inchangée
+        // Une copie par résultat distinct : en-têtes `X-Spam-*` reçus retirés, les nôtres ajoutés
+        // (décision J9) ; les organisations de même résultat partagent leur copie, et chaque
+        // copie est réservée sur le budget du nœud le temps de la remise. Budget atteint : le
+        // message est remis sans nos en-têtes (verdict et rangement gardés), compté. Message
+        // hors du champ de l'analyse : copie inchangée
         let mut variants: Vec<Variant> = Vec::new();
         let mut variant_of: BTreeMap<String, usize> = BTreeMap::new();
+        let mut copies: BTreeMap<Option<(bool, u32, u32)>, Bytes> = BTreeMap::new();
+        let copy_bytes = (message.stored.len() as u64).saturating_add(96);
+        let mut copies_memory = self.spam.engine.as_ref().map(|engine| {
+            engine.copies_reservation(copy_bytes.saturating_mul(message.recipients.len() as u64))
+        });
         for recipient in &message.recipients {
             if recipient.accounts.is_empty() {
                 continue;
@@ -465,7 +473,37 @@ impl DeliveryPipeline {
             }
             let judgement = verdicts.of(&recipient.tenant);
             let stored = if verdicts.in_scope {
-                headers::stamp(&message.stored, judgement.as_ref())
+                let key = judgement.as_ref().map(|judgement| {
+                    (
+                        judgement.junk(),
+                        judgement.score.to_bits(),
+                        judgement.required.to_bits(),
+                    )
+                });
+                match copies.get(&key) {
+                    Some(copy) => copy.clone(),
+                    None => {
+                        let reserved = match copies_memory.as_mut() {
+                            Some(memory) => memory
+                                .try_reserve_within_limit(
+                                    copy_bytes.saturating_mul(copies.len() as u64 + 1),
+                                )
+                                .is_ok(),
+                            // Sans moteur, aucun verdict : une seule copie au plus
+                            None => true,
+                        };
+                        if reserved {
+                            let copy = headers::stamp(&message.stored, judgement.as_ref());
+                            copies.insert(key, copy.clone());
+                            copy
+                        } else {
+                            if let Some(engine) = &self.spam.engine {
+                                engine.metrics().headers_skipped();
+                            }
+                            message.stored.clone()
+                        }
+                    }
+                }
             } else {
                 message.stored.clone()
             };

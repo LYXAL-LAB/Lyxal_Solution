@@ -192,6 +192,11 @@ impl SpamMetrics {
         self.add("reject_downgraded", 1);
     }
 
+    /// Copie d'un message remise sans nos en-têtes `X-Spam-*` : budget mémoire du nœud atteint.
+    pub(crate) fn headers_skipped(&self) {
+        self.add("headers_skipped", 1);
+    }
+
     /// Transfert d'un alias non fait : message indésirable (décision J8).
     pub(crate) fn forward_skipped(&self) {
         self.add("forwards_skipped", 1);

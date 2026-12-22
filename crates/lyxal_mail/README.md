@@ -800,7 +800,7 @@ adresse IP ni sujet : `analysed`, `not_scanned.<motif>`, `analysis_timed_out`,
 `verdict.<classe>`, `score.<palier>`, durées et comptes des temps (`phase1`, `dns`, `phase3`,
 `prepare`), `dns.exists.<sorte>.<issue>`, `dns.dnsbl.<liste>.<issue>` (`listed`, `clean`,
 `timeout`, `error`, `refused`, `skipped`), `tag.<règle>` (noms du jeu embarqué seulement),
-`dnsbl_zones_ignored`, `smtp_refused`, `reject_downgraded`, `forwards_skipped` ; la réception
+`dnsbl_zones_ignored`, `smtp_refused`, `reject_downgraded`, `headers_skipped`, `forwards_skipped` ; la réception
 compte `messages_refused.spam` et `forwards_junk`. **Journal** : une ligne par organisation
 jugée (empreinte de la remise, score, verdict, cinq règles principales, durée). **Sonde**
 (`MailHealthCheck::with_spam`) : « dégradé » quand plus de la moitié des questions aux listes

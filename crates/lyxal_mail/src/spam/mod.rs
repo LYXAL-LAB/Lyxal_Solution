@@ -456,6 +456,15 @@ impl SpamEngine {
         })
     }
 
+    /// Réservation (vide) des copies d'un message marquées de nos en-têtes, `limit` octets au
+    /// plus, sur le budget du nœud.
+    pub(crate) fn copies_reservation(&self, limit: u64) -> crate::net::MemoryReservation {
+        self.inner
+            .services
+            .budget
+            .reservation(MemoryClass::Inbound, limit)
+    }
+
     /// Mesures du nœud.
     pub fn metrics(&self) -> &SpamMetrics {
         &self.inner.metrics
