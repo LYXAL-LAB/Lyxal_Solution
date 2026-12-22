@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:chart-of-accounts:write"
+  ],
+  "input": {
+    "accounts": [
+      {
+        "accountId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "creditorId": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/experimental/accounts/creditors",
+    "query": {},
+    "body_json": {
+      "accounts": [
+        {
+          "accountId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "creditorId": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "Creditor accounts set"
+    }
+  },
+  "output": {
+    "result": "Creditor accounts set"
+  }
+}

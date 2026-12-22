@@ -1,0 +1,352 @@
+{
+  "operations": [
+    {
+      "id": "contract_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:contract:read"
+      ],
+      "labels": {
+        "fr": "Lister les contrats",
+        "en": "List Contracts"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedAt",
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "active",
+                          "expired",
+                          "terminated",
+                          "notStarted",
+                          "unknown"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "renewal_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 4
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "None",
+                          "InProgress",
+                          "Renewed",
+                          "NotRenewed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "end_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "companies",
+          "input.company_id",
+          "procurement",
+          "contracts"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "updatedAfter": "input.updated_after",
+          "supplierId": "input.supplier_id",
+          "status": "input.status",
+          "renewalStatus": "input.renewal_status",
+          "endDateFrom": "input.end_date_from",
+          "endDateTo": "input.end_date_to"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/meta/nextCursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "contracts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:contract:read"
+      ],
+      "labels": {
+        "fr": "Lire un contrat",
+        "en": "Get a Contract"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "companies",
+          "input.company_id",
+          "procurement",
+          "contracts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contract_file_download_url_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:contract:read"
+      ],
+      "labels": {
+        "fr": "Obtenir l'adresse de téléchargement d'un fichier de contrat",
+        "en": "Get a Contract file download URL"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "companies",
+          "input.company_id",
+          "procurement",
+          "contracts",
+          "input.id",
+          "files",
+          "input.file_id",
+          "download-url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

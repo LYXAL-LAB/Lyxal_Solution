@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:accounting:update"
+  ],
+  "input": {
+    "payables": [
+      {
+        "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+        "status": "exportedManually",
+        "version": 1
+      }
+    ],
+    "status": "exportedManually"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/payables/bookkeeping-status",
+    "query": {},
+    "body_json": {
+      "payables": [
+        {
+          "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+          "status": "exportedManually",
+          "version": 1
+        }
+      ],
+      "status": "exportedManually"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

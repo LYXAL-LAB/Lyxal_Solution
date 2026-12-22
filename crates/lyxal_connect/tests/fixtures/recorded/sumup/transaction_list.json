@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "merchant_code": "MH4H92C7",
+    "transaction_code": "TEENSK4W2K",
+    "limit": 10,
+    "users": [
+      "merchant@example.com"
+    ],
+    "statuses": [
+      "SUCCESSFUL",
+      "REFUNDED"
+    ],
+    "payment_types": [
+      "ECOM",
+      "POS"
+    ],
+    "entry_modes": [
+      "customer entry",
+      "chip"
+    ],
+    "types": [
+      "PAYMENT",
+      "REFUND"
+    ],
+    "changes_since": "2019-08-28T09:00:00Z",
+    "newest_time": "2019-08-29T09:00:00Z",
+    "newest_ref": "090df9bf-93b7-40f1-8181-fbdb236568a1",
+    "oldest_time": "2019-08-28T09:00:00Z",
+    "oldest_ref": "090df9bf-93b7-40f1-8181-fbdb236568a1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2.1/merchants/MH4H92C7/transactions/history",
+    "query": {
+      "transaction_code": "TEENSK4W2K",
+      "limit": "10",
+      "users[]": [
+        "merchant@example.com"
+      ],
+      "statuses[]": [
+        "SUCCESSFUL",
+        "REFUNDED"
+      ],
+      "payment_types[]": [
+        "ECOM",
+        "POS"
+      ],
+      "entry_modes[]": [
+        "customer entry",
+        "chip"
+      ],
+      "types[]": [
+        "PAYMENT",
+        "REFUND"
+      ],
+      "changes_since": "2019-08-28T09:00:00Z",
+      "newest_time": "2019-08-29T09:00:00Z",
+      "newest_ref": "090df9bf-93b7-40f1-8181-fbdb236568a1",
+      "oldest_time": "2019-08-28T09:00:00Z",
+      "oldest_ref": "090df9bf-93b7-40f1-8181-fbdb236568a1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "transaction_code": "TEENSK4W2K",
+          "amount": 10.1,
+          "currency": "EUR",
+          "timestamp": "2020-02-29T10:56:56.876Z",
+          "status": "SUCCESSFUL",
+          "payment_type": "ECOM",
+          "installments_count": 1,
+          "merchant_code": "MH4H92C7",
+          "transaction_id": "410fc44a-5956-44e1-b5cc-19c6f8d727a4",
+          "user": "merchant@example.com",
+          "type": "PAYMENT",
+          "payout_date": "2019-08-28",
+          "payout_type": "BANK_ACCOUNT",
+          "refunded_amount": 0
+        }
+      ],
+      "links": []
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "transaction_code": "TEENSK4W2K",
+        "amount": 10.1,
+        "currency": "EUR",
+        "timestamp": "2020-02-29T10:56:56.876Z",
+        "status": "SUCCESSFUL",
+        "payment_type": "ECOM",
+        "installments_count": 1,
+        "merchant_code": "MH4H92C7",
+        "transaction_id": "410fc44a-5956-44e1-b5cc-19c6f8d727a4",
+        "user": "merchant@example.com",
+        "type": "PAYMENT",
+        "payout_date": "2019-08-28",
+        "payout_type": "BANK_ACCOUNT",
+        "refunded_amount": 0
+      }
+    ]
+  }
+}

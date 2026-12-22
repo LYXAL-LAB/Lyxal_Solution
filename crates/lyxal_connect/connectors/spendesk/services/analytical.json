@@ -1,0 +1,1232 @@
+{
+  "operations": [
+    {
+      "id": "analytical_field_list",
+      "effect": "read",
+      "scopes": [
+        "analytical-field:read"
+      ],
+      "labels": {
+        "fr": "Lister les axes analytiques (version 1)",
+        "en": "Get Analytical Fields"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytical-fields"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "includeArchived": "input.include_archived",
+          "ids": "input.ids"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_list",
+      "effect": "read",
+      "scopes": [
+        "analytical-field:read"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs d'un axe analytique (version 1)",
+        "en": "Get Analytical Values"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "analytical-fields",
+          "input.field_id",
+          "values"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "includeArchived": "input.include_archived"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cost_center_list",
+      "effect": "read",
+      "scopes": [
+        "cost-center:read"
+      ],
+      "labels": {
+        "fr": "Lister les centres de coûts",
+        "en": "Get Cost Centers"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "cost-centers"
+        ],
+        "query": {
+          "ids": "input.ids",
+          "includeArchived": "input.include_archived"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "cost_centers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cost_center_create",
+      "effect": "write",
+      "scopes": [
+        "cost-center:manage"
+      ],
+      "labels": {
+        "fr": "Créer un centre de coûts",
+        "en": "Create Cost Centers"
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "co_owner_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "cost-centers"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "coOwnerIds": "input.co_owner_ids",
+            "name": "input.name",
+            "owner": "input.owner"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cost_center_update",
+      "effect": "write",
+      "scopes": [
+        "cost-center:manage"
+      ],
+      "labels": {
+        "fr": "Modifier un centre de coûts",
+        "en": "Update Cost Centers"
+      },
+      "input": {
+        "fields": {
+          "cost_center_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "co_owner_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "cost-centers",
+          "input.cost_center_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "coOwnerIds": "input.co_owner_ids",
+            "name": "input.name",
+            "owner": "input.owner"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "cost_center_delete",
+      "effect": "write",
+      "scopes": [
+        "cost-center:manage"
+      ],
+      "labels": {
+        "fr": "Supprimer un centre de coûts",
+        "en": "Delete Cost Centers"
+      },
+      "input": {
+        "fields": {
+          "cost_center_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "cost-centers",
+          "input.cost_center_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_v2_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:analytical-field-v2:read"
+      ],
+      "labels": {
+        "fr": "Lister les axes analytiques",
+        "en": "List Analytical Fields"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "analytical-fields"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "ids": "input.ids"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_create",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Créer un axe analytique",
+        "en": "Create Analytical Field"
+      },
+      "input": {
+        "fields": {
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_splittable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "analytical-fields"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "isRequired": "input.is_required",
+            "isSplittable": "input.is_splittable",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:analytical-field-v2:read"
+      ],
+      "labels": {
+        "fr": "Lire un axe analytique",
+        "en": "Get Analytical Field"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_update",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Modifier un axe analytique",
+        "en": "Update Analytical Field"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_splittable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "isRequired": "input.is_required",
+            "isSplittable": "input.is_splittable",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_delete",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un axe analytique",
+        "en": "Delete Analytical Field"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_v2_list",
+      "effect": "read",
+      "scopes": [
+        "experimental:analytical-field-v2:read"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs d'un axe analytique",
+        "en": "List Analytical Field Values"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id",
+          "values"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/meta/pagination/nextCursor",
+        "has_more": "/meta/pagination/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "values"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_create",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Créer une valeur d'un axe analytique",
+        "en": "Create Analytical Field Value"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id",
+          "values"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_get",
+      "effect": "read",
+      "scopes": [
+        "experimental:analytical-field-v2:read"
+      ],
+      "labels": {
+        "fr": "Lire une valeur d'un axe analytique",
+        "en": "Get Analytical Field Value"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id",
+          "values",
+          "input.value_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_update",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Modifier une valeur d'un axe analytique",
+        "en": "Update Analytical Field Value"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id",
+          "values",
+          "input.value_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        },
+        "body": {
+          "json": {
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "analytical_field_value_delete",
+      "effect": "write",
+      "scopes": [
+        "experimental:analytical-field-v2:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une valeur d'un axe analytique",
+        "en": "Delete Analytical Field Value"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "analytical-fields",
+          "input.field_id",
+          "values",
+          "input.value_id"
+        ],
+        "headers": {
+          "x-company-id": "input.x_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

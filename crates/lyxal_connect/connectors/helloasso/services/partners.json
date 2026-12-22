@@ -1,0 +1,191 @@
+{
+  "operations": [
+    {
+      "id": "partner_api_client_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le domaine de redirection du partenaire",
+        "en": "A partner can update his domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "partners",
+          "me",
+          "api-clients"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "partner_notification_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'adresse de notification principale du partenaire",
+        "en": "A partner can delete his main notification url"
+      },
+      "input": {
+        "fields": {
+          "notification_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Payment",
+                    "Order",
+                    "Form",
+                    "Organization"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "partners",
+          "me",
+          "api-notifications"
+        ],
+        "query": {
+          "notificationType": "input.notification_type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "partner_organization_notification_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'adresse de notification du partenaire pour une association",
+        "en": "A partner can delete a notification url linked to an organization"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notification_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Payment",
+                    "Order",
+                    "Form",
+                    "Organization"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "partners",
+          "me",
+          "api-notifications",
+          "organizations",
+          "input.organization_slug"
+        ],
+        "query": {
+          "notificationType": "input.notification_type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "partner_organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les associations liées au partenaire",
+        "en": "Get all organization by partner"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "partners",
+          "me",
+          "organizations"
+        ],
+        "query": {
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:payable-search:read"
+  ],
+  "input": {
+    "filters": {
+      "field": "bookkeepingStatus",
+      "operator": "=",
+      "value": [
+        "toExport"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/payables/search",
+    "query": {},
+    "body_json": {
+      "filters": {
+        "field": "bookkeepingStatus",
+        "operator": "=",
+        "value": [
+          "toExport"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextCursor": "exemple",
+      "payables": [
+        {
+          "allocations": [],
+          "amount": 1500,
+          "counterparty": {
+            "supplierId": "sup_xyz",
+            "type": "supplier"
+          },
+          "creationDate": "2024-06-15T10:30:00.000Z",
+          "currency": "EUR",
+          "description": "Office supplies Q2",
+          "firstCreatedAt": "2024-06-15T10:30:00.000Z",
+          "functionalAmount": 1500,
+          "functionalCurrency": "EUR",
+          "functionalExchangeRate": 1,
+          "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+          "itemLines": [
+            {
+              "analyticalFieldAssociations": [],
+              "grossAmount": 1500,
+              "netAmount": 1250,
+              "vatAdjustment": 0,
+              "vatAmount": 250,
+              "vatRate": 20
+            }
+          ],
+          "kind": "expense",
+          "memberId": "usr_001",
+          "spendingExchangeRate": 1,
+          "state": "toExport",
+          "subType": "invoice",
+          "type": "bill",
+          "version": 1
+        }
+      ],
+      "referencesToRetry": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "payables": [
+      {
+        "allocations": [],
+        "amount": 1500,
+        "counterparty": {
+          "supplierId": "sup_xyz",
+          "type": "supplier"
+        },
+        "creationDate": "2024-06-15T10:30:00.000Z",
+        "currency": "EUR",
+        "description": "Office supplies Q2",
+        "firstCreatedAt": "2024-06-15T10:30:00.000Z",
+        "functionalAmount": 1500,
+        "functionalCurrency": "EUR",
+        "functionalExchangeRate": 1,
+        "id": "bc9cef35-401d-4ea4-b384-ed725e6685cf",
+        "itemLines": [
+          {
+            "analyticalFieldAssociations": [],
+            "grossAmount": 1500,
+            "netAmount": 1250,
+            "vatAdjustment": 0,
+            "vatAmount": 250,
+            "vatRate": 20
+          }
+        ],
+        "kind": "expense",
+        "memberId": "usr_001",
+        "spendingExchangeRate": 1,
+        "state": "toExport",
+        "subType": "invoice",
+        "type": "bill",
+        "version": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

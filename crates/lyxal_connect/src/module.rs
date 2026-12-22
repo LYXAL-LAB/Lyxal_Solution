@@ -188,6 +188,16 @@ pub const TALEEZ: EmbeddedPackage = embedded!("taleez");
 /// Connecteur de l'API Tiers de prestation de l'Urssaf (avance immédiate de crédit d'impôt des
 /// services à la personne : particuliers, demandes de paiement ; connexion d'application).
 pub const URSSAF_TIERS_PRESTATION: EmbeddedPackage = embedded!("urssaf_tiers_prestation");
+/// Connecteur SumUp (encaissement : paiements en ligne, transactions et remboursements,
+/// versements, reçus, lecteurs de carte, clients, membres et rôles ; clé d'API ou OAuth 2.0).
+pub const SUMUP: EmbeddedPackage = embedded!("sumup");
+/// Connecteur HelloAsso (API v5 : formulaires, commandes, articles vendus, paiements, paiement
+/// Checkout, annuaire des associations ; connexion d'application ou OAuth 2.0 avec PKCE).
+pub const HELLOASSO: EmbeddedPackage = embedded!("helloasso");
+/// Connecteur Spendesk (gestion des dépenses : pièces de dépense, règlements, fournisseurs,
+/// factures, bons de commande, cartes, plan comptable ; clé d'API en connexion d'application ou
+/// OAuth 2.0 avec PKCE).
+pub const SPENDESK: EmbeddedPackage = embedded!("spendesk");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -245,6 +255,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     FACTORIAL,
     TALEEZ,
     URSSAF_TIERS_PRESTATION,
+    SUMUP,
+    HELLOASSO,
+    SPENDESK,
 ];
 
 /// Module `lyxal_connect`.

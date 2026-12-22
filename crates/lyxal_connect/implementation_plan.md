@@ -1965,6 +1965,77 @@ Décisions hors plan, validées par le CTO le 2026-12-22 (délégation) :
 Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
 primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C5 ».
 
+### 8.1 undecies. Lot C6 : banque et paiement (validé par le CTO le 2026-12-22, délégation)
+
+Cinquième lot du programme France (`ROADMAP.md`, « Programme France », point 4). Le lot reste dans
+la chaîne existante : descriptions publiques lues sans compte, générateur `generate.py`, moyens
+d'authentification déjà offerts (`bearer`, `oauth2_code` avec ou sans PKCE,
+`oauth2_client_credentials`), aucune table, fonction publique, code d'erreur, droit, règle du
+Core, primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API
+n'est appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* **Périmètre visé** : HelloAsso, SumUp, Bridge, Powens, Mangopay, Spendesk, Alma, Fintecture,
+  HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine, Stancer, Swan, Treezor, Agicap,
+  Monext.
+* **Hors du lot, par règle** : un moyen d'authentification nouveau (moyen « session », OAuth joint
+  à un en-tête secret, certificat client, signature propre de requête), un format déclaré ou une
+  primitive de `lyxal_outbound` ou de `lyxal_crypto` ne se décide pas ici : un service qui en
+  demande un est reporté à la ROADMAP avec le besoin exact (« Points soumis au CTO »).
+* **Méthode** (celle des lots C1 à C5) : une description recopiée seulement sous licence qui le
+  permet, avec sa licence ; sinon `[source] download` et empreinte dans `coverage.md`. Réglages
+  `connectors/<id>/generate.toml`, libellés français et anglais écrits à la relecture (glossaire
+  `scripts/connect/glossaire.toml`), cases de `coverage.md` cochées après relecture, un cas
+  enregistré par opération plus un `404` et un `429` par service, rejoués par
+  `recorded_cases_lot_c6` ; `tests/connectors/<id>.test.surql`.
+* **Argent et secrets** : les opérations qui déplacent de l'argent (remboursement, paiement,
+  annulation d'échéances) et les suppressions sont marquées sensibles ; une opération dont la
+  réponse porte un secret (jeton, clé de signature, secret de webhook) est exclue avec sa raison ;
+  une opération qui porterait les données d'une carte est exclue (PCI DSS). Exemples des cas sans
+  donnée personnelle réelle, sans IBAN ni numéro de carte réel, jetons d'exemple remplacés.
+* **Report plutôt que doute** : un portail sans description lisible par machine sans compte
+  reporte le connecteur à la ROADMAP avec la raison exacte ; aucune description n'est écrite de
+  mémoire. Une règle que la description officielle ne donne pas est notée comme point à
+  confirmer aux essais réels.
+* **Socle** : `src/module.rs` (`EmbeddedPackage`, `RELEASE_CONNECTORS`), `src/lib.rs`, liste des
+  connecteurs de `apps/lyxal-server`, noms et descriptions dans `seeds/connect_i18n.surql`. La
+  table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Décisions hors plan** : la plus petite possible, notée ici (« Exécution ») et dans le README
+  (« Décisions prises au lot C6, absentes du plan »).
+
+**Exécution.** Trois connecteurs livrés : `sumup` (45 opérations dans 10 services, `bearer` et
+`oauth2_code`), `helloasso` (32 dans 8 services, `oauth2_client_credentials` et `oauth2_code` avec
+PKCE), `spendesk` (107 dans 14 services, `oauth2_client_credentials` et `oauth2_code` avec PKCE).
+Reportés (raisons une à une dans la ROADMAP, « Compléments du lot C6 ») : Bridge (moyen combiné),
+Fintecture (signature HTTP des requêtes), Alma (préfixe propre de l'en-tête d'autorisation,
+description de trois opérations), Treezor (certificat client), Swan (schéma GraphQL public, non
+relu à ce lot), Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra, Monext, Shine et
+Agicap (aucune description lisible par machine servie sans compte). Décisions hors plan,
+validées par le CTO le 2026-12-22 (délégation) :
+
+* SumUp : description sous licence Apache 2.0 recopiée avec sa licence ; traitement d'un paiement
+  par les données de la carte exclu (PCI DSS), création d'un jeton du marchand et session Apple
+  Pay exclues ; portées déclarées en alternatives : aucune exigée, toutes offertes ; connexion
+  d'application non offerte (absente de la description) ; historique des transactions sans
+  pagination déclarée ; export CSV et `If-Modified-Since` non repris.
+* HelloAsso : remboursement exclu (authentification forte de la personne) ; opérations dont la
+  réponse porte la clé de signature des notifications exclues ; pagination par numéro de page
+  (le jeton `continuationToken`, rendu encore sur la dernière page, reste une entrée) ; listes de
+  l'annuaire rendues entières ; sortie des listes d'articles vendus écrite d'après la
+  documentation ; bac à sable (autre domaine) reporté.
+* Spendesk : clé d'API d'un client en connexion d'application (identifiants en Basic) ; listes de
+  la version 1 sans pagination déclarée, rendues entières (la fin ne se lit que dans le total,
+  une page de trop rend `404`) ; serveur MCP, points de jeton, créations de webhook (secret
+  rendu) et téléversements par adresse signée exclus ; lectures rendant une adresse de
+  téléchargement à durée courte gardées ; environnement de démonstration reporté.
+* Exemples des descriptions : adresses sur un domaine réel, téléphone, numéro fiscal et jeton de
+  pagination d'exemple remplacés dans les cas (`[cases.replace]`) ; exemples contraires au type
+  déclaré (Spendesk : corps entier donné en exemple d'un tableau) corrigés dans les cas
+  (`[cases.input]`), jamais dans le contrôle des entrées.
+* Glossaire : section `[encaissement]`.
+
+Aucun réglage du générateur, format déclaré, moyen d'authentification, table, fonction publique,
+code d'erreur ni primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C6 ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

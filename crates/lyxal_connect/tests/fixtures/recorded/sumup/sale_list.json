@@ -1,0 +1,194 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "merchant_code": "MCZM9TGQ",
+    "pagination_limit": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/merchants/MCZM9TGQ/sales",
+    "query": {
+      "pagination_limit": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "dbe3178d-4b83-5024-9b26-9b8e1b280514",
+          "user_id": "d6f51684-519b-454c-bdb3-deeb05f52b92",
+          "currency": {
+            "code": "EUR",
+            "scale": 2
+          },
+          "name": "Order 1234",
+          "note": "Please deliver to the back door.",
+          "items": [
+            {
+              "id": "line-1",
+              "type": "CATALOG",
+              "name": "Cappuccino",
+              "quantity": 2.15332,
+              "unit_of_measure": {
+                "group_id": "weight",
+                "unit_id": "weight.kilogram",
+                "unit_ratio": 1.24412
+              },
+              "price": {
+                "unit_amount": 300,
+                "total_net_amount": 252,
+                "total_gross_amount": 300,
+                "taxes": [
+                  {
+                    "id": "tax-vat-19",
+                    "net_amount": 252,
+                    "gross_amount": 300,
+                    "tax_amount": 48
+                  }
+                ],
+                "total_net_amount_final": 210,
+                "total_gross_amount_final": 250,
+                "taxes_final": [
+                  {
+                    "id": "tax-vat-19",
+                    "net_amount": 210,
+                    "gross_amount": 250,
+                    "tax_amount": 40
+                  }
+                ]
+              }
+            }
+          ],
+          "price": {
+            "net_amount": 777,
+            "gross_amount": 925,
+            "cart_discounts": [],
+            "taxes": [
+              {
+                "id": "tax-vat-19",
+                "net_amount": 777,
+                "gross_amount": 925,
+                "tax_amount": 148
+              }
+            ]
+          },
+          "tax_mode": "NO_TAX",
+          "source": {
+            "channel": "POS",
+            "sub_channel": "QR_CODE",
+            "external_id": "123456",
+            "external_sub_channel_id": "9736e947-6f1f-487f-846a-c5954fb06a5a"
+          },
+          "payments": [
+            {
+              "method": "card",
+              "reference": "TERTYFQ4G3",
+              "type": "purchase",
+              "amount": 975,
+              "status": "SUCCESSFUL",
+              "processed_at": "2026-06-02T10:20:00Z"
+            }
+          ],
+          "created_at": "2026-06-02T10:15:00Z",
+          "closed_at": "2026-06-02T10:20:00Z",
+          "state": "CLOSED"
+        }
+      ],
+      "pagination_token": "jeton-exemple"
+    }
+  },
+  "output": {
+    "sales": [
+      {
+        "id": "dbe3178d-4b83-5024-9b26-9b8e1b280514",
+        "user_id": "d6f51684-519b-454c-bdb3-deeb05f52b92",
+        "currency": {
+          "code": "EUR",
+          "scale": 2
+        },
+        "name": "Order 1234",
+        "note": "Please deliver to the back door.",
+        "items": [
+          {
+            "id": "line-1",
+            "type": "CATALOG",
+            "name": "Cappuccino",
+            "quantity": 2.15332,
+            "unit_of_measure": {
+              "group_id": "weight",
+              "unit_id": "weight.kilogram",
+              "unit_ratio": 1.24412
+            },
+            "price": {
+              "unit_amount": 300,
+              "total_net_amount": 252,
+              "total_gross_amount": 300,
+              "taxes": [
+                {
+                  "id": "tax-vat-19",
+                  "net_amount": 252,
+                  "gross_amount": 300,
+                  "tax_amount": 48
+                }
+              ],
+              "total_net_amount_final": 210,
+              "total_gross_amount_final": 250,
+              "taxes_final": [
+                {
+                  "id": "tax-vat-19",
+                  "net_amount": 210,
+                  "gross_amount": 250,
+                  "tax_amount": 40
+                }
+              ]
+            }
+          }
+        ],
+        "price": {
+          "net_amount": 777,
+          "gross_amount": 925,
+          "cart_discounts": [],
+          "taxes": [
+            {
+              "id": "tax-vat-19",
+              "net_amount": 777,
+              "gross_amount": 925,
+              "tax_amount": 148
+            }
+          ]
+        },
+        "tax_mode": "NO_TAX",
+        "source": {
+          "channel": "POS",
+          "sub_channel": "QR_CODE",
+          "external_id": "123456",
+          "external_sub_channel_id": "9736e947-6f1f-487f-846a-c5954fb06a5a"
+        },
+        "payments": [
+          {
+            "method": "card",
+            "reference": "TERTYFQ4G3",
+            "type": "purchase",
+            "amount": 975,
+            "status": "SUCCESSFUL",
+            "processed_at": "2026-06-02T10:20:00Z"
+          }
+        ],
+        "created_at": "2026-06-02T10:15:00Z",
+        "closed_at": "2026-06-02T10:20:00Z",
+        "state": "CLOSED"
+      }
+    ]
+  },
+  "next": {
+    "pagination_token": "jeton-exemple"
+  }
+}

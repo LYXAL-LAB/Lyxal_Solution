@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:accounting:update"
+  ],
+  "input": {
+    "settlements": [
+      {
+        "id": "d7b2b353-abcd-4199-ace4-708f28e13ab3",
+        "state": "exported",
+        "version": 1
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/settlements/state",
+    "query": {},
+    "body_json": {
+      "settlements": [
+        {
+          "id": "d7b2b353-abcd-4199-ace4-708f28e13ab3",
+          "state": "exported",
+          "version": 1
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "updatedSettlements": [
+        {
+          "id": "exemple",
+          "outcome": "updated"
+        }
+      ]
+    }
+  },
+  "output": {
+    "updatedSettlements": [
+      {
+        "id": "exemple",
+        "outcome": "updated"
+      }
+    ]
+  }
+}

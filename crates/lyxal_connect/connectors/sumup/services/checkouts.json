@@ -1,0 +1,487 @@
+{
+  "operations": [
+    {
+      "id": "checkout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements en ligne (checkouts) par référence",
+        "en": "List checkouts"
+      },
+      "input": {
+        "fields": {
+          "checkout_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0.1",
+          "checkouts"
+        ],
+        "query": {
+          "checkout_reference": "input.checkout_reference"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checkout_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un paiement en ligne (checkout)",
+        "en": "Create a checkout"
+      },
+      "input": {
+        "fields": {
+          "checkout_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BRL",
+                    "CHF",
+                    "CLP",
+                    "COP",
+                    "CZK",
+                    "DKK",
+                    "EUR",
+                    "GBP",
+                    "HRK",
+                    "HUF",
+                    "NOK",
+                    "PLN",
+                    "RON",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CHECKOUT",
+                    "SETUP_RECURRING_PAYMENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "valid_until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "redirect_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hosted_checkout": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v0.1",
+          "checkouts"
+        ],
+        "body": {
+          "json": {
+            "checkout_reference": "input.checkout_reference",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "merchant_code": "input.merchant_code",
+            "description": "input.description",
+            "return_url": "input.return_url",
+            "customer_id": "input.customer_id",
+            "purpose": "input.purpose",
+            "valid_until": "input.valid_until",
+            "redirect_url": "input.redirect_url",
+            "hosted_checkout": "input.hosted_checkout"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checkout_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement en ligne (checkout)",
+        "en": "Retrieve a checkout"
+      },
+      "input": {
+        "fields": {
+          "checkout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0.1",
+          "checkouts",
+          "input.checkout_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checkout_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un paiement en ligne (checkout)",
+        "en": "Update a checkout"
+      },
+      "input": {
+        "fields": {
+          "checkout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BRL",
+                    "CHF",
+                    "CLP",
+                    "COP",
+                    "CZK",
+                    "DKK",
+                    "EUR",
+                    "GBP",
+                    "HRK",
+                    "HUF",
+                    "NOK",
+                    "PLN",
+                    "RON",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "checkout_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "valid_until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v0.1",
+          "checkouts",
+          "input.checkout_id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "description": "input.description",
+            "checkout_reference": "input.checkout_reference",
+            "valid_until": "input.valid_until",
+            "customer_id": "input.customer_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "checkout_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un paiement en ligne (checkout)",
+        "en": "Deactivate a checkout"
+      },
+      "input": {
+        "fields": {
+          "checkout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v0.1",
+          "checkouts",
+          "input.checkout_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement disponibles d'un compte marchand",
+        "en": "Get available payment methods"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v0.1",
+          "merchants",
+          "input.merchant_code",
+          "payment-methods"
+        ],
+        "query": {
+          "amount": "input.amount",
+          "currency": "input.currency"
+        }
+      },
+      "output": {
+        "pointer": "/available_payment_methods",
+        "key": "payment_methods"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

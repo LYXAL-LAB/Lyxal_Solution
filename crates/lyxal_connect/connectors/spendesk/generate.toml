@@ -1,0 +1,446 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur spendesk (lot C6 ; plan
+# §8.1 undecies). API publique de Spendesk (gestion des dépenses : pièces de dépense, règlements
+# et portefeuille, fournisseurs, factures, bons de commande, contrats, cartes, demandes,
+# opérations par carte, plan comptable, axes analytiques, exports comptables, utilisateurs),
+# générée depuis la description OpenAPI 3.1 servie par Spendesk, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/spendesk --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Périmètre : production (public-api.spendesk.com). L'environnement de démonstration est un autre
+# hôte (public-api.demo.spendesk.com) : reporté (ROADMAP). L'API ne déplace pas d'argent : elle
+# lit les dépenses et tient leur comptabilité.
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue (préfixe
+# « experimental » des chemins écarté ; listes de la version 2 qui doublent une liste de la
+# version 1 nommées …_v2_list ; opérations en lot nommées …_bulk_…).
+
+[connector]
+id = "spendesk"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting", "payment"]
+documentation = "https://developer.spendesk.com/reference"
+base_url = "https://public-api.spendesk.com"
+
+[source]
+url = "https://developer.spendesk.com/openapi/spendesk-public-api.json (téléchargée le 2026-12-22, non recopiée)"
+download = "https://developer.spendesk.com/openapi/spendesk-public-api.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Accounting exports" = "accounting_exports"
+"Analytical fields and cost centers" = "analytical"
+Cards = "cards"
+"Chart of accounts" = "chart_of_accounts"
+Companies = "users"
+Contracts = "contracts"
+"Expense categories" = "expense_categories"
+"External references" = "accounting_exports"
+"Invoices and intakes" = "invoices"
+Payables = "payables"
+"Purchase orders" = "purchase_orders"
+"Requests and transactions" = "requests"
+"Settlements and wallet" = "settlements"
+Suppliers = "suppliers"
+Users = "users"
+Webhooks = "webhooks"
+
+[services.labels.accounting_exports]
+fr = "Exports comptables et références externes"
+en = "Accounting exports and external references"
+
+[services.labels.analytical]
+fr = "Axes analytiques et centres de coûts"
+en = "Analytical fields and cost centers"
+
+[services.labels.cards]
+fr = "Cartes"
+en = "Cards"
+
+[services.labels.chart_of_accounts]
+fr = "Plan comptable"
+en = "Chart of accounts"
+
+[services.labels.contracts]
+fr = "Contrats"
+en = "Contracts"
+
+[services.labels.expense_categories]
+fr = "Catégories de dépense"
+en = "Expense categories"
+
+[services.labels.invoices]
+fr = "Factures et factures reçues à traiter"
+en = "Invoices and intakes"
+
+[services.labels.payables]
+fr = "Pièces de dépense"
+en = "Payables"
+
+[services.labels.purchase_orders]
+fr = "Bons de commande"
+en = "Purchase orders"
+
+[services.labels.requests]
+fr = "Demandes et opérations par carte"
+en = "Requests and transactions"
+
+[services.labels.settlements]
+fr = "Règlements et portefeuille"
+en = "Settlements and wallet"
+
+[services.labels.suppliers]
+fr = "Fournisseurs"
+en = "Suppliers"
+
+[services.labels.users]
+fr = "Sociétés et utilisateurs"
+en = "Companies and users"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[exclude]
+"GET /.well-known/oauth-authorization-server" = "métadonnées du serveur d'autorisation : parcours d'autorisation, tenu par lyxal_connect"
+"GET /.well-known/oauth-protected-resource/v1/mcp" = "métadonnées du serveur MCP : hors du périmètre d'un connecteur"
+"POST /v1/auth/token" = "point de jeton de la clé d'API : appelé par le moyen d'authentification, jamais comme opération (une opération ne rend jamais de secret)"
+"GET /v1/oauth2/authorize" = "mire d'autorisation OAuth 2.0 : parcours d'autorisation, tenu par lyxal_connect"
+"POST /v1/oauth2/register" = "enregistrement dynamique d'un client OAuth : la réponse porte le secret du client (une opération ne rend jamais de secret)"
+"POST /v1/oauth2/token/create" = "point de jeton OAuth 2.0 : appelé par le moyen d'authentification, jamais comme opération (une opération ne rend jamais de secret)"
+"POST /v1/oauth2/token/refresh" = "dépréciée par la description ; point de renouvellement du jeton (une opération ne rend jamais de secret)"
+"GET /v1/transactions" = "dépréciée par la description : remplacée par transaction_successful_list et transaction_failed_list"
+"DELETE /v1/mcp" = "serveur MCP de Spendesk (session et flux d'événements) : un autre protocole, hors du périmètre d'un connecteur"
+"GET /v1/mcp" = "serveur MCP de Spendesk (session et flux d'événements) : un autre protocole, hors du périmètre d'un connecteur"
+"POST /v1/mcp" = "serveur MCP de Spendesk (session et flux d'événements) : un autre protocole, hors du périmètre d'un connecteur"
+"POST /v1/experimental/webhooks" = "la réponse porte le secret de signature des webhooks créés (une opération ne rend jamais de secret) ; réception des webhooks reportée (ROADMAP)"
+"POST /v2/webhooks" = "la réponse porte le secret de signature de l'abonnement quand il n'est pas fourni (une opération ne rend jamais de secret) ; réception des webhooks reportée (ROADMAP)"
+"POST /v1/payables/{payableId}/attachments" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte avec les champs rendus, hors des hôtes déclarés du connecteur"
+"POST /v2/companies/{companyId}/intakes/files/upload" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte avec les champs rendus, hors des hôtes déclarés du connecteur"
+"GET /v2/companies/{companyId}/intakes/files/upload/{uploadId}" = "suivi d'un téléversement par adresse signée, exclu avec lui"
+"POST /v2/companies/{companyId}/intakes" = "exige le document d'un téléversement par adresse signée, exclu"
+
+# Clé d'API d'un client de Spendesk (Réglages, Intégrations, « Manage API access », valable un an
+# au plus) : connexion d'application client_credentials, identifiants en Basic au point
+# /v1/auth/token ; jeton d'accès d'une heure, redemandé à l'échéance. Partenaire : OAuth 2.0 par
+# code avec PKCE S256, la société connectée étant choisie sur la mire de Spendesk ; jeton de
+# renouvellement d'environ 30 jours, remplacé à chaque renouvellement (renouvellement de fond).
+# Portées : celles de l'application ou de la clé, données par Spendesk ; la portée du résumé du
+# portefeuille, que lit l'essai, est demandée par défaut
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://public-api.spendesk.com/v1/auth/token", client_auth = "client_secret_basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://public-api.spendesk.com/v1/oauth2/authorize", token_url = "https://public-api.spendesk.com/v1/oauth2/token/create", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["wallet-summary:read"], keep_alive_days = 15 },
+]
+
+# Erreurs : codes HTTP (corps { errors: [{ code, detail, source }] } sans style déclaré)
+[errors]
+style = "http_status"
+
+# Débit documenté (« Rate Limiting ») : 1 000 requêtes par minute par société et par clé ou
+# connexion OAuth, 429 au-delà jusqu'à x-ratelimit-reset
+[rate_limit]
+per_second = 15
+burst = 50
+level = "connection"
+
+# Listes de la version 1 paginées par numéro de page (page, pageSize de 30 au plus) : une page
+# demandée après la dernière rend 404 et non une liste vide, et la fin ne se lit que dans
+# meta.pagination.total. Aucun style déclaré ne lit ce total : pas de pagination déclarée, réponse
+# rendue entière (data et meta), numéro de page laissé à l'appelant. Même règle pour le plan
+# comptable (offset, fetch, totalResults) et pour les alimentations du portefeuille (page ou
+# curseur selon la devise du portefeuille). Listes de la version 2 : curseur déclaré
+[pagination.operations]
+account_list = { style = "none" }
+analytical_field_list = { style = "none" }
+analytical_field_v2_list = { style = "none" }
+analytical_field_value_list = { style = "none" }
+bank_fee_list = { style = "none" }
+card_list = { style = "none" }
+company_list = { style = "none" }
+company_user_list = { style = "none" }
+purchase_order_list = { style = "none" }
+request_list = { style = "none" }
+settlement_list = { style = "none" }
+supplier_list = { style = "none" }
+transaction_successful_list = { style = "none" }
+user_list = { style = "none" }
+wallet_load_list = { style = "none" }
+analytical_field_value_v2_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
+expense_category_v2_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
+intake_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
+invoice_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
+contract_list = { style = "cursor_param", param = "cursor", next = "/meta/nextCursor" }
+payable_search = { style = "body_cursor", field = "cursor", next = "/nextCursor" }
+
+[output.operations]
+account_list = {}
+analytical_field_list = {}
+analytical_field_v2_list = {}
+analytical_field_value_list = {}
+bank_fee_list = {}
+card_list = {}
+company_list = {}
+company_user_list = {}
+purchase_order_list = {}
+request_list = {}
+settlement_list = {}
+supplier_list = {}
+transaction_successful_list = {}
+user_list = {}
+wallet_load_list = {}
+payable_search = { pointer = "/payables", key = "payables" }
+
+# Dates de compensation des règlements : date ou date et heure ISO 8601 selon la description
+# (deux formes) : texte, format écarté
+[inputs]
+plain = ["cleared_from", "cleared_to"]
+
+# Recherches : lectures par POST (filtres dans le corps)
+[effects]
+"POST /v1/payables/search" = "read"
+"POST /v1/experimental/accounts/creditors/search" = "read"
+
+# Écritures sensibles ajoutées à celles que le générateur reconnaît (suppressions, chemins des
+# pièces de dépense) : invitation d'utilisateurs et rôle d'un utilisateur (droits dans Spendesk),
+# règlements marqués exportés
+[writes]
+sensitive = ["user_create", "user_role_update", "settlement_state_update"]
+
+# Essai : résumé du portefeuille de la société (aucune entrée ; nom du portefeuille, selon la
+# documentation de Spendesk). Pas de « qui suis-je » écrit à ce lot
+[test]
+operation = "wallet_summary_get"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemples de la description contraires au type déclaré (le corps entier donné en exemple du
+# tableau qu'il contient) : corrigés dans les cas
+[cases.input.payable_bookkeeping_status_update]
+payables = [{ id = "bc9cef35-401d-4ea4-b384-ed725e6685cf", status = "exportedManually", version = 1 }]
+
+[cases.input.settlement_state_update]
+settlements = [{ id = "d7b2b353-abcd-4199-ace4-708f28e13ab3", state = "exported", version = 1 }]
+
+[labels_fr]
+account_archive = "Archiver un compte du plan comptable"
+account_bulk_patch = "Modifier en partie plusieurs comptes du plan comptable"
+account_bulk_update = "Remplacer plusieurs comptes du plan comptable"
+account_create = "Créer un compte du plan comptable"
+account_creditor_assign = "Affecter des créanciers à des comptes"
+account_creditor_remove = "Retirer des créanciers de leurs comptes"
+account_creditor_search = "Rechercher les affectations de créanciers aux comptes"
+account_get = "Lire un compte du plan comptable"
+account_list = "Lister les comptes du plan comptable"
+account_purpose_set = "Définir l'usage d'un compte"
+accounting_settings_refresh = "Actualiser les réglages de l'intégration comptable"
+analytical_field_create = "Créer un axe analytique"
+analytical_field_delete = "Supprimer un axe analytique"
+analytical_field_get = "Lire un axe analytique"
+analytical_field_list = "Lister les axes analytiques (version 1)"
+analytical_field_update = "Modifier un axe analytique"
+analytical_field_v2_list = "Lister les axes analytiques"
+analytical_field_value_create = "Créer une valeur d'un axe analytique"
+analytical_field_value_delete = "Supprimer une valeur d'un axe analytique"
+analytical_field_value_get = "Lire une valeur d'un axe analytique"
+analytical_field_value_list = "Lister les valeurs d'un axe analytique (version 1)"
+analytical_field_value_update = "Modifier une valeur d'un axe analytique"
+analytical_field_value_v2_list = "Lister les valeurs d'un axe analytique"
+bank_fee_list = "Lister les frais bancaires"
+card_blocking_history_get = "Lire l'historique des blocages d'une carte"
+card_get = "Lire une carte"
+card_list = "Lister les cartes"
+card_order_get = "Lire la commande d'une carte"
+company_list = "Lister les sociétés de l'organisation"
+company_user_list = "Lister les utilisateurs d'une société"
+contract_file_download_url_get = "Obtenir l'adresse de téléchargement d'un fichier de contrat"
+contract_get = "Lire un contrat"
+contract_list = "Lister les contrats"
+cost_center_create = "Créer un centre de coûts"
+cost_center_delete = "Supprimer un centre de coûts"
+cost_center_list = "Lister les centres de coûts"
+cost_center_update = "Modifier un centre de coûts"
+expense_category_create = "Créer une catégorie de dépense"
+expense_category_delete = "Supprimer une catégorie de dépense"
+expense_category_field_create = "Créer un champ de catégories de dépense"
+expense_category_field_delete = "Supprimer un champ de catégories de dépense"
+expense_category_field_get = "Lire un champ de catégories de dépense"
+expense_category_field_list = "Lister les champs de catégories de dépense"
+expense_category_field_update = "Modifier un champ de catégories de dépense"
+expense_category_get = "Lire une catégorie de dépense"
+expense_category_list = "Lister les catégories de dépense (version 1)"
+expense_category_update = "Modifier une catégorie de dépense"
+expense_category_v2_list = "Lister les catégories de dépense d'un champ"
+export_result_create = "Enregistrer les résultats d'un export comptable"
+export_status_get = "Lire l'état d'export d'un type d'objets"
+external_reference_list = "Lister les références externes"
+external_reference_upsert = "Créer ou modifier des références externes"
+intake_get = "Lire une facture reçue à traiter"
+intake_list = "Lister les factures reçues à traiter"
+invoice_get = "Lire une facture"
+invoice_list = "Lister les factures"
+invoice_summary_get = "Lire le nombre et les totaux des factures"
+journal_create = "Créer un export comptable"
+journal_get = "Lire le contenu CSV d'un journal"
+journal_template_list = "Lister les modèles de journal disponibles"
+payable_attachment_list = "Lister les justificatifs d'une pièce de dépense"
+payable_bookkeeping_status_update = "Modifier l'état comptable de plusieurs pièces de dépense"
+payable_get = "Lire une pièce de dépense"
+payable_mark_as_ready = "Marquer une pièce de dépense comme prête"
+payable_search = "Rechercher des pièces de dépense"
+payable_snapshot_create = "Demander un extrait des pièces de dépense"
+payable_snapshot_get = "Lire un extrait des pièces de dépense"
+payable_update = "Modifier les champs comptables d'une pièce de dépense"
+purchase_order_cancel = "Annuler un bon de commande"
+purchase_order_close = "Clôturer un bon de commande"
+purchase_order_create = "Créer un bon de commande"
+purchase_order_document_get = "Obtenir l'adresse du document d'un bon de commande"
+purchase_order_get = "Lire un bon de commande"
+purchase_order_list = "Lister les bons de commande"
+request_get = "Lire une demande de dépense"
+request_list = "Lister les demandes de dépense"
+settlement_list = "Lister les règlements"
+settlement_state_update = "Marquer des règlements comme exportés"
+supplier_bulk_update = "Modifier plusieurs fournisseurs"
+supplier_create = "Créer un ou plusieurs fournisseurs"
+supplier_get = "Lire un fournisseur"
+supplier_list = "Lister les fournisseurs"
+supplier_status_bulk_update = "Archiver ou désarchiver plusieurs fournisseurs"
+supplier_status_update = "Archiver ou désarchiver un fournisseur"
+supplier_update = "Modifier un fournisseur"
+transaction_failed_list = "Lister les opérations par carte refusées"
+transaction_successful_list = "Lister les opérations par carte réussies"
+user_cost_center_update = "Modifier le centre de coûts d'un utilisateur"
+user_create = "Créer et inviter des utilisateurs"
+user_deactivate = "Désactiver un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_manager_update = "Modifier le responsable d'un utilisateur"
+user_role_update = "Modifier le rôle d'un utilisateur"
+user_update = "Modifier un utilisateur"
+wallet_load_list = "Lister les alimentations du portefeuille"
+wallet_summary_get = "Lire le résumé du portefeuille"
+webhook_delete = "Supprimer un abonnement de webhook"
+webhook_disable = "Désactiver un abonnement de webhook"
+webhook_enable = "Réactiver un abonnement de webhook"
+webhook_get = "Lire un abonnement de webhook"
+webhook_instance_delete = "Supprimer un webhook (version 1)"
+webhook_instance_get = "Lire un webhook (version 1)"
+webhook_instance_list = "Lister les webhooks (version 1)"
+webhook_instance_update = "Modifier un webhook (version 1)"
+webhook_list = "Lister les abonnements de webhook"
+webhook_update = "Modifier un abonnement de webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/cost-centers/{costCenterId}" = "cost_center_delete"
+"DELETE /v1/experimental/accounts/{accountId}" = "account_archive"
+"DELETE /v1/experimental/webhooks/{id}" = "webhook_instance_delete"
+"DELETE /v2/analytical-fields/{fieldId}" = "analytical_field_delete"
+"DELETE /v2/analytical-fields/{fieldId}/values/{valueId}" = "analytical_field_value_delete"
+"DELETE /v2/expense-category-fields/{fieldId}" = "expense_category_field_delete"
+"DELETE /v2/expense-category-fields/{fieldId}/categories/{categoryId}" = "expense_category_delete"
+"DELETE /v2/users/{userId}" = "user_deactivate"
+"DELETE /v2/webhooks/{id}" = "webhook_delete"
+"GET /v1/analytical-fields" = "analytical_field_list"
+"GET /v1/analytical-fields/{fieldId}/values" = "analytical_field_value_list"
+"GET /v1/bank-fees" = "bank_fee_list"
+"GET /v1/cards" = "card_list"
+"GET /v1/cards/{cardId}" = "card_get"
+"GET /v1/cards/{cardId}/blocking-history" = "card_blocking_history_get"
+"GET /v1/cards/{cardId}/order" = "card_order_get"
+"GET /v1/cost-centers" = "cost_center_list"
+"GET /v1/expense-categories" = "expense_category_list"
+"GET /v1/experimental/accounts" = "account_list"
+"GET /v1/experimental/accounts/{accountId}" = "account_get"
+"GET /v1/experimental/external-references" = "external_reference_list"
+"GET /v1/experimental/integrations/export-status" = "export_status_get"
+"GET /v1/experimental/journals/templates" = "journal_template_list"
+"GET /v1/experimental/journals/{key}" = "journal_get"
+"GET /v1/experimental/webhooks" = "webhook_instance_list"
+"GET /v1/experimental/webhooks/{id}" = "webhook_instance_get"
+"GET /v1/payables/{id}" = "payable_get"
+"GET /v1/payables/{payableId}/attachments" = "payable_attachment_list"
+"GET /v1/purchase-orders" = "purchase_order_list"
+"GET /v1/purchase-orders/{purchaseOrderId}" = "purchase_order_get"
+"GET /v1/purchase-orders/{purchaseOrderId}/document" = "purchase_order_document_get"
+"GET /v1/requests" = "request_list"
+"GET /v1/requests/{requestId}" = "request_get"
+"GET /v1/settlements" = "settlement_list"
+"GET /v1/snapshots/payables/{key}" = "payable_snapshot_get"
+"GET /v1/suppliers" = "supplier_list"
+"GET /v1/suppliers/{id}" = "supplier_get"
+"GET /v1/transactions/failed" = "transaction_failed_list"
+"GET /v1/transactions/successful" = "transaction_successful_list"
+"GET /v1/users" = "user_list"
+"GET /v1/users/{id}" = "user_get"
+"GET /v1/wallet-loads" = "wallet_load_list"
+"GET /v1/wallet-summary" = "wallet_summary_get"
+"GET /v2/analytical-fields" = "analytical_field_v2_list"
+"GET /v2/analytical-fields/{fieldId}" = "analytical_field_get"
+"GET /v2/analytical-fields/{fieldId}/values" = "analytical_field_value_v2_list"
+"GET /v2/analytical-fields/{fieldId}/values/{valueId}" = "analytical_field_value_get"
+"GET /v2/companies" = "company_list"
+"GET /v2/companies/{companyId}/intakes" = "intake_list"
+"GET /v2/companies/{companyId}/intakes/{id}" = "intake_get"
+"GET /v2/companies/{companyId}/invoices" = "invoice_list"
+"GET /v2/companies/{companyId}/invoices/summary" = "invoice_summary_get"
+"GET /v2/companies/{companyId}/invoices/{id}" = "invoice_get"
+"GET /v2/companies/{companyId}/procurement/contracts" = "contract_list"
+"GET /v2/companies/{companyId}/procurement/contracts/{id}" = "contract_get"
+"GET /v2/companies/{companyId}/procurement/contracts/{id}/files/{fileId}/download-url" = "contract_file_download_url_get"
+"GET /v2/companies/{companyId}/users" = "company_user_list"
+"GET /v2/expense-category-fields" = "expense_category_field_list"
+"GET /v2/expense-category-fields/{fieldId}" = "expense_category_field_get"
+"GET /v2/expense-category-fields/{fieldId}/categories" = "expense_category_v2_list"
+"GET /v2/expense-category-fields/{fieldId}/categories/{categoryId}" = "expense_category_get"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{id}" = "webhook_get"
+"PATCH /v1/experimental/accounts" = "account_bulk_patch"
+"PATCH /v1/experimental/suppliers/status" = "supplier_status_bulk_update"
+"PATCH /v1/experimental/suppliers/{id}/status" = "supplier_status_update"
+"PATCH /v1/payables/{id}" = "payable_update"
+"PATCH /v1/suppliers" = "supplier_bulk_update"
+"PATCH /v1/suppliers/{id}" = "supplier_update"
+"PATCH /v2/analytical-fields/{fieldId}" = "analytical_field_update"
+"PATCH /v2/analytical-fields/{fieldId}/values/{valueId}" = "analytical_field_value_update"
+"PATCH /v2/expense-category-fields/{fieldId}" = "expense_category_field_update"
+"PATCH /v2/expense-category-fields/{fieldId}/categories/{categoryId}" = "expense_category_update"
+"PATCH /v2/users/{userId}" = "user_update"
+"PATCH /v2/webhooks/{id}" = "webhook_update"
+"POST /v1/cost-centers" = "cost_center_create"
+"POST /v1/experimental/accounts" = "account_create"
+"POST /v1/experimental/accounts/creditors/search" = "account_creditor_search"
+"POST /v1/experimental/export-results" = "export_result_create"
+"POST /v1/experimental/external-references" = "external_reference_upsert"
+"POST /v1/experimental/integrations/refresh-settings" = "accounting_settings_refresh"
+"POST /v1/experimental/journals" = "journal_create"
+"POST /v1/payables/search" = "payable_search"
+"POST /v1/payables/{id}/mark-as-ready" = "payable_mark_as_ready"
+"POST /v1/purchase-orders" = "purchase_order_create"
+"POST /v1/purchase-orders/{purchaseOrderId}/cancel" = "purchase_order_cancel"
+"POST /v1/purchase-orders/{purchaseOrderId}/close" = "purchase_order_close"
+"POST /v1/snapshots/payables" = "payable_snapshot_create"
+"POST /v1/suppliers" = "supplier_create"
+"POST /v2/analytical-fields" = "analytical_field_create"
+"POST /v2/analytical-fields/{fieldId}/values" = "analytical_field_value_create"
+"POST /v2/expense-category-fields" = "expense_category_field_create"
+"POST /v2/expense-category-fields/{fieldId}/categories" = "expense_category_create"
+"POST /v2/users" = "user_create"
+"POST /v2/webhooks/{id}/disable" = "webhook_disable"
+"POST /v2/webhooks/{id}/enable" = "webhook_enable"
+"PUT /v1/cost-centers/{costCenterId}" = "cost_center_update"
+"PUT /v1/experimental/accounts" = "account_bulk_update"
+"PUT /v1/experimental/accounts/creditors" = "account_creditor_assign"
+"PUT /v1/experimental/accounts/creditors/remove-from-accounts" = "account_creditor_remove"
+"PUT /v1/experimental/accounts/set-purpose" = "account_purpose_set"
+"PUT /v1/experimental/webhooks/{id}" = "webhook_instance_update"
+"PUT /v1/payables/bookkeeping-status" = "payable_bookkeeping_status_update"
+"PUT /v1/settlements/state" = "settlement_state_update"
+"PUT /v2/users/{userId}/cost-center" = "user_cost_center_update"
+"PUT /v2/users/{userId}/manager" = "user_manager_update"
+"PUT /v2/users/{userId}/role" = "user_role_update"

@@ -1,0 +1,516 @@
+{
+  "operations": [
+    {
+      "id": "cash_out_export_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le détail d'un versement à une association",
+        "en": "Download the cash-out details as a CSV, Excel or Json."
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cash_out_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "cash-out",
+          "input.cash_out_id",
+          "export"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements d'un formulaire",
+        "en": "Get information about payments made in a specific form"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "form_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CrowdFunding",
+                    "Membership",
+                    "Event",
+                    "Donation",
+                    "PaymentForm",
+                    "Checkout",
+                    "Shop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "states": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Pending",
+                          "Authorized",
+                          "Refused",
+                          "Unknown",
+                          "Registered",
+                          "Error",
+                          "Refunded",
+                          "Refunding",
+                          "Waiting",
+                          "Canceled",
+                          "Contested",
+                          "WaitingBankValidation",
+                          "WaitingBankWithdraw",
+                          "Abandoned",
+                          "WaitingAuthentication",
+                          "AuthorizedPreprod",
+                          "Corrected",
+                          "Deleted",
+                          "Inconsistent",
+                          "NoDonation",
+                          "Init"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Date",
+                    "UpdateDate",
+                    "CreationDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "forms",
+          "input.form_type",
+          "input.form_slug",
+          "payments"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "states": "input.states",
+          "sortOrder": "input.sort_order",
+          "sortField": "input.sort_field"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements reçus par une association",
+        "en": "Get information about payments made to a specific organization"
+      },
+      "input": {
+        "fields": {
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_search_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "states": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Pending",
+                          "Authorized",
+                          "Refused",
+                          "Unknown",
+                          "Registered",
+                          "Error",
+                          "Refunded",
+                          "Refunding",
+                          "Waiting",
+                          "Canceled",
+                          "Contested",
+                          "WaitingBankValidation",
+                          "WaitingBankWithdraw",
+                          "Abandoned",
+                          "WaitingAuthentication",
+                          "AuthorizedPreprod",
+                          "Corrected",
+                          "Deleted",
+                          "Inconsistent",
+                          "NoDonation",
+                          "Init"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Asc",
+                    "Desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Date",
+                    "UpdateDate",
+                    "CreationDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_slug",
+          "payments"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "userSearchKey": "input.user_search_key",
+          "pageIndex": "input.page_index",
+          "pageSize": "input.page_size",
+          "continuationToken": "input.continuation_token",
+          "states": "input.states",
+          "sortOrder": "input.sort_order",
+          "sortField": "input.sort_field"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "size": "input.page_size",
+        "start": 1
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement",
+        "en": "Get detailed information about a specific payment."
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with_failed_refund_operation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payments",
+          "input.payment_id"
+        ],
+        "query": {
+          "withFailedRefundOperation": "input.with_failed_refund_operation"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -13,7 +13,8 @@
 -- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) et du lot C3
 -- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
--- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
+-- paiement : sumup, helloasso, spendesk) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1555,4 +1556,64 @@ IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.descriptio
 ) END;
 IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.urssaf_tiers_prestation.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.urssaf_tiers_prestation.description⟩, locale: i18n_locale:⟨en⟩, text: "Immediate tax credit advance for personal services: registration of individual clients, payment requests and their follow-up through the Urssaf Tiers de prestation API.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Avance immédiate de crédit d'impôt des services à la personne : inscription des particuliers, demandes de paiement et suivi des demandes par l'API Tiers de prestation de l'Urssaf."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sumup.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sumup.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sumup.name", full_key: "connect.sumup.name", description: "Nom du connecteur sumup", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sumup.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sumup.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sumup.name⟩, locale: i18n_locale:⟨fr⟩, text: "SumUp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("SumUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sumup.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sumup.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sumup.name⟩, locale: i18n_locale:⟨en⟩, text: "SumUp", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("SumUp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sumup.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sumup.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sumup.description", full_key: "connect.sumup.description", description: "Description du connecteur sumup", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sumup.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sumup.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sumup.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements en ligne, transactions et remboursements, versements, reçus, lecteurs de carte, clients, membres et rôles d'un compte marchand SumUp.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements en ligne, transactions et remboursements, versements, reçus, lecteurs de carte, clients, membres et rôles d'un compte marchand SumUp."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sumup.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sumup.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sumup.description⟩, locale: i18n_locale:⟨en⟩, text: "Online checkouts, transactions and refunds, payouts, receipts, card readers, customers, members and roles of a SumUp merchant account.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements en ligne, transactions et remboursements, versements, reçus, lecteurs de carte, clients, membres et rôles d'un compte marchand SumUp."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.helloasso.name⟩) THEN (
+    CREATE i18n_key:⟨connect.helloasso.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "helloasso.name", full_key: "connect.helloasso.name", description: "Nom du connecteur helloasso", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.name⟩, locale: i18n_locale:⟨fr⟩, text: "HelloAsso", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HelloAsso"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.name⟩, locale: i18n_locale:⟨en⟩, text: "HelloAsso", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HelloAsso"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.helloasso.description⟩) THEN (
+    CREATE i18n_key:⟨connect.helloasso.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "helloasso.description", full_key: "connect.helloasso.description", description: "Description du connecteur helloasso", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.description⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaires, commandes, articles vendus, paiements, paiement Checkout et annuaire des associations de HelloAsso.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires, commandes, articles vendus, paiements, paiement Checkout et annuaire des associations de HelloAsso."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.description⟩, locale: i18n_locale:⟨en⟩, text: "Forms, orders, sold items, payments, Checkout and the organization directory of HelloAsso.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires, commandes, articles vendus, paiements, paiement Checkout et annuaire des associations de HelloAsso."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.spendesk.name⟩) THEN (
+    CREATE i18n_key:⟨connect.spendesk.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "spendesk.name", full_key: "connect.spendesk.name", description: "Nom du connecteur spendesk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.spendesk.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.spendesk.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.spendesk.name⟩, locale: i18n_locale:⟨fr⟩, text: "Spendesk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Spendesk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.spendesk.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.spendesk.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.spendesk.name⟩, locale: i18n_locale:⟨en⟩, text: "Spendesk", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Spendesk"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.spendesk.description⟩) THEN (
+    CREATE i18n_key:⟨connect.spendesk.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "spendesk.description", full_key: "connect.spendesk.description", description: "Description du connecteur spendesk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.spendesk.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.spendesk.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.spendesk.description⟩, locale: i18n_locale:⟨fr⟩, text: "Pièces de dépense, règlements, fournisseurs, factures, bons de commande, contrats, cartes, plan comptable et utilisateurs de Spendesk.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pièces de dépense, règlements, fournisseurs, factures, bons de commande, contrats, cartes, plan comptable et utilisateurs de Spendesk."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.spendesk.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.spendesk.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.spendesk.description⟩, locale: i18n_locale:⟨en⟩, text: "Payables, settlements, suppliers, invoices, purchase orders, contracts, cards, chart of accounts and users of Spendesk.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pièces de dépense, règlements, fournisseurs, factures, bons de commande, contrats, cartes, plan comptable et utilisateurs de Spendesk."), created_at: time::now(), updated_at: time::now() }
 ) END;

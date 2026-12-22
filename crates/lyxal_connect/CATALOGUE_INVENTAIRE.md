@@ -452,24 +452,24 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 126 | API DSN (net-entreprises, MSA) | Administration, données publiques, entreprises | identifiants du déclarant ou du concentrateur → jeton DSNLogin | guide PDF v6.9 (pas de description lisible par machine) | — | 0 : — |  | très fort | C5 (plan propre) |
 | 127 | API DPAE (URSSAF) | Administration, données publiques, entreprises | identifiants du déclarant → jeton (modèle de l'API DSN) | Swagger sur le portail URSSAF (non vérifié) | — | 0 : — |  | très fort | C5 (plan propre) |
 | 128 | Taleez | Paie, RH, temps, recrutement | clé secrète (en-tête) | [OpenAPI 3.1](https://api.taleez.com/openapi.json) ✓ (41 op.) | à vérifier | 0 : — |  | très fort | C5 (taleez) |
-| 129 | HelloAsso | Paiement, encaissement | — | Swagger publié (à confirmer) | notifications | 2 : MK ZP | 717 | très fort | C6 |
-| 130 | SumUp | Paiement, encaissement | — | [OpenAPI 3.0.3](https://developer.sumup.com/openapi.json) ✓ (48 op., Apache 2.0) | webhooks | 1 : PD |  | très fort | C6 |
-| 131 | Bridge (Bankin') | Banque, agrégation bancaire | — | blocs OpenAPI 3.1 de la référence readme.io ✓ (44 op.) | webhooks signés | 1 : PD |  | très fort | C6 |
-| 132 | Mangopay | Paiement, encaissement | — | à confirmer | notifications (GET sans signature) | 1 : MK |  | très fort | C6 |
-| 133 | Spendesk | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | webhooks | 1 : NG |  | très fort | C6 |
-| 134 | Alma | Paiement, encaissement | clé | à confirmer | webhooks | 0 : — |  | très fort | C6 |
-| 135 | Fintecture | Paiement, encaissement | OAuth2 client_credentials + signature HTTP | à confirmer | webhooks signés | 0 : — |  | très fort | C6 |
-| 136 | HiPay | Paiement, encaissement | Basic | à confirmer | notifications signées (SHA) | 0 : — |  | très fort | C6 |
-| 137 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | à confirmer | notifications | 0 : — |  | très fort | C6 |
-| 138 | Lyra / PayZen / Systempay | Paiement, encaissement | Basic | à confirmer | IPN signée (HMAC-SHA256) | 0 : — |  | très fort | C6 |
-| 139 | PayPlug | Paiement, encaissement | clé (Bearer) | à confirmer | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | C6 |
-| 140 | Powens (Budget Insight) | Banque, agrégation bancaire | jeton | à confirmer | webhooks | 0 : — |  | très fort | C6 |
-| 141 | Shine | Banque, agrégation bancaire | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 142 | Stancer | Paiement, encaissement | clé (Basic) | à confirmer | à vérifier | 0 : — |  | très fort | C6 |
-| 143 | Swan | Banque, agrégation bancaire | OAuth2 (client_credentials et utilisateur) | GraphQL (schéma par introspection) | webhooks | 0 : — |  | très fort | C6 |
-| 144 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials | à confirmer | webhooks signés | 0 : — |  | très fort | C6 |
-| 145 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
-| 146 | Monext (Payline) | Paiement, encaissement | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C6 |
+| 129 | HelloAsso | Paiement, encaissement | OAuth2 client_credentials / code PKCE (partenaire) | [OpenAPI 3.0.1](https://api.helloasso.com/v5/swagger/public/swagger.json) ✓ (36 op., sans licence) | notifications signées (HMAC-SHA256, `x-ha-signature`) | 2 : MK ZP | 717 | très fort | C6 (helloasso) |
+| 130 | SumUp | Paiement, encaissement | clé (Bearer) / OAuth2 | [OpenAPI 3.0.3](https://developer.sumup.com/openapi.json) ✓ (48 op., Apache 2.0) | webhooks | 1 : PD |  | très fort | C6 (sumup) |
+| 131 | Bridge (Bankin') | Banque, agrégation bancaire | en-têtes Client-Id et Client-Secret + jeton d'utilisateur par appel | blocs OpenAPI 3.1 de la référence readme.io ✓ (44 op.) | webhooks signés | 1 : PD |  | très fort | C6 reporté (moyen combiné : CTO) |
+| 132 | Mangopay | Paiement, encaissement | OAuth2 client_credentials / Basic | description refusée sans compte (401) | notifications (GET sans signature) | 1 : MK |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 133 | Spendesk | Comptabilité, trésorerie, dépenses | OAuth2 client_credentials (clé d'API) / code PKCE | [OpenAPI 3.1](https://developer.spendesk.com/openapi/spendesk-public-api.json) ✓ (124 op., sans licence) | webhooks signés (secret rendu à la création) | 1 : NG |  | très fort | C6 (spendesk) |
+| 134 | Alma | Paiement, encaissement | clé (`Authorization: Alma-Auth`) | blocs OpenAPI de la référence readme.io (3 op.) | webhooks | 0 : — |  | très fort | C6 reporté (préfixe propre de l'en-tête, description partielle) |
+| 135 | Fintecture | Paiement, encaissement | OAuth2 client_credentials + signature HTTP | non servie sans compte | webhooks signés | 0 : — |  | très fort | C6 reporté (signature propre des requêtes : CTO) |
+| 136 | HiPay | Paiement, encaissement | Basic | documentation HTML seule | notifications signées (SHA) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
+| 137 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | fichiers listés par la référence, non servis sans compte (404) | notifications | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 138 | Lyra / PayZen / Systempay | Paiement, encaissement | Basic | documentation HTML seule | IPN signée (HMAC-SHA256) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
+| 139 | PayPlug | Paiement, encaissement | clé (Bearer) | documentation HTML seule | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
+| 140 | Powens (Budget Insight) | Banque, agrégation bancaire | jeton | non trouvée sans compte | webhooks | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 141 | Shine | Banque, agrégation bancaire | OAuth2 | référence readme.io, aucune description servie | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
+| 142 | Stancer | Paiement, encaissement | clé (Basic) | description refusée sans compte (401) | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 143 | Swan | Banque, agrégation bancaire | OAuth2 (client_credentials et utilisateur) | GraphQL : schéma SDL public (swan-io/swan-partner-frontend, MIT) ✓ | webhooks | 0 : — |  | très fort | C6 reporté (schéma non relu à ce lot ; moyens existants) |
+| 144 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials + certificat client | non servie sans compte | webhooks signés | 0 : — |  | très fort | C6 reporté (certificat client TLS : CTO) |
+| 145 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | portail injoignable | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 146 | Monext (Payline) | Paiement, encaissement | Basic | référence readme.io (Monext Retail), aucune description servie ; `docs.monext.fr` injoignable | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
 | 147 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
 | 148 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
 | 149 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C7 (écrit à la main, plan propre) |

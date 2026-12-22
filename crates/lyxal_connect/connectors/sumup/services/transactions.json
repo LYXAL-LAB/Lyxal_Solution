@@ -1,0 +1,497 @@
+{
+  "operations": [
+    {
+      "id": "transaction_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser une transaction",
+        "en": "Refund a transaction"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "merchants",
+          "input.merchant_code",
+          "payments",
+          "input.transaction_id",
+          "refunds"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transaction",
+        "en": "Retrieve a transaction"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "foreign_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "client_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.1",
+          "merchants",
+          "input.merchant_code",
+          "transactions"
+        ],
+        "query": {
+          "id": "input.id",
+          "transaction_code": "input.transaction_code",
+          "foreign_transaction_id": "input.foreign_transaction_id",
+          "client_transaction_id": "input.client_transaction_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions d'un compte marchand",
+        "en": "List transactions"
+      },
+      "input": {
+        "fields": {
+          "merchant_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transaction_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ascending",
+                    "descending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "SUCCESSFUL",
+                          "CANCELLED",
+                          "FAILED",
+                          "REFUNDED",
+                          "CHARGE_BACK"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "CASH",
+                          "POS",
+                          "ECOM",
+                          "RECURRING",
+                          "BITCOIN",
+                          "BALANCE",
+                          "MOTO",
+                          "BOLETO",
+                          "DIRECT_DEBIT",
+                          "APM",
+                          "UNKNOWN"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entry_modes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "none",
+                          "magstripe",
+                          "chip",
+                          "manual entry",
+                          "customer entry",
+                          "magstripe fallback",
+                          "contactless",
+                          "moto",
+                          "contactless magstripe",
+                          "boleto",
+                          "direct debit",
+                          "sofort",
+                          "ideal",
+                          "bancontact",
+                          "eps",
+                          "mybank",
+                          "satispay",
+                          "blik",
+                          "p24",
+                          "giropay",
+                          "pix",
+                          "qr code pix",
+                          "apple pay",
+                          "google pay",
+                          "sumup gift card",
+                          "paypal",
+                          "twint",
+                          "iris",
+                          "sumup pay",
+                          "na"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "PAYMENT",
+                          "REFUND",
+                          "CHARGE_BACK"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "changes_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "newest_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "newest_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "oldest_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "oldest_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.1",
+          "merchants",
+          "input.merchant_code",
+          "transactions",
+          "history"
+        ],
+        "query": {
+          "transaction_code": "input.transaction_code",
+          "order": "input.order",
+          "limit": "input.limit",
+          "users[]": "input.users",
+          "statuses[]": "input.statuses",
+          "payment_types[]": "input.payment_types",
+          "entry_modes[]": "input.entry_modes",
+          "types[]": "input.types",
+          "changes_since": "input.changes_since",
+          "newest_time": "input.newest_time",
+          "newest_ref": "input.newest_ref",
+          "oldest_time": "input.oldest_time",
+          "oldest_ref": "input.oldest_ref"
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

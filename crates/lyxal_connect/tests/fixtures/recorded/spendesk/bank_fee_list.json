@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "bank-fee:read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/bank-fees",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "amount": 2,
+          "bankFeeId": "exemple",
+          "chargedAt": "2026-01-15T10:00:00Z",
+          "currency": "EUR",
+          "id": "exemple",
+          "kind": "fxFee",
+          "settlementId": "exemple"
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "page": 1,
+          "pageSize": 1,
+          "total": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "amount": 2,
+        "bankFeeId": "exemple",
+        "chargedAt": "2026-01-15T10:00:00Z",
+        "currency": "EUR",
+        "id": "exemple",
+        "kind": "fxFee",
+        "settlementId": "exemple"
+      }
+    ],
+    "meta": {
+      "pagination": {
+        "page": 1,
+        "pageSize": 1,
+        "total": 1
+      }
+    }
+  }
+}

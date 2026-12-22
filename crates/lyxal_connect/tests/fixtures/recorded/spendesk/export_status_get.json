@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "experimental:accounting-export:read"
+  ],
+  "input": {
+    "entity_type": "payable",
+    "status": "exported"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/experimental/integrations/export-status",
+    "query": {
+      "entityType": "payable",
+      "status": "exported"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entityIds": [
+        "exemple"
+      ],
+      "entityType": "payable",
+      "externalIds": [
+        {
+          "entityId": "exemple",
+          "externalId": "exemple",
+          "provider": "exemple",
+          "source": "native_integration",
+          "timestamp": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "entityIds": [
+      "exemple"
+    ],
+    "entityType": "payable",
+    "externalIds": [
+      {
+        "entityId": "exemple",
+        "externalId": "exemple",
+        "provider": "exemple",
+        "source": "native_integration",
+        "timestamp": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}
